@@ -58,7 +58,7 @@ Outras decisões do Tiago: USA-04 é verificação real desde a v225 (zoom com o
 ### Histórico curto (o detalhe está nos commits e nos relatórios)
 
 - v229–v230: FUN-71 (tutorial em 3 ecrãs). v231–v241: pesquisa nova (busca.js, BUS-01/02, SEG-38/39/51, FUN-73..82), texto dos PDF (SEG-46/47, INT-23), revisão de recortes (SEG-48/49, INT-24), versão do catálogo (SEG-50, INT-25, EST-06; achado alta corrigido na v239). v242–v254: visor/recortes (FUN-83..86), rascunhos (SEG-52/53, INT-26, FUN-87/90), CANTI/librone (INT-27/28, SEG-54/55, FUN-88/89).
-- IDs: SEG-40..44 são de UI (XSS, cópia, demo, CSP); os SEG novos de db/live/static começam em SEG-46. Próximos livres: FUN-91, SEG-56, INT-29, BUS-03, EST-07.
+- IDs: SEG-40..44 são de UI (XSS, cópia, demo, CSP); os SEG novos de db/live/static começam em SEG-46. Próximos livres: FUN-92, SEG-56, INT-29, BUS-03, EST-07.
 - Achados enviados à webapp e corrigidos: tutorial fora do ecrã (v230), match com trechos de partitura ao Cancioneiro (v234), lista guardada desatualizada (v239), lotes de letras repetidos (v241), cropset sem «pendente» e páginas do proposto (conteudo v39), folhas de revisão só pelo título (conteudo v43), «Rever recorte» sem recorte (v254).
 
 ### Como retomar
