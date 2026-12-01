@@ -202,6 +202,13 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v259–v260 (1 dez, pedidos do Tiago):** janela «Partituras» em 3 níveis — origem (Livro X / Partituras do Coro /
+Outros sites; interruptor liga/desliga a origem toda), cânticos pela ordem da folha (liga/desliga o cântico nessa origem),
+opções do mesmo cântico nessa origem se houver mais de uma; interruptor «meio ligado» (.switch-row.part) quando só parte
+está ligada; páginas seguidas do mesmo livro para o mesmo cântico = uma opção («pág. 240–241»). «Gerar PDF» ganhou
+«Autor» e «Tradução em português» (desligados por omissão; também no perfil Cancioneiro, que antes não tinha janela):
+autor em itálico cinzento por baixo do título; tradução (só se translation_language for pt/nula) num parágrafo em
+itálico cinzento depois da letra, versos com «/», estrofes com «/ /», como no modelo. v259: ajustes de CSS do design.
 **v258 (1 dez, pedido do Tiago):** janela «Partituras» mais clara: frase de instrução; por cântico o título a negrito e,
 por baixo, secção · autor; cada partitura com nome e origem («Livro CANTI 2024» · «pág. 94»; «Partitura (PDF)» ·
 «Drive do Coro» / «ficheiro do Coro» / domínio do site). scoreDesc() em app.js; CSS .pdf-pick-hint, .pdf-pick-lbl.
