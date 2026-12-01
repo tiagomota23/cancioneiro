@@ -105,10 +105,11 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   duas execuções boas da cópia diária (pasta do Drive fica congelada, sem apagar).
 - 1 dez: publicadas backup v10 e onedrive-auth v1 (autorizado pelo Tiago nesta conversa). Teste da Action: ZIP ok (2256 cânticos,
   1436/1436 ficheiros, 12/12 externos, 492 MB); falhou só no envio, porque o OneDrive ainda não está ligado.
-  À ESPERA DO TIAGO: registo da app na Microsoft + segredos MS_CLIENT_ID/MS_CLIENT_SECRET (RECONSTRUIR.md, secção 4) e abrir
-  o link com chave (gravada em drive_state 'oauth_state_onedrive'; válida 24 h; se expirar, gerar outra e mandar link novo).
-  Depois: correr copia-diaria.yml à mão e confirmar; após 2 execuções boas, retirar backup.yml/backup.mjs e o op google
-  (pedir autorização para publicar a função), e atualizar MANUAL §8, README, AMBIENTE.md (rotina) e a rotina de segunda.
+  1 dez: app Microsoft registada pelo Tiago (Entra, Default Directory, «Cancioneiro cópia», client id cf735af3-e121-4962-b273-d14b6e1be4fb,
+  só Files.ReadWrite.AppFolder; segredo de 24 meses criado a 1 dez 2026 → renovar até nov 2028). OneDrive ligado (tiago.mota@gmail.com).
+  1.ª cópia diária OK (run 46729796593): 492 MB, 3720 ficheiros, 0 em falta, 355 s.
+  Próximo: confirmar a cópia agendada de 2 dez (03:17 UTC); com 2 execuções boas, retirar backup.yml/backup.mjs e o op google
+  (pedir autorização para publicar a função backup), atualizar MANUAL §8, README, AMBIENTE.md e o texto da rotina de segunda.
 - Próximo: rotina de segunda 7 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
