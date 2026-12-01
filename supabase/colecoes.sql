@@ -8,6 +8,8 @@ create table if not exists public.collections (
   created_by text default (auth.jwt() ->> 'email'),
   created_at timestamptz not null default now()
 );
+-- data do evento (missa, concerto…): aparece no cabeçalho do PDF da folha (v256); opcional
+alter table public.collections add column if not exists event_date date;
 create table if not exists public.collection_songs (
   collection_id uuid not null references public.collections(id) on delete cascade,
   song_slug text not null references public.songs(slug) on delete cascade on update cascade,
