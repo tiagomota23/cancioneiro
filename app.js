@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v256';
+  const APP_VERSION = '2026-12-01 v257';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1627,7 +1627,6 @@
       const F = { r: await doc.embedFont(L.StandardFonts.TimesRoman), b: await doc.embedFont(L.StandardFonts.TimesRomanBold), i: await doc.embedFont(L.StandardFonts.TimesRomanItalic) };
       // cada cântico: acordes / partituras só se a folha não os desligou para ele (numa folha do Coro)
       const off = (slug, k) => c.audience === 'coro' && !!colEntry(c, slug)[k];
-      pdfAud = c.audience === 'coro' ? 'coro' : 'cancioneiro';
       layoutLyrics(L, doc, F, c.title, items, slug => o.chords && !off(slug, 'no_chords'), lyrOf, eventDate(c));
       if (o.scores) await appendScores(L, doc, F, songsIn.filter(s => !off(s.slug, 'no_scores')), msg, o.pick);
       const bytes = await doc.save();
@@ -1642,25 +1641,22 @@
       msg(e instanceof Limit ? e.message : 'Não foi possível gerar o PDF. Verifique a ligação à internet.');
     }
   }
-  // PDF em papel branco: a cor do público da folha (azul do Coro, verde do Cancioneiro), não a do perfil de quem o gera
-  let pdfAud = null;
-  const GREEN = () => themeRgb(pdfAud ? '--folha-' + pdfAud : '--light-accent', [0.06, 0.5, 0.35]);
   // data do evento da folha (AAAA-MM-DD), por extenso: «14 de outubro de 2026»
   const eventDate = c => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(c.event_date || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   // PDF das letras no modelo das folhas da Missa: cabeçalho com o título à esquerda e a data do evento à direita (itálico);
   // cada cântico com «Secção: Título» sublinhado; refrões em itálico; tudo a preto, em duas (ou mais) colunas
   function layoutLyrics(L, doc, F, colTitle, items, chordsFor, lyrOf, date = '') {
-    const W = 595.28, H = 841.89, M = 40, GAP = 22;
+    // medidas do modelo (missa_14.10): cabeçalho junto às margens; colunas mais para dentro, com bom espaço entre elas
+    const W = 595.28, H = 841.89, M = 24, MC = 66, GAP = 34, TOPC = 62, BOT = 50;
     // cabeçalho: título à esquerda (corta com … se não couber ao lado da data), data à direita em itálico
     const TS = 13, dateT = pdfSafe(date), dateW = dateT ? F.i.widthOfTextAtSize(dateT, TS) : 0;
     let headT = pdfSafe(colTitle); const maxT = W - 2 * M - (dateW ? dateW + 24 : 0);
     while (headT.length > 1 && F.r.widthOfTextAtSize(headT, TS) > maxT) headT = headT.slice(0, -2).trimEnd() + '…';
-    const headH = TS * 1.2 + 20;
     const grey = L.rgb(0.45, 0.45, 0.45), ink = L.rgb(0, 0, 0);
     // blocos que não se partem: secção + título + 1.ª estrofe ficam juntos; estrofes curtas também
     const build = (fs, colW) => {
       const units = [];
-      const wrap = (text, font, size, width, indent = fs * 0.9) => {
+      const wrap = (text, font, size, width, indent = 0) => { // como no modelo: a continuação de uma linha longa não recua
         const words = text.split(/(\s+)/), out = []; let cur = '';
         for (const w of words) {
           const t = cur + w, max = out.length ? width - indent : width;
@@ -1682,9 +1678,9 @@
           pg.drawText(t, { x, y: y - sizeT, size: sizeT, font: F.r, color: ink });
           pg.drawLine({ start: { x, y: y - sizeT - 1.6 }, end: { x: x + F.r.widthOfTextAtSize(t, sizeT), y: y - sizeT - 1.6 }, thickness: 0.6, color: ink });
         } }));
-        head[head.length - 1] = { ...head[head.length - 1], h: head[head.length - 1].h + fs * 0.7 };
+        head[head.length - 1] = { ...head[head.length - 1], h: head[head.length - 1].h + fs * 1.3 }; // uma linha em branco
         // espaço antes de cada cântico, que cai quando fica no topo de uma coluna
-        const sp = fs * 1.8;
+        const sp = fs * 2.4;
         if (units.length) head[0] = { ...head[0], h: head[0].h + sp, pad: sp };
         const st = lyrOf(s.slug);
         const stanzas = [];
@@ -1696,7 +1692,7 @@
             if (!coro || !line.includes('[')) {
               const t = pdfSafe(stripChords(line)).replace(/\s+/g, ' ').trim();
               if (!t && !coro) continue;
-              wrap(t, bookRef ? F.i : font, fs, colW).forEach((p, i) => rows.push(textRow(p, bookRef ? F.i : font, fs, bookRef ? grey : ink, fs * 1.22, i ? fs * 0.9 : 0)));
+              wrap(t, bookRef ? F.i : font, fs, colW).forEach((p, i) => rows.push(textRow(p, bookRef ? F.i : font, fs, bookRef ? grey : ink, fs * 1.22)));
               continue;
             }
             // acordes: posições no texto sem acordes
@@ -1706,7 +1702,7 @@
             const segs = wrap(text, font, fs, colW); let start = 0;
             segs.forEach((seg, si) => {
               const idx = text.indexOf(seg, start), end = si === segs.length - 1 ? Infinity : idx + seg.length;
-              const ind = si ? fs * 0.9 : 0;
+              const ind = 0;
               const mine = chords.filter(ch => ch.i >= (si ? idx : 0) && ch.i < end);
               const pos = []; let minX = 0;
               for (const ch of mine) { let cx = ind + font.widthOfTextAtSize(text.slice(idx, Math.max(idx, ch.i)), fs); cx = Math.max(cx, minX); pos.push([cx, ch.c]); minX = cx + F.b.widthOfTextAtSize(ch.c, sizeC) + fs * 0.35; }
@@ -1721,7 +1717,7 @@
           if (rows.length) stanzas.push(rows);
         }
         if (!stanzas.length) stanzas.push([textRow('(letra não disponível)', F.i, fs, grey, fs * 1.22)]);
-        stanzas.forEach((rows, k) => { if (k) rows[0] = { ...rows[0], h: rows[0].h + fs * 0.55, pad: fs * 0.55 }; });
+        stanzas.forEach((rows, k) => { if (k) rows[0] = { ...rows[0], h: rows[0].h + fs * 1.22, pad: fs * 1.22 }; }); // linha em branco entre estrofes
         // um cântico pode continuar na coluna seguinte, mas nunca a meio de uma estrofe;
         // a secção e o título ficam sempre juntos com a 1.ª estrofe
         units.push({ rows: [...head, ...stanzas[0]], keep: true });
@@ -1731,33 +1727,31 @@
     };
     // posiciona: devolve [{ page, x, y, row }]; o espaço por cima (pad) cai no topo de uma coluna
     const place = (fs, ncol) => {
-      const colW = (W - 2 * M - GAP * (ncol - 1)) / ncol, top = H - M, bottom = M + 14;
+      const colW = (W - 2 * MC - GAP * (ncol - 1)) / ncol, top = H - 40, bottom = BOT; // página 2: sem cabeçalho
       const units = build(fs, colW), out = [];
       let page = 0, col = 0;
-      const start = () => page === 0 ? top - headH : top;
+      const start = () => page === 0 ? H - TOPC : top;
       let y = start();
       const next = () => { col++; if (col >= ncol) { col = 0; page++; } y = start(); };
       for (const u of units) {
         const uh = u.rows.reduce((a, r) => a + r.h, 0);
-        if (u.keep && y - uh < bottom && uh <= top - bottom - headH) next();
+        if (u.keep && y - uh < bottom && uh <= H - TOPC - bottom) next();
         for (const r of u.rows) {
           const pad = r.pad || 0;
           let gap = y === start() ? 0 : pad;
           if (y - gap - (r.h - pad) < bottom) { next(); gap = 0; }
-          out.push({ page, x: M + col * (colW + GAP), y: y - gap, row: r });
+          out.push({ page, x: MC + col * (colW + GAP), y: y - gap, row: r });
           y -= gap + r.h - pad;
         }
       }
       return { out, pages: page + 1 };
     };
-    // a maior letra que cabe numa página, se não ficar pequena demais (≥ 9,5 pt, como o modelo); senão a maior que cabe
-    // em 2 páginas (no máximo 2, sempre). Com 6 ou mais cânticos experimenta também 3 e 4 colunas e fica com o número
-    // de colunas que dá a letra maior (em empate, menos colunas)
-    const nSongs = items.filter(it => it.k === 'song').length;
+    // a maior letra (até 13 pt, como o modelo) que cabe numa página, se não ficar pequena demais (≥ 9,5 pt);
+    // senão a maior que cabe em 2 páginas (no máximo 2, sempre)
     const fitIn = maxPages => { let best = null;
-      for (const ncol of nSongs >= 6 ? [2, 3, 4] : [2]) {
+      for (const ncol of [2]) { // sempre duas colunas, como o modelo
         let fit = null;
-        for (let fs = 12; fs >= 2.5; fs -= 0.25) { const p = place(fs, ncol); if (p.pages <= maxPages) { fit = { ...p, fs, ncol }; break; } }
+        for (let fs = 13; fs >= 2.5; fs -= 0.25) { const p = place(fs, ncol); if (p.pages <= maxPages) { fit = { ...p, fs, ncol }; break; } }
         if (fit && (!best || fit.fs > best.fs)) best = fit;
       }
       return best; };
@@ -1783,7 +1777,7 @@
   }
   async function appendScores(L, doc, F, songsIn, msg, pick = null) {
     const scoresIn = s => scoresOf(s).filter(sc => !pick || pick.has(scoreKey(s, sc))); // só as escolhidas
-    const W = 595.28, H = 841.89, M = 30, grey = L.rgb(0.45, 0.45, 0.45), green = L.rgb(...GREEN());
+    const W = 595.28, H = 841.89, M = 30, grey = L.rgb(0.45, 0.45, 0.45), green = L.rgb(0, 0, 0); // a preto, como as letras (modelo da Missa)
     const bytesOf = async x => x.blob ? new Uint8Array(await x.blob.arrayBuffer()) : new Uint8Array(await (await fetch(x.url)).arrayBuffer());
     let page = null, y = 0;
     const newPage = () => { page = doc.addPage([W, H]); y = H - M; };

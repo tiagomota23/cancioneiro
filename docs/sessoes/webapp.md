@@ -202,8 +202,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
-**Para a próxima versão (pedido do design, 1 dez, não urgente):** em styles.css tirar a entrelinha própria de
-.pdf-pick-song (usar só font-size: var(--fs-small)) e do rótulo .pdf-pick .switch-row.pdf-opt > span (herdar).
+**v257 (1 dez):** o PDF da folha segue o modelo à letra (pedido do Tiago): sempre 2 colunas, até 13 pt, margens e
+espaços medidos no missa_14.10 (linha em branco entre estrofes e depois do título; continuação de linhas sem recuo);
+páginas de partituras com rótulos e contornos a preto. Entrelinha da janela «Partituras» como pedido pelo design.
 **v256 (1 dez, publicada):** PDF da folha no modelo da Missa do Tiago (missa_14.10: Times, preto, cabeçalho título à
 esquerda + data do evento em itálico à direita, «Secção: Título» sublinhado, sem autor, refrões em itálico, sem traduções;
 acordes a preto se «Acordes»; 1 página se der ≥ 9,5 pt, senão até 2) para todas as folhas; campo «Data do evento»
