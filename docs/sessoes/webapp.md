@@ -202,6 +202,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v267 (1 dez, pedido do Tiago):** as folhas «Rever recortes dos livros» (isRevCol) aparecem na gaveta no topo, logo por
+baixo de «Rascunhos de letra», e saem da secção «Folhas» (Maestro / Gestor). renderCollectionsMenu(true) + colMenuRow().
 **v266 (1 dez, pedidos do Tiago):** (1) janela «Partituras»: várias opções do mesmo cântico na mesma origem
 distinguem-se pelas primeiras palavras de cada uma («Then did appear a wondrous star…»), da tabela song_texts, pela op
 nova scoretexts da função conteudo (Coro+, até 20 chaves, 8 palavras; sem texto fica a página). (2) «Rever recorte» ganhou
