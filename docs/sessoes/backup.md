@@ -108,8 +108,9 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   1 dez: app Microsoft registada pelo Tiago (Entra, Default Directory, «Cancioneiro cópia», client id cf735af3-e121-4962-b273-d14b6e1be4fb,
   só Files.ReadWrite.AppFolder; segredo de 24 meses criado a 1 dez 2026 → renovar até nov 2028). OneDrive ligado (tiago.mota@gmail.com).
   1.ª cópia diária OK (run 46729796593): 492 MB, 3720 ficheiros, 0 em falta, 355 s.
-  Próximo: confirmar a cópia agendada de 2 dez (03:17 UTC); com 2 execuções boas, retirar backup.yml/backup.mjs e o op google
-  (pedir autorização para publicar a função backup), atualizar MANUAL §8, README, AMBIENTE.md e o texto da rotina de segunda.
+  Próximo: confirmar a cópia agendada de 2 dez (lembrete trig_013L8VVBRG3hY5DMYTvrk2iz, 16:00 UTC). Se passar, retirar a cópia do
+  Drive: AUTORIZADO pelo Tiago (1 dez, nesta conversa) inclusive publicar a função backup v11 sem o op google; atualizar MANUAL §8,
+  README, RECONSTRUIR §6, AMBIENTE.md e o texto da rotina de segunda. Se falhar, não retirar.
 - Próximo: rotina de segunda 7 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
