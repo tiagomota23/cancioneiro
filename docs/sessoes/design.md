@@ -180,7 +180,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   botões da folha); os ficheiros ficam no histórico do git (commit anterior a esta mudança) e os geradores `opcoes-*`
   em `tools/screens/` servem de modelo para os próximos.
 
-## Estado atual (1 dez 2026, v256 — sincronização a meio)
+## Estado atual (1 dez 2026, v257 — sincronização a meio)
 - PENDENTE (1 dez): v255 (ab35a16, «Gerar PDF → Partituras»: janela com uma linha por partitura). Capturas e catálogo
   feitos: ecrãs sem mudanças (só `gravacao`, relógio); catálogo com estado novo `x-pdf-partituras` em EXTRA de
   `catalogue.mjs` e 2 peças novas, v186 (`p.pdf-pick-song`, Lato 13/17 #666) e v187 (rótulo da linha, Lato 15/19).
@@ -197,6 +197,9 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   `folha-edicao`; catálogo v090, v091, v092 (janela «Nova folha» mais alta), v186, v187. O resto bate por hash ou é
   relógio (folha, partilhado, v079, v083, v131, v160, v161, v179). Recusado outra vez: ferramenta Artifact, ação publish
   com asset:true no mapa (filtro automático: «Undermining Oversight»). Precisa de aprovação do Tiago nesta sessão.
+- v257 (163e9c1): PDF da folha fiel à Missa; desvio da janela «Partituras» corrigido (sem entrelinhas próprias). Capturas
+  refeitas na v257: o catálogo já não tem peças novas (v186/v187 desapareceram; o estado `x-pdf-partituras` fica). Carregar
+  agora só 5 imagens: `folha-nova`, `folha-edicao`, v090, v091, v092; capa «versão 257 · 1 dez 2026».
 - 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
   papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
   este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.
