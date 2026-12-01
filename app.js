@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-11-15 v254';
+  const APP_VERSION = '2026-12-01 v255';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1465,7 +1465,7 @@
       { value: 'mail-pdf', label: 'Enviar PDF por email', sub: 'A todos os utilizadores dos grupos da folha, em anexo · em breve', disabled: true }];
     const v = await appChoose('Partilhar folha', list);
     if (v === 'url') copyShareUrl(api('share', { collection: c.id }), 'válido até ' + fim, c.title);
-    else if (v === 'pdf') { const o = await pdfOptions(c); if (o) collectionPdf(c, o); }
+    else if (v === 'pdf') { const o = await pdfOptions(c); if (o && (!o.scores || (o.pick = await pdfScorePick(c)))) collectionPdf(c, o); }
   }
   // PDF da folha: acordes e partituras à escolha (por omissão, ligados numa folha do Coro); o perfil Cancioneiro não os vê
   async function pdfOptions(c) {
@@ -1476,6 +1476,25 @@
     $('app-dlg-msg').querySelectorAll('.switch-row').forEach(b => b.onclick = () => { const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); });
     const isOn = id => $(id).classList.contains('on');
     return await asked ? { chords: isOn('pdf-o-chords'), scores: isOn('pdf-o-scores') } : null;
+  }
+  // com Partituras e mais de uma partitura na folha: lista para escolher quais entram (todas ligadas por omissão)
+  const scoreKey = (s, sc) => s.slug + '|' + (sc.path || sc.url || sc.label);
+  function pdfColScores(c) {
+    const off = slug => c.audience === 'coro' && !!colEntry(c, slug).no_scores;
+    return withSongs(colItems(c)).filter(it => it.k === 'song' && bySlug.has(it.key) && !off(it.key))
+      .filter((it, i, a) => a.findIndex(x => x.key === it.key) === i) // o mesmo cântico duas vezes: uma linha
+      .map(it => bySlug.get(it.key)).map(s => ({ s, scores: scoresOf(s) })).filter(x => x.scores.length);
+  }
+  async function pdfScorePick(c) {
+    const all = pdfColScores(c), keys = all.flatMap(({ s, scores }) => scores.map(sc => scoreKey(s, sc)));
+    if (keys.length <= 1) return new Set(keys);
+    const html = '<div class="pdf-pick">' + all.map(({ s, scores }, i) => `<p class="pdf-pick-song">${esc(s.title)}</p>` + scores.map((sc, j) =>
+      `<button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-k="${esc(scoreKey(s, sc))}"><span>${esc(sc.label || 'Partitura')}</span><span class="switch"></span></button>`).join('')).join('') + '</div>';
+    const asked = appDialog({ title: 'Partituras', ok: 'Gerar', html });
+    const rows = [...$('app-dlg-msg').querySelectorAll('.switch-row')], gate = () => { $('app-dlg-ok').disabled = !rows.some(b => b.classList.contains('on')); };
+    rows.forEach(b => b.onclick = () => { const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); gate(); });
+    const res = await asked; $('app-dlg-ok').disabled = false;
+    return res ? new Set(rows.filter(b => b.classList.contains('on')).map(b => b.dataset.k)) : null;
   }
 
   // ---------- Endereço partilhado (#/p/<código>[/<cântico>]): sem conta, ou sem acesso ao cântico / coleção → só letra e tradução ----------
@@ -1609,7 +1628,7 @@
       const off = (slug, k) => c.audience === 'coro' && !!colEntry(c, slug)[k];
       pdfAud = c.audience === 'coro' ? 'coro' : 'cancioneiro';
       layoutLyrics(L, doc, F, c.title, items, slug => o.chords && !off(slug, 'no_chords'), lyrOf);
-      if (o.scores) await appendScores(L, doc, F, songsIn.filter(s => !off(s.slug, 'no_scores')), msg);
+      if (o.scores) await appendScores(L, doc, F, songsIn.filter(s => !off(s.slug, 'no_scores')), msg, o.pick);
       const bytes = await doc.save();
       if ($('pdfview').hidden) return; // fechado entretanto
       const blob = new Blob([bytes], { type: 'application/pdf' });
@@ -1757,7 +1776,8 @@
     await page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -b.left * scale, -(v1.height - b.top) * scale] }).promise;
     return new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer());
   }
-  async function appendScores(L, doc, F, songsIn, msg) {
+  async function appendScores(L, doc, F, songsIn, msg, pick = null) {
+    const scoresIn = s => scoresOf(s).filter(sc => !pick || pick.has(scoreKey(s, sc))); // só as escolhidas
     const W = 595.28, H = 841.89, M = 30, grey = L.rgb(0.45, 0.45, 0.45), green = L.rgb(...GREEN());
     const bytesOf = async x => x.blob ? new Uint8Array(await x.blob.arrayBuffer()) : new Uint8Array(await (await fetch(x.url)).arrayBuffer());
     let page = null, y = 0;
@@ -1772,9 +1792,9 @@
       y -= h * sc + 10;
     };
     let n = 0;
-    const total = songsIn.filter(s => scoresOf(s).length).length;
+    const total = songsIn.filter(s => scoresIn(s).length).length;
     for (const s of songsIn) {
-      const scores = scoresOf(s); if (!scores.length) continue;
+      const scores = scoresIn(s); if (!scores.length) continue;
       msg(`A juntar as partituras… (${++n}/${total})`);
       let first = true;
       // letra digitalizada nos livros (Songbook, CANTI): tudo numa só página, um bloco por livro, à mesma escala
