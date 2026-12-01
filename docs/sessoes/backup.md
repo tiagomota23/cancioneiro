@@ -91,6 +91,7 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   usa gh api). Ids em docs/AMBIENTE.md (webapp, 3c2c60e). A exceção de autorizações vale só para a sessão webapp.
 - Última cópia: agendada de 30 nov (arrancou às 20:26 UTC, ~13 h de atraso) passou: 2256 cânticos, 1436 ficheiros,
   8157 itens no Drive, 0 em falta (1 duplicado arrumado). AMBIENTE.md conferido (sessões, rotinas, artefactos). Sem trabalho por enviar.
+- 1 dez: collections.event_date (date, webapp) confirmada em backup_schema() e coberta pelos dados (select=*); sem mudanças.
 - Próximo: rotina de segunda 7 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
