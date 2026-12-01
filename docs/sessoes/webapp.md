@@ -202,6 +202,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**Design (1 dez):** mapa e sistema de design sincronizados com a v268 (aprovação direta do Tiago na sessão design).
+O interruptor «meio ligado» (.switch-row.part, aria-checked="mixed") é estado oficial do Switch (decisão do Tiago).
 **v268 (1 dez, achados dos testes):** «Partituras»: as primeiras palavras só substituem a página se forem diferentes
 em todas as opções do cântico (dois recortes do mesmo ficheiro podiam ter o mesmo texto); op scoretexts com limit()
 ('search'), conteudo versão 47.
