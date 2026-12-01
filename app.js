@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v260';
+  const APP_VERSION = '2026-12-01 v261';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1480,7 +1480,7 @@
     return await asked ? { chords: isOpt('pdf-o-chords'), scores: isOpt('pdf-o-scores'), author: isOn('pdf-o-author'), trans: isOn('pdf-o-trans') } : null;
   }
   // com Partituras e mais de uma partitura na folha: lista para escolher quais entram (todas ligadas por omissão)
-  const scoreKey = (s, sc) => s.slug + '|' + (sc.path || sc.url || sc.label);
+  const scoreKey = (s, sc) => [s.slug, sc.path || sc.url || '', sc.label || ''].join('|'); // o rótulo também: dois recortes podem partilhar o ficheiro
   function pdfColScores(c) {
     const off = slug => c.audience === 'coro' && !!colEntry(c, slug).no_scores, seen = new Set(), out = [];
     let sec = '';
