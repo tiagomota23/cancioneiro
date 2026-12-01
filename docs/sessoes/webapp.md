@@ -202,6 +202,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v256 (1 dez, publicada):** PDF da folha no modelo da Missa do Tiago (missa_14.10: Times, preto, cabeçalho título à
+esquerda + data do evento em itálico à direita, «Secção: Título» sublinhado, sem autor, refrões em itálico, sem traduções;
+acordes a preto se «Acordes»; 1 página se der ≥ 9,5 pt, senão até 2) para todas as folhas; campo «Data do evento»
+(collections.event_date, aplicada em produção com a nova save_collection, autorizado pelo Tiago). v255: Partituras à escolha.
 **Migração (22 nov, pedido do Tiago):** design, testes, backup e ideas recriadas como sessões novas (ids novos na
 tabela abaixo e em docs/AMBIENTE.md; papel e funcionamento iguais). Rotinas recriadas: design trig_016g9gyrEL8WgWautkbh8Dgi,
 cópia trig_01EvB7b2bkBgHWj6vVAYWkM6; prompt dos testes semanais com o id novo. Sessões antigas arquivadas. No servidor as

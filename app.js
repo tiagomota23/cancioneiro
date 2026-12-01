@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v255';
+  const APP_VERSION = '2026-12-01 v256';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1623,11 +1623,12 @@
       const lyrOf = slug => ((colEdited(c, slug) ? colLyrCached(c, slug) : null) || lyr.get(slug) || {}).lyrics || []; // a versão desta folha, se houver
       const doc = await L.PDFDocument.create();
       doc.setTitle(pdfSafe(c.title)); doc.setCreator('Cancioneiro');
-      const F = { r: await doc.embedFont(L.StandardFonts.Helvetica), b: await doc.embedFont(L.StandardFonts.HelveticaBold), i: await doc.embedFont(L.StandardFonts.HelveticaOblique) };
+      // letra de imprensa (Times), a preto, como as folhas da Missa do Coro (modelo do Tiago, 1 dez)
+      const F = { r: await doc.embedFont(L.StandardFonts.TimesRoman), b: await doc.embedFont(L.StandardFonts.TimesRomanBold), i: await doc.embedFont(L.StandardFonts.TimesRomanItalic) };
       // cada cântico: acordes / partituras só se a folha não os desligou para ele (numa folha do Coro)
       const off = (slug, k) => c.audience === 'coro' && !!colEntry(c, slug)[k];
       pdfAud = c.audience === 'coro' ? 'coro' : 'cancioneiro';
-      layoutLyrics(L, doc, F, c.title, items, slug => o.chords && !off(slug, 'no_chords'), lyrOf);
+      layoutLyrics(L, doc, F, c.title, items, slug => o.chords && !off(slug, 'no_chords'), lyrOf, eventDate(c));
       if (o.scores) await appendScores(L, doc, F, songsIn.filter(s => !off(s.slug, 'no_scores')), msg, o.pick);
       const bytes = await doc.save();
       if ($('pdfview').hidden) return; // fechado entretanto
@@ -1644,17 +1645,21 @@
   // PDF em papel branco: a cor do público da folha (azul do Coro, verde do Cancioneiro), não a do perfil de quem o gera
   let pdfAud = null;
   const GREEN = () => themeRgb(pdfAud ? '--folha-' + pdfAud : '--light-accent', [0.06, 0.5, 0.35]);
-  function layoutLyrics(L, doc, F, colTitle, items, chordsFor, lyrOf) {
-    const W = 595.28, H = 841.89, M = 34, GAP = 18;
-    // título da coleção: centrado, a toda a largura da 1.ª página, com um traço por baixo
-    const TS = 20, tLines = (() => { const words = pdfSafe(colTitle).split(' '), out = []; let cur = '';
-      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && F.b.widthOfTextAtSize(t, TS) > W - 2 * M) { out.push(cur); cur = w; } else cur = t; }
-      out.push(cur); return out; })();
-    const headH = tLines.length * TS * 1.2 + 22;
-    const green = L.rgb(...GREEN()), grey = L.rgb(0.45, 0.45, 0.45), ink = L.rgb(0.1, 0.1, 0.1);
+  // data do evento da folha (AAAA-MM-DD), por extenso: «14 de outubro de 2026»
+  const eventDate = c => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(c.event_date || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+  // PDF das letras no modelo das folhas da Missa: cabeçalho com o título à esquerda e a data do evento à direita (itálico);
+  // cada cântico com «Secção: Título» sublinhado; refrões em itálico; tudo a preto, em duas (ou mais) colunas
+  function layoutLyrics(L, doc, F, colTitle, items, chordsFor, lyrOf, date = '') {
+    const W = 595.28, H = 841.89, M = 40, GAP = 22;
+    // cabeçalho: título à esquerda (corta com … se não couber ao lado da data), data à direita em itálico
+    const TS = 13, dateT = pdfSafe(date), dateW = dateT ? F.i.widthOfTextAtSize(dateT, TS) : 0;
+    let headT = pdfSafe(colTitle); const maxT = W - 2 * M - (dateW ? dateW + 24 : 0);
+    while (headT.length > 1 && F.r.widthOfTextAtSize(headT, TS) > maxT) headT = headT.slice(0, -2).trimEnd() + '…';
+    const headH = TS * 1.2 + 20;
+    const grey = L.rgb(0.45, 0.45, 0.45), ink = L.rgb(0, 0, 0);
     // blocos que não se partem: secção + título + 1.ª estrofe ficam juntos; estrofes curtas também
     const build = (fs, colW) => {
-      const units = []; let pend = [];
+      const units = [];
       const wrap = (text, font, size, width, indent = fs * 0.9) => {
         const words = text.split(/(\s+)/), out = []; let cur = '';
         for (const w of words) {
@@ -1666,23 +1671,21 @@
         return out;
       };
       const textRow = (t, font, size, color, h, indent = 0) => ({ h, draw: (pg, x, y) => pg.drawText(t, { x: x + indent, y: y - size, size, font, color }) });
-      const sizeT = fs * 1.15, sizeA = fs * 0.82, sizeS = fs * 1.05, sizeC = fs * 0.78;
+      const sizeT = fs, sizeC = fs * 0.78;
+      let sec = ''; // a secção corrente entra no título de cada cântico: «Entrada: Título»
       for (const it of items) {
-        if (it.k === 'sec') {
-          const t = pdfSafe(it.ref.title.toUpperCase());
-          pend.push({ h: sizeS * 2.1, draw: (pg, x, y) => {
-            pg.drawText(t, { x, y: y - sizeS * 1.5, size: sizeS, font: F.b, color: green });
-            pg.drawLine({ start: { x, y: y - sizeS * 1.85 }, end: { x: x + colW, y: y - sizeS * 1.85 }, thickness: 0.6, color: green });
-          } });
-          continue;
-        }
+        if (it.k === 'sec') { sec = it.ref.title; continue; }
         const s = bySlug.get(it.key), coro = chordsFor(s.slug); // com acordes?
         const head = [];
-        wrap(pdfSafe(s.title), F.b, sizeT, colW, 0).forEach((t, i) => head.push(textRow(t, F.b, sizeT, ink, sizeT * 1.25, i ? fs * 0.9 : 0)));
-        if (s.author) wrap(pdfSafe(s.author), F.i, sizeA, colW, 0).forEach(t => head.push(textRow(t, F.i, sizeA, grey, sizeA * 1.3)));
-        // espaço antes de cada cântico (e antes de uma secção), que cai quando fica no topo de uma coluna
-        const sp = fs * 2.4;
-        if (units.length) { const r = pend.length ? pend : head; r[0] = { ...r[0], h: r[0].h + sp, pad: sp }; }
+        // título sublinhado (sem autor), com uma linha em branco por baixo
+        wrap(pdfSafe((sec ? sec + ': ' : '') + s.title), F.r, sizeT, colW, 0).forEach(t => head.push({ h: sizeT * 1.25, draw: (pg, x, y) => {
+          pg.drawText(t, { x, y: y - sizeT, size: sizeT, font: F.r, color: ink });
+          pg.drawLine({ start: { x, y: y - sizeT - 1.6 }, end: { x: x + F.r.widthOfTextAtSize(t, sizeT), y: y - sizeT - 1.6 }, thickness: 0.6, color: ink });
+        } }));
+        head[head.length - 1] = { ...head[head.length - 1], h: head[head.length - 1].h + fs * 0.7 };
+        // espaço antes de cada cântico, que cai quando fica no topo de uma coluna
+        const sp = fs * 1.8;
+        if (units.length) head[0] = { ...head[0], h: head[0].h + sp, pad: sp };
         const st = lyrOf(s.slug);
         const stanzas = [];
         for (const x of st) {
@@ -1710,7 +1713,7 @@
               start = idx + seg.length;
               rows.push({ h: (pos.length ? sizeC * 1.15 : 0) + fs * 1.22, draw: (pg, x, y) => {
                 let yy = y;
-                if (pos.length) { pos.forEach(([cx, t]) => pg.drawText(t, { x: x + cx, y: yy - sizeC, size: sizeC, font: F.b, color: green })); yy -= sizeC * 1.15; }
+                if (pos.length) { pos.forEach(([cx, t]) => pg.drawText(t, { x: x + cx, y: yy - sizeC, size: sizeC, font: F.b, color: ink })); yy -= sizeC * 1.15; }
                 if (seg.trim()) pg.drawText(seg, { x: x + ind, y: yy - fs, size: fs, font, color: ink });
               } });
             });
@@ -1721,10 +1724,9 @@
         stanzas.forEach((rows, k) => { if (k) rows[0] = { ...rows[0], h: rows[0].h + fs * 0.55, pad: fs * 0.55 }; });
         // um cântico pode continuar na coluna seguinte, mas nunca a meio de uma estrofe;
         // a secção e o título ficam sempre juntos com a 1.ª estrofe
-        units.push({ rows: [...pend, ...head, ...stanzas[0]], keep: true }); pend = [];
+        units.push({ rows: [...head, ...stanzas[0]], keep: true });
         stanzas.slice(1).forEach(rows => units.push({ rows, keep: true }));
       }
-      // secções sem cânticos no fim ficavam soltas: não entram (cada secção vai sempre junta com o cântico seguinte)
       return units;
     };
     // posiciona: devolve [{ page, x, y, row }]; o espaço por cima (pad) cai no topo de uma coluna
@@ -1748,21 +1750,24 @@
       }
       return { out, pages: page + 1 };
     };
-    // a maior letra que cabe em 2 páginas (no máximo 2 páginas, sempre); com 6 ou mais cânticos experimenta
-    // também 3 e 4 colunas e fica com o número de colunas que dá a letra maior (em empate, menos colunas)
+    // a maior letra que cabe numa página, se não ficar pequena demais (≥ 9,5 pt, como o modelo); senão a maior que cabe
+    // em 2 páginas (no máximo 2, sempre). Com 6 ou mais cânticos experimenta também 3 e 4 colunas e fica com o número
+    // de colunas que dá a letra maior (em empate, menos colunas)
     const nSongs = items.filter(it => it.k === 'song').length;
-    let best = null;
-    for (const ncol of nSongs >= 6 ? [2, 3, 4] : [2]) {
-      let fit = null;
-      for (let fs = 11; fs >= 2.5; fs -= 0.25) { const p = place(fs, ncol); if (p.pages <= 2) { fit = { ...p, fs, ncol }; break; } }
-      if (fit && (!best || fit.fs > best.fs || (best.pages > 2 && fit.pages <= 2))) best = fit;
-    }
-    if (!best) best = { ...place(2.5, 2), fs: 2.5, ncol: 2 };
+    const fitIn = maxPages => { let best = null;
+      for (const ncol of nSongs >= 6 ? [2, 3, 4] : [2]) {
+        let fit = null;
+        for (let fs = 12; fs >= 2.5; fs -= 0.25) { const p = place(fs, ncol); if (p.pages <= maxPages) { fit = { ...p, fs, ncol }; break; } }
+        if (fit && (!best || fit.fs > best.fs)) best = fit;
+      }
+      return best; };
+    const one = fitIn(1);
+    const best = one && one.fs >= 9.5 ? one : fitIn(2) || { ...place(2.5, 2), fs: 2.5, ncol: 2 };
     const pages = Array.from({ length: best.pages }, () => doc.addPage([W, H]));
-    tLines.forEach((t, i) => pages[0].drawText(t, { x: (W - F.b.widthOfTextAtSize(t, TS)) / 2, y: H - M - TS - i * TS * 1.2, size: TS, font: F.b, color: green }));
-    pages[0].drawLine({ start: { x: M, y: H - M - headH + 8 }, end: { x: W - M, y: H - M - headH + 8 }, thickness: 1, color: green });
+    pages[0].drawText(headT, { x: M, y: H - M - TS, size: TS, font: F.r, color: ink });
+    if (dateT) pages[0].drawText(dateT, { x: W - M - dateW, y: H - M - TS, size: TS, font: F.i, color: ink });
     for (const { page, x, y, row } of best.out) row.draw(pages[page], x, y);
-    pages.forEach((pg, i) => pg.drawText(pdfSafe(`Cancioneiro · ${colTitle}${pages.length > 1 ? ` · ${i + 1}/${pages.length}` : ''}`), { x: M, y: M - 12, size: 7, font: F.r, color: grey }));
+    if (pages.length > 1) pages.forEach((pg, i) => { const t = `${i + 1}/${pages.length}`; pg.drawText(t, { x: W - M - F.r.widthOfTextAtSize(t, 8), y: M - 14, size: 8, font: F.r, color: grey }); });
   }
   // página de um PDF como imagem PNG (com pdf.js), opcionalmente só um recorte (box em pontos do PDF, origem em baixo)
   async function rasterPage(bytes, i, box) {
@@ -3290,7 +3295,7 @@
     if (!cols.length) cols = store.get(colsKey(), []);
     if (DEMO) { cols = store.get('cancioneiro.demo.cols', []); return; }
     try {
-      const { data, error } = await sb.from('collections').select('id,title,audience,duration,expires_at,created_by,published,songs:collection_songs(song_slug,position,no_chords,no_scores,edit:collection_lyrics(edited_at)),sections:collection_sections(id,title,position),groups:collection_groups(group_id)').order('created_at');
+      const { data, error } = await sb.from('collections').select('id,title,audience,duration,expires_at,event_date,created_by,published,songs:collection_songs(song_slug,position,no_chords,no_scores,edit:collection_lyrics(edited_at)),sections:collection_sections(id,title,position),groups:collection_groups(group_id)').order('created_at');
       if (!error && data) {
         // cânticos com versão desta folha (a letra vem à parte, pela função conteudo)
         for (const c of data) { c.edits = []; for (const x of c.songs || []) { const e = Array.isArray(x.edit) ? x.edit[0] : x.edit; if (e) c.edits.push({ song_slug: x.song_slug, edited_at: e.edited_at }); delete x.edit; } }
@@ -3408,6 +3413,7 @@
     $('ce-aud').querySelectorAll('button').forEach(b => { const on = b.dataset.v === c.audience; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     if (document.activeElement !== $('ce-name')) $('ce-name').value = c.title;
     $('ce-dur').value = c.duration;
+    if (document.activeElement !== $('ce-date')) $('ce-date').value = c.event_date || '';
     $('ce-groups').textContent = groupsLabel(colGroupIds(c));
     // estado: publicada (pode despublicar já) ou por publicar
     $('ce-state').innerHTML = edOrig.published !== false ? 'Publicada · <button type="button" class="revert-link" id="ce-unpub">Despublicar</button>' : 'Por publicar';
@@ -3480,6 +3486,7 @@
     const meta = {};
     if (d.title !== o.title) meta.title = d.title;
     if (d.audience !== o.audience) meta.audience = d.audience;
+    if ((d.event_date || null) !== (o.event_date || null)) meta.event_date = d.event_date || null;
     if (d.duration !== o.duration) { meta.duration = d.duration; meta.expires_at = new Date(Date.now() + DURS[d.duration][1]).toISOString(); }
     const oS = new Map((o.songs || []).map(x => [x.song_slug, x])), dS = new Set(d.songs.map(x => x.song_slug));
     const oX = new Map((o.sections || []).map(x => [x.id, x])), dX = new Set(d.sections.map(x => x.id));
@@ -3647,6 +3654,7 @@
     if (ids !== null && edCol) { edCol.groups = ids.map(group_id => ({ group_id })); renderColEditor(edCol); }
   };
   $('ce-dur').onchange = () => { if (edCol) { edCol.duration = $('ce-dur').value; renderColEditor(edCol); } };
+  $('ce-date').onchange = () => { if (edCol) edCol.event_date = $('ce-date').value || null; };
   const ceDone = () => { $('col-ed').close(); edCol = edOrig = null; };
   $('ce-save').onclick = async () => {
     if (!edCol || $('ce-save').disabled || !$('ce-name').value.trim()) return;
@@ -3913,7 +3921,7 @@
   const setNewAud = v => { newAud = v; $('col-aud').querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
   $('col-aud').onclick = e => { const b = e.target.closest('button[data-v]'); if (b) setNewAud(b.dataset.v); };
   function openCollectionDlg() {
-    $('col-name').value = ''; setNewAud('coro'); $('col-dur').value = '1w';
+    $('col-name').value = ''; $('col-date').value = ''; setNewAud('coro'); $('col-dur').value = '1w';
     $('col-msg').textContent = 'Um mês depois de expirar, a folha é apagada.';
     colGate();
     fillTplSelect();
@@ -3938,11 +3946,12 @@
     if (!title) { $('col-msg').textContent = 'Escreva um título.'; return; }
     const duration = $('col-dur').value;
     const row = { title, audience: newAud, duration, expires_at: new Date(Date.now() + DURS[duration][1]).toISOString() };
+    if ($('col-date').value) row.event_date = $('col-date').value; // data do evento (opcional): vai para o cabeçalho do PDF
     try {
       let c;
       if (DEMO) { c = { id: 'demo' + Date.now(), ...row, published: false, songs: [], sections: [], groups: [] }; cols.push(c); }
       else {
-        const { data, error } = await sb.from('collections').insert(row).select('id,title,audience,duration,expires_at,created_by,published').single(); if (error) throw error;
+        const { data, error } = await sb.from('collections').insert(row).select('id,title,audience,duration,expires_at,event_date,created_by,published').single(); if (error) throw error;
         c = { ...data, songs: [], sections: [], groups: [] }; cols.push(c);
       }
       // Maestro que não está em todos os grupos: a folha nova fica logo só dos seus grupos (não a veem os outros grupos)

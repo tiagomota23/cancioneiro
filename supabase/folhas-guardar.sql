@@ -1,7 +1,7 @@
 -- Guardar «Editar folha» numa só transação (v217): título/público/duração, cânticos (posição, acordes, partituras),
 -- secções e grupos. Se algo falhar, a folha fica como estava. Uma folha publicada continua publicada (só «Despublicar»
 -- a despublica), exceto quando se muda o público (Coro ↔ Cancioneiro): aí a app manda meta.published = false. Corre com as permissões de quem chama (RLS).
--- p = { meta: {title?, audience?, duration?, expires_at?}, songs: [{song_slug, position, no_chords, no_scores}],
+-- p = { meta: {title?, audience?, duration?, expires_at?, event_date?}, songs: [{song_slug, position, no_chords, no_scores}],
 --       sections: [{id (null = nova), title, position}], groups: [uuid] | null (null = não mexe) }
 create or replace function public.save_collection(cid uuid, p jsonb) returns jsonb language plpgsql security invoker set search_path = public as $$
 declare m jsonb := coalesce(p->'meta', '{}'::jsonb); s jsonb; out_secs jsonb;
@@ -11,6 +11,7 @@ begin
     update public.collections set
       title = coalesce(m->>'title', title), audience = coalesce(m->>'audience', audience),
       duration = coalesce(m->>'duration', duration), expires_at = coalesce((m->>'expires_at')::timestamptz, expires_at),
+      event_date = case when m ? 'event_date' then nullif(m->>'event_date', '')::date else event_date end, -- data do evento (v256; '' ou null limpa)
       published = coalesce((m->>'published')::boolean, published) -- só para despublicar (mudar o público de uma folha publicada)
     where id = cid;
     if not found then raise exception 'Sem permissão para esta folha.'; end if;
