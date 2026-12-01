@@ -36,6 +36,7 @@ const EXTRA = [
   { id: 'x-seccao-folha', title: 'Secção escolhida na edição da folha', hash: '#/lista/colecao-demo1', act: async p => { await click(p, '#col-mode'); await sleep(600); await click(p, '#ce-rows .sec-line'); await sleep(400); } },
   { id: 'x-seccao-nome', title: 'Mudar o nome da secção', hash: '#/lista/colecao-demo1', act: async p => { await click(p, '#col-mode'); await sleep(600); await click(p, '#ce-rows .sec-line'); await sleep(400); await click(p, '.ce-name'); await sleep(500); } },
   { id: 'x-ouvir', title: 'Cântico com «Ouvir» (ligações externas, Coros & Companhia)', hash: '#/cantico/ave_verum_corpus', act: async p => { await sleep(600); } },
+  { id: 'x-pdf-partituras', title: 'Gerar PDF: escolher as partituras', hash: '#/lista/colecao-demo1', act: async p => { await click(p, '#col-share'); await sleep(500); await p.locator('#app-dlg-list button').nth(1).click(); await sleep(500); if (!(await p.locator('#pdf-o-scores.on').count())) await click(p, '#pdf-o-scores'); await click(p, '#app-dlg-ok'); await sleep(600); } },
 ];
 
 // corre dentro da página: devolve as peças visíveis ainda não vistas, com categoria e assinatura de estilo
