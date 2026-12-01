@@ -131,6 +131,8 @@ async function withApp(o, fn) {
 // interruptores (v205: button.switch-row role=switch; estado em aria-checked)
 const swOn = (page, sel) => page.evaluate(q => { const e = document.querySelector(q); return e ? e.getAttribute('aria-checked') === 'true' : undefined; }, sel);
 const swSet = async (page, sel, v) => { if ((await swOn(page, sel)) !== v) { await page.click(sel); await sleep(150); } };
+// v255: com «Partituras» e mais de uma partitura na folha, «Gerar» abre a janela «Partituras» (.pdf-pick); aceita tudo como está
+const pdfPick = async page => { await sleep(500); if (!(await page.evaluate(() => !!document.querySelector('#app-dlg[open] .pdf-pick')))) return false; await page.click('#app-dlg-ok'); return true; };
 const vis = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
 // textContent (o CSS põe títulos em maiúsculas: innerText devolveria «CANCIONEIRO» em vez do texto real)
 const txt = (page, sel) => page.locator(sel).first().evaluate(e => e.textContent).catch(() => '');
@@ -1131,7 +1133,7 @@ async function suites(full) {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).filter({ hasNotText: /Coro/ }).first().click(); await sleep(500);
       // v204: «Gerar PDF» abre as opções (acordes / partituras)
-      if (await page.evaluate(() => !!document.querySelector('#app-dlg[open] #pdf-o-chords'))) { await page.click('#app-dlg-ok'); }
+      if (await page.evaluate(() => !!document.querySelector('#app-dlg[open] #pdf-o-chords'))) { await page.click('#app-dlg-ok'); await pdfPick(page); }
       await page.waitForSelector('#pdfpages canvas', { timeout: 20000 }).catch(() => {});
       if (!(await count(page, '#pdfpages canvas'))) return 'PDF não apareceu no visor: ' + (await txt(page, '#pdfpages')).slice(0, 100);
       if (!(await vis(page, '#pdf-download'))) return 'sem botão Descarregar';
@@ -1596,7 +1598,7 @@ async function suites(full) {
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
       const st = { c: await swOn(page, '#pdf-o-chords'), s: await swOn(page, '#pdf-o-scores') };
       if (chords !== undefined) { await swSet(page, '#pdf-o-chords', chords); await swSet(page, '#pdf-o-scores', scores); }
-      await page.click('#app-dlg-ok');
+      await page.click('#app-dlg-ok'); await pdfPick(page);
       await page.waitForSelector('#pdfpages canvas', { timeout: 25000 }).catch(() => {});
       const dl = page.waitForEvent('download', { timeout: 10000 }).catch(() => null);
       await page.click('#pdf-download'); const d = await dl;
@@ -1713,7 +1715,7 @@ async function suites(full) {
     const gen = flags => withApp({ perfil: 'maestro', hash: '#/lista/colecao-demoP', isMobile: false, hasTouch: false, cols: folha(flags) }, async ({ page }) => {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
-      await swSet(page, '#pdf-o-chords', true); await swSet(page, '#pdf-o-scores', true); await page.click('#app-dlg-ok');
+      await swSet(page, '#pdf-o-chords', true); await swSet(page, '#pdf-o-scores', true); await page.click('#app-dlg-ok'); await pdfPick(page);
       await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
       const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
       await page.click('#pdf-download'); const d = await dl;
@@ -1734,6 +1736,85 @@ async function suites(full) {
     else { if (!(cB < cA)) bad.push(`no_chords em amazing_grace: acordes ${cA} → ${cB} (esperado menos)`); if (!(cB > 0)) bad.push('no_chords num cântico tirou também os acordes do outro'); }
     if (!(C.pages < A.pages)) bad.push(`no_scores em santa_lucia: páginas ${A.pages} → ${C.pages} (esperado menos)`);
     return bad.length ? { fail: bad.join('; '), evidence: `acordes ${cA}/${cB}, páginas ${A.pages}/${C.pages}` } : { pass: `acordes ${cA} → ${cB} com no_chords; páginas ${A.pages} → ${C.pages} com no_scores` };
+  }, { sev: 'média' });
+
+  // ---- v255: Gerar PDF com Partituras → janela «Partituras» para escolher quais entram ----
+  await t('FUN-91', 'Escolher partituras do PDF (v255, ?demo, Maestro): «Gerar PDF» com Partituras numa folha com >1 partitura abre a janela «Partituras» (.pdf-pick) com um .switch-row por partitura, todas ligadas, agrupadas por cântico (.pdf-pick-song; o mesmo cântico duas vezes = uma linha; cântico com no_scores na folha Coro não aparece); tudo desligado → #app-dlg-ok «Gerar» desativado; Cancelar não gera; desligar Adoro te devote → a partitura não é pedida e o PDF tem menos páginas; com 0–1 partituras não aparece', async () => {
+    const bad = [], ev = [], exp = new Date(Date.now() + 7 * 864e5).toISOString();
+    const mk = (id, songs) => ({ id, title: 'Folha ' + id, audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', sections: [],
+      songs: songs.map((x, i) => ({ position: i, ...(typeof x === 'string' ? { song_slug: x } : x) })) });
+    const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus'])];
+    const opts = async page => {
+      await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
+      await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
+      await swSet(page, '#pdf-o-chords', false); await swSet(page, '#pdf-o-scores', true); await page.click('#app-dlg-ok'); await sleep(700);
+    };
+    const dlg = page => page.evaluate(() => {
+      const d = document.querySelector('#app-dlg'), p = d && d.open && d.querySelector('.pdf-pick'); if (!p) return null;
+      const ok = document.querySelector('#app-dlg-ok');
+      return { title: document.querySelector('#app-dlg-title').textContent.trim(), songs: [...p.querySelectorAll('.pdf-pick-song')].map(x => x.textContent.trim()),
+        rows: [...p.querySelectorAll('.switch-row')].map(b => ({ k: b.dataset.k, on: b.getAttribute('aria-checked') === 'true' && b.classList.contains('on') })), ok: ok.textContent.trim(), dis: ok.disabled };
+    });
+    const pdfPages = async page => {
+      await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
+      const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+      await page.click('#pdf-download'); const d = await dl; if (!d) return null;
+      const b64 = fs.readFileSync(await d.path()).toString('base64');
+      return page.evaluate(async b => {
+        const lib = await import('/vendor/pdfjs/pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+        return (await lib.getDocument({ data: Uint8Array.from(atob(b), c => c.charCodeAt(0)), isEvalSupported: false }).promise).numPages;
+      }, b64);
+    };
+    const W = { perfil: 'maestro', isMobile: false, hasTouch: false, cols };
+    // 1) Missa de domingo (adoro + salve): janela, estado inicial, «Gerar» desativado com tudo desligado, Cancelar não gera
+    await withApp({ ...W, hash: '#/lista/colecao-demo1' }, async ({ page }) => {
+      await opts(page); const a = await dlg(page);
+      if (!a) { bad.push('demo1: sem janela «Partituras» depois das opções'); return; }
+      ev.push(`demo1: ${a.rows.length} linhas, cânticos ${a.songs.join(' / ')}`);
+      if (a.title !== 'Partituras') bad.push('título da janela: ' + a.title);
+      if (a.ok !== 'Gerar') bad.push('botão: ' + a.ok);
+      if (a.rows.length !== 2 || a.rows.some(r => !r.on)) bad.push('linhas ' + JSON.stringify(a.rows) + ' (esperadas 2, ligadas)');
+      if (a.songs.join('|') !== 'Adoro te devote|Salve Regina') bad.push('cânticos ' + JSON.stringify(a.songs));
+      if (a.dis) bad.push('«Gerar» desativado com tudo ligado');
+      const rows = page.locator('#app-dlg .pdf-pick .switch-row');
+      await rows.nth(0).click(); await sleep(150); await rows.nth(1).click(); await sleep(150);
+      const b = await dlg(page); if (!b || !b.dis || b.rows.some(r => r.on)) bad.push('tudo desligado: ' + JSON.stringify(b && { dis: b.dis, rows: b.rows }));
+      await rows.nth(1).click(); await sleep(150);
+      const c = await dlg(page); if (!c || c.dis) bad.push('uma ligada: «Gerar» continua desativado');
+      await page.click('#app-dlg-cancel'); await sleep(1500);
+      if (await page.evaluate(() => !document.querySelector('#pdfview').hidden)) bad.push('Cancelar abriu o PDF');
+      if (await page.evaluate(() => document.querySelector('#app-dlg').open)) bad.push('Cancelar não fechou a janela');
+    });
+    // 2) tudo ligado vs. Adoro te devote desligado: a partitura não é pedida e o PDF encolhe
+    const run = off => withApp({ ...W, hash: '#/lista/colecao-demo1' }, async ({ page }) => {
+      await opts(page); if (!(await dlg(page))) return { err: 'sem janela' };
+      if (off) await page.click(`#app-dlg .pdf-pick .switch-row[data-k^="${off}|"]`);
+      await sleep(150);
+      const req = []; page.on('request', r => { const m = r.url().match(/demo\/([a-z_]+)\.pdf/); if (m) req.push(m[1]); });
+      await page.click('#app-dlg-ok');
+      const n = await pdfPages(page); return { n, req };
+    });
+    const all = await run(null), less = await run('adoro_te_devote');
+    if (all.err || less.err || !all.n || !less.n) bad.push('PDF não gerado: ' + JSON.stringify({ all, less }));
+    else {
+      ev.push(`páginas ${all.n} → ${less.n}; pedidos ${all.req.join(',') || '—'} → ${less.req.join(',') || '—'}`);
+      if (!(less.n < all.n)) bad.push(`Adoro desligado: páginas ${all.n} → ${less.n} (esperado menos)`);
+      if (less.req.includes('adoro_te_devote')) bad.push('Adoro desligado: a partitura foi pedida na mesma');
+      if (all.req.length && !all.req.includes('adoro_te_devote')) bad.push('tudo ligado: partitura do Adoro não pedida');
+    }
+    // 3) o mesmo cântico duas vezes = uma linha
+    await withApp({ ...W, hash: '#/lista/colecao-pk2' }, async ({ page }) => {
+      await opts(page); const a = await dlg(page);
+      if (!a) bad.push('pk2: sem janela'); else if (a.rows.length !== 2 || a.songs.length !== 2) bad.push(`pk2 (adoro ×2 + salve): ${a.rows.length} linhas, ${a.songs.length} cânticos (esperados 2/2)`);
+      if (a) await page.click('#app-dlg-cancel');
+    });
+    // 4) no_scores tira o cântico → só 1 partitura → sem janela, gera logo; 5) sem partituras → sem janela
+    for (const id of ['pk1', 'pk0']) await withApp({ ...W, hash: '#/lista/colecao-' + id }, async ({ page }) => {
+      await opts(page);
+      if (await dlg(page)) bad.push(`${id}: janela «Partituras» com ${id === 'pk1' ? '1 partitura (outra com no_scores)' : '0 partituras'}`);
+      else if (!(await pdfPages(page))) bad.push(`${id}: PDF não gerado`);
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
 
   // ---- v208: escolher como acrescentar em Editar folha; .col-edit-bar no topo ----
@@ -2125,7 +2206,7 @@ async function suites(full) {
     const colorsOf = async (perfil, id) => withApp({ perfil, hash: '#/lista/colecao-' + id, isMobile: false, hasTouch: false }, async ({ page }) => {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
-      if (await page.evaluate(() => !!document.querySelector('#app-dlg[open] #pdf-o-chords'))) await page.click('#app-dlg-ok');
+      if (await page.evaluate(() => !!document.querySelector('#app-dlg[open] #pdf-o-chords'))) { await page.click('#app-dlg-ok'); await pdfPick(page); }
       await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
       const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
       await page.click('#pdf-download'); const d = await dl;
