@@ -672,6 +672,18 @@ export default async function (level) {
     const info = `${r.n} revisões, ${r.pendentes} pendentes`;
     return bad.length ? { fail: bad.join('; ') + ' — ' + info } : { pass: info };
   }, { sev: 'baixa', where: 'supabase/recortes.sql, conteudo op cropset' });
+  await t('INT-30', 'Retirar recorte (v266): crop_reviews.song_file_id → song_files com ON DELETE CASCADE (apagar o ficheiro leva a revisão); revisões pendentes e folhas «Rever recortes dos livros» por publicar (informativo; os testes não decidem revisões)', async () => {
+    const [fk] = await sql(`select con.confdeltype d, af.attname col, ft.relname ref from pg_constraint con join pg_class t on t.oid = con.conrelid join pg_namespace n on n.oid = t.relnamespace
+      join pg_class ft on ft.oid = con.confrelid join pg_attribute af on af.attrelid = con.conrelid and af.attnum = con.conkey[1]
+      where n.nspname = 'public' and t.relname = 'crop_reviews' and con.contype = 'f' and ft.relname = 'song_files'`);
+    const [r] = await sql(`select (select count(*)::int from public.crop_reviews where status = 'pendente') pend,
+      (select string_agg(id::text, ',' order by id) from public.crop_reviews where status = 'pendente') ids,
+      (select count(*)::int from public.collections where title like 'Rever recortes dos livros%' and published = false and created_by is null) folhas`);
+    const info = `pendentes ${r.pend}${r.ids ? ' (ids ' + r.ids + ')' : ''}, folhas de revisão por publicar ${r.folhas}`;
+    if (!fk) return { fail: 'crop_reviews sem chave estrangeira para song_files — ' + info };
+    if (fk.d !== 'c') return { fail: `crop_reviews.${fk.col} → song_files com on delete «${fk.d}» (esperado cascade «c») — ` + info };
+    return { pass: `FK ${fk.col} on delete cascade; ` + info };
+  }, { sev: 'média', where: 'supabase/recortes.sql' });
   await t('INT-05','Cancioneiro: cânticos do site original estão todos no Cancioneiro', async () => {
     const [r] = await sql(`select count(*)::int n from public.songs s where not cancioneiro and exists (select 1 from public.song_sources x where x.song_slug=s.slug and x.source='original')`);
     return r.n ? `${r.n} cânticos do original fora do Cancioneiro` : true;

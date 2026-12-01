@@ -495,6 +495,35 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'baixa' });
+  await t('FUN-94', '«Retirar este recorte» (v266, ?demo, Maestro, Amazing Grace com revisão de exemplo): o diálogo de revisão tem o botão vermelho (.danger-fill) «Retirar este recorte»; pede confirmação e «Cancelar» mantém tudo; confirmar fecha o diálogo, mostra «Recorte retirado.» e o cântico fica sem a partitura do Songbook nesta sessão', async () => {
+    const bad = [], ev = [];
+    await withApp({ perfil: 'maestro', hash: '#/cantico/amazing_grace' }, async ({ page }) => {
+      await page.waitForSelector('.crop-bar button.crop-rev', { timeout: 8000 }).catch(() => {});
+      if (!(await count(page, '.crop-bar button.crop-rev'))) { bad.push('sem .crop-bar button.crop-rev no Amazing Grace'); return; }
+      await page.click('.crop-bar button.crop-rev'); await page.waitForSelector('dialog.crop-dlg[open]', { timeout: 8000 }).catch(() => {}); await sleep(800);
+      if (!(await count(page, 'dialog.crop-dlg[open]'))) { bad.push('o diálogo de revisão não abriu'); return; }
+      const btn = await page.evaluate(() => { const b = document.querySelector('dialog.crop-dlg [data-a=remove]'); return b && { t: b.textContent.trim(), red: b.classList.contains('danger-fill') }; });
+      if (!btn) { bad.push('sem [data-a=remove] no diálogo'); return; }
+      ev.push(`botão «${btn.t}»${btn.red ? ' (danger-fill)' : ''}`);
+      if (btn.t !== 'Retirar este recorte' || !btn.red) bad.push('botão: ' + JSON.stringify(btn));
+      const scores = () => page.evaluate(() => document.querySelectorAll('#song a.pdf').length);
+      const n0 = await scores();
+      await page.click('dialog.crop-dlg [data-a=remove]'); await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {});
+      if (!(await count(page, '#app-dlg[open]'))) { bad.push('«Retirar» não pediu confirmação'); return; }
+      await page.click('#app-dlg-cancel'); await sleep(600);
+      if (!(await count(page, 'dialog.crop-dlg[open]'))) bad.push('Cancelar a confirmação fechou o diálogo de revisão');
+      await page.click('dialog.crop-dlg [data-a=remove]'); await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {});
+      await page.click('#app-dlg-ok'); await sleep(1500);
+      if (await count(page, 'dialog.crop-dlg[open]')) bad.push('confirmar não fechou o diálogo');
+      if (!(await page.evaluate(() => document.body.innerText.includes('Recorte retirado.')))) bad.push('sem a mensagem «Recorte retirado.»');
+      await page.evaluate(() => { location.hash = '#/'; }); await sleep(500); await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await sleep(1500);
+      const n1 = await scores(), crop = await count(page, '.crop-bar button.crop-rev');
+      ev.push(`partituras (a.pdf) ${n0} → ${n1}`);
+      if (!(n1 < n0)) bad.push(`depois de retirar o cântico continua com ${n1} partitura(s) (antes ${n0})`);
+      if (crop) bad.push('depois de retirar ainda há «Rever recorte»');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   await t('FUN-84', 'Zoom na revisão de recortes (v243, ?demo, Maestro): .crop-zoom-n 100%; «+» ×2 → 225% e .crop-canvas mais larga (redesenho até 2400 px); limites 100–400%; desenho a 225% com frações 0,10/0,20 → 0,40/0,50 dá caixa left 10% top 20% width 30% height 30%; beliscão (TouchEvent) aumenta o zoom e o toque logo a seguir não marca canto (.crop-dot)', async () => {
     return withApp({ perfil: 'maestro', hash: '#/cantico/amazing_grace' }, async ({ page }) => {
       const bad = [];
@@ -1739,7 +1768,7 @@ async function suites(full) {
   }, { sev: 'média' });
 
   // ---- v255: Gerar PDF com Partituras → janela «Partituras» para escolher quais entram ----
-  await t('FUN-91', 'Escolher partituras do PDF (v255–v265, ?demo, Maestro; v264: só as partituras do próprio cântico — as herdadas das versões não entram; v265: com uma só opção a nota não tem a página, que fica no aria-label): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
+  await t('FUN-91', 'Escolher partituras do PDF (v255–v266, ?demo, Maestro; v264: só as partituras do próprio cântico — as herdadas das versões não entram; v265: com uma só opção a nota não tem a página, que fica no aria-label; v266: com várias opções no mesmo livro, «primeiras palavras…» em vez da página): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
     const bad = [], ev = [], exp = new Date(Date.now() + 7 * 864e5).toISOString();
     const mk = (id, songs) => ({ id, title: 'Folha ' + id, audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', sections: [],
       songs: songs.map((x, i) => ({ position: i, ...(typeof x === 'string' ? { song_slug: x } : x) })) });
@@ -1837,9 +1866,10 @@ async function suites(full) {
       if (!g) { bad.push('pkS: sem origem Songbook ' + JSON.stringify(a.grps.map(x => x.src.t))); return; }
       const bt = g.songs.find(x => x.t === 'Be Thou My Vision');
       if (!bt || !/pág\. 240–241$/.test(bt.aria) || /pág\./.test(bt.sub)) bad.push('págs. seguidas: ' + JSON.stringify(bt && { sub: bt.sub, aria: bt.aria }) + ' (esperado aria-label «…, pág. 240–241» e, v265, a nota sem página)');
-      if (g.opts.map(o => o.t).join('|') !== 'pág. 30|pág. 33') bad.push('recortes do mesmo ficheiro: opções ' + JSON.stringify(g.opts.map(o => o.t)));
+      // v266: com >1 opção no mesmo livro, cada opção mostra as primeiras palavras (op scoretexts; na demo, texto fixo) em vez da página
+      if (g.opts.length !== 2 || g.opts.some(o => !/^«.+…»$/.test(o.t)) || g.opts.some(o => /pág\./.test(o.t))) bad.push('recortes do mesmo ficheiro (v266: «primeiras palavras…»): opções ' + JSON.stringify(g.opts.map(o => o.t)));
       if (a.grps.some(x => x.src.t === 'Partituras do Coro')) bad.push('v264: aparece «Partituras do Coro» (a partitura herdada de Are you sleeping não devia entrar na folha)');
-      await page.locator('#app-dlg .pdf-pick-opt').filter({ hasText: 'pág. 30' }).first().click(); await sleep(150);
+      await page.locator('#app-dlg .pdf-pick-opt').nth(0).click(); await sleep(150);
       const b = await dlg(page), gb = b && b.grps.find(x => x.src.t === 'Songbook'), fj = gb && gb.songs.find(x => x.t === 'Frère Jacques'), o30 = gb && gb.opts[0], o33 = gb && gb.opts[1];
       if (!o30 || o30.a !== 'false' || !o33 || o33.a !== 'true') bad.push('pág. 30 desligada: ' + JSON.stringify([o30 && o30.a, o33 && o33.a]) + ' (esperado false/true, independentes)');
       if (!fj || fj.a !== 'mixed' || !fj.part) bad.push('cântico com 1 de 2 recortes: ' + JSON.stringify(fj && { a: fj.a, part: fj.part }) + ' (esperado mixed + .part)');

@@ -278,7 +278,34 @@ export default async function (level) {
     if (!/alter table public\.librone_sync_log enable row level security/.test(sq) || !/revoke all on public\.librone_sync_log from public, anon, authenticated/.test(sq)) bad.push('librone_sync_log sem RLS/revoke');
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'alta', where: 'supabase/functions/sync-librone/index.ts, supabase/librone.sql' });
-  await t('SEG-53', 'Rascunhos de letra (v248, conteudo v45, código): song e songs só devolvem draft com lvl ≥ 3; drafts e draft começam por lvl < 3 → 403; draft: ação publish/discard (400), publish exige letra válida e não vazia, limite save antes de escrever, PATCH condicionado a lyrics_draft não nulo (409 se já não existe); o rascunho não entra no índice de pesquisa (s.lines/pdf) nem em lset', () => {
+  await t('SEG-56', 'conteudo v46 (v266, código): scoretexts começa por lvl < 2 → 403, só lê (song_texts, sem escrita), no máximo 20 chaves sem aspas nem barras, ~8 palavras; cropset «remove»: só depois de reclamar a revisão pendente (PATCH status=pendente → feito), apaga só o song_files da revisão (r.song_file_id, nunca um caminho vindo do pedido) e responde removed:true e path:null', () => {
+    const c = read('supabase/functions/conteudo/index.ts'), bad = [];
+    const blk = op => (c.match(new RegExp(`if \\(op === '${op}'\\) \\{([\\s\\S]*?)\\n    \\}`)) || [])[1] || '';
+    const st = blk('scoretexts');
+    if (!st) bad.push('op scoretexts não encontrada');
+    else {
+      if (!/^[^\n]*\n\s*if \(lvl < 2\) return denied\(\);/.test(st)) bad.push('scoretexts não começa por lvl < 2 → 403');
+      if (/method:\s*'(PATCH|POST|DELETE)'/.test(st)) bad.push('scoretexts escreve na base de dados');
+      if (!/\.slice\(0, 20\)/.test(st)) bad.push('scoretexts sem limite de 20 chaves');
+      if (!st.includes('!/["\\\\]/.test(k)')) bad.push('scoretexts não recusa chaves com aspas ou barras');
+      if (!/song_texts\?select=file_key,text/.test(st)) bad.push('scoretexts lê outra coisa além de song_texts');
+      if (!/slice\(0, 8\)/.test(st)) bad.push('scoretexts devolve mais do que ~8 palavras');
+    }
+    const cs = blk('cropset');
+    if (!cs) bad.push('op cropset não encontrada');
+    else {
+      if (!/^[^\n]*\n\s*if \(lvl < 3\) return denied\(\);/.test(cs)) bad.push('cropset não começa por lvl < 3 → 403');
+      const iClaim = cs.search(/status=eq\.pendente`, \{ method: 'PATCH'/), iDel = cs.indexOf("if (b.remove === true) await rest(`song_files?id=eq.${r.song_file_id}`, { method: 'DELETE'");
+      if (iDel < 0) bad.push('cropset remove: não apaga pelo r.song_file_id da revisão');
+      else if (iClaim < 0 || iClaim > iDel) bad.push('cropset remove: apaga antes de reclamar a revisão');
+      const dels = [...cs.matchAll(/method: 'DELETE'/g)].length;
+      if (dels > 3) bad.push(`cropset com ${dels} DELETE (esperados: song_files da revisão, collection_songs e collections de revisão)`);
+      if (/song_files\?path=eq\.\$\{[^}]*b\.path/.test(cs)) bad.push('cropset apaga song_files por um caminho vindo do pedido');
+      if (!cs.includes('path: b.remove === true ? null') || !cs.includes('removed: b.remove === true')) bad.push('cropset remove: resposta sem path null / removed');
+    }
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'alta', where: 'supabase/functions/conteudo/index.ts' });
+  await t('SEG-53','Rascunhos de letra (v248, conteudo v45, código): song e songs só devolvem draft com lvl ≥ 3; drafts e draft começam por lvl < 3 → 403; draft: ação publish/discard (400), publish exige letra válida e não vazia, limite save antes de escrever, PATCH condicionado a lyrics_draft não nulo (409 se já não existe); o rascunho não entra no índice de pesquisa (s.lines/pdf) nem em lset', () => {
     const c = read('supabase/functions/conteudo/index.ts'), bad = [];
     const blk = op => (c.match(new RegExp(`if \\(op === '${op}'\\) \\{([\\s\\S]*?)\\n    \\}`)) || [])[1] || '';
     for (const op of ['song', 'songs']) { const b = blk(op); if (!b) { bad.push(`op ${op} não encontrada`); continue; } const m = b.match(/draft[^\n]*\?[^\n]*lyrics_draft/); if (!m || !/lvl >= 3 && s\.lyrics_draft \?/.test(b)) bad.push(`op ${op}: draft sem a condição lvl >= 3`); }
