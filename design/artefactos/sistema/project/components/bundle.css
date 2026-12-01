@@ -327,6 +327,18 @@ body:not(.solo) #info-groups { display: none; } /* quem tem mais perfis muda os 
 .adm-groups { position: relative; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); }
 .adm-groups::after { content: ""; position: absolute; inset: -14px 0; } /* área de toque de 44 px */
 .switch-row.pdf-opt { display: flex; width: 100%; justify-content: space-between; border-bottom: 1px solid var(--line); border-radius: 0; }
+/* Gerar PDF → Partituras: uma linha por partitura, agrupadas pelo cântico; a lista rola se for longa */
+.pdf-pick { max-height: 55vh; overflow-y: auto; white-space: normal; }
+.pdf-pick-hint { margin: 0 0 10px; color: var(--text-soft); font-size: var(--fs-small); }
+.pdf-pick-grp + .pdf-pick-grp { margin-top: 16px; }
+.pdf-pick-src b { font-weight: 700; }
+.pdf-pick .pdf-pick-song { padding-left: 20px; }
+.pdf-pick .pdf-pick-opt { padding-left: 36px; }
+.pdf-pick-lbl small { display: block; margin-top: 2px; color: var(--text-soft); font-size: var(--fs-small); }
+.pdf-pick-lbl { text-align: left; line-height: 1.4; } /* como as outras notas pequenas (18 px) */
+/* meio ligado (origem ou cântico com só parte das partituras): cor de destaque mais leve, botão a meio */
+.switch-row.part .switch { background: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.switch-row.part .switch::after { transform: translateX(7px); }
 /* ações do item escolhido: numa linha por baixo dele, à direita (não tapam o título, o autor nem «editado nesta folha») */
 .ce-acts { display: flex; justify-content: flex-end; gap: 6px; padding: 6px 0 10px; background: var(--tint-soft); }
 .ce-acts button, .ce-name { display: inline-flex; align-items: center; justify-content: center; background: none; color: var(--accent); }

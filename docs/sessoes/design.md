@@ -68,7 +68,7 @@ falhe um aviso). Texto atual (inglês), passos:
    famílias menos `meta`. Mudança de valor → envia à webapp antes → depois por token. `node tools/theme/build.mjs --check`
    antes de qualquer push. O que não for só valor (token novo/retirado, componente, regra do README) vai primeiro ao Tiago.
 2. Comentários por responder nos dois artefactos e republicações de qualquer deles ainda não tratadas
-   (`Artifact action:"list"`: o mapa foi publicado pela última vez a 16 nov).
+   (`Artifact action:"list"`: o mapa foi publicado pela última vez a 1 dez).
 3. Se a versão da app (app.js) for mais recente do que a da capa do mapa, faz a sincronização (abaixo); imagens sem mudança
    reaproveitadas por hash; push de `mapa/` para main e perfis-tmp.
 4. Valores soltos em `styles.css` (`grep -nE "#[0-9a-fA-F]{3,6}\b|font-size: *[0-9.]+px|border-radius: *[0-9]+px" styles.css`)
@@ -179,42 +179,16 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   registo. Retirados nesse dia os 5 quadros antigos (maiúsculas e contraste, títulos de secção, rodapé, cores por perfil,
   botões da folha); os ficheiros ficam no histórico do git (commit anterior a esta mudança) e os geradores `opcoes-*`
   em `tools/screens/` servem de modelo para os próximos.
+- 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
+  cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (1 dez 2026, v267 — sincronização a meio)
-- PENDENTE (1 dez): v255 (ab35a16, «Gerar PDF → Partituras»: janela com uma linha por partitura). Capturas e catálogo
-  feitos: ecrãs sem mudanças (só `gravacao`, relógio); catálogo com estado novo `x-pdf-partituras` em EXTRA de
-  `catalogue.mjs` e 2 peças novas, v186 (`p.pdf-pick-song`, Lato 13/17 #666) e v187 (rótulo da linha, Lato 15/19).
-  Bloqueado: o carregamento dos PNG v186/v187 no mapa foi recusado pelo filtro automático de permissões da sessão (o Tiago
-  tem de autorizar). Para retomar: correr `catalogue.mjs` (o resto bate por hash com `blobs/catalogo.json`; v131 muda só
-  por relógio), carregar v186 e v187, escrever `out/catalogo/blobs.json` (ids antigos + os 2 novos), atualizar
-  `blobs/catalogo.json`, correr `catalogue-board.mjs` e `standard-board.mjs`, capa «versão 255 · 1 dez 2026»,
-  `design-system.mjs <sha>`, publicar mapa e sistema, commit do espelho. Desvio enviado à webapp: as 2 entrelinhas novas
-  (1.3 e 1.25) criam variantes; usar as existentes.
-- v256 (a6e8ff9): PDF das folhas no modelo da Missa (Times, preto) e campo «Data do evento» (input date, .col-field) em
-  «Nova folha» e «Editar folha». Sem CSS nem tokens novos. Ao retomar, sincronizar já na v256 (capturas de novo: as
-  janelas da folha mudam), capa «versão 256».
-- 1 dez, 2.ª tentativa (pedido do Tiago via webapp): capturas v256 feitas. Imagens a carregar (7): ecrãs `folha-nova`,
-  `folha-edicao`; catálogo v090, v091, v092 (janela «Nova folha» mais alta), v186, v187. O resto bate por hash ou é
-  relógio (folha, partilhado, v079, v083, v131, v160, v161, v179). Recusado outra vez: ferramenta Artifact, ação publish
-  com asset:true no mapa (filtro automático: «Undermining Oversight»). Precisa de aprovação do Tiago nesta sessão.
-- v257 (163e9c1): PDF da folha fiel à Missa; desvio da janela «Partituras» corrigido (sem entrelinhas próprias). Capturas
-  refeitas na v257: o catálogo já não tem peças novas (v186/v187 desapareceram; o estado `x-pdf-partituras` fica). Carregar
-  agora só 5 imagens: `folha-nova`, `folha-edicao`, v090, v091, v092; capa «versão 257 · 1 dez 2026».
-- v258: janela «Partituras» redesenhada (.pdf-pick-hint, .pdf-pick-song b/small, .pdf-pick-lbl). Cria 3 variantes (v186
-  switch-row com padding 6px, v187 b 15px 600, v188 small entrelinha 13px); especificação enviada à webapp (padding 0,
-  peso 700, entrelinha 18px). Quando vier a versão corrigida: refazer capturas e carregar só o que mudar.
-- v259: os 3 ajustes aplicados. Capturas v259: fica 1 peça nova no catálogo, v186 (título do cântico, Lato 15/22 700,
-  aceite como peça nova). Carregar 6 imagens: `folha-nova`, `folha-edicao`, v090, v091, v092, v186; capa «versão 259 ·
-  1 dez 2026». Continua à espera da aprovação direta do Tiago para carregar e publicar.
-- v260: janela «Partituras» em 3 níveis (.pdf-pick-src/-song/-opt, recuos 20/36px) e estado novo do interruptor
-  «meio ligado» (.switch-row.part: color-mix accent 45% / border, botão a 7px). «Gerar PDF» ganha «Autor» e «Tradução em
-  português». POR DECIDIR (Tiago): o «meio ligado» entra no sistema de design (cartão Interruptor)? Capturas a refazer
-  na versão seguinte; lista das imagens a carregar muda.
-- v261/v262: só texto na janela «Partituras» (origens sem «Livro»). Tokens iguais. Ao retomar: capturas na versão em vigor.
-- v266: «Partituras» com primeiras palavras nas opções; «Rever recorte» com «Retirar este recorte» (danger-fill, com
-  confirmação; igual aos outros Apagar das janelas). Sem CSS novo, sem desvios.
-- v267: gaveta do Maestro/Gestor — folhas «Rever recortes dos livros» passam para o topo, por baixo de «Rascunhos de
-  letra» (mesma linha de folha por publicar). Sem CSS novo. O ecrã da gaveta no mapa muda ao retomar.
+## Estado atual (1 dez 2026, v268)
+- 1 dez: sincronização das v255–v268 feita com autorização direta do Tiago (o filtro automático tinha recusado duas vezes
+  o carregamento sem essa aprovação). Carregadas 7 imagens: ecrãs `folha-nova` e `folha-edicao` (campo «Data do evento»)
+  e catálogo v090–v092 (janela «Nova folha»), v186 (linha recuada da janela «Partituras»), v187 (título em negrito).
+  Estado novo `x-pdf-partituras` em EXTRA de `catalogue.mjs`. Capa «versão 268 · 1 dez 2026»; legendas do quadro Folhas
+  com «data do evento». Mapa versão 108, sistema de design versões 59–60. Nada pendente.
+- Desvios da janela «Partituras» (v255, v258) corrigidos pela webapp na v257 e v259.
 - 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
   papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
   este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.
