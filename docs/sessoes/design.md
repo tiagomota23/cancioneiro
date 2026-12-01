@@ -193,6 +193,10 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - v256 (a6e8ff9): PDF das folhas no modelo da Missa (Times, preto) e campo «Data do evento» (input date, .col-field) em
   «Nova folha» e «Editar folha». Sem CSS nem tokens novos. Ao retomar, sincronizar já na v256 (capturas de novo: as
   janelas da folha mudam), capa «versão 256».
+- 1 dez, 2.ª tentativa (pedido do Tiago via webapp): capturas v256 feitas. Imagens a carregar (7): ecrãs `folha-nova`,
+  `folha-edicao`; catálogo v090, v091, v092 (janela «Nova folha» mais alta), v186, v187. O resto bate por hash ou é
+  relógio (folha, partilhado, v079, v083, v131, v160, v161, v179). Recusado outra vez: ferramenta Artifact, ação publish
+  com asset:true no mapa (filtro automático: «Undermining Oversight»). Precisa de aprovação do Tiago nesta sessão.
 - 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
   papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
   este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.

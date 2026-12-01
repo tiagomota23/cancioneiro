@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v257';
+  const APP_VERSION = '2026-12-01 v258';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1480,16 +1480,32 @@
   // com Partituras e mais de uma partitura na folha: lista para escolher quais entram (todas ligadas por omissão)
   const scoreKey = (s, sc) => s.slug + '|' + (sc.path || sc.url || sc.label);
   function pdfColScores(c) {
-    const off = slug => c.audience === 'coro' && !!colEntry(c, slug).no_scores;
-    return withSongs(colItems(c)).filter(it => it.k === 'song' && bySlug.has(it.key) && !off(it.key))
-      .filter((it, i, a) => a.findIndex(x => x.key === it.key) === i) // o mesmo cântico duas vezes: uma linha
-      .map(it => bySlug.get(it.key)).map(s => ({ s, scores: scoresOf(s) })).filter(x => x.scores.length);
+    const off = slug => c.audience === 'coro' && !!colEntry(c, slug).no_scores, seen = new Set(), out = [];
+    let sec = '';
+    for (const it of withSongs(colItems(c))) {
+      if (it.k === 'sec') { sec = it.ref.title; continue; }
+      if (it.k !== 'song' || !bySlug.has(it.key) || off(it.key) || seen.has(it.key)) continue; // o mesmo cântico duas vezes: uma vez
+      seen.add(it.key);
+      const s = bySlug.get(it.key), scores = scoresOf(s);
+      if (scores.length) out.push({ s, sec, scores });
+    }
+    return out;
+  }
+  // nome e origem de uma partitura, para se perceber qual é: «Livro CANTI 2024 · pág. 94», «Partitura (PDF) · Drive do Coro»
+  function scoreDesc(sc) {
+    const m = /^(.+?),\s*pág\.\s*(\S+)$/.exec(sc.label || '');
+    if (m) return { name: 'Livro ' + m[1], from: 'pág. ' + m[2] };
+    const type = /^image\//.test(sc.mime || '') || /\.(png|jpe?g|webp)$/i.test(sc.path || sc.url || '') ? 'imagem' : 'PDF';
+    const from = sc.url ? (() => { try { return new URL(sc.url).hostname.replace(/^www\./, ''); } catch (e) { return 'site externo'; } })()
+      : /(^|\/)drive_/.test(sc.path || '') ? 'Drive do Coro' : 'ficheiro do Coro';
+    return { name: `${sc.label || 'Partitura'} (${type})`, from };
   }
   async function pdfScorePick(c) {
     const all = pdfColScores(c), keys = all.flatMap(({ s, scores }) => scores.map(sc => scoreKey(s, sc)));
     if (keys.length <= 1) return new Set(keys);
-    const html = '<div class="pdf-pick">' + all.map(({ s, scores }, i) => `<p class="pdf-pick-song">${esc(s.title)}</p>` + scores.map((sc, j) =>
-      `<button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-k="${esc(scoreKey(s, sc))}"><span>${esc(sc.label || 'Partitura')}</span><span class="switch"></span></button>`).join('')).join('') + '</div>';
+    const html = '<p class="pdf-pick-hint">Escolha as partituras que entram no PDF.</p><div class="pdf-pick">' + all.map(({ s, sec, scores }) =>
+      `<p class="pdf-pick-song"><b>${esc(s.title)}</b>${sec || s.author ? `<small>${esc([sec, s.author].filter(Boolean).join(' · '))}</small>` : ''}</p>` + scores.map(sc => { const d = scoreDesc(sc);
+        return `<button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" aria-label="${esc(s.title + ' — ' + d.name + ', ' + d.from)}" data-k="${esc(scoreKey(s, sc))}"><span class="pdf-pick-lbl">${esc(d.name)}<small>${esc(d.from)}</small></span><span class="switch"></span></button>`; }).join('')).join('') + '</div>';
     const asked = appDialog({ title: 'Partituras', ok: 'Gerar', html });
     const rows = [...$('app-dlg-msg').querySelectorAll('.switch-row')], gate = () => { $('app-dlg-ok').disabled = !rows.some(b => b.classList.contains('on')); };
     rows.forEach(b => b.onclick = () => { const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); gate(); });
