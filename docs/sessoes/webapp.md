@@ -202,6 +202,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v268 (1 dez, achados dos testes):** «Partituras»: as primeiras palavras só substituem a página se forem diferentes
+em todas as opções do cântico (dois recortes do mesmo ficheiro podiam ter o mesmo texto); op scoretexts com limit()
+('search'), conteudo versão 47.
 **v267 (1 dez, pedido do Tiago):** as folhas «Rever recortes dos livros» (isRevCol) aparecem na gaveta no topo, logo por
 baixo de «Rascunhos de letra», e saem da secção «Folhas» (Maestro / Gestor). renderCollectionsMenu(true) + colMenuRow().
 **v266 (1 dez, pedidos do Tiago):** (1) janela «Partituras»: várias opções do mesmo cântico na mesma origem

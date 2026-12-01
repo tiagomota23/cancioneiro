@@ -516,6 +516,7 @@ Deno.serve(async (req) => {
       if (lvl < 2) return denied();
       const keys = (Array.isArray(b.keys) ? b.keys : []).map(String).filter(k => k.length < 400 && !/["\\]/.test(k)).slice(0, 20);
       if (!keys.length) return out({ texts: {} });
+      if (!(await limit(user, 'search', 'scoretexts'))) return tooMany(); // como as outras leituras (achado dos testes, v268)
       const rows = await rest(`song_texts?select=file_key,text&file_key=in.(${keys.map(k => encodeURIComponent('"' + k + '"')).join(',')})`);
       const texts = {};
       for (const r of rows) { const w = String(r.text || '').replace(/\s+/g, ' ').trim().split(' '); if (w[0]) texts[r.file_key] = w.slice(0, 8).join(' ') + (w.length > 8 ? '…' : ''); }

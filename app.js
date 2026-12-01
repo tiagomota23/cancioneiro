@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v267';
+  const APP_VERSION = '2026-12-01 v268';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1531,7 +1531,10 @@
       const pathOf = k => k.split('|')[1];
       try {
         const { texts } = await Promise.race([api('scoretexts', { keys: [...new Set(multi.flatMap(o => o.ks.map(pathOf)))].filter(Boolean) }), new Promise((_, no) => setTimeout(() => no(new Error('tempo')), 4000))]);
-        for (const o of multi) { const t = o.ks.map(k => texts[pathOf(k)]).find(Boolean); if (t) o.opt = '«' + t.replace(/…$/, '') + '…»'; }
+        for (const o of multi) o.txt = o.ks.map(k => texts[pathOf(k)]).find(Boolean) || null;
+        // só usa o texto se distinguir as opções do cântico (dois recortes do mesmo ficheiro podem ter o mesmo): senão fica a página
+        for (const g of srcs.values()) for (const e of g) if (e.opts.length > 1 && e.opts.every(o => o.txt) && new Set(e.opts.map(o => o.txt)).size === e.opts.length)
+          e.opts.forEach(o => { o.opt = '«' + o.txt.replace(/…$/, '') + '…»'; });
       } catch (e) { /* sem rede ou sem texto: fica a página */ }
     }
     const on = new Set(keys), sw = (cls, data, label, sub, aria) =>
