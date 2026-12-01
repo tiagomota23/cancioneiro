@@ -278,7 +278,7 @@ export default async function (level) {
     if (!/alter table public\.librone_sync_log enable row level security/.test(sq) || !/revoke all on public\.librone_sync_log from public, anon, authenticated/.test(sq)) bad.push('librone_sync_log sem RLS/revoke');
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'alta', where: 'supabase/functions/sync-librone/index.ts, supabase/librone.sql' });
-  await t('SEG-56', 'conteudo v46 (v266, código): scoretexts começa por lvl < 2 → 403, só lê (song_texts, sem escrita), no máximo 20 chaves sem aspas nem barras, ~8 palavras; cropset «remove»: só depois de reclamar a revisão pendente (PATCH status=pendente → feito), apaga só o song_files da revisão (r.song_file_id, nunca um caminho vindo do pedido) e responde removed:true e path:null', () => {
+  await t('SEG-56', 'conteudo v46–v47 (v266–v268, código): scoretexts começa por lvl < 2 → 403, limit(search) antes de ler (v268), só lê (song_texts, sem escrita), no máximo 20 chaves sem aspas nem barras, ~8 palavras; cropset «remove»: só depois de reclamar a revisão pendente (PATCH status=pendente → feito), apaga só o song_files da revisão (r.song_file_id, nunca um caminho vindo do pedido) e responde removed:true e path:null', () => {
     const c = read('supabase/functions/conteudo/index.ts'), bad = [];
     const blk = op => (c.match(new RegExp(`if \\(op === '${op}'\\) \\{([\\s\\S]*?)\\n    \\}`)) || [])[1] || '';
     const st = blk('scoretexts');
@@ -290,6 +290,9 @@ export default async function (level) {
       if (!st.includes('!/["\\\\]/.test(k)')) bad.push('scoretexts não recusa chaves com aspas ou barras');
       if (!/song_texts\?select=file_key,text/.test(st)) bad.push('scoretexts lê outra coisa além de song_texts');
       if (!/slice\(0, 8\)/.test(st)) bad.push('scoretexts devolve mais do que ~8 palavras');
+      // v268 (conteudo v47): limite de pedidos antes de ler
+      const iLim = st.indexOf("limit(user, 'search', 'scoretexts')"), iRead = st.indexOf('song_texts?select');
+      if (iLim < 0 || iRead < 0 || iLim > iRead || !/limit\(user, 'search', 'scoretexts'\)\)\) return tooMany\(\)/.test(st)) bad.push('scoretexts sem limit(user, \'search\', \'scoretexts\') → tooMany antes de ler');
     }
     const cs = blk('cropset');
     if (!cs) bad.push('op cropset não encontrada');

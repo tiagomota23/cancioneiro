@@ -1790,16 +1790,17 @@ async function suites(full) {
   }, { sev: 'média' });
 
   // ---- v255: Gerar PDF com Partituras → janela «Partituras» para escolher quais entram ----
-  await t('FUN-91', 'Escolher partituras do PDF (v255–v266, ?demo, Maestro; v264: só as partituras do próprio cântico — as herdadas das versões não entram; v265: com uma só opção a nota não tem a página, que fica no aria-label; v266: com várias opções no mesmo livro, «primeiras palavras…» em vez da página): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
+  await t('FUN-91', 'Escolher partituras do PDF (v255–v266, ?demo, Maestro; v264: só as partituras do próprio cântico — as herdadas das versões não entram; v265: com uma só opção a nota não tem a página, que fica no aria-label; v266/v268: com várias opções no mesmo livro, «primeiras palavras…» em vez da página só se todas tiverem texto e forem diferentes): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
     const bad = [], ev = [], exp = new Date(Date.now() + 7 * 864e5).toISOString();
     const mk = (id, songs) => ({ id, title: 'Folha ' + id, audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', sections: [],
       songs: songs.map((x, i) => ({ position: i, ...(typeof x === 'string' ? { song_slug: x } : x) })) });
     const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus']),
-      mk('pkL', ['amazing_grace', 'santa_lucia']), mk('pkS', ['be_thou_my_vision', 'frere_jacques']), mk('pkV', ['frere_jacques']), mk('pkV2', ['frere_jacques', 'amazing_grace'])];
+      mk('pkL', ['amazing_grace', 'santa_lucia']), mk('pkS', ['be_thou_my_vision', 'frere_jacques']), mk('pkV', ['frere_jacques']), mk('pkV2', ['frere_jacques', 'amazing_grace']), mk('pkT', ['gaudeamus_igitur'])];
     // be_thou_my_vision: Songbook págs. 240 e 241 (seguidas); frere_jacques: dois recortes do mesmo ficheiro, págs. 30 e 33 (v261)
     const bk = (label, path) => ({ kind: 'score', label, path, mime: 'application/pdf', sort: 6 });
     const songs = fixture.map(x => x.slug === 'be_thou_my_vision' ? { ...x, files: [bk('Songbook, pág. 240', 'livros/songbook.pdf#p=240'), bk('Songbook, pág. 241', 'livros/songbook.pdf#p=241')] }
-      : x.slug === 'frere_jacques' ? { ...x, files: [bk('Songbook, pág. 30', 'livros/songbook.pdf'), bk('Songbook, pág. 33', 'livros/songbook.pdf')] } : x);
+      : x.slug === 'frere_jacques' ? { ...x, files: [bk('Songbook, pág. 30', 'livros/songbook.pdf'), bk('Songbook, pág. 33', 'livros/songbook.pdf')] }
+      : x.slug === 'gaudeamus_igitur' ? { ...x, files: [bk('Songbook, pág. 50', 'livros/songbook.pdf#p=50'), bk('Songbook, pág. 60', 'livros/songbook.pdf#p=60')] } : x);
     // v264: Frère Jacques com Songbook pág. 26 e a versão Are you sleeping com pág. 27 (herdada; não entra na folha)
     const songsV = fixture.map(x => x.slug === 'frere_jacques' ? { ...x, files: [bk('Songbook, pág. 26', 'livros/songbook.pdf#p=26')] }
       : x.slug === 'are_you_sleeping' ? { ...x, files: [bk('Songbook, pág. 27', 'livros/songbook.pdf#p=27')] } : x);
@@ -1888,8 +1889,8 @@ async function suites(full) {
       if (!g) { bad.push('pkS: sem origem Songbook ' + JSON.stringify(a.grps.map(x => x.src.t))); return; }
       const bt = g.songs.find(x => x.t === 'Be Thou My Vision');
       if (!bt || !/pág\. 240–241$/.test(bt.aria) || /pág\./.test(bt.sub)) bad.push('págs. seguidas: ' + JSON.stringify(bt && { sub: bt.sub, aria: bt.aria }) + ' (esperado aria-label «…, pág. 240–241» e, v265, a nota sem página)');
-      // v266: com >1 opção no mesmo livro, cada opção mostra as primeiras palavras (op scoretexts; na demo, texto fixo) em vez da página
-      if (g.opts.length !== 2 || g.opts.some(o => !/^«.+…»$/.test(o.t)) || g.opts.some(o => /pág\./.test(o.t))) bad.push('recortes do mesmo ficheiro (v266: «primeiras palavras…»): opções ' + JSON.stringify(g.opts.map(o => o.t)));
+      // v268: os dois recortes partilham o ficheiro → o mesmo texto → ficam as páginas (as primeiras palavras só quando todas diferem)
+      if (g.opts.map(o => o.t).join('|') !== 'pág. 30|pág. 33') bad.push('recortes do mesmo ficheiro (v268: textos iguais → páginas): opções ' + JSON.stringify(g.opts.map(o => o.t)));
       if (a.grps.some(x => x.src.t === 'Partituras do Coro')) bad.push('v264: aparece «Partituras do Coro» (a partitura herdada de Are you sleeping não devia entrar na folha)');
       await page.locator('#app-dlg .pdf-pick-opt').nth(0).click(); await sleep(150);
       const b = await dlg(page), gb = b && b.grps.find(x => x.src.t === 'Songbook'), fj = gb && gb.songs.find(x => x.t === 'Frère Jacques'), o30 = gb && gb.opts[0], o33 = gb && gb.opts[1];
@@ -1914,6 +1915,15 @@ async function suites(full) {
       const all = a.grps.flatMap(x => [...x.songs.map(y => y.t + ' — ' + y.sub), ...x.opts.map(o => o.t)]).join(' | ');
       ev.push('pkV2: ' + all);
       if (/pág\. 27|Inglês|Francês/.test(all)) bad.push('pkV2: herdada da versão ou língua na janela: ' + all);
+      await page.click('#app-dlg-cancel');
+    });
+    // v266/v268: duas partituras do mesmo cântico em ficheiros diferentes e textos diferentes → «primeiras palavras…» em vez da página
+    await withApp({ ...W, hash: '#/lista/colecao-pkT' }, async ({ page }) => {
+      await opts(page); const a = await dlg(page);
+      if (!a) { bad.push('pkT: sem janela'); return; }
+      const g = a.grps.find(x => x.src.t === 'Songbook'), o = g ? g.opts.map(x => x.t) : [];
+      ev.push('pkT: ' + o.join(' / '));
+      if (o.length !== 2 || o.some(x => !/^«.+…»$/.test(x)) || o[0] === o[1]) bad.push('pkT (textos diferentes → primeiras palavras): ' + JSON.stringify(o));
       await page.click('#app-dlg-cancel');
     });
     // 5) o mesmo cântico duas vezes = uma linha
