@@ -180,7 +180,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   botões da folha); os ficheiros ficam no histórico do git (commit anterior a esta mudança) e os geradores `opcoes-*`
   em `tools/screens/` servem de modelo para os próximos.
 
-## Estado atual (1 dez 2026, v266 — sincronização a meio)
+## Estado atual (1 dez 2026, v267 — sincronização a meio)
 - PENDENTE (1 dez): v255 (ab35a16, «Gerar PDF → Partituras»: janela com uma linha por partitura). Capturas e catálogo
   feitos: ecrãs sem mudanças (só `gravacao`, relógio); catálogo com estado novo `x-pdf-partituras` em EXTRA de
   `catalogue.mjs` e 2 peças novas, v186 (`p.pdf-pick-song`, Lato 13/17 #666) e v187 (rótulo da linha, Lato 15/19).
@@ -213,6 +213,8 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - v261/v262: só texto na janela «Partituras» (origens sem «Livro»). Tokens iguais. Ao retomar: capturas na versão em vigor.
 - v266: «Partituras» com primeiras palavras nas opções; «Rever recorte» com «Retirar este recorte» (danger-fill, com
   confirmação; igual aos outros Apagar das janelas). Sem CSS novo, sem desvios.
+- v267: gaveta do Maestro/Gestor — folhas «Rever recortes dos livros» passam para o topo, por baixo de «Rascunhos de
+  letra» (mesma linha de folha por publicar). Sem CSS novo. O ecrã da gaveta no mapa muda ao retomar.
 - 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
   papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
   este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.
