@@ -1739,11 +1739,11 @@ async function suites(full) {
   }, { sev: 'média' });
 
   // ---- v255: Gerar PDF com Partituras → janela «Partituras» para escolher quais entram ----
-  await t('FUN-91', 'Escolher partituras do PDF (v255, ?demo, Maestro): «Gerar PDF» com Partituras numa folha com >1 partitura abre a janela «Partituras» (.pdf-pick) com um .switch-row por partitura, todas ligadas, agrupadas por cântico (.pdf-pick-song; o mesmo cântico duas vezes = uma linha; cântico com no_scores na folha Coro não aparece); tudo desligado → #app-dlg-ok «Gerar» desativado; Cancelar não gera; desligar Adoro te devote → a partitura não é pedida e o PDF tem menos páginas; com 0–1 partituras não aparece', async () => {
+  await t('FUN-91', 'Escolher partituras do PDF (v255, ?demo, Maestro): «Gerar PDF» com Partituras numa folha com >1 partitura abre a janela «Partituras» (.pdf-pick) com um .switch-row por partitura, todas ligadas, agrupadas por cântico (.pdf-pick-song; o mesmo cântico duas vezes = uma linha; cântico com no_scores na folha Coro não aparece); tudo desligado → #app-dlg-ok «Gerar» desativado; Cancelar não gera; desligar Adoro te devote → a partitura não é pedida e o PDF tem menos páginas; com 0–1 partituras não aparece; v258: por cântico «Secção · Autor» (<small>) e por partitura nome + origem («Partitura (PDF)» + «ficheiro do Coro»; livros «Livro Songbook» + «pág. 12»)', async () => {
     const bad = [], ev = [], exp = new Date(Date.now() + 7 * 864e5).toISOString();
     const mk = (id, songs) => ({ id, title: 'Folha ' + id, audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', sections: [],
       songs: songs.map((x, i) => ({ position: i, ...(typeof x === 'string' ? { song_slug: x } : x) })) });
-    const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus'])];
+    const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus']), mk('pkL', ['amazing_grace', 'santa_lucia'])];
     const opts = async page => {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
@@ -1752,8 +1752,8 @@ async function suites(full) {
     const dlg = page => page.evaluate(() => {
       const d = document.querySelector('#app-dlg'), p = d && d.open && d.querySelector('.pdf-pick'); if (!p) return null;
       const ok = document.querySelector('#app-dlg-ok');
-      return { title: document.querySelector('#app-dlg-title').textContent.trim(), songs: [...p.querySelectorAll('.pdf-pick-song')].map(x => x.textContent.trim()),
-        rows: [...p.querySelectorAll('.switch-row')].map(b => ({ k: b.dataset.k, on: b.getAttribute('aria-checked') === 'true' && b.classList.contains('on') })), ok: ok.textContent.trim(), dis: ok.disabled };
+      return { title: document.querySelector('#app-dlg-title').textContent.trim(), songs: [...p.querySelectorAll('.pdf-pick-song')].map(x => (x.querySelector('b') || x).textContent.trim()), subs: [...p.querySelectorAll('.pdf-pick-song')].map(x => (x.querySelector('small')?.textContent || '').trim()),
+        rows: [...p.querySelectorAll('.switch-row')].map(b => ({ k: b.dataset.k, on: b.getAttribute('aria-checked') === 'true' && b.classList.contains('on'), lbl: (b.querySelector('.pdf-pick-lbl')?.firstChild?.textContent || '').trim(), from: (b.querySelector('.pdf-pick-lbl small')?.textContent || '').trim() })), ok: ok.textContent.trim(), dis: ok.disabled };
     });
     const pdfPages = async page => {
       await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
@@ -1775,6 +1775,9 @@ async function suites(full) {
       if (a.ok !== 'Gerar') bad.push('botão: ' + a.ok);
       if (a.rows.length !== 2 || a.rows.some(r => !r.on)) bad.push('linhas ' + JSON.stringify(a.rows) + ' (esperadas 2, ligadas)');
       if (a.songs.join('|') !== 'Adoro te devote|Salve Regina') bad.push('cânticos ' + JSON.stringify(a.songs));
+      // v258: por cântico «Secção · Autor»; por partitura nome + origem
+      if (a.subs.join('|') !== 'Comunhão · S. Tomás de Aquino|Comunhão · Antífona mariana') bad.push('secção · autor ' + JSON.stringify(a.subs));
+      if (a.rows.some(r => r.lbl !== 'Partitura (PDF)' || r.from !== 'ficheiro do Coro')) bad.push('rótulos ' + JSON.stringify(a.rows.map(r => r.lbl + ' / ' + r.from)));
       if (a.dis) bad.push('«Gerar» desativado com tudo ligado');
       const rows = page.locator('#app-dlg .pdf-pick .switch-row');
       await rows.nth(0).click(); await sleep(150); await rows.nth(1).click(); await sleep(150);
@@ -1802,6 +1805,15 @@ async function suites(full) {
       if (less.req.includes('adoro_te_devote')) bad.push('Adoro desligado: a partitura foi pedida na mesma');
       if (all.req.length && !all.req.includes('adoro_te_devote')) bad.push('tudo ligado: partitura do Adoro não pedida');
     }
+    // v258: partituras dos livros → «Livro X» + «pág. N»; sem secção só o autor
+    await withApp({ ...W, hash: '#/lista/colecao-pkL' }, async ({ page }) => {
+      await opts(page); const a = await dlg(page);
+      if (!a) { bad.push('pkL: sem janela'); return; }
+      ev.push('livros: ' + a.rows.map(r => r.lbl + ' · ' + r.from).join(' / ') + '; ' + a.subs.join(' / '));
+      if (a.rows.map(r => r.lbl + '|' + r.from).join(';') !== 'Livro Songbook|pág. 12;Livro CANTI 2024|pág. 160') bad.push('pkL rótulos ' + JSON.stringify(a.rows.map(r => r.lbl + ' / ' + r.from)));
+      if (a.subs.join('|') !== 'John Newton (1779)|Teodoro Cottrau (1849)') bad.push('pkL sem secção: ' + JSON.stringify(a.subs));
+      await page.click('#app-dlg-cancel');
+    });
     // 3) o mesmo cântico duas vezes = uma linha
     await withApp({ ...W, hash: '#/lista/colecao-pk2' }, async ({ page }) => {
       await opts(page); const a = await dlg(page);
