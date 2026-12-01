@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v261';
+  const APP_VERSION = '2026-12-01 v262';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1493,10 +1493,10 @@
     }
     return out;
   }
-  // origem e opção de uma partitura: livro («Livro CANTI 2024» / «pág. 94»), ficheiros do Coro ou outros sites
+  // origem e opção de uma partitura: livro («CANTI 2024» / «pág. 94»), ficheiros do Coro ou outros sites
   function scoreDesc(sc) {
     const m = /^(.+?),\s*pág\.\s*(\S+)$/.exec(sc.label || '');
-    if (m) return { src: 'Livro ' + m[1], opt: 'pág. ' + m[2] };
+    if (m) return { src: m[1], opt: 'pág. ' + m[2] }; // o nome do livro, sem «Livro» (pedido do Tiago)
     const type = /^image\//.test(sc.mime || '') || /\.(png|jpe?g|webp)$/i.test(sc.path || sc.url || '') ? 'imagem' : 'PDF';
     if (sc.url) { let h = 'site externo'; try { h = new URL(sc.url).hostname.replace(/^www\./, ''); } catch (e) { /* fica genérico */ } return { src: 'Outros sites', opt: `${h} (${type})` }; }
     return { src: 'Partituras do Coro', opt: `${sc.label || 'Partitura'} (${type})${/(^|\/)drive_/.test(sc.path || '') ? ' · Drive do Coro' : ''}` };

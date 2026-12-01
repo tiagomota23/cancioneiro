@@ -202,7 +202,7 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
-**v259–v260 (1 dez, pedidos do Tiago):** janela «Partituras» em 3 níveis — origem (Livro X / Partituras do Coro /
+**v259–v260 (1 dez, pedidos do Tiago):** janela «Partituras» em 3 níveis — origem (nome do livro, ex. «Songbook», sem «Livro» desde a v262 / Partituras do Coro /
 Outros sites; interruptor liga/desliga a origem toda), cânticos pela ordem da folha (liga/desliga o cântico nessa origem),
 opções do mesmo cântico nessa origem se houver mais de uma; interruptor «meio ligado» (.switch-row.part) quando só parte
 está ligada; páginas seguidas do mesmo livro para o mesmo cântico = uma opção («pág. 240–241»). «Gerar PDF» ganhou
