@@ -175,7 +175,7 @@ async function putObject(key, name, parent, path) {
   if (cur && cur.hash === objHash(o) && cur.parent === parent && cur.name === name) return cur.id;
   return put(key, name, parent, o.mimetype || 'application/octet-stream', await bytesOf(path), objHash(o));
 }
-const used = new Set();
+const used = new Set(), wanted = new Set(); // wanted: atalhos e ficheiros que os cânticos ainda têm nesta execução
 
 // 1) livros: completos e páginas
 const BOOKS = { songbook: 'Songbook', canti2024: 'CANTI 2024' };
@@ -224,11 +224,13 @@ await pool(data.songs, 3, async s => {
     if (!objMap.has(x.path)) continue;
     let base = clean(x.label || (x.kind === 'score' ? 'Partitura' : 'Gravação'));
     const k = base.toLowerCase(); seen.set(k, (seen.get(k) || 0) + 1); if (seen.get(k) > 1) base += ` (${seen.get(k)})`;
+    wanted.add(`obj:${x.path}@${s.slug}`);
     await putObject(`obj:${x.path}@${s.slug}`, `${base}.${extOf(x.path, x.mime)}`, f.id, x.path); used.add(x.path);
   }
   // atalhos para as páginas dos livros (sem duplicar os PDF)
   for (const { book, n } of shortcuts) {
     const page = `livros/${book}/p${String(n).padStart(3, '0')}.pdf`, target = S.files['obj:' + page]?.id; used.add(page);
+    wanted.add(`lnk:${s.slug}:${page}`);
     if (!target) continue;
     const key = `lnk:${s.slug}:${page}`, nm = `${BOOKS[book] || book}, pág. ${n}`;
     if (S.files[key]?.parent === f.id && S.files[key]?.target === target) continue;
@@ -240,6 +242,12 @@ await pool(data.songs, 3, async s => {
 });
 // cânticos que deixaram de existir: a pasta vai para removidos/ (nada é apagado)
 for (const [slug, f] of Object.entries(S.songs)) if (!live.has(slug) && !f.removed) { await move(f.id, S.folders.canticos, S.folders.removidos).catch(() => {}); f.removed = true; count('cânticos removidos'); }
+// atalhos e ficheiros que um cântico deixou de ter (ex.: recorte de livro retirado, gravação apagada): vão para removidos/
+for (const k of Object.keys(S.files).filter(k => (k.startsWith('lnk:') || (k.startsWith('obj:') && k.includes('@'))) && !wanted.has(k))) {
+  const slug = k.startsWith('lnk:') ? k.split(':')[1] : k.slice(k.lastIndexOf('@') + 1);
+  if (!live.has(slug)) continue; // cântico removido: a pasta inteira já foi para removidos/
+  await move(S.files[k].id, S.files[k].parent, S.folders.removidos).catch(() => {}); delete S.files[k]; count('removidos');
+}
 console.log(`cânticos: ${live.size}`);
 
 // 3) ficheiros do armazenamento que não ficaram em nenhum cântico

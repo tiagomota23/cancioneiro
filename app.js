@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v266';
+  const APP_VERSION = '2026-12-01 v267';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -3371,12 +3371,18 @@
     if (lvl() < 2 && allSongs.length) applySource();
   }
   const demoSave = () => store.set('cancioneiro.demo.cols', cols);
-  function renderCollectionsMenu() {
-    const vis = cols.filter(colVisible);
+  // as folhas «Rever recortes dos livros» (criadas pela webapp) ficam no topo da gaveta, por baixo de «Rascunhos de letra»
+  // (pedido do Tiago, 1 dez); renderCollectionsMenu(true) devolve só essas, sem o botão «+ Nova folha»
+  function renderCollectionsMenu(rev = false) {
+    const vis = cols.filter(c => colVisible(c) && isRevCol(c) === rev);
+    if (rev) return vis.map(colMenuRow).join('');
     if (!vis.length && lvl() < 3) return '';
-    // folha por publicar (só Maestro / Gestor a vê): folha com lápis em vez da folha simples
-    return vis.map(c => `<li><a href="#/lista/colecao-${c.id}">${c.published === false ? `<svg class="book-ic outline" viewBox="0 0 24 24" role="img" aria-label="Não publicada"><title>Não publicada</title>${ICON_PAGE_DRAFT}</svg>` : `<svg class="book-ic outline" viewBox="0 0 24 24">${ICON_PAGE}</svg>`}<span class="t">${expired(c) ? `<s title="Expirada">${esc(c.title)}</s>` : esc(c.title)}</span><span class="n">${colSongs(c).filter(x => bySlug.has(x.song_slug)).length}</span>${chev}</a></li>`).join('') +
+    return vis.map(colMenuRow).join('') +
       (lvl() >= 3 ? `<li><button class="col-new"><span class="t">+ Nova folha</span>${vis.length ? '' : `<svg class="book-ic outline" viewBox="0 0 24 24">${ICON_PAGE}</svg>`}</button></li>` : '');
+  }
+  // folha por publicar (só Maestro / Gestor a vê): folha com lápis em vez da folha simples
+  function colMenuRow(c) {
+    return `<li><a href="#/lista/colecao-${c.id}">${c.published === false ? `<svg class="book-ic outline" viewBox="0 0 24 24" role="img" aria-label="Não publicada"><title>Não publicada</title>${ICON_PAGE_DRAFT}</svg>` : `<svg class="book-ic outline" viewBox="0 0 24 24">${ICON_PAGE}</svg>`}<span class="t">${expired(c) ? `<s title="Expirada">${esc(c.title)}</s>` : esc(c.title)}</span><span class="n">${colSongs(c).filter(x => bySlug.has(x.song_slug)).length}</span>${chev}</a></li>`;
   }
   // itens de uma coleção pela ordem: cânticos e secções (linhas separadoras) partilham a mesma numeração
   const withSongs = items => items.filter((it, i) => it.k !== 'sec' || (items[i + 1] && items[i + 1].k === 'song'));
@@ -4130,7 +4136,7 @@
     // no topo, sem título: Preferidos e Novos Cânticos; depois as secções Livros e Folhas (uma secção vazia não aparece)
     const sec = (title, body) => body ? `<li class="cat-head">${title}</li>${body}` : '';
     const books = BOOKS_LIST.filter(b => (!b.coro || lvl() >= 2) && (!b.maestro || (lvl() >= 3 && draftSlugs.size))), top = b => b.id === 'favoritos' || b.novos || b.top;
-    $('az').innerHTML = books.filter(top).map(row).join('') +
+    $('az').innerHTML = books.filter(top).map(row).join('') + (lvl() >= 3 ? renderCollectionsMenu(true) : '') +
       (lvl() >= 2 ? sec('Livros', books.filter(b => !top(b)).map(row).join('')) : books.filter(b => !top(b)).map(row).join('')) + // perfil Cancioneiro: só o Cancioneiro, sem título
       sec('Folhas', renderCollectionsMenu());
     const nb = $('az').querySelector('.col-new'); if (nb) nb.onclick = () => { closeDrawer(); openCollectionDlg(null); };
