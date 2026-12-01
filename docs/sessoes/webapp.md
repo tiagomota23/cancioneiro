@@ -202,6 +202,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v263 (1 dez, pedido do Tiago):** partituras herdadas de versões noutra língua (ficheiro com _v, ex.: «O Most Holy One»
+dentro de O sanctissima) dizem a língua: na janela «Partituras» («pág. 26 · Latim» / «pág. 26 · Inglês») e no rótulo do
+bloco no PDF; páginas seguidas só se juntam se forem da mesma língua. scoreLang() em app.js.
 **v259–v260 (1 dez, pedidos do Tiago):** janela «Partituras» em 3 níveis — origem (nome do livro, ex. «Songbook», sem «Livro» desde a v262 / Partituras do Coro /
 Outros sites; interruptor liga/desliga a origem toda), cânticos pela ordem da folha (liga/desliga o cântico nessa origem),
 opções do mesmo cântico nessa origem se houver mais de uma; interruptor «meio ligado» (.switch-row.part) quando só parte
