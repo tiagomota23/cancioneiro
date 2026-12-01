@@ -202,6 +202,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v258 (1 dez, pedido do Tiago):** janela «Partituras» mais clara: frase de instrução; por cântico o título a negrito e,
+por baixo, secção · autor; cada partitura com nome e origem («Livro CANTI 2024» · «pág. 94»; «Partitura (PDF)» ·
+«Drive do Coro» / «ficheiro do Coro» / domínio do site). scoreDesc() em app.js; CSS .pdf-pick-hint, .pdf-pick-lbl.
 **v257 (1 dez):** o PDF da folha segue o modelo à letra (pedido do Tiago): sempre 2 colunas, até 13 pt, margens e
 espaços medidos no missa_14.10 (linha em branco entre estrofes e depois do título; continuação de linhas sem recuo);
 páginas de partituras com rótulos e contornos a preto. Entrelinha da janela «Partituras» como pedido pelo design.
