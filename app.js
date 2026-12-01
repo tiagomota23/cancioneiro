@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v263';
+  const APP_VERSION = '2026-12-01 v264';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1488,7 +1488,7 @@
       if (it.k === 'sec') { sec = it.ref.title; continue; }
       if (it.k !== 'song' || !bySlug.has(it.key) || off(it.key) || seen.has(it.key)) continue; // o mesmo cântico duas vezes: uma vez
       seen.add(it.key);
-      const s = bySlug.get(it.key), scores = scoresOf(s);
+      const s = bySlug.get(it.key), scores = folhaScores(s);
       if (scores.length) out.push({ s, sec, scores });
     }
     return out;
@@ -1501,8 +1501,9 @@
     if (sc.url) { let h = 'site externo'; try { h = new URL(sc.url).hostname.replace(/^www\./, ''); } catch (e) { /* fica genérico */ } return { src: 'Outros sites', opt: `${h} (${type})` }; }
     return { src: 'Partituras do Coro', opt: `${sc.label || 'Partitura'} (${type})${/(^|\/)drive_/.test(sc.path || '') ? ' · Drive do Coro' : ''}` };
   }
-  // língua de uma partitura: a da versão de onde veio (ficheiro herdado, _v) ou a do próprio cântico
-  const scoreLang = (s, sc) => (sc._v && (s._versions || []).find(v => v.slug === sc._v) || s).language || null;
+  // partituras de um cântico numa folha: só as do próprio cântico, não as herdadas das versões noutra língua (_v)
+  // (ex.: O sanctissima não leva o recorte de «O Most Holy One», na mesma página do Songbook) — pedido do Tiago
+  const folhaScores = s => scoresOf(s).filter(sc => !sc._v);
   // escolher as partituras: 1.º por origem (liga/desliga a origem toda), 2.º por cântico pela ordem da folha
   // (liga/desliga o cântico nessa origem), 3.º as opções do mesmo cântico nessa origem, se houver mais de uma
   async function pdfScorePick(c) {
@@ -1513,14 +1514,10 @@
       const d = scoreDesc(sc); if (!srcs.has(d.src)) srcs.set(d.src, []);
       const g = srcs.get(d.src); let e = g.find(x => x.s === s); if (!e) g.push(e = { s, sec, opts: [] });
       // a mesma partitura em páginas seguidas do mesmo livro (ex.: Songbook pág. 240 e 241) é uma só opção: «pág. 240–241»
-      const pg = +(/^pág\. (\d+)$/.exec(d.opt) || [])[1], prev = e.opts[e.opts.length - 1], lang = scoreLang(s, sc);
-      if (pg && prev && prev.last === pg - 1 && prev.lang === lang) { prev.ks.push(scoreKey(s, sc)); prev.last = pg; prev.opt = `pág. ${prev.first}–${pg}`; }
-      else e.opts.push({ ks: [scoreKey(s, sc)], opt: d.opt, first: pg || null, last: pg || null, lang, ver: !!sc._v });
+      const pg = +(/^pág\. (\d+)$/.exec(d.opt) || [])[1], prev = e.opts[e.opts.length - 1];
+      if (pg && prev && prev.last === pg - 1) { prev.ks.push(scoreKey(s, sc)); prev.last = pg; prev.opt = `pág. ${prev.first}–${pg}`; }
+      else e.opts.push({ ks: [scoreKey(s, sc)], opt: d.opt, first: pg || null, last: pg || null });
     }
-    // partituras de versões noutra língua (ex.: O sanctissima em latim e «O Most Holy One» em inglês, na mesma página):
-    // cada opção diz a língua, para não aparecer «pág. 26» duas vezes
-    for (const g of srcs.values()) for (const e of g) if (e.opts.some(o => o.ver) || new Set(e.opts.map(o => o.lang)).size > 1)
-      e.opts.forEach(o => { if (LANGS[o.lang]) o.opt += ' · ' + LANGS[o.lang]; });
     const on = new Set(keys), sw = (cls, data, label, sub, aria) =>
       `<button type="button" class="switch-row pdf-opt ${cls}" role="switch" ${data} aria-label="${esc(aria)}"><span class="pdf-pick-lbl">${label}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="switch"></span></button>`;
     const html = '<p class="pdf-pick-hint">Escolha as partituras que entram no PDF: por origem, por cântico ou uma a uma.</p><div class="pdf-pick">' +
@@ -1834,7 +1831,7 @@
     return new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer());
   }
   async function appendScores(L, doc, F, songsIn, msg, pick = null) {
-    const scoresIn = s => scoresOf(s).filter(sc => !pick || pick.has(scoreKey(s, sc))); // só as escolhidas
+    const scoresIn = s => folhaScores(s).filter(sc => !pick || pick.has(scoreKey(s, sc))); // só as do cântico e as escolhidas
     const W = 595.28, H = 841.89, M = 30, grey = L.rgb(0.45, 0.45, 0.45), green = L.rgb(0, 0, 0); // a preto, como as letras (modelo da Missa)
     const bytesOf = async x => x.blob ? new Uint8Array(await x.blob.arrayBuffer()) : new Uint8Array(await (await fetch(x.url)).arrayBuffer());
     let page = null, y = 0;
@@ -1872,9 +1869,7 @@
               catch (e) { doc.embeddedPages = (doc.embeddedPages || []).filter(x => x.alreadyEmbedded); ep = { kind: 'img', v: await doc.embedPng(await rasterPage(bytes, 0, rel)) }; }
               pieces.push({ ep, w: rel.right - rel.left, h: rel.top - rel.bottom, pw: width });
             }
-            // com versões noutra língua no mesmo cântico, o rótulo diz a língua («Songbook, pág. 26 · Inglês»)
-            const withLang = scans.some(x => x._v) || new Set(scans.map(x => scoreLang(s, x))).size > 1, lg = LANGS[scoreLang(s, sc)];
-            if (pieces.length) blocks.push({ label: pdfSafe(sc.label + (withLang && lg ? ' · ' + lg : '')), pieces, Lc: cropLayout(pieces) });
+            if (pieces.length) blocks.push({ label: pdfSafe(sc.label), pieces, Lc: cropLayout(pieces) });
           }
           if (blocks.length) {
             const PAD = 8, LAB = 16, GAPB = 12, titleH = 20;
@@ -3624,7 +3619,7 @@
     const e = colEntry(c, slug);
     $('cl-reset').hidden = !editLabel(c, slug, edEdited(c, slug)); clGate();
     swSet('cl-chords', !e.no_chords); swSet('cl-scores', !e.no_scores);
-    $('cl-chords').hidden = true; $('cl-scores').hidden = !(c.audience === 'coro' && scoresOf(s).length);
+    $('cl-chords').hidden = true; $('cl-scores').hidden = !(c.audience === 'coro' && folhaScores(s).length);
     $('cl-ed').showModal();
     try {
       const orig = (await getLyrics(slug)).lyrics || [];
