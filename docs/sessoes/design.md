@@ -180,7 +180,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   botões da folha); os ficheiros ficam no histórico do git (commit anterior a esta mudança) e os geradores `opcoes-*`
   em `tools/screens/` servem de modelo para os próximos.
 
-## Estado atual (1 dez 2026, v260 — sincronização a meio)
+## Estado atual (1 dez 2026, v262 — sincronização a meio)
 - PENDENTE (1 dez): v255 (ab35a16, «Gerar PDF → Partituras»: janela com uma linha por partitura). Capturas e catálogo
   feitos: ecrãs sem mudanças (só `gravacao`, relógio); catálogo com estado novo `x-pdf-partituras` em EXTRA de
   `catalogue.mjs` e 2 peças novas, v186 (`p.pdf-pick-song`, Lato 13/17 #666) e v187 (rótulo da linha, Lato 15/19).
@@ -210,6 +210,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   «meio ligado» (.switch-row.part: color-mix accent 45% / border, botão a 7px). «Gerar PDF» ganha «Autor» e «Tradução em
   português». POR DECIDIR (Tiago): o «meio ligado» entra no sistema de design (cartão Interruptor)? Capturas a refazer
   na versão seguinte; lista das imagens a carregar muda.
+- v261/v262: só texto na janela «Partituras» (origens sem «Livro»). Tokens iguais. Ao retomar: capturas na versão em vigor.
 - 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
   papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
   este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.
