@@ -1817,6 +1817,69 @@ async function suites(full) {
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
 
+  // ---- v256: data do evento na folha; PDF no modelo da Missa ----
+  await t('FUN-92', 'Data do evento e PDF no modelo da Missa (v256, ?demo, Maestro): #col-date (type=date) na Nova folha grava event_date; #ce-date em Editar folha grava, mostra-se ao reabrir e limpar grava null; PDF (sem acordes nem partituras) da Missa de domingo com data 2026-10-14: 1 página, cabeçalho «Missa de domingo» + «14 de outubro de 2026», «Entrada: Veni Creator Spiritus» e «Comunhão: Adoro te devote», sem autores nem tradução, letra serif (Times); sem data só o título', async () => {
+    const bad = [], ev = [];
+    const colOf = (page, pred) => page.evaluate(src => JSON.parse(localStorage.getItem('cancioneiro.demo.cols') || '[]').find(new Function('c', 'return ' + src)), pred);
+    const setDate = (page, sel, v) => page.evaluate(([q, x]) => { const e = document.querySelector(q); e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
+    // Nova folha
+    await withApp({ perfil: 'maestro', isMobile: false, hasTouch: false }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(500); await page.click('.col-new'); await sleep(500);
+      const ty = await page.evaluate(() => document.querySelector('#col-date')?.type);
+      if (ty !== 'date') { bad.push('Nova folha: #col-date ' + (ty || 'não existe')); return; }
+      await page.fill('#col-name', 'Folha com data'); await setDate(page, '#col-date', '2026-10-14'); await page.click('#col-save'); await sleep(1000);
+      const c = await colOf(page, "c.title === 'Folha com data'"); ev.push('nova: ' + (c ? c.event_date : 'não gravada'));
+      if (!c || c.event_date !== '2026-10-14') bad.push('Nova folha: event_date ' + JSON.stringify(c && c.event_date));
+    });
+    // Editar folha
+    await withApp({ perfil: 'maestro', hash: '#/lista/colecao-demo1', isMobile: false, hasTouch: false }, async ({ page }) => {
+      await page.waitForSelector('#col-mode'); await page.click('#col-mode'); await sleep(500);
+      if (!(await count(page, '#ce-date'))) { bad.push('Editar folha sem #ce-date'); return; }
+      if (await page.inputValue('#ce-date')) bad.push('#ce-date preenchido numa folha sem data');
+      await setDate(page, '#ce-date', '2026-10-14'); await page.click('#ce-save'); await sleep(800);
+      let c = await colOf(page, "c.id === 'demo1'"); if (!c || c.event_date !== '2026-10-14') bad.push('Editar folha: event_date ' + JSON.stringify(c && c.event_date));
+      await page.click('#col-mode'); await sleep(500);
+      const v = await page.inputValue('#ce-date'); if (v !== '2026-10-14') bad.push('ao reabrir #ce-date = ' + JSON.stringify(v));
+      await setDate(page, '#ce-date', ''); await page.click('#ce-save'); await sleep(800);
+      c = await colOf(page, "c.id === 'demo1'"); ev.push('editar: grava e limpa → ' + JSON.stringify(c && c.event_date));
+      if (!c || (c.event_date !== null && c.event_date !== undefined)) bad.push('limpar a data: event_date ' + JSON.stringify(c && c.event_date));
+    });
+    // PDF
+    const pdfOf = date => withApp({ perfil: 'maestro', hash: '#/lista/colecao-demo1', isMobile: false, hasTouch: false, cols: demoCols().map(c => c.id === 'demo1' && date ? { ...c, event_date: date } : c) }, async ({ page }) => {
+      await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
+      await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
+      await swSet(page, '#pdf-o-chords', false); await swSet(page, '#pdf-o-scores', false); await page.click('#app-dlg-ok');
+      await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
+      const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+      await page.click('#pdf-download'); const d = await dl; if (!d) return null;
+      const b64 = fs.readFileSync(await d.path()).toString('base64');
+      return page.evaluate(async b => {
+        const lib = await import('/vendor/pdfjs/pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+        const doc = await lib.getDocument({ data: Uint8Array.from(atob(b), c => c.charCodeAt(0)), isEvalSupported: false }).promise;
+        const items = [], fam = new Set();
+        for (let i = 1; i <= doc.numPages; i++) { const tc = await (await doc.getPage(i)).getTextContent(); tc.items.forEach(x => { if (x.str.trim()) items.push(x.str.trim()); }); Object.values(tc.styles).forEach(st => fam.add(st.fontFamily)); }
+        return { pages: doc.numPages, items, fam: [...fam] };
+      }, b64);
+    });
+    const A = await pdfOf('2026-10-14'), B = await pdfOf(null);
+    if (!A || !B) bad.push('PDF não gerado: ' + JSON.stringify({ A: !!A, B: !!B }));
+    else {
+      const T = A.items.join(' ').normalize('NFC').replace(/\s+/g, ' ');
+      ev.push(`com data: ${A.pages} pág., início «${A.items.slice(0, 2).join(' / ')}», fontes ${A.fam.join('/')}`);
+      if (A.pages !== 1) bad.push(`${A.pages} páginas (esperada 1)`);
+      if (A.items[0] !== 'Missa de domingo') bad.push('1.º texto: ' + A.items[0]);
+      if (!A.items.includes('14 de outubro de 2026')) bad.push('sem «14 de outubro de 2026» no cabeçalho');
+      for (const x of ['Entrada: Veni Creator Spiritus', 'Comunhão: Adoro te devote']) if (!T.includes(x)) bad.push('sem «' + x + '»');
+      for (const x of ['Rabano Mauro', 'S. Tomás de Aquino', 'Antífona mariana', 'Salve, Rainha, mãe de misericórdia']) if (T.includes(x)) bad.push('tem «' + x + '» (sem autores nem traduções)');
+      if (!A.fam.length || A.fam.some(f => !/serif/i.test(f) || /sans/i.test(f))) bad.push('fontes ' + A.fam.join('/') + ' (esperado serif/Times)');
+      const TB = B.items.join(' ');
+      if (B.items[0] !== 'Missa de domingo') bad.push('sem data: 1.º texto ' + B.items[0]);
+      if (/\d+ de [a-zç]+ de \d{4}/.test(TB)) bad.push('sem data: há uma data no PDF');
+      ev.push(`sem data: ${B.pages} pág., início «${B.items.slice(0, 2).join(' / ')}»`);
+    }
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
+
   // ---- v208: escolher como acrescentar em Editar folha; .col-edit-bar no topo ----
   await t('FUN-58', 'Editar folha (v208): .col-edit-bar é a 1.ª linha de #rows; depois de escolher em #sa-list, «Acrescentar «X»» com «Cântico completo» (acrescenta, sem #cl-ed) e «Versão desta folha» (acrescenta e abre #cl-ed); Cancelar no #cl-ed deixa o cântico completo', () => withApp({ perfil: 'maestro', hash: '#/lista/colecao-demoE' }, async ({ page }) => {
     await page.waitForSelector('#rows li', { timeout: 8000 });
@@ -2201,7 +2264,7 @@ async function suites(full) {
     return true;
   }), { sev: 'média' });
 
-  await t('FUN-67', 'Cor do PDF da folha pelo público (v214): folha Coro → #1f6aa8 (--folha-coro), folha Cancioneiro → #0e7f58 (--folha-cancioneiro), em qualquer perfil; a outra cor não aparece (cores de preenchimento/traço lidas com pdfjs getOperatorList)', async () => {
+  await t('FUN-67', 'PDF da folha a preto (v256, modelo da Missa; antes v214 com a cor do público): na 1.ª página, em qualquer perfil e público, só preto (e cinzento da numeração); nem #1f6aa8 (--folha-coro) nem #0e7f58 (--folha-cancioneiro) (cores lidas com pdfjs getOperatorList)', async () => {
     const bad = [], ev = [];
     const colorsOf = async (perfil, id) => withApp({ perfil, hash: '#/lista/colecao-' + id, isMobile: false, hasTouch: false }, async ({ page }) => {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
@@ -2222,12 +2285,12 @@ async function suites(full) {
         return [...out];
       }, b64);
     });
-    for (const [perfil, id, want, not] of [['maestro', 'demo1', '#1f6aa8', '#0e7f58'], ['maestro', 'demo2', '#0e7f58', '#1f6aa8'], ['gestor', 'demo1', '#1f6aa8', '#0e7f58'], ['gestor', 'demo2', '#0e7f58', '#1f6aa8']]) {
+    const OK = new Set(['#000000', '#737373']);
+    for (const [perfil, id] of [['maestro', 'demo1'], ['maestro', 'demo2'], ['gestor', 'demo1'], ['gestor', 'demo2']]) {
       const cs = await colorsOf(perfil, id);
       if (!cs) { bad.push(`${perfil}/${id}: sem PDF`); continue; }
-      ev.push(`${perfil}/${id}: ${cs.join(' ')}`);
-      if (!cs.includes(want)) bad.push(`${perfil}/${id}: sem ${want} (cores ${cs.join(' ')})`);
-      if (cs.includes(not)) bad.push(`${perfil}/${id}: tem também ${not}`);
+      ev.push(`${perfil}/${id}: ${cs.join(' ') || '(só a cor por omissão)'}`);
+      const other = cs.filter(c => !OK.has(c)); if (other.length) bad.push(`${perfil}/${id}: cores além do preto: ${other.join(' ')}`);
     }
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' | ') } : { pass: ev.join(' | ') };
   }, { sev: 'baixa' });

@@ -575,6 +575,21 @@ export default async function (level) {
     out.scg_coro = await scg('coro', `array[${G1}]`); if (out.scg_coro === 'aceite') bad.push('set_collection_groups aceite a um Coro');
     return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(out) } : { pass: JSON.stringify(out) };
   }, { sev: 'média', where: 'supabase/grupos-maestro.sql (políticas «colecoes gerir» e «grupos folha gerir»)' });
+  await t('INT-29', 'Data do evento da folha (v256, em rollback, Maestro na sua folha): collections.event_date é date e aceita null; save_collection com meta.event_date grava a data; "" e null limpam (null); meta sem event_date mantém a data', async () => {
+    const bad = [], ev = [];
+    const [col] = await sql(`select data_type, is_nullable from information_schema.columns where table_schema='public' and table_name='collections' and column_name='event_date'`);
+    if (!col) return 'collections.event_date não existe';
+    if (col.data_type !== 'date' || col.is_nullable !== 'YES') bad.push('event_date: ' + JSON.stringify(col));
+    const C = `'00000000-0000-4000-8000-0000000000d1'`, G1 = `(select id from public.groups order by position limit 1)`;
+    const base = `insert into public.collections (id, title, audience, duration, expires_at, published, event_date) values (${C}, 'Teste data do evento', 'coro', '1w', now() + interval '1 day', false, '2026-01-06'); insert into public.collection_groups values (${C}, ${G1});`;
+    const run = async meta => { const r = await sql(asRoleAfter('maestro', base, `select public.save_collection(${C}, jsonb_build_object('meta', ${meta})); set constraints all immediate; select coalesce(event_date::text, 'null') d from public.collections where id = ${C};`)); return r[0] ? r[0].d : '(sem linha)'; };
+    for (const [k, meta, want] of [['grava', `jsonb_build_object('event_date', '2026-12-25')`, '2026-12-25'], ['vazio limpa', `jsonb_build_object('event_date', '')`, 'null'],
+      ['null limpa', `jsonb_build_object('event_date', null)`, 'null'], ['sem a chave mantém', `jsonb_build_object('title', 'Outro título')`, '2026-01-06']]) {
+      let got; try { got = await run(meta); } catch (e) { got = 'erro ' + e.message.slice(0, 80); }
+      ev.push(`${k}: ${got}`); if (got !== want) bad.push(`${k}: ${got} (esperado ${want})`);
+    }
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
+  }, { sev: 'média' });
   await t('INT-20', 'Drive do Coro (regras de 26 out): nada se apaga quando um ficheiro desaparece do Drive — cada drive_files importado/removido com cântico ainda tem o seu song_file (drive_id) e o cântico existe; drive_folders (pasta ou ficheiro) aponta para cânticos que existem; cada pasta nova de missa/ ou gestos/ sem mapeamento já apareceu em newFolders ou em skipped («sem cântico associado») de alguma verificação; nenhum song_file duplicado (mesmo drive_id, ou mesmo cântico + caminho)', async () => {
     const [r] = await sql(`select
       (select count(*) from public.drive_files d where d.status in ('imported','removed') and d.song_slug is not null and not exists (select 1 from public.song_files f where f.drive_id = d.id))::int sem_song_file,
