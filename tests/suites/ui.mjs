@@ -391,6 +391,28 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
+  await t('FUN-95', 'Folhas de revisão no topo da gaveta (v267, ?demo, Maestro): «Rever recortes dos livros…» (por publicar, sem created_by) aparece em #az logo a seguir a «Rascunhos de letra» e antes do título «Livros», e não na secção «Folhas»; uma folha de um Maestro com título parecido (com created_by) continua em «Folhas», tal como a Missa de domingo', async () => {
+    const exp = new Date(Date.now() + 30 * 864e5).toISOString();
+    const rev = { id: 'rev1', title: 'Rever recortes dos livros (1 dez)', audience: 'coro', duration: '1w', expires_at: exp, created_by: null, published: false, sections: [], songs: [{ song_slug: 'amazing_grace', position: 0 }] };
+    const fake = { id: 'revM', title: 'Rever recortes dos livros (do Maestro)', audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', published: false, sections: [], songs: [{ song_slug: 'salve_regina', position: 0 }] };
+    return withApp({ perfil: 'maestro', cols: [...demoCols(), rev, fake] }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const o = await page.evaluate(() => {
+        const li = [...document.querySelectorAll('#az > li')], at = f => li.findIndex(f);
+        const href = h => at(x => !!x.querySelector(`a[href="${h}"]`)), head = t => at(x => x.classList.contains('cat-head') && x.textContent.trim() === t);
+        return { rasc: href('#/lista/livro-rascunhos'), rev: href('#/lista/colecao-rev1'), fake: href('#/lista/colecao-revM'), missa: href('#/lista/colecao-demo1'), livros: head('Livros'), folhas: head('Folhas') };
+      });
+      const bad = [];
+      if (o.rev < 0) return 'a folha de revisão não aparece na gaveta: ' + JSON.stringify(o);
+      if (o.rasc < 0) bad.push('sem «Rascunhos de letra» na gaveta');
+      else if (o.rev !== o.rasc + 1) bad.push(`folha de revisão na posição ${o.rev}, «Rascunhos de letra» em ${o.rasc} (esperada logo a seguir)`);
+      if (o.livros >= 0 && o.rev > o.livros) bad.push('folha de revisão depois de «Livros»');
+      if (o.folhas >= 0 && o.rev > o.folhas) bad.push('folha de revisão dentro de «Folhas»');
+      if (o.folhas < 0 || o.fake < o.folhas) bad.push('folha do Maestro com título parecido fora de «Folhas»: ' + JSON.stringify(o));
+      if (o.folhas < 0 || o.missa < o.folhas) bad.push('Missa de domingo fora de «Folhas»');
+      return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(o) } : { pass: JSON.stringify(o) };
+    });
+  }, { sev: 'baixa' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
     const bad = [], H = '#/cantico/cantico_por_transcrever';
     await withApp({ perfil: 'coro', hash: H }, async ({ page }) => {
