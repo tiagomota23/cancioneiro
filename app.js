@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v264';
+  const APP_VERSION = '2026-12-01 v265';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1523,7 +1523,8 @@
     const html = '<p class="pdf-pick-hint">Escolha as partituras que entram no PDF: por origem, por cântico ou uma a uma.</p><div class="pdf-pick">' +
       [...srcs].map(([src, songs], gi) => `<div class="pdf-pick-grp">` + sw('pdf-pick-src', `data-g="${gi}"`, `<b>${esc(src)}</b>`, '', src) +
         songs.map((e, si) => { const info = [e.sec, e.s.author].filter(Boolean).join(' · ');
-          if (e.opts.length === 1) return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}" data-o="0"`, esc(e.s.title), [info, e.opts[0].opt].filter(Boolean).join(' · '), `${e.s.title} — ${src}, ${e.opts[0].opt}`);
+          // só uma opção: sem a página do livro (pedido do Tiago); a página só aparece para distinguir várias opções
+          if (e.opts.length === 1) return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}" data-o="0"`, esc(e.s.title), [info, e.opts[0].first ? '' : e.opts[0].opt].filter(Boolean).join(' · '), `${e.s.title} — ${src}, ${e.opts[0].opt}`);
           return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}"`, esc(e.s.title), info, `${e.s.title} — ${src}`) +
             e.opts.map((o, oi) => sw('pdf-pick-opt', `data-g="${gi}" data-s="${si}" data-o="${oi}"`, esc(o.opt), '', `${e.s.title} — ${src}, ${o.opt}`)).join(''); }).join('') + '</div>').join('') + '</div>';
     const asked = appDialog({ title: 'Partituras', ok: 'Gerar', html });

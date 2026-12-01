@@ -202,6 +202,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v265 (1 dez, pedido do Tiago):** janela «Partituras» sem o número da página quando o cântico tem uma só opção
+nesse livro; a página só aparece para distinguir várias opções do mesmo cântico no mesmo livro.
 **v264 (1 dez, pedido do Tiago; substitui a v263):** numa folha, as partituras de um cântico são só as dele —
 as herdadas das versões noutra língua (ficheiros com _v, ex.: o recorte de «O Most Holy One» dentro de O sanctissima)
 não entram na janela «Partituras», no PDF nem no interruptor «Partituras» de «Editar nesta folha». folhaScores() em
