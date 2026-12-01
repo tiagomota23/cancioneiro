@@ -1101,9 +1101,12 @@ body:not(.solo) #info-groups { display: none; } /* quem tem mais perfis muda os 
 .switch-row.pdf-opt { display: flex; width: 100%; justify-content: space-between; border-bottom: 1px solid var(--line); border-radius: 0; }
 /* Gerar PDF → Partituras: uma linha por partitura, agrupadas pelo cântico; a lista rola se for longa */
 .pdf-pick { max-height: 55vh; overflow-y: auto; white-space: normal; }
-.pdf-pick-song { margin: 14px 0 0; color: var(--text-soft); font: 400 var(--fs-small)/1.3 var(--sans); }
+.pdf-pick-hint { margin: 0 0 10px; color: var(--text-soft); font-size: var(--fs-small); }
+.pdf-pick-song { margin: 16px 0 0; color: var(--text); font-size: var(--fs-ui); }
 .pdf-pick-song:first-child { margin-top: 0; }
-.pdf-pick .switch-row.pdf-opt > span:first-child { text-align: left; line-height: 1.25; }
+.pdf-pick-song b { font-weight: 700; }
+.pdf-pick-song small, .pdf-pick-lbl small { display: block; margin-top: 2px; color: var(--text-soft); font-size: var(--fs-small); }
+.pdf-pick-lbl { text-align: left; line-height: 1.4; } /* como as outras notas pequenas (18 px) */
 /* ações do item escolhido: numa linha por baixo dele, à direita (não tapam o título, o autor nem «editado nesta folha») */
 .ce-acts { display: flex; justify-content: flex-end; gap: 6px; padding: 6px 0 10px; background: var(--tint-soft); }
 .ce-acts button, .ce-name { display: inline-flex; align-items: center; justify-content: center; background: none; color: var(--accent); }
@@ -1159,7 +1162,7 @@ dialog.crop-dlg { width: min(96vw, 760px); }
 .draft-bar .draft-text * { text-transform: none; letter-spacing: 0; }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v256</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v259</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1316,7 +1319,7 @@ dialog.crop-dlg { width: min(96vw, 760px); }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-01 v256</p>
+    <p class="small" id="info-count">28 cânticos · versão 2026-12-01 v259</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
