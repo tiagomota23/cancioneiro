@@ -1739,16 +1739,19 @@ async function suites(full) {
   }, { sev: 'média' });
 
   // ---- v255: Gerar PDF com Partituras → janela «Partituras» para escolher quais entram ----
-  await t('FUN-91', 'Escolher partituras do PDF (v255–v262, ?demo, Maestro): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
+  await t('FUN-91', 'Escolher partituras do PDF (v255–v263, ?demo, Maestro; v263: partituras herdadas de versões / outras línguas com « · Língua» e págs. seguidas só da mesma língua): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
     const bad = [], ev = [], exp = new Date(Date.now() + 7 * 864e5).toISOString();
     const mk = (id, songs) => ({ id, title: 'Folha ' + id, audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', sections: [],
       songs: songs.map((x, i) => ({ position: i, ...(typeof x === 'string' ? { song_slug: x } : x) })) });
     const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus']),
-      mk('pkL', ['amazing_grace', 'santa_lucia']), mk('pkS', ['be_thou_my_vision', 'frere_jacques'])];
+      mk('pkL', ['amazing_grace', 'santa_lucia']), mk('pkS', ['be_thou_my_vision', 'frere_jacques']), mk('pkV', ['frere_jacques'])];
     // be_thou_my_vision: Songbook págs. 240 e 241 (seguidas); frere_jacques: dois recortes do mesmo ficheiro, págs. 30 e 33 (v261)
     const bk = (label, path) => ({ kind: 'score', label, path, mime: 'application/pdf', sort: 6 });
     const songs = fixture.map(x => x.slug === 'be_thou_my_vision' ? { ...x, files: [bk('Songbook, pág. 240', 'livros/songbook.pdf#p=240'), bk('Songbook, pág. 241', 'livros/songbook.pdf#p=241')] }
       : x.slug === 'frere_jacques' ? { ...x, files: [bk('Songbook, pág. 30', 'livros/songbook.pdf'), bk('Songbook, pág. 33', 'livros/songbook.pdf')] } : x);
+    // v263: Frère Jacques (fr) com Songbook pág. 26 e a versão Are you sleeping (en, version_of) com pág. 27 → herdada; línguas diferentes
+    const songsV = fixture.map(x => x.slug === 'frere_jacques' ? { ...x, files: [bk('Songbook, pág. 26', 'livros/songbook.pdf#p=26')] }
+      : x.slug === 'are_you_sleeping' ? { ...x, files: [bk('Songbook, pág. 27', 'livros/songbook.pdf#p=27')] } : x);
     const opts = async page => {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
@@ -1835,6 +1838,8 @@ async function suites(full) {
       const bt = g.songs.find(x => x.t === 'Be Thou My Vision');
       if (!bt || !/pág\. 240–241$/.test(bt.sub)) bad.push('págs. seguidas: ' + JSON.stringify(bt && bt.sub) + ' (esperado «… · pág. 240–241»)');
       if (g.opts.map(o => o.t).join('|') !== 'pág. 30|pág. 33') bad.push('recortes do mesmo ficheiro: opções ' + JSON.stringify(g.opts.map(o => o.t)));
+      const pc = a.grps.find(x => x.src.t === 'Partituras do Coro'), fjc = pc && pc.songs.find(x => x.t === 'Frère Jacques');
+      if (!fjc || !/Partitura \(PDF\) · Inglês$/.test(fjc.sub)) bad.push('v263: partitura herdada de Are you sleeping sem « · Inglês»: ' + JSON.stringify(fjc && fjc.sub));
       await page.locator('#app-dlg .pdf-pick-opt').filter({ hasText: 'pág. 30' }).first().click(); await sleep(150);
       const b = await dlg(page), gb = b && b.grps.find(x => x.src.t === 'Songbook'), fj = gb && gb.songs.find(x => x.t === 'Frère Jacques'), o30 = gb && gb.opts[0], o33 = gb && gb.opts[1];
       if (!o30 || o30.a !== 'false' || !o33 || o33.a !== 'true') bad.push('pág. 30 desligada: ' + JSON.stringify([o30 && o30.a, o33 && o33.a]) + ' (esperado false/true, independentes)');
@@ -1845,6 +1850,18 @@ async function suites(full) {
       if (!bt2 || bt2.a !== 'false') bad.push('págs. 240–241 juntas: o cântico não desligou');
       await page.click('#app-dlg-cancel');
     });
+    // v263: partitura herdada de uma versão noutra língua → cada opção com « · Língua»; págs. seguidas de línguas diferentes não se juntam
+    await withApp({ ...W, songs: songsV, hash: '#/lista/colecao-pkV' }, async ({ page }) => {
+      await opts(page); const a = await dlg(page);
+      if (!a) { bad.push('pkV: sem janela'); return; }
+      const g = a.grps.find(x => x.src.t === 'Songbook');
+      ev.push('pkV: ' + a.grps.map(x => x.src.t + ': ' + x.songs.map(y => y.t + ' — ' + y.sub).join('; ') + (x.opts.length ? ' {' + x.opts.map(o => o.t).join(', ') + '}' : '')).join(' | '));
+      if (!g) { bad.push('pkV: sem origem Songbook ' + JSON.stringify(a.grps.map(x => x.src.t))); return; }
+      if (g.opts.map(o => o.t).join('|') !== 'pág. 26 · Francês|pág. 27 · Inglês') bad.push('pkV: opções ' + JSON.stringify(g.opts.map(o => o.t)) + ' (esperado «pág. 26 · Francês», «pág. 27 · Inglês», sem «pág. 26–27»)');
+      await page.click('#app-dlg-cancel');
+    });
+    // v263 (pkS): na origem «Partituras do Coro» a única partitura do Frère Jacques é herdada de Are you sleeping → « · Inglês»
+    // (verificado no bloco pkS acima através do texto da nota do cântico)
     // 5) o mesmo cântico duas vezes = uma linha
     await withApp({ ...W, hash: '#/lista/colecao-pk2' }, async ({ page }) => {
       await opts(page); const a = await dlg(page);
