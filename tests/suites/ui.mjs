@@ -2626,6 +2626,7 @@ async function suites(full) {
       songs: [{ song_slug: 'salve_regina', position: 0, no_chords: false, no_scores: false, edit: null }], sections: [], groups: [] };
     for (const via of ['Guardar', 'Guardar e despublicar', 'Mudar o público']) await withApp({ real: { role: 'maestro', rest: (tb, req) => {
       if (tb.startsWith('rpc/save_collection')) return { status: 500, body: { message: 'falha simulada', code: 'XX000' } };
+      if (tb.startsWith('rpc/my_groups')) return { body: [{ group_id: '00000000-0000-4000-8000-0000000000a1', asked: true }] }; // o Maestro num grupo: sem isto a folha só aparecia por corrida (antes de my_groups chegar)
       if (tb.startsWith('collections') && req.method() === 'GET') return { body: [colRow] };
       return null;
     } }, hash: '#/lista/colecao-' + CID, wait: '#col-mode', timeout: 20000, allowErrors: true }, async ({ page, calls }) => {

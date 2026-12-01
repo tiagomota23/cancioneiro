@@ -43,13 +43,13 @@ Outras decisões do Tiago: USA-04 é verificação real desde a v225 (zoom com o
 - Antes de correr: `git fetch origin main && git merge --ff-only origin/main`, num comando **separado** da corrida (em 2026-10-19 o ambiente recusou os dois juntos).
 - Na segunda de manhã: drive-sync às 06:15 UTC e sync-cc às 06:30 UTC. Se a sessão principal disser que vai correr uma sincronização, correr primeiro `--no-db` e a parte DB depois (`--only=DB-,INT-,ESC-0`).
 
-## Estado (2026-11-30) — pronta para /clear
+## Estado (2026-12-01) — pronta para /clear
 
 - **Migração concluída (22/11):** esta sessão é a de nível de topo `session_01Qit1XcfrSvuf5MFtjafgLF` (ids em docs/AMBIENTE.md, tratados pela webapp); a rotina semanal de segunda já pede a corrida a esta sessão.
 - **DES-01 (22/11, decisão do Tiago via webapp):** orçamento do app.js 350 KB, KB = 1000 bytes no limite e na mensagem; corrido só o DES-01: ok (app.js 310 KB). Commit 522deb0. Já não há pendentes do Tiago.
-- Sem alterações à app desde 18/11 (continua v254); nada por correr.
+- **1 dez: v255–v262 testadas.** Corridas rápidas: `2026-12-01-v258-quick` (v255–v258: 266 ok; DB-FN-04 timeout transitório) e `2026-12-01-v262-quick` (v259–v262: 267 ok; RES-12 era erro do teste — dependia de uma corrida com my_groups; corrigido). FUN-28 corrido à parte: ok. Testes novos: FUN-91 (Partituras), FUN-92 (data do evento + PDF modelo da Missa), FUN-93 (Autor/Tradução no PDF), INT-29 (event_date); FUN-67 passou a «PDF a preto»; helper `pdfPick` em ui.mjs. Observação enviada à webapp: o ramo «Cancioneiro: só Autor e Tradução» do pdfOptions não se alcança (esse perfil não tem #col-share).
 
-- **App em v254.** Catálogo atualizado até à v254; **nada por correr** (todos os testes escritos até à v254 passaram).
+- **App em v262.** Catálogo atualizado até à v262; nada por correr.
 - **Última corrida completa: v254, 2026-11-30 (semanal)** — 275 ok, 0 falhas, 0 avisos, 1 não corrido (COM-02, WebKit), 1893 s. Relatório `tests/reports/2026-11-30-v254-full.md`. Anterior: `2026-11-23-v254-full` (igual).
 - **Próxima semanal:** 2ª 7/12, quando a sessão principal mandar «weekly run: full level on vNNN» (~09:47 Lisboa). Corre depois das tarefas das 06:15 (drive-sync), 06:30 (sync-cc) e 06:45 UTC (sync-librone) — o INT-28 avisa se a sync-librone não tiver corrido nos últimos 8 dias.
 - Dados na última corrida (30/11, sem mudanças desde 23/11): librone 1492 ligados (355 só do librone; sync-librone 30/11 06:45 UTC); 1085 letras do librone, 1 cântico do CANTI ainda só no livro; 63 rascunhos de letra por rever; 29 revisões de recortes, 0 pendentes; texto dos PDF 1876/1876 (4 sem texto legível).
