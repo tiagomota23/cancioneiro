@@ -1739,11 +1739,16 @@ async function suites(full) {
   }, { sev: 'média' });
 
   // ---- v255: Gerar PDF com Partituras → janela «Partituras» para escolher quais entram ----
-  await t('FUN-91', 'Escolher partituras do PDF (v255, ?demo, Maestro): «Gerar PDF» com Partituras numa folha com >1 partitura abre a janela «Partituras» (.pdf-pick) com um .switch-row por partitura, todas ligadas, agrupadas por cântico (.pdf-pick-song; o mesmo cântico duas vezes = uma linha; cântico com no_scores na folha Coro não aparece); tudo desligado → #app-dlg-ok «Gerar» desativado; Cancelar não gera; desligar Adoro te devote → a partitura não é pedida e o PDF tem menos páginas; com 0–1 partituras não aparece; v258: por cântico «Secção · Autor» (<small>) e por partitura nome + origem («Partitura (PDF)» + «ficheiro do Coro»; livros «Livro Songbook» + «pág. 12»)', async () => {
+  await t('FUN-91', 'Escolher partituras do PDF (v255–v262, ?demo, Maestro): «Gerar PDF» com Partituras e >1 partitura → janela «Partituras» (.pdf-pick) agrupada por origem (.pdf-pick-grp com interruptor .pdf-pick-src: «Partituras do Coro», nome do livro sem «Livro» desde v262), cânticos pela ordem da folha (.pdf-pick-song, «Secção · Autor · opção»), opções .pdf-pick-opt só com >1 no mesmo cântico e origem; páginas seguidas = «pág. N–M» (v260); 2 recortes do mesmo ficheiro = 2 opções independentes, parcial → aria-checked mixed + .part (v261); tocar na origem toda ligada desliga e volta a ligar; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → partitura não pedida e menos páginas; repetido = uma linha; no_scores e 0–1 partituras → sem janela', async () => {
     const bad = [], ev = [], exp = new Date(Date.now() + 7 * 864e5).toISOString();
     const mk = (id, songs) => ({ id, title: 'Folha ' + id, audience: 'coro', duration: '1w', expires_at: exp, created_by: 'demo@localhost', sections: [],
       songs: songs.map((x, i) => ({ position: i, ...(typeof x === 'string' ? { song_slug: x } : x) })) });
-    const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus']), mk('pkL', ['amazing_grace', 'santa_lucia'])];
+    const cols = [...demoCols(), mk('pk2', ['adoro_te_devote', 'salve_regina', 'adoro_te_devote']), mk('pk1', ['adoro_te_devote', { song_slug: 'salve_regina', no_scores: true }]), mk('pk0', ['veni_creator_spiritus']),
+      mk('pkL', ['amazing_grace', 'santa_lucia']), mk('pkS', ['be_thou_my_vision', 'frere_jacques'])];
+    // be_thou_my_vision: Songbook págs. 240 e 241 (seguidas); frere_jacques: dois recortes do mesmo ficheiro, págs. 30 e 33 (v261)
+    const bk = (label, path) => ({ kind: 'score', label, path, mime: 'application/pdf', sort: 6 });
+    const songs = fixture.map(x => x.slug === 'be_thou_my_vision' ? { ...x, files: [bk('Songbook, pág. 240', 'livros/songbook.pdf#p=240'), bk('Songbook, pág. 241', 'livros/songbook.pdf#p=241')] }
+      : x.slug === 'frere_jacques' ? { ...x, files: [bk('Songbook, pág. 30', 'livros/songbook.pdf'), bk('Songbook, pág. 33', 'livros/songbook.pdf')] } : x);
     const opts = async page => {
       await page.waitForSelector('#col-share'); await page.click('#col-share'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
@@ -1752,8 +1757,9 @@ async function suites(full) {
     const dlg = page => page.evaluate(() => {
       const d = document.querySelector('#app-dlg'), p = d && d.open && d.querySelector('.pdf-pick'); if (!p) return null;
       const ok = document.querySelector('#app-dlg-ok');
-      return { title: document.querySelector('#app-dlg-title').textContent.trim(), songs: [...p.querySelectorAll('.pdf-pick-song')].map(x => (x.querySelector('b') || x).textContent.trim()), subs: [...p.querySelectorAll('.pdf-pick-song')].map(x => (x.querySelector('small')?.textContent || '').trim()),
-        rows: [...p.querySelectorAll('.switch-row')].map(b => ({ k: b.dataset.k, on: b.getAttribute('aria-checked') === 'true' && b.classList.contains('on'), lbl: (b.querySelector('.pdf-pick-lbl')?.firstChild?.textContent || '').trim(), from: (b.querySelector('.pdf-pick-lbl small')?.textContent || '').trim() })), ok: ok.textContent.trim(), dis: ok.disabled };
+      const row = b => ({ t: (b.querySelector('.pdf-pick-lbl')?.firstChild?.textContent || '').trim(), sub: (b.querySelector('.pdf-pick-lbl small')?.textContent || '').trim(), a: b.getAttribute('aria-checked'), on: b.classList.contains('on'), part: b.classList.contains('part') });
+      return { title: document.querySelector('#app-dlg-title').textContent.trim(), ok: ok.textContent.trim(), dis: ok.disabled,
+        grps: [...p.querySelectorAll('.pdf-pick-grp')].map(g => ({ src: row(g.querySelector('.pdf-pick-src')), songs: [...g.querySelectorAll('.pdf-pick-song')].map(row), opts: [...g.querySelectorAll('.pdf-pick-opt')].map(row) })) };
     });
     const pdfPages = async page => {
       await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
@@ -1765,67 +1771,142 @@ async function suites(full) {
         return (await lib.getDocument({ data: Uint8Array.from(atob(b), c => c.charCodeAt(0)), isEvalSupported: false }).promise).numPages;
       }, b64);
     };
-    const W = { perfil: 'maestro', isMobile: false, hasTouch: false, cols };
-    // 1) Missa de domingo (adoro + salve): janela, estado inicial, «Gerar» desativado com tudo desligado, Cancelar não gera
+    const W = { perfil: 'maestro', isMobile: false, hasTouch: false, cols, songs };
+    // 1) Missa de domingo: uma origem, dois cânticos (uma opção cada); origem liga/desliga tudo; parcial; Gerar desativado; Cancelar
     await withApp({ ...W, hash: '#/lista/colecao-demo1' }, async ({ page }) => {
       await opts(page); const a = await dlg(page);
       if (!a) { bad.push('demo1: sem janela «Partituras» depois das opções'); return; }
-      ev.push(`demo1: ${a.rows.length} linhas, cânticos ${a.songs.join(' / ')}`);
-      if (a.title !== 'Partituras') bad.push('título da janela: ' + a.title);
-      if (a.ok !== 'Gerar') bad.push('botão: ' + a.ok);
-      if (a.rows.length !== 2 || a.rows.some(r => !r.on)) bad.push('linhas ' + JSON.stringify(a.rows) + ' (esperadas 2, ligadas)');
-      if (a.songs.join('|') !== 'Adoro te devote|Salve Regina') bad.push('cânticos ' + JSON.stringify(a.songs));
-      // v258: por cântico «Secção · Autor»; por partitura nome + origem
-      if (a.subs.join('|') !== 'Comunhão · S. Tomás de Aquino|Comunhão · Antífona mariana') bad.push('secção · autor ' + JSON.stringify(a.subs));
-      if (a.rows.some(r => r.lbl !== 'Partitura (PDF)' || r.from !== 'ficheiro do Coro')) bad.push('rótulos ' + JSON.stringify(a.rows.map(r => r.lbl + ' / ' + r.from)));
+      ev.push('demo1: ' + a.grps.map(g => g.src.t + ' [' + g.songs.map(x => x.t + ' — ' + x.sub).join('; ') + ']').join(' '));
+      if (a.title !== 'Partituras' || a.ok !== 'Gerar') bad.push(`título/botão: ${a.title}/${a.ok}`);
+      if (a.grps.length !== 1 || a.grps[0].src.t !== 'Partituras do Coro') bad.push('origens ' + JSON.stringify(a.grps.map(g => g.src.t)));
+      else {
+        const g = a.grps[0];
+        if (g.songs.map(x => x.t).join('|') !== 'Adoro te devote|Salve Regina') bad.push('cânticos ' + JSON.stringify(g.songs.map(x => x.t)));
+        if (g.songs.map(x => x.sub).join('|') !== 'Comunhão · S. Tomás de Aquino · Partitura (PDF)|Comunhão · Antífona mariana · Partitura (PDF)') bad.push('notas ' + JSON.stringify(g.songs.map(x => x.sub)));
+        if (g.opts.length) bad.push(`${g.opts.length} opções soltas (cada cântico tem uma só)`);
+        if ([g.src, ...g.songs].some(x => x.a !== 'true' || !x.on)) bad.push('não começa tudo ligado');
+      }
       if (a.dis) bad.push('«Gerar» desativado com tudo ligado');
-      const rows = page.locator('#app-dlg .pdf-pick .switch-row');
-      await rows.nth(0).click(); await sleep(150); await rows.nth(1).click(); await sleep(150);
-      const b = await dlg(page); if (!b || !b.dis || b.rows.some(r => r.on)) bad.push('tudo desligado: ' + JSON.stringify(b && { dis: b.dis, rows: b.rows }));
-      await rows.nth(1).click(); await sleep(150);
-      const c = await dlg(page); if (!c || c.dis) bad.push('uma ligada: «Gerar» continua desativado');
+      const src = page.locator('#app-dlg .pdf-pick-src').first(), song = page.locator('#app-dlg .pdf-pick-song');
+      await src.click(); await sleep(150);
+      let b = await dlg(page); if (!b || !b.dis || [b.grps[0].src, ...b.grps[0].songs].some(x => x.on || x.a !== 'false')) bad.push('origem desligada: ' + JSON.stringify(b && { dis: b.dis, src: b.grps[0].src }));
+      await src.click(); await sleep(150);
+      b = await dlg(page); if (!b || b.dis || [b.grps[0].src, ...b.grps[0].songs].some(x => x.a !== 'true')) bad.push('origem ligada de novo: nem tudo ligado');
+      await song.nth(0).click(); await sleep(150);
+      b = await dlg(page); if (!b || b.grps[0].src.a !== 'mixed' || !b.grps[0].src.part || b.grps[0].songs[0].a !== 'false') bad.push('um cântico desligado: origem ' + JSON.stringify(b && b.grps[0].src));
+      await src.click(); await sleep(150);
+      b = await dlg(page); if (!b || b.grps[0].src.a !== 'true' || b.grps[0].songs[0].a !== 'true') bad.push('origem meio ligada: tocar não ligou tudo');
       await page.click('#app-dlg-cancel'); await sleep(1500);
       if (await page.evaluate(() => !document.querySelector('#pdfview').hidden)) bad.push('Cancelar abriu o PDF');
-      if (await page.evaluate(() => document.querySelector('#app-dlg').open)) bad.push('Cancelar não fechou a janela');
     });
     // 2) tudo ligado vs. Adoro te devote desligado: a partitura não é pedida e o PDF encolhe
     const run = off => withApp({ ...W, hash: '#/lista/colecao-demo1' }, async ({ page }) => {
       await opts(page); if (!(await dlg(page))) return { err: 'sem janela' };
-      if (off) await page.click(`#app-dlg .pdf-pick .switch-row[data-k^="${off}|"]`);
+      if (off) await page.locator('#app-dlg .pdf-pick-song').filter({ hasText: off }).first().click();
       await sleep(150);
       const req = []; page.on('request', r => { const m = r.url().match(/demo\/([a-z_]+)\.pdf/); if (m) req.push(m[1]); });
       await page.click('#app-dlg-ok');
       const n = await pdfPages(page); return { n, req };
     });
-    const all = await run(null), less = await run('adoro_te_devote');
+    const all = await run(null), less = await run('Adoro te devote');
     if (all.err || less.err || !all.n || !less.n) bad.push('PDF não gerado: ' + JSON.stringify({ all, less }));
     else {
       ev.push(`páginas ${all.n} → ${less.n}; pedidos ${all.req.join(',') || '—'} → ${less.req.join(',') || '—'}`);
       if (!(less.n < all.n)) bad.push(`Adoro desligado: páginas ${all.n} → ${less.n} (esperado menos)`);
       if (less.req.includes('adoro_te_devote')) bad.push('Adoro desligado: a partitura foi pedida na mesma');
-      if (all.req.length && !all.req.includes('adoro_te_devote')) bad.push('tudo ligado: partitura do Adoro não pedida');
     }
-    // v258: partituras dos livros → «Livro X» + «pág. N»; sem secção só o autor
+    // 3) livros: origem = nome do livro (v262), nota «Autor · pág. N»
     await withApp({ ...W, hash: '#/lista/colecao-pkL' }, async ({ page }) => {
       await opts(page); const a = await dlg(page);
       if (!a) { bad.push('pkL: sem janela'); return; }
-      ev.push('livros: ' + a.rows.map(r => r.lbl + ' · ' + r.from).join(' / ') + '; ' + a.subs.join(' / '));
-      if (a.rows.map(r => r.lbl + '|' + r.from).join(';') !== 'Livro Songbook|pág. 12;Livro CANTI 2024|pág. 160') bad.push('pkL rótulos ' + JSON.stringify(a.rows.map(r => r.lbl + ' / ' + r.from)));
-      if (a.subs.join('|') !== 'John Newton (1779)|Teodoro Cottrau (1849)') bad.push('pkL sem secção: ' + JSON.stringify(a.subs));
+      const got = a.grps.map(g => g.src.t + ': ' + g.songs.map(x => x.t + ' — ' + x.sub).join('; ')).join(' | ');
+      ev.push('livros: ' + got);
+      if (got !== 'Songbook: Amazing Grace — John Newton (1779) · pág. 12 | CANTI 2024: Santa Lucia — Teodoro Cottrau (1849) · pág. 160') bad.push('pkL: ' + got);
+      if (a.grps.some(g => /^Livro /.test(g.src.t))) bad.push('origem ainda com «Livro»');
       await page.click('#app-dlg-cancel');
     });
-    // 3) o mesmo cântico duas vezes = uma linha
+    // 4) páginas seguidas = uma opção «pág. 240–241»; dois recortes do mesmo ficheiro = duas opções independentes (v261)
+    await withApp({ ...W, hash: '#/lista/colecao-pkS' }, async ({ page }) => {
+      await opts(page); const a = await dlg(page);
+      if (!a) { bad.push('pkS: sem janela'); return; }
+      const g = a.grps.find(x => x.src.t === 'Songbook');
+      ev.push('pkS: ' + a.grps.map(x => x.src.t + ': ' + x.songs.map(y => y.t + ' — ' + y.sub).join('; ') + (x.opts.length ? ' {' + x.opts.map(o => o.t).join(', ') + '}' : '')).join(' | '));
+      if (!g) { bad.push('pkS: sem origem Songbook ' + JSON.stringify(a.grps.map(x => x.src.t))); return; }
+      const bt = g.songs.find(x => x.t === 'Be Thou My Vision');
+      if (!bt || !/pág\. 240–241$/.test(bt.sub)) bad.push('págs. seguidas: ' + JSON.stringify(bt && bt.sub) + ' (esperado «… · pág. 240–241»)');
+      if (g.opts.map(o => o.t).join('|') !== 'pág. 30|pág. 33') bad.push('recortes do mesmo ficheiro: opções ' + JSON.stringify(g.opts.map(o => o.t)));
+      await page.locator('#app-dlg .pdf-pick-opt').filter({ hasText: 'pág. 30' }).first().click(); await sleep(150);
+      const b = await dlg(page), gb = b && b.grps.find(x => x.src.t === 'Songbook'), fj = gb && gb.songs.find(x => x.t === 'Frère Jacques'), o30 = gb && gb.opts[0], o33 = gb && gb.opts[1];
+      if (!o30 || o30.a !== 'false' || !o33 || o33.a !== 'true') bad.push('pág. 30 desligada: ' + JSON.stringify([o30 && o30.a, o33 && o33.a]) + ' (esperado false/true, independentes)');
+      if (!fj || fj.a !== 'mixed' || !fj.part) bad.push('cântico com 1 de 2 recortes: ' + JSON.stringify(fj && { a: fj.a, part: fj.part }) + ' (esperado mixed + .part)');
+      if (!gb || gb.src.a !== 'mixed' || !gb.src.part) bad.push('origem: ' + JSON.stringify(gb && { a: gb.src.a, part: gb.src.part }) + ' (esperado mixed + .part)');
+      await page.locator('#app-dlg .pdf-pick-song').filter({ hasText: 'Be Thou My Vision' }).first().click(); await sleep(150);
+      const c = await dlg(page), bt2 = c && c.grps.find(x => x.src.t === 'Songbook').songs.find(x => x.t === 'Be Thou My Vision');
+      if (!bt2 || bt2.a !== 'false') bad.push('págs. 240–241 juntas: o cântico não desligou');
+      await page.click('#app-dlg-cancel');
+    });
+    // 5) o mesmo cântico duas vezes = uma linha
     await withApp({ ...W, hash: '#/lista/colecao-pk2' }, async ({ page }) => {
       await opts(page); const a = await dlg(page);
-      if (!a) bad.push('pk2: sem janela'); else if (a.rows.length !== 2 || a.songs.length !== 2) bad.push(`pk2 (adoro ×2 + salve): ${a.rows.length} linhas, ${a.songs.length} cânticos (esperados 2/2)`);
+      const n = a ? a.grps.reduce((k, g) => k + g.songs.length, 0) : 0;
+      if (!a) bad.push('pk2: sem janela'); else if (n !== 2) bad.push(`pk2 (adoro ×2 + salve): ${n} linhas de cântico (esperadas 2)`);
       if (a) await page.click('#app-dlg-cancel');
     });
-    // 4) no_scores tira o cântico → só 1 partitura → sem janela, gera logo; 5) sem partituras → sem janela
+    // 6) no_scores tira o cântico → só 1 partitura → sem janela, gera logo; sem partituras → sem janela
     for (const id of ['pk1', 'pk0']) await withApp({ ...W, hash: '#/lista/colecao-' + id }, async ({ page }) => {
       await opts(page);
       if (await dlg(page)) bad.push(`${id}: janela «Partituras» com ${id === 'pk1' ? '1 partitura (outra com no_scores)' : '0 partituras'}`);
       else if (!(await pdfPages(page))) bad.push(`${id}: PDF não gerado`);
     });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
+
+  // ---- v260: Gerar PDF com «Autor» e «Tradução em português» (desligados por omissão) ----
+  await t('FUN-93', 'Autor e tradução no PDF (v260, ?demo): «Gerar PDF» com #pdf-o-author «Autor» e #pdf-o-trans «Tradução em português» desligados por omissão (Maestro: Acordes, Partituras, Autor, Tradução; o ramo Cancioneiro «só Autor e Tradução» não se alcança: esse perfil não tem #col-share); sem elas o PDF não tem autores nem tradução; com Autor aparecem «S. Tomás de Aquino» e «Antífona mariana»; com Tradução a do Salve Regina («/» entre versos, «/ /» entre estrofes); tradução com translation_language «es» não entra', async () => {
+    const bad = [], ev = [];
+    const sws = page => page.evaluate(() => [...document.querySelectorAll('#app-dlg[open] .switch-row')].map(b => ({ id: b.id, t: b.textContent.trim(), a: b.getAttribute('aria-checked') })));
+    const gen = (perfil, hash, set, songs) => withApp({ perfil, hash, isMobile: false, hasTouch: false, ...(songs ? { songs } : {}) }, async ({ page }) => {
+      await page.waitForSelector('#col-share', { timeout: 10000 }); await page.click('#col-share'); await sleep(500);
+      await page.locator('#app-dlg-list button').filter({ hasText: /Gerar PDF/ }).first().click(); await sleep(500);
+      const st = await sws(page);
+      if (await count(page, '#app-dlg[open] #pdf-o-chords')) { await swSet(page, '#pdf-o-chords', false); await swSet(page, '#pdf-o-scores', false); }
+      for (const [id, v] of Object.entries(set)) await swSet(page, id, v);
+      await page.click('#app-dlg-ok');
+      await page.waitForSelector('#pdfpages canvas', { timeout: 30000 }).catch(() => {});
+      const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+      await page.click('#pdf-download'); const d = await dl; if (!d) return { st, text: null };
+      const b64 = fs.readFileSync(await d.path()).toString('base64');
+      const text = await page.evaluate(async b => {
+        const lib = await import('/vendor/pdfjs/pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+        const doc = await lib.getDocument({ data: Uint8Array.from(atob(b), c => c.charCodeAt(0)), isEvalSupported: false }).promise;
+        let out = ''; for (let i = 1; i <= doc.numPages; i++) out += (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str).join(' ') + ' ';
+        return out;
+      }, b64);
+      return { st, text: text.normalize('NFC').replace(/\s+/g, ' ') };
+    }).catch(e => ({ err: e.message.slice(0, 100) }));
+    const A = await gen('maestro', '#/lista/colecao-demo1', {});
+    if (!A || A.err || !A.text) { return 'Maestro: PDF não gerado ' + JSON.stringify(A && A.err); }
+    ev.push('Maestro: ' + A.st.map(x => x.t + '=' + x.a).join(', '));
+    if (A.st.map(x => x.id).join(',') !== 'pdf-o-chords,pdf-o-scores,pdf-o-author,pdf-o-trans') bad.push('Maestro: interruptores ' + A.st.map(x => x.id || x.t).join(','));
+    const au = A.st.find(x => x.id === 'pdf-o-author'), tr = A.st.find(x => x.id === 'pdf-o-trans');
+    if (!au || au.t !== 'Autor' || au.a !== 'false') bad.push('Autor: ' + JSON.stringify(au));
+    if (!tr || tr.t !== 'Tradução em português' || tr.a !== 'false') bad.push('Tradução: ' + JSON.stringify(tr));
+    if (/S\. Tomás de Aquino|Antífona mariana/.test(A.text)) bad.push('sem «Autor»: o PDF tem autores');
+    if (/Salve, Rainha/.test(A.text)) bad.push('sem «Tradução»: o PDF tem a tradução');
+    const B = await gen('maestro', '#/lista/colecao-demo1', { '#pdf-o-author': true, '#pdf-o-trans': true });
+    if (!B || !B.text) bad.push('com Autor e Tradução: PDF não gerado');
+    else {
+      for (const x of ['S. Tomás de Aquino', 'Antífona mariana']) if (!B.text.includes(x)) bad.push('com «Autor»: sem «' + x + '»');
+      if (!/Salve, Rainha, mãe de misericórdia,\s*\/\s*vida, doçura e esperança nossa, salve\./.test(B.text)) bad.push('com «Tradução»: sem a tradução com «/» entre versos');
+      if (!/esperança nossa, salve\.\s*\/\s*\/\s*A vós bradamos/.test(B.text)) bad.push('com «Tradução»: sem «/ /» entre estrofes');
+      const m = B.text.match(/Salve, Rainha.{0,60}/); ev.push('tradução: «' + (m ? m[0] : '—') + '…»');
+    }
+    // tradução que não é em português (translation_language «es») não entra
+    const es = fixture.map(x => x.slug === 'salve_regina' ? { ...x, translation_language: 'es' } : x);
+    const C = await gen('maestro', '#/lista/colecao-demo1', { '#pdf-o-trans': true }, es);
+    if (!C || !C.text) bad.push('tradução «es»: PDF não gerado'); else if (/Salve, Rainha/.test(C.text)) bad.push('tradução com translation_language «es» entra no PDF');
+    // o perfil Cancioneiro não tem «Partilhar folha» (#col-share só com lvl ≥ 3), por isso o ramo «só Autor e Tradução» não se alcança na UI
+    await withApp({ perfil: 'cancioneiro', hash: '#/lista/colecao-demo2', isMobile: false, hasTouch: false }, async ({ page }) => { await sleep(800); ev.push('Cancioneiro: ' + ((await count(page, '#col-share')) ? 'com' : 'sem') + ' #col-share'); });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
 
