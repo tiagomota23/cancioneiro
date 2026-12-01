@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v259';
+  const APP_VERSION = '2026-12-01 v260';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1468,14 +1468,16 @@
     else if (v === 'pdf') { const o = await pdfOptions(c); if (o && (!o.scores || (o.pick = await pdfScorePick(c)))) collectionPdf(c, o); }
   }
   // PDF da folha: acordes e partituras à escolha (por omissão, ligados numa folha do Coro); o perfil Cancioneiro não os vê
+  // autor e tradução em português: para todos os perfis, desligados por omissão (pedido do Tiago, 1 dez)
   async function pdfOptions(c) {
-    if (lvl() < 2) return { chords: false, scores: false };
     const on = c.audience === 'coro';
-    const sw = (id, label) => `<button type="button" class="switch-row pdf-opt${on ? ' on' : ''}" role="switch" aria-checked="${on}" id="${id}"><span>${label}</span><span class="switch"></span></button>`;
-    const asked = appDialog({ title: 'Gerar PDF', ok: 'Gerar', html: sw('pdf-o-chords', 'Acordes') + sw('pdf-o-scores', 'Partituras') });
+    const sw = (id, label, v) => `<button type="button" class="switch-row pdf-opt${v ? ' on' : ''}" role="switch" aria-checked="${v}" id="${id}"><span>${label}</span><span class="switch"></span></button>`;
+    const asked = appDialog({ title: 'Gerar PDF', ok: 'Gerar', html: (lvl() >= 2 ? sw('pdf-o-chords', 'Acordes', on) + sw('pdf-o-scores', 'Partituras', on) : '') +
+      sw('pdf-o-author', 'Autor', false) + sw('pdf-o-trans', 'Tradução em português', false) });
     $('app-dlg-msg').querySelectorAll('.switch-row').forEach(b => b.onclick = () => { const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); });
     const isOn = id => $(id).classList.contains('on');
-    return await asked ? { chords: isOn('pdf-o-chords'), scores: isOn('pdf-o-scores') } : null;
+    const isOpt = id => !!$(id) && isOn(id);
+    return await asked ? { chords: isOpt('pdf-o-chords'), scores: isOpt('pdf-o-scores'), author: isOn('pdf-o-author'), trans: isOn('pdf-o-trans') } : null;
   }
   // com Partituras e mais de uma partitura na folha: lista para escolher quais entram (todas ligadas por omissão)
   const scoreKey = (s, sc) => s.slug + '|' + (sc.path || sc.url || sc.label);
@@ -1491,26 +1493,50 @@
     }
     return out;
   }
-  // nome e origem de uma partitura, para se perceber qual é: «Livro CANTI 2024 · pág. 94», «Partitura (PDF) · Drive do Coro»
+  // origem e opção de uma partitura: livro («Livro CANTI 2024» / «pág. 94»), ficheiros do Coro ou outros sites
   function scoreDesc(sc) {
     const m = /^(.+?),\s*pág\.\s*(\S+)$/.exec(sc.label || '');
-    if (m) return { name: 'Livro ' + m[1], from: 'pág. ' + m[2] };
+    if (m) return { src: 'Livro ' + m[1], opt: 'pág. ' + m[2] };
     const type = /^image\//.test(sc.mime || '') || /\.(png|jpe?g|webp)$/i.test(sc.path || sc.url || '') ? 'imagem' : 'PDF';
-    const from = sc.url ? (() => { try { return new URL(sc.url).hostname.replace(/^www\./, ''); } catch (e) { return 'site externo'; } })()
-      : /(^|\/)drive_/.test(sc.path || '') ? 'Drive do Coro' : 'ficheiro do Coro';
-    return { name: `${sc.label || 'Partitura'} (${type})`, from };
+    if (sc.url) { let h = 'site externo'; try { h = new URL(sc.url).hostname.replace(/^www\./, ''); } catch (e) { /* fica genérico */ } return { src: 'Outros sites', opt: `${h} (${type})` }; }
+    return { src: 'Partituras do Coro', opt: `${sc.label || 'Partitura'} (${type})${/(^|\/)drive_/.test(sc.path || '') ? ' · Drive do Coro' : ''}` };
   }
+  // escolher as partituras: 1.º por origem (liga/desliga a origem toda), 2.º por cântico pela ordem da folha
+  // (liga/desliga o cântico nessa origem), 3.º as opções do mesmo cântico nessa origem, se houver mais de uma
   async function pdfScorePick(c) {
     const all = pdfColScores(c), keys = all.flatMap(({ s, scores }) => scores.map(sc => scoreKey(s, sc)));
     if (keys.length <= 1) return new Set(keys);
-    const html = '<p class="pdf-pick-hint">Escolha as partituras que entram no PDF.</p><div class="pdf-pick">' + all.map(({ s, sec, scores }) =>
-      `<p class="pdf-pick-song"><b>${esc(s.title)}</b>${sec || s.author ? `<small>${esc([sec, s.author].filter(Boolean).join(' · '))}</small>` : ''}</p>` + scores.map(sc => { const d = scoreDesc(sc);
-        return `<button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" aria-label="${esc(s.title + ' — ' + d.name + ', ' + d.from)}" data-k="${esc(scoreKey(s, sc))}"><span class="pdf-pick-lbl">${esc(d.name)}<small>${esc(d.from)}</small></span><span class="switch"></span></button>`; }).join('')).join('') + '</div>';
+    const srcs = new Map(); // origem → [{ s, sec, opts: [{ k, opt }] }], pela ordem da folha
+    for (const { s, sec, scores } of all) for (const sc of scores) {
+      const d = scoreDesc(sc); if (!srcs.has(d.src)) srcs.set(d.src, []);
+      const g = srcs.get(d.src); let e = g.find(x => x.s === s); if (!e) g.push(e = { s, sec, opts: [] });
+      // a mesma partitura em páginas seguidas do mesmo livro (ex.: Songbook pág. 240 e 241) é uma só opção: «pág. 240–241»
+      const pg = +(/^pág\. (\d+)$/.exec(d.opt) || [])[1], prev = e.opts[e.opts.length - 1];
+      if (pg && prev && prev.last === pg - 1) { prev.ks.push(scoreKey(s, sc)); prev.last = pg; prev.opt = `pág. ${prev.first}–${pg}`; }
+      else e.opts.push({ ks: [scoreKey(s, sc)], opt: d.opt, first: pg || null, last: pg || null });
+    }
+    const on = new Set(keys), sw = (cls, data, label, sub, aria) =>
+      `<button type="button" class="switch-row pdf-opt ${cls}" role="switch" ${data} aria-label="${esc(aria)}"><span class="pdf-pick-lbl">${label}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="switch"></span></button>`;
+    const html = '<p class="pdf-pick-hint">Escolha as partituras que entram no PDF: por origem, por cântico ou uma a uma.</p><div class="pdf-pick">' +
+      [...srcs].map(([src, songs], gi) => `<div class="pdf-pick-grp">` + sw('pdf-pick-src', `data-g="${gi}"`, `<b>${esc(src)}</b>`, '', src) +
+        songs.map((e, si) => { const info = [e.sec, e.s.author].filter(Boolean).join(' · ');
+          if (e.opts.length === 1) return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}" data-o="0"`, esc(e.s.title), [info, e.opts[0].opt].filter(Boolean).join(' · '), `${e.s.title} — ${src}, ${e.opts[0].opt}`);
+          return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}"`, esc(e.s.title), info, `${e.s.title} — ${src}`) +
+            e.opts.map((o, oi) => sw('pdf-pick-opt', `data-g="${gi}" data-s="${si}" data-o="${oi}"`, esc(o.opt), '', `${e.s.title} — ${src}, ${o.opt}`)).join(''); }).join('') + '</div>').join('') + '</div>';
     const asked = appDialog({ title: 'Partituras', ok: 'Gerar', html });
-    const rows = [...$('app-dlg-msg').querySelectorAll('.switch-row')], gate = () => { $('app-dlg-ok').disabled = !rows.some(b => b.classList.contains('on')); };
-    rows.forEach(b => b.onclick = () => { const v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-checked', v); gate(); });
+    const box = $('app-dlg-msg'), groups = [...srcs.values()];
+    const keysOf = b => { const d = b.dataset, e = d.s !== undefined ? groups[d.g][d.s] : null;
+      return d.o !== undefined ? e.opts[d.o].ks : e ? e.opts.flatMap(o => o.ks) : groups[d.g].flatMap(x => x.opts.flatMap(o => o.ks)); };
+    const paint = () => {
+      box.querySelectorAll('.switch-row').forEach(b => { const ks = keysOf(b), n = ks.filter(k => on.has(k)).length;
+        b.classList.toggle('on', n > 0); b.classList.toggle('part', n > 0 && n < ks.length); b.setAttribute('aria-checked', n === ks.length ? 'true' : n ? 'mixed' : 'false'); });
+      $('app-dlg-ok').disabled = !on.size;
+    };
+    // tocar: se estava tudo ligado, desliga; senão liga tudo (numa origem ou cântico meio ligados, liga o resto)
+    box.querySelectorAll('.switch-row').forEach(b => b.onclick = () => { const ks = keysOf(b), all = ks.every(k => on.has(k)); ks.forEach(k => all ? on.delete(k) : on.add(k)); paint(); });
+    paint();
     const res = await asked; $('app-dlg-ok').disabled = false;
-    return res ? new Set(rows.filter(b => b.classList.contains('on')).map(b => b.dataset.k)) : null;
+    return res ? new Set(on) : null;
   }
 
   // ---------- Endereço partilhado (#/p/<código>[/<cântico>]): sem conta, ou sem acesso ao cântico / coleção → só letra e tradução ----------
@@ -1635,7 +1661,7 @@
       const items = withSongs(colItems(c).filter(it => it.k === 'sec' || bySlug.has(it.key)));
       const songsIn = items.filter(it => it.k === 'song').map(it => bySlug.get(it.key));
       let n = 0;
-      for (const s of songsIn) { msg(`A preparar as letras… (${++n}/${songsIn.length})`); try { await (colEdited(c, s.slug) ? getColLyrics(c, s.slug) : getLyrics(s.slug)); } catch (e) { if (e instanceof Limit) throw e; } }
+      for (const s of songsIn) { msg(`A preparar as letras… (${++n}/${songsIn.length})`); try { await (colEdited(c, s.slug) ? getColLyrics(c, s.slug) : getLyrics(s.slug)); if (o.trans && colEdited(c, s.slug)) await getLyrics(s.slug); } catch (e) { if (e instanceof Limit) throw e; } }
       const lyrOf = slug => ((colEdited(c, slug) ? colLyrCached(c, slug) : null) || lyr.get(slug) || {}).lyrics || []; // a versão desta folha, se houver
       const doc = await L.PDFDocument.create();
       doc.setTitle(pdfSafe(c.title)); doc.setCreator('Cancioneiro');
@@ -1643,7 +1669,9 @@
       const F = { r: await doc.embedFont(L.StandardFonts.TimesRoman), b: await doc.embedFont(L.StandardFonts.TimesRomanBold), i: await doc.embedFont(L.StandardFonts.TimesRomanItalic) };
       // cada cântico: acordes / partituras só se a folha não os desligou para ele (numa folha do Coro)
       const off = (slug, k) => c.audience === 'coro' && !!colEntry(c, slug)[k];
-      layoutLyrics(L, doc, F, c.title, items, slug => o.chords && !off(slug, 'no_chords'), lyrOf, eventDate(c));
+      // tradução: só a portuguesa (a de base do cântico; uma «versão» noutra língua não entra)
+      const trOf = s => o.trans && !trVersion(s.translation_language) ? (lyr.get(s.slug) || {}).translation || null : null;
+      layoutLyrics(L, doc, F, c.title, items, slug => o.chords && !off(slug, 'no_chords'), lyrOf, eventDate(c), { author: !!o.author, trOf });
       if (o.scores) await appendScores(L, doc, F, songsIn.filter(s => !off(s.slug, 'no_scores')), msg, o.pick);
       const bytes = await doc.save();
       if ($('pdfview').hidden) return; // fechado entretanto
@@ -1661,7 +1689,7 @@
   const eventDate = c => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(c.event_date || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   // PDF das letras no modelo das folhas da Missa: cabeçalho com o título à esquerda e a data do evento à direita (itálico);
   // cada cântico com «Secção: Título» sublinhado; refrões em itálico; tudo a preto, em duas (ou mais) colunas
-  function layoutLyrics(L, doc, F, colTitle, items, chordsFor, lyrOf, date = '') {
+  function layoutLyrics(L, doc, F, colTitle, items, chordsFor, lyrOf, date = '', opt = {}) {
     // medidas do modelo (missa_14.10): cabeçalho junto às margens; colunas mais para dentro, com bom espaço entre elas
     const W = 595.28, H = 841.89, M = 24, MC = 66, GAP = 34, TOPC = 62, BOT = 50;
     // cabeçalho: título à esquerda (corta com … se não couber ao lado da data), data à direita em itálico
@@ -1694,6 +1722,7 @@
           pg.drawText(t, { x, y: y - sizeT, size: sizeT, font: F.r, color: ink });
           pg.drawLine({ start: { x, y: y - sizeT - 1.6 }, end: { x: x + F.r.widthOfTextAtSize(t, sizeT), y: y - sizeT - 1.6 }, thickness: 0.6, color: ink });
         } }));
+        if (opt.author && s.author) wrap(pdfSafe(s.author), F.i, fs * 0.85, colW).forEach(t => head.push(textRow(t, F.i, fs * 0.85, grey, fs * 1.1)));
         head[head.length - 1] = { ...head[head.length - 1], h: head[head.length - 1].h + fs * 1.3 }; // uma linha em branco
         // espaço antes de cada cântico, que cai quando fica no topo de uma coluna
         const sp = fs * 2.4;
@@ -1738,6 +1767,13 @@
         // a secção e o título ficam sempre juntos com a 1.ª estrofe
         units.push({ rows: [...head, ...stanzas[0]], keep: true });
         stanzas.slice(1).forEach(rows => units.push({ rows, keep: true }));
+        // tradução em português, como no modelo: um parágrafo em itálico cinzento, versos separados por «/», estrofes por «/ /»
+        const tr = opt.trOf ? opt.trOf(s) : null;
+        if (tr && tr.length) {
+          const text = pdfSafe(tr.map(x => x.lines.map(stripChords).map(l => l.trim()).filter(Boolean).join('/ ')).filter(Boolean).join('/ / '));
+          const ts = fs * 0.85, rows = wrap(text, F.i, ts, colW).map(t => textRow(t, F.i, ts, grey, ts * 1.2));
+          if (rows.length) { rows[0] = { ...rows[0], h: rows[0].h + fs * 1.22, pad: fs * 1.22 }; units.push({ rows, keep: rows.length <= 12 }); }
+        }
       }
       return units;
     };
