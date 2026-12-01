@@ -202,6 +202,13 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v266 (1 dez, pedidos do Tiago):** (1) janela «Partituras»: várias opções do mesmo cântico na mesma origem
+distinguem-se pelas primeiras palavras de cada uma («Then did appear a wondrous star…»), da tabela song_texts, pela op
+nova scoretexts da função conteudo (Coro+, até 20 chaves, 8 palavras; sem texto fica a página). (2) «Rever recorte» ganhou
+«Retirar este recorte» (op cropset com remove: true apaga o song_files, a revisão sai em cascata). conteudo publicada
+(versão 46). (3) Revisões abertas a 1 dez (autorizado pelo Tiago): The First Nowell pág. 74 (parece The Coventry Carol),
+Nessuno pág. 260 (outro «Nessuno»), Vorrei/Guccini págs. 88 e 277 (revisões 16 e 17 reabertas: parecem outros «Vorrei»);
+folha por publicar «Rever recortes dos livros (1 dez)» com os três cânticos. Brace págs. 244–245 é um só cântico (junta-se).
 **v265 (1 dez, pedido do Tiago):** janela «Partituras» sem o número da página quando o cântico tem uma só opção
 nesse livro; a página só aparece para distinguir várias opções do mesmo cântico no mesmo livro.
 **v264 (1 dez, pedido do Tiago; substitui a v263):** numa folha, as partituras de um cântico são só as dele —

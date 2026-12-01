@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v265';
+  const APP_VERSION = '2026-12-01 v266';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -339,6 +339,7 @@
     // recortes a rever: um exemplo no Amazing Grace (Songbook, pág. 12)
     if (op === 'crops') return { reviews: store.get('cancioneiro.demo.cropdone', false) ? [] : [{ id: 1, slug: 'amazing_grace', current: 'livros/songbook.pdf#p=12', proposed: 'livros/songbook.pdf#p=12&c=12:0.0,0.1,0.513,0.45&s=amazing_grace', previous: null, note: 'O texto deste recorte não coincide com a letra do cântico (exemplo de demonstração).' }] };
     if (op === 'croppages') return { pages: [11, 12, 13].map(n => ({ n, url: `drive-coro-clu/out/livros/songbook/p${String(n).padStart(3, '0')}.pdf` })) };
+    if (op === 'scoretexts') return { texts: Object.fromEntries((b.keys || []).map((k, i) => [k, ['Primeira versão do cântico, com a letra…', 'Segunda versão, noutra página…'][i % 2]])) };
     if (op === 'cropset') {
       store.set('cancioneiro.demo.cropdone', true);
       const all = store.get('cancioneiro.demo.cols', []), removedFrom = [], deleted = [];
@@ -1007,6 +1008,7 @@
         ${rv.proposed ? '<button type="button" data-a="prop">Usar o proposto</button>' : ''}
         ${rv.previous ? '<button type="button" data-a="prev">Repor o anterior</button>' : ''}
         <button type="button" data-a="draw" disabled>Usar o desenhado</button>
+        <button type="button" data-a="remove" class="danger-fill">Retirar este recorte</button>
         <button type="button" data-a="clear" class="ghost-btn" disabled>Limpar o desenho</button>
         <button type="button" data-a="close" class="ghost-btn">Cancelar</button>
       </form>`;
@@ -1086,15 +1088,19 @@
       const a = e.target.closest('button')?.dataset.a; if (!a) return;
       if (a === 'close') { close(); if (fromSheet) backToRevSheet(fromSheet.id); return; }
       if (a === 'clear') { drawn.length = 0; corner = null; return redraw(); }
+      // retirar: o recorte é de outro cântico (ou não serve); sai deste cântico (v266)
+      const remove = a === 'remove';
+      if (remove && !(await appConfirm('Retirar este recorte do cântico? Use quando a página mostra outro cântico. A cópia de segurança semanal guarda-o.', 'Retirar'))) return;
       const path = a === 'prop' ? rv.proposed : a === 'prev' ? rv.previous : a === 'draw' ? cropPath(base, slug, drawn) : null;
       dlg.querySelectorAll('.crop-actions button').forEach(b => b.disabled = true);
       try {
-        const r = await api('cropset', path ? { id: rv.id, path } : { id: rv.id });
-        // atualiza o cântico na lista local (o recorte novo vale já nesta sessão)
+        const r = await api('cropset', remove ? { id: rv.id, remove: true } : path ? { id: rv.id, path } : { id: rv.id });
+        // atualiza o cântico na lista local (o recorte novo vale já nesta sessão; um retirado sai já)
         const s = allSongs.find(x => x.slug === slug), f = s && (s.files || []).find(x => x.path === rv.current);
-        if (f && r.path) f.path = r.path;
+        if (s && f && remove) s.files = s.files.filter(x => x !== f);
+        else if (f && r.path) f.path = r.path;
         cropRev.set(slug, (cropRev.get(slug) || []).filter(x => x.id !== rv.id));
-        pdfUrl = null; close(); toast(path ? 'Recorte guardado.' : 'Recorte mantido.');
+        pdfUrl = null; close(); toast(remove ? 'Recorte retirado.' : path ? 'Recorte guardado.' : 'Recorte mantido.');
         if (!$('pdfview').hidden && pdfSlug === slug) closePdf(); // o visor mostrava o recorte antigo
         // o cântico já não tem recortes por rever: sai das folhas de revisão (o servidor já o tirou; folha vazia apagada)
         // e, se veio de uma delas, volta-se à folha (ou à seguinte, se esta ficou vazia)
@@ -1517,6 +1523,16 @@
       const pg = +(/^pág\. (\d+)$/.exec(d.opt) || [])[1], prev = e.opts[e.opts.length - 1];
       if (pg && prev && prev.last === pg - 1) { prev.ks.push(scoreKey(s, sc)); prev.last = pg; prev.opt = `pág. ${prev.first}–${pg}`; }
       else e.opts.push({ ks: [scoreKey(s, sc)], opt: d.opt, first: pg || null, last: pg || null });
+    }
+    // duas ou mais opções do mesmo cântico na mesma origem: em vez da página, as primeiras palavras de cada uma
+    // (texto extraído dos PDF, op scoretexts); sem texto, fica a página
+    const multi = [...srcs.values()].flatMap(g => g.filter(e => e.opts.length > 1).flatMap(e => e.opts));
+    if (multi.length) {
+      const pathOf = k => k.split('|')[1];
+      try {
+        const { texts } = await Promise.race([api('scoretexts', { keys: [...new Set(multi.flatMap(o => o.ks.map(pathOf)))].filter(Boolean) }), new Promise((_, no) => setTimeout(() => no(new Error('tempo')), 4000))]);
+        for (const o of multi) { const t = o.ks.map(k => texts[pathOf(k)]).find(Boolean); if (t) o.opt = '«' + t.replace(/…$/, '') + '…»'; }
+      } catch (e) { /* sem rede ou sem texto: fica a página */ }
     }
     const on = new Set(keys), sw = (cls, data, label, sub, aria) =>
       `<button type="button" class="switch-row pdf-opt ${cls}" role="switch" ${data} aria-label="${esc(aria)}"><span class="pdf-pick-lbl">${label}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="switch"></span></button>`;

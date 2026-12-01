@@ -510,7 +510,18 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ collection_id: id, song_slug: slug, lyrics: v, edited_by: user.email, edited_at: new Date().toISOString() }) });
       return out({ ok: true, edited_at: r?.edited_at || null });
     }
-    // recortes dos livros a rever (Maestro / Gestor): lista dos pendentes, e decisão (manter, ou um recorte novo)
+    // primeiras palavras do texto de cada partitura (song_texts), para distinguir duas partituras do mesmo cântico no
+    // mesmo livro na janela «Partituras» do PDF da folha (v266). Coro ou acima; até 20 chaves; ~8 palavras cada
+    if (op === 'scoretexts') {
+      if (lvl < 2) return denied();
+      const keys = (Array.isArray(b.keys) ? b.keys : []).map(String).filter(k => k.length < 400 && !/["\\]/.test(k)).slice(0, 20);
+      if (!keys.length) return out({ texts: {} });
+      const rows = await rest(`song_texts?select=file_key,text&file_key=in.(${keys.map(k => encodeURIComponent('"' + k + '"')).join(',')})`);
+      const texts = {};
+      for (const r of rows) { const w = String(r.text || '').replace(/\s+/g, ' ').trim().split(' '); if (w[0]) texts[r.file_key] = w.slice(0, 8).join(' ') + (w.length > 8 ? '…' : ''); }
+      return out({ texts });
+    }
+    // recortes dos livros a rever (Maestro / Gestor): lista dos pendentes, e decisão (manter, retirar, ou um recorte novo)
     if (op === 'crops') {
       if (lvl < 3) return denied();
       const rows = await rest('crop_reviews?select=id,song_slug,proposed,previous,note,f:song_files(path)&status=eq.pendente&order=id.asc');
@@ -536,7 +547,7 @@ Deno.serve(async (req) => {
       const [r] = await rest(`crop_reviews?select=id,song_slug,song_file_id,status,previous,proposed,f:song_files(path)&id=eq.${id}`);
       if (!r || r.status !== 'pendente' || !r.f) return out({ error: 'Esta revisão já não está pendente.' }, 404);
       if (!(await limit(user, 'save', 'crop:' + id))) return tooMany();
-      if (b.path) {
+      if (b.path && b.remove !== true) {
         // o mesmo livro e o mesmo cântico; 1 a 4 partes, páginas perto das do recorte atual (ou anterior), frações válidas
         const path = String(b.path), cur = String(r.f.path);
         const m = path.match(/^(livros\/(?:songbook|canti2024)\.pdf)#p=(\d+)&c=([0-9.:,|]+)&s=([a-z0-9_]+)$/);
@@ -550,7 +561,9 @@ Deno.serve(async (req) => {
       // a decisão fica de quem a marcar primeiro (só se ainda estiver pendente); só depois muda o recorte
       const claimed = await rest(`crop_reviews?id=eq.${id}&status=eq.pendente`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'feito', decided_by: user.email, decided_at: new Date().toISOString() }) });
       if (!claimed.length) return out({ error: 'Esta revisão já foi decidida por outra pessoa.' }, 409);
-      if (b.path && b.path !== r.f.path) await rest(`song_files?id=eq.${r.song_file_id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ path: String(b.path) }) });
+      // retirar (v266): o recorte é de outro cântico; apaga o ficheiro do cântico (a revisão sai com ele, em cascata)
+      if (b.remove === true) await rest(`song_files?id=eq.${r.song_file_id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      else if (b.path && b.path !== r.f.path) await rest(`song_files?id=eq.${r.song_file_id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ path: String(b.path) }) });
       // sem mais recortes por rever deste cântico: sai das folhas «Rever recortes dos livros» (folha vazia é apagada)
       const left = await rest(`crop_reviews?select=id&song_slug=eq.${encodeURIComponent(r.song_slug)}&status=eq.pendente`);
       const removedFrom = [], deleted = [];
@@ -566,7 +579,7 @@ Deno.serve(async (req) => {
           if (!still.length) { await rest(`collections?id=eq.${c.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); deleted.push(c.id); }
         }
       }
-      return out({ ok: true, path: b.path || r.f.path, songDone: !left.length, removedFrom, deleted });
+      return out({ ok: true, path: b.remove === true ? null : b.path || r.f.path, removed: b.remove === true, songDone: !left.length, removedFrom, deleted });
     }
     if (op === 'invite') { // "Partilhar a app": convite para um perfil até ao de quem convida (o acesso continua a precisar de aprovação)
       const role = String(b.role || 'cancioneiro');
