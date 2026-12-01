@@ -95,6 +95,14 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
 - 1 dez: a partir da v266 um Maestro pode retirar um recorte de livro (apaga a linha de song_files). backup.mjs passa a mover
   para removidos/ os atalhos e ficheiros que um cântico deixou de ter (antes ficavam na pasta). Restauro: sem mudanças
   (dados.json só tem as linhas atuais; recortes retirados ficam nas cópias anteriores do dados.json, versões do Drive).
+- 1 dez (pedido do Tiago, nesta conversa): nova cópia = ZIP diário no OneDrive pessoal (app própria «Cancioneiro cópia»,
+  só Files.ReadWrite.AppFolder; refresh token em drive_state 'backup_onedrive'; segredos MS_CLIENT_ID/MS_CLIENT_SECRET),
+  7 diárias + 4 semanais. Código: tools/backup/zip.mjs, .github/workflows/copia-diaria.yml (03:17 UTC), função backup op=onedrive
+  (aceita copia-diaria.yml e backup.yml), função nova onedrive-auth (link com chave de uso único em drive_state
+  'oauth_state_onedrive' {key, at}, 24 h). docs/RECONSTRUIR.md reescrito (é o LEIA-ME.md do ZIP). tools/backup/servicos.mjs
+  gera docs/servicos/supabase.json (correr na rotina semanal e fazer commit se mudar).
+  Decisões do Tiago: app própria + página de login; 7 diárias + 4 semanais; retirar o espelho do Google Drive depois de
+  duas execuções boas da cópia diária (pasta do Drive fica congelada, sem apagar).
 - Próximo: rotina de segunda 7 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)

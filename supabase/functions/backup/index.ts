@@ -1,10 +1,12 @@
-// Cópia de segurança semanal (GitHub Action «Cópia de segurança»): dá à Action os dados, o esquema, endereços temporários
-// dos ficheiros e um acesso temporário ao Google Drive de destino (outra conta, autorizada em drive-auth?para=copia; nunca
-// o Drive do Coro, que só é lido).
+// Cópia de segurança (GitHub Actions «Cópia de segurança diária» copia-diaria.yml e, até ser retirada, «Cópia de segurança» backup.yml):
+// dá à Action os dados, o esquema, endereços temporários dos ficheiros e um acesso temporário ao destino:
+//  - op=onedrive: OneDrive pessoal do Tiago, só a pasta da app (Files.ReadWrite.AppFolder), autorizado em /functions/v1/onedrive-auth
+//  - op=google:   Google Drive de destino da cópia antiga (outra conta, drive-auth?para=copia; nunca o Drive do Coro, que só é lido)
 // Sem segredos partilhados: a Action identifica-se com o token OIDC do GitHub, que só é aceite se vier do repositório
-// tiagomota23/cancioneiro, ramo main, workflow backup.yml.
+// tiagomota23/cancioneiro, ramo main, workflow copia-diaria.yml ou backup.yml.
 const SB = Deno.env.get('SUPABASE_URL'); const SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const CID = Deno.env.get('GOOGLE_CLIENT_ID'); const CSECRET = Deno.env.get('GOOGLE_CLIENT_SECRET');
+const MSID = Deno.env.get('MS_CLIENT_ID'); const MSSECRET = Deno.env.get('MS_CLIENT_SECRET');
 const HDR = { apikey: SK, Authorization: `Bearer ${SK}`, 'Content-Type': 'application/json' };
 const ISS = 'https://token.actions.githubusercontent.com';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -25,7 +27,7 @@ async function githubOk(req) {
   const now = Date.now() / 1000;
   return claims.iss === ISS && claims.aud === 'cancioneiro-backup' && claims.exp > now && claims.nbf <= now + 60 &&
     claims.repository === 'tiagomota23/cancioneiro' && claims.ref === 'refs/heads/main' &&
-    String(claims.workflow_ref || '').startsWith('tiagomota23/cancioneiro/.github/workflows/backup.yml@');
+    /^tiagomota23\/cancioneiro\/\.github\/workflows\/(copia-diaria|backup)\.yml@/.test(String(claims.workflow_ref || ''));
 }
 async function rest(path, init = {}) {
   const r = await fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { ...HDR, ...(init.headers || {}) } });
@@ -69,6 +71,19 @@ Deno.serve(async req => {
         body: new URLSearchParams({ client_id: CID, client_secret: CSECRET, refresh_token: g.value.refresh_token, grant_type: 'refresh_token' }) });
       const t = await r.json();
       if (!r.ok) return json({ error: 'Google recusou (' + (t.error || r.status) + '): é preciso autorizar de novo em /functions/v1/drive-auth?para=copia' }, 409);
+      return json({ access_token: t.access_token, expires_in: t.expires_in, scope: t.scope });
+    }
+    if (op === 'onedrive') { // acesso de 1 hora à pasta da app no OneDrive pessoal (a Microsoft roda o refresh token a cada uso: guarda-se o novo)
+      const [m] = await rest('drive_state?key=eq.backup_onedrive&select=value');
+      const again = 'é preciso autorizar de novo: pedir à sessão backup um link novo para /functions/v1/onedrive-auth';
+      if (!m?.value?.refresh_token) return json({ error: 'OneDrive não ligado: ' + again }, 409);
+      if (!MSID || !MSSECRET) return json({ error: 'Faltam os segredos MS_CLIENT_ID / MS_CLIENT_SECRET no Supabase' }, 500);
+      const r = await fetch('https://login.microsoftonline.com/consumers/oauth2/v2.0/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ client_id: MSID, client_secret: MSSECRET, refresh_token: m.value.refresh_token, grant_type: 'refresh_token', scope: 'offline_access Files.ReadWrite.AppFolder' }) });
+      const t = await r.json();
+      if (!r.ok) return json({ error: 'Microsoft recusou (' + (t.error || r.status) + '): ' + again }, 409);
+      if (t.refresh_token) await rest('drive_state?key=eq.backup_onedrive', { method: 'PATCH', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ value: { ...m.value, refresh_token: t.refresh_token, renewed: new Date().toISOString() }, updated_at: new Date().toISOString() }) });
       return json({ access_token: t.access_token, expires_in: t.expires_in, scope: t.scope });
     }
     return json({ error: 'op' }, 400);
