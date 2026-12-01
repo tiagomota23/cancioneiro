@@ -202,6 +202,13 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**Por publicar (1 dez): v256** — PDF da folha no modelo da Missa do Tiago (missa_14.10: Times, preto, cabeçalho título
+à esquerda + data do evento em itálico à direita, «Secção: Título» sublinhado, sem autor, refrões em itálico, sem
+traduções; acordes a preto se «Acordes»; 1 página se der ≥ 9,5 pt, senão até 2) para todas as folhas, e campo «Data do
+evento» (collections.event_date) em «Nova folha» e «Editar folha». Commit a6e8ff9 só no ramo de trabalho: antes de ir
+para main, aplicar em produção `alter table collections add column event_date date` (supabase/colecoes.sql) e a nova
+save_collection (supabase/folhas-guardar.sql) — o Tiago tem de autorizar (o classificador recusou a alteração à BD).
+Depois: push main e perfis-tmp, avisar design, testes e backup (coluna nova). v255 (Partituras à escolha) já publicada.
 **Migração (22 nov, pedido do Tiago):** design, testes, backup e ideas recriadas como sessões novas (ids novos na
 tabela abaixo e em docs/AMBIENTE.md; papel e funcionamento iguais). Rotinas recriadas: design trig_016g9gyrEL8WgWautkbh8Dgi,
 cópia trig_01EvB7b2bkBgHWj6vVAYWkM6; prompt dos testes semanais com o id novo. Sessões antigas arquivadas. No servidor as
