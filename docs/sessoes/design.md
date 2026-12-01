@@ -180,7 +180,16 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   botões da folha); os ficheiros ficam no histórico do git (commit anterior a esta mudança) e os geradores `opcoes-*`
   em `tools/screens/` servem de modelo para os próximos.
 
-## Estado atual (22 nov 2026, v254)
+## Estado atual (1 dez 2026, v255 — sincronização a meio)
+- PENDENTE (1 dez): v255 (ab35a16, «Gerar PDF → Partituras»: janela com uma linha por partitura). Capturas e catálogo
+  feitos: ecrãs sem mudanças (só `gravacao`, relógio); catálogo com estado novo `x-pdf-partituras` em EXTRA de
+  `catalogue.mjs` e 2 peças novas, v186 (`p.pdf-pick-song`, Lato 13/17 #666) e v187 (rótulo da linha, Lato 15/19).
+  Bloqueado: o carregamento dos PNG v186/v187 no mapa foi recusado pelo filtro automático de permissões da sessão (o Tiago
+  tem de autorizar). Para retomar: correr `catalogue.mjs` (o resto bate por hash com `blobs/catalogo.json`; v131 muda só
+  por relógio), carregar v186 e v187, escrever `out/catalogo/blobs.json` (ids antigos + os 2 novos), atualizar
+  `blobs/catalogo.json`, correr `catalogue-board.mjs` e `standard-board.mjs`, capa «versão 255 · 1 dez 2026»,
+  `design-system.mjs <sha>`, publicar mapa e sistema, commit do espelho. Desvio enviado à webapp: as 2 entrelinhas novas
+  (1.3 e 1.25) criam variantes; usar as existentes.
 - 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
   papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
   este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.
