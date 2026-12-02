@@ -119,7 +119,7 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   1.ª cópia diária OK (run 46729796593): 492 MB, 3720 ficheiros, 0 em falta, 355 s.
 - 2 dez: 2.ª cópia diária OK (run 46980469076, lançada à mão porque o agendamento ainda não tinha arrancado): 491 MB,
   0 em falta, 2 cópias no OneDrive. Cópia do Drive retirada (autorizado pelo Tiago a 1 dez): backup.yml e backup.mjs apagados,
-  função backup v11 (sem op google, só copia-diaria.yml), MANUAL §8, README, RECONSTRUIR §6, AMBIENTE.md e rotina de segunda
+  função backup v13 (sem op google, só copia-diaria.yml), MANUAL §8, README, RECONSTRUIR §6, AMBIENTE.md e rotina de segunda
   atualizados. Pedido à sessão testes: INT-10 e SEG-08 passam a olhar para copia-diaria.yml.
 - Próximo: rotina de segunda 7 dez 19:15 UTC; nos dias anteriores confirmar que o agendamento diário arranca sozinho. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
