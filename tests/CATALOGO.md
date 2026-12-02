@@ -244,7 +244,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | SEG-05 | config.js só tem role=anon | static | crítica | V | ✓ |
 | SEG-06 | Nenhuma letra versionada | static | alta | V | ✓ |
 | SEG-07 | vendor (pdf.js, pdf-lib) iguais à referência (`tests/baseline.json`) | static | alta | V | ✓ |
-| SEG-08 | CORS do conteudo; OIDC em backup/gravacoes (repo, ramo, workflow, RS256) | static | alta | V | ✓ |
+| SEG-08 | CORS do conteudo; OIDC em backup/gravacoes (repo, ramo, workflow — backup: copia-diaria.yml desde 2 dez —, RS256) | static | alta | V | por correr (2 dez) |
 | SEG-09 | Workflows: permissões mínimas, ações com versão | static | alta | V | ✓ |
 | SEG-10 | novos.sql tem o filtro `approved` (compara com DB-RLS-05) | static | baixa | V | ✓ |
 | SEG-11 | conteudo `shared` com songs:true: só os campos previstos, letra com noChords (v150) | static | alta | V | ✓ |
@@ -286,6 +286,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | SEG-54 | sync-librone (v250, código): claimJob → 403 primeiro (10 min); site lido com JSON.parse (sem eval/import remoto); só GET ao site; não apaga cânticos/fontes/etiquetas; letra só onde lyrics_edit nulo e com a marca; librone_sync_log RLS/revoke | static | alta | V | ✓ (v252) |
 | SEG-55 | sync-librone (v250, produção): sem pedido do agendamento → 403, só sem pedido pendente (nunca consome um verdadeiro) | live | alta | S | ✓ (v252) |
 | SEG-56 | conteudo v46–v47 (v266–v268, código): scoretexts lvl < 2 → 403, limit(search) antes de ler (v268), só leitura de song_texts, ≤ 20 chaves sem aspas/barras, ~8 palavras; cropset remove só depois de reclamar a revisão, apaga só r.song_file_id, responde removed:true/path:null. SEG-26 inclui scoretexts/crops/cropset sem sessão → 403 | static | alta | V | ✓ (v266) |
+| SEG-57 | onedrive-auth (2 dez, código): chave de uso único em drive_state (k igual, ≤ 24 h), state no regresso, âmbito só AppFolder (+openid/profile/offline_access), contas pessoais, redirect_uri = a própria função, respostas só para …/drive.html, segredos do ambiente, sem tokens no registo | static | alta | V | por correr (2 dez) |
 | DB-RLS-01 | RLS ligada em todas as tabelas | db | crítica | V | ✓ |
 | DB-RLS-02 | anon sem permissões em public | db | crítica | V | ✓ |
 | DB-RLS-03 | authenticated: lista fechada de permissões (v209: groups, user_groups, collection_groups) | db | crítica | V | ✓ |
@@ -348,7 +349,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | INT-07 | Limpezas automáticas (partilhas, coleções, convites, pedidos) | db | média | V | ✓ |
 | INT-08 | 9 agendamentos pg_cron ativos e sem falhas recentes (cancioneiro-coros-companhia-semanal desde v226, cancioneiro-librone-semanal desde v250) | db | alta | V | ✓ |
 | INT-09 | sync_log, drive_sync_log, health_log ≤ 8 dias e sem erro | db | alta | V | ✓ |
-| INT-10 | Cópia de segurança semanal com sucesso ≤ 8 dias | db | alta | V | ✓ |
+| INT-10 | Cópia de segurança diária (copia-diaria.yml, desde 2 dez) com sucesso ≤ 2 dias | db | alta | V | por correr (2 dez) |
 | INT-11 | Verificação semanal e conversão de gravações sem falhas | db | média | V | ✓ |
 | INT-12 | Partituras externas (pdf_url http) respondem | db | baixa | S | ✓ |
 | MAN-50 | Restauro de teste da cópia (docs/RECONSTRUIR.md) num projeto Supabase à parte | manual | alta | trimestral | ☐ |

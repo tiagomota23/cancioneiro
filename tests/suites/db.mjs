@@ -715,14 +715,14 @@ export default async function (level) {
     if (old(r.health, 8)) bad.push('health_log antigo: ' + (r.health?.run_at || 'nunca')); else if (!r.health.ok) bad.push('health_log problemas: ' + JSON.stringify(r.health.problems));
     return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(r) } : { pass: `sync ${r.sync.run_at.slice(0, 10)}, drive ${r.drive.run_at.slice(0, 10)}, saúde ${r.health.run_at.slice(0, 10)}` };
   });
-  await t('INT-10', 'Cópia de segurança semanal (GitHub Action «Cópia de segurança») concluída com sucesso há ≤ 8 dias', async () => {
-    const r = await get('https://api.github.com/repos/tiagomota23/cancioneiro/actions/workflows/backup.yml/runs?per_page=5', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'cancioneiro-tests' } });
+  await t('INT-10', 'Cópia de segurança diária (GitHub Action copia-diaria.yml, desde 2 dez; antes backup.yml semanal) concluída com sucesso há ≤ 2 dias', async () => {
+    const r = await get('https://api.github.com/repos/tiagomota23/cancioneiro/actions/workflows/copia-diaria.yml/runs?per_page=5', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'cancioneiro-tests' } });
     if (r.status !== 200) return { skip: 'API do GitHub: HTTP ' + r.status };
     const runs = r.json().workflow_runs || [];
     const ok = runs.find(x => x.conclusion === 'success');
     const last = runs[0];
     if (!ok) return { fail: 'nenhuma execução com sucesso nas últimas 5', evidence: runs.map(x => `${x.created_at} ${x.conclusion}`).join(', ') };
-    if (Date.now() - Date.parse(ok.created_at) > 8 * 864e5) return `última com sucesso em ${ok.created_at}`;
+    if (Date.now() - Date.parse(ok.created_at) > 2 * 864e5) return `última com sucesso em ${ok.created_at} (há mais de 2 dias; a cópia é diária)`;
     return last.conclusion && last.conclusion !== 'success' ? { warn: `última execução ${last.conclusion} (${last.created_at}); última boa ${ok.created_at}` } : { pass: 'última boa ' + ok.created_at.slice(0, 10) };
   });
   await t('INT-11', 'Verificação semanal e conversão de gravações (GitHub Actions) sem falhas recentes', async () => {

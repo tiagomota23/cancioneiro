@@ -126,13 +126,29 @@ export default async function (level) {
   await t('SEG-08', 'Funções do servidor: CORS do conteudo só para o GitHub Pages; OIDC com repo/ramo/workflow fixos', () => {
     const c = read('supabase/functions/conteudo/index.ts');
     if (!/ORIGINS = \['https:\/\/tiagomota23\.github\.io'\]/.test(c)) return 'conteudo: lista de origens mudou';
-    for (const [f, wf] of [['backup', 'backup.yml'], ['gravacoes', 'converter-gravacoes.yml']]) {
+    for (const [f, wf] of [['backup', 'copia-diaria.yml'], ['gravacoes', 'converter-gravacoes.yml']]) { // backup: copia-diaria.yml desde 2 dez (antes backup.yml)
       const s = read(`supabase/functions/${f}/index.ts`);
       if (!s.includes("claims.repository === 'tiagomota23/cancioneiro'") || !s.includes("claims.ref === 'refs/heads/main'") || !s.includes(wf) || !s.includes("head.alg !== 'RS256'"))
         return `${f}: verificação OIDC incompleta`;
     }
     return true;
   });
+  await t('SEG-57', 'onedrive-auth (2 dez, código): só abre o login da Microsoft com a chave de uso único de drive_state «oauth_state_onedrive» (k igual, ≤ 24 h); o regresso exige o state gravado; âmbito só Files.ReadWrite.AppFolder (+ openid profile offline_access); conta pessoal (consumers); redirect_uri é a própria função; as páginas de resposta vão só para tiagomota23.github.io/cancioneiro/drive.html; segredos lidos do ambiente', () => {
+    const c = read('supabase/functions/onedrive-auth/index.ts'), bad = [];
+    if (!/getState\('oauth_state_onedrive'\)/.test(c)) bad.push('não lê a chave de drive_state oauth_state_onedrive');
+    if (!/Date\.now\(\) - st\.at < 24 \* 3600e3/.test(c)) bad.push('chave sem validade de 24 h');
+    if (!/u\.searchParams\.get\('k'\) !== st\.key/.test(c)) bad.push('1.º passo sem comparar k com a chave');
+    if (!/u\.searchParams\.get\('state'\) !== st\.state/.test(c)) bad.push('regresso sem comparar o state');
+    const scope = (c.match(/const SCOPE = '([^']*)'/) || [])[1] || '';
+    if (scope.split(' ').sort().join(' ') !== 'Files.ReadWrite.AppFolder offline_access openid profile') bad.push('âmbito: ' + JSON.stringify(scope));
+    if (!/login\.microsoftonline\.com\/consumers\//.test(c)) bad.push('não usa o ponto de contas pessoais (consumers)');
+    if (!/redirect_uri: SELF/.test(c) || !/const SELF = `\$\{SB\}\/functions\/v1\/onedrive-auth`/.test(c)) bad.push('redirect_uri não é a própria função');
+    const redirs = [...c.matchAll(/Response\.redirect\(`([^`]*)`/g)].map(m => m[1]);
+    if (redirs.some(u => !/^https:\/\/tiagomota23\.github\.io\/cancioneiro\/drive\.html\?/.test(u) && !/^\$\{AUTH\}\/authorize\?/.test(u))) bad.push('redireciona para outro sítio: ' + redirs.join(' | '));
+    if (!/Deno\.env\.get\('MS_CLIENT_SECRET'\)/.test(c) || /client_secret:\s*'[^']+'/.test(c)) bad.push('segredo da app não vem do ambiente');
+    if (/console\.log\([^)]*(token|secret|code)/i.test(c)) bad.push('escreve tokens/segredos no registo');
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'alta', where: 'supabase/functions/onedrive-auth/index.ts' });
   await t('SEG-09', 'Workflows: permissões mínimas, ações com versão, sem segredos em claro', () => {
     const bad = [];
     for (const f of fs.readdirSync(path.join(ROOT, '.github/workflows'))) {
