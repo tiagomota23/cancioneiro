@@ -12,26 +12,31 @@ GitHub Pages e o projeto Supabase hmfjbyiesghqhwhqgnem). A app em si pertence à
 língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe perguntes o que precisar mesmo dele.
 
 ## O que é teu
-- `tools/backup/backup.mjs`: a cópia semanal (GitHub Action). Escreve no Drive de tiago.mota@gmail.com, pasta
-  «Cancioneiro — cópia de segurança». Pastas: canticos/NNNN - Título/, livros/, outros/, base-de-dados/ (dados.json,
-  esquema.sql), codigo/ (cancioneiro.bundle, cancioneiro-codigo.zip), ambiente/ (AMBIENTE.md e docs/sessoes/*.md),
-  removidos/, MANUAL.md, RECONSTRUIR.md e o Google Doc «LEIA-ME — Manual do Cancioneiro». É incremental (.estado.json),
-  escreve a 400 ms com novas tentativas nos limites do Drive, aproveita ficheiros já existentes (nunca duplica) e acaba
-  com uma verificação de inventário que faz falhar a execução se faltar alguma coisa.
-- `.github/workflows/backup.yml`: segundas 07:30 UTC e workflow_dispatch; precisa de `id-token: write`; só corre a partir de main.
+- `tools/backup/zip.mjs`: a cópia diária. Faz um ZIP com tudo o que é preciso para relançar o projeto (conteúdo em
+  docs/RECONSTRUIR.md, que vai no ZIP como LEIA-ME.md) e envia-o para o OneDrive pessoal do Tiago, pasta Aplicações › Cancioneiro
+  cópia (Graph, sessão de envio em pedaços de 10 MiB). Retenção: 7 diárias + a última de cada uma das 4 semanas anteriores.
+  Verifica antes (todos os ficheiros com o tamanho certo, `unzip -t`) e depois (tamanho no OneDrive); se faltar algo, falha.
+- `.github/workflows/copia-diaria.yml`: todos os dias 03:17 UTC e workflow_dispatch; precisa de `id-token: write`; só corre de main.
 - `supabase/functions/backup/index.ts` (verify_jwt false): autentica a Action com o token OIDC do GitHub (aud
-  cancioneiro-backup, repositório tiagomota23/cancioneiro, ref main, workflow backup.yml). Sem segredos no GitHub.
+  cancioneiro-backup, repositório tiagomota23/cancioneiro, ref main, workflow copia-diaria.yml). Sem segredos no GitHub.
   Operações: schema (rpc backup_schema), objects (rpc backup_objects, páginas de 1000), data (lista de tabelas: ver a
-  constante T no código; cada tabela nova tem de entrar aí e na ORDEM de restaurar-dados.mjs), sign
-  (endereços assinados do bucket privado `coro`), google (acesso ao Drive de destino).
+  constante T no código; cada tabela nova tem de entrar aí e na ORDEM de restaurar-dados.mjs), sign (endereços assinados
+  do bucket privado `coro`), onedrive (token de 1 h; guarda o refresh token novo que a Microsoft devolve).
   Tabelas excluídas de propósito: access_log, access_requests, invites, drive_files, drive_state, health_log, job_requests.
+- `supabase/functions/onedrive-auth/index.ts` (verify_jwt false): liga o OneDrive. Só funciona com a chave de uso único que
+  esta sessão grava em drive_state 'oauth_state_onedrive' {key, at} (válida 24 h); guarda o refresh token em 'backup_onedrive'.
+  App Microsoft «Cancioneiro cópia» (Entra do Tiago, Default Directory), client id cf735af3-e121-4962-b273-d14b6e1be4fb, só
+  Files.ReadWrite.AppFolder; segredos MS_CLIENT_ID e MS_CLIENT_SECRET no Supabase (o segredo expira em nov 2028).
 - `supabase/backup.sql`: `backup_schema()` e `backup_objects()`, só para service_role.
-- `supabase/functions/drive-auth/index.ts`, só o ramo `?para=copia` (drive.file; conta em drive_state `backup_target`).
-- `tools/backup/restaurar-dados.mjs`, `docs/RECONSTRUIR.md`, `docs/AMBIENTE.md`, `docs/sessoes/backup.md`, a secção 8 do
-  MANUAL.md e as secções de cópia do README.
+- `tools/backup/servicos.mjs`: gera docs/servicos/supabase.json (configuração do Supabase sem segredos); correr na rotina
+  semanal e fazer commit se mudar.
+- `tools/backup/restaurar-dados.mjs`, `docs/RECONSTRUIR.md`, `docs/AMBIENTE.md`, `docs/sessoes/backup.md`, `docs/servicos/`,
+  a secção 8 do MANUAL.md e as secções de cópia do README.
+- Retirado a 2 dez 2026: o espelho semanal no Google Drive (backup.yml, backup.mjs, op google). A pasta «Cancioneiro — cópia
+  de segurança» na conta Google de destino ficou congelada; drive-auth?para=copia já não é usado.
 
 ## Regras
-- Nunca escrever no Drive do Coro (só leitura). A cópia vai só para o Drive de tiago.mota@gmail.com (drive.file).
+- Nunca escrever no Drive do Coro (só leitura). A cópia vai só para a pasta da app no OneDrive pessoal do Tiago.
 - Nunca pôr letras de cânticos no repositório (é público).
 - Nunca ler nem imprimir a chave service do Supabase; tudo usa OIDC.
 - Não mexer na app (app.js, index.html, sw.js, outras funções): pede à sessão webapp. Se alguma vez mudares ficheiros da
@@ -54,11 +59,15 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   `Authorization: Bearer $SUPABASE_ACCESS_TOKEN` e corpo {"query": "..."}.
 - Publicar função: POST /v1/projects/hmfjbyiesghqhwhqgnem/functions/deploy?slug=<nome>, multipart, metadata
   {"entrypoint_path":"index.ts","name":"<nome>","verify_jwt":false} e file=@index.ts.
-- GitHub: `gh run list/view --workflow backup.yml`, `gh workflow run backup.yml --ref main` e `gh api` REST (as ferramentas
-  mcp__github__ e o GraphQL deixaram de estar disponíveis, 22 nov). O conector Google Drive lê a pasta da cópia.
+- GitHub: só `gh api` REST (o GraphQL e as ferramentas mcp__github__ não estão disponíveis), p.ex.
+  `gh api repos/tiagomota23/cancioneiro/actions/workflows/copia-diaria.yml/runs?per_page=3` e, para correr,
+  `gh api -X POST repos/tiagomota23/cancioneiro/actions/workflows/copia-diaria.yml/dispatches -f ref=main`.
+- Link novo para ligar o OneDrive: gravar {key, at} em drive_state 'oauth_state_onedrive' e dar ao Tiago
+  https://hmfjbyiesghqhwhqgnem.supabase.co/functions/v1/onedrive-auth?k=<key>.
 
 ## Rotina
-- Todas as segundas às 19:15 UTC (a cópia agendada para as 07:30 costuma arrancar 6–9 h depois): confirmar que a execução passou (verificação incluída); se falhou,
+- Todas as segundas às 19:15 UTC: confirmar que a cópia diária passou nos últimos dias (verificação incluída) e que chegou ao
+  OneDrive; correr tools/backup/servicos.mjs e fazer commit se mudar; se falhou,
   ler os registos, corrigir, voltar a correr e avisar o Tiago. Confirmar também que docs/AMBIENTE.md continua certo
   (sessões, rotinas, artefactos) e atualizá-lo se algo mudou.
 
@@ -68,16 +77,16 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
    quando é só esquema: backup_schema() lê tudo dinamicamente.
 2. Tabela nova com dados a guardar: acrescentar à constante T (com `?order=` pela chave primária) e à ORDEM em
    restaurar-dados.mjs (depois das tabelas de que depende). Commit/push, **pedir autorização**, publicar a função
-   `backup`, correr a Action (`gh workflow run backup.yml --ref main`) e confirmar que passou.
+   `backup`, correr a Action copia-diaria.yml e confirmar que passou.
 3. Responder à webapp numa mensagem curta com o que foi verificado.
 
 ## Notas práticas
-- O agendamento do GitHub atrasa a cópia das 07:30 em 6–9 h; por isso a verificação semanal é às 19:15 UTC
-  (rotina «Verificação da cópia de segurança», trig_01EvB7b2bkBgHWj6vVAYWkM6, liga a esta sessão).
+- O agendamento do GitHub atrasa as Actions várias horas; a 2 dez o agendamento diário (copia-diaria.yml, criado a 1 dez)
+  ainda não tinha arrancado nenhuma vez: confirmar nos dias seguintes que aparecem execuções «schedule».
+  Rotina semanal: «Verificação da cópia de segurança», trig_01EvB7b2bkBgHWj6vVAYWkM6, liga a esta sessão.
 - `gh` funciona neste ambiente para listar/correr/ver execuções; se os registos completos derem 403, usar
   `gh api repos/tiagomota23/cancioneiro/actions/jobs/<id>/logs`.
-- O dados.json tem ~4,5 MB: não o abrir pelo conector do Drive (enche o contexto); confirmar pela função publicada e
-  pelo resultado da Action.
+- O dados.json tem ~4,5 MB e o ZIP ~0,5 GB: confirmar pelo registo da Action, não descarregando.
 - restaurar-dados.mjs insere só as colunas presentes na cópia (cópias antigas ficam com os valores por omissão) e cada
   tabela numa única instrução (FKs para a mesma tabela, como songs.version_of, não precisam de ordem).
 - Os song_files do Coros & Companhia (kind 'other', path = URL externa) não têm objeto no Storage: ficam só em dados.json.
@@ -108,10 +117,11 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   1 dez: app Microsoft registada pelo Tiago (Entra, Default Directory, «Cancioneiro cópia», client id cf735af3-e121-4962-b273-d14b6e1be4fb,
   só Files.ReadWrite.AppFolder; segredo de 24 meses criado a 1 dez 2026 → renovar até nov 2028). OneDrive ligado (tiago.mota@gmail.com).
   1.ª cópia diária OK (run 46729796593): 492 MB, 3720 ficheiros, 0 em falta, 355 s.
-  Próximo: confirmar a cópia agendada de 2 dez (lembrete trig_013L8VVBRG3hY5DMYTvrk2iz, 16:00 UTC). Se passar, retirar a cópia do
-  Drive: AUTORIZADO pelo Tiago (1 dez, nesta conversa) inclusive publicar a função backup v11 sem o op google; atualizar MANUAL §8,
-  README, RECONSTRUIR §6, AMBIENTE.md e o texto da rotina de segunda. Se falhar, não retirar.
-- Próximo: rotina de segunda 7 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
+- 2 dez: 2.ª cópia diária OK (run 46980469076, lançada à mão porque o agendamento ainda não tinha arrancado): 491 MB,
+  0 em falta, 2 cópias no OneDrive. Cópia do Drive retirada (autorizado pelo Tiago a 1 dez): backup.yml e backup.mjs apagados,
+  função backup v11 (sem op google, só copia-diaria.yml), MANUAL §8, README, RECONSTRUIR §6, AMBIENTE.md e rotina de segunda
+  atualizados. Pedido à sessão testes: INT-10 e SEG-08 passam a olhar para copia-diaria.yml.
+- Próximo: rotina de segunda 7 dez 19:15 UTC; nos dias anteriores confirmar que o agendamento diário arranca sozinho. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
 - Função backup **v9** publicada (15 nov). Constante T = tabelas de dados: as de sempre + cc_sync_log, cc_transcripts,

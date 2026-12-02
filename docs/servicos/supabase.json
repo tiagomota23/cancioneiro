@@ -11,68 +11,75 @@
   {
    "slug": "backup",
    "verify_jwt": false,
-   "versao": 9
+   "versao": 13
   },
   {
    "slug": "cc-transcribe",
    "verify_jwt": false,
-   "versao": 3
+   "versao": 5
   },
   {
    "slug": "conteudo",
    "verify_jwt": false,
-   "versao": 47
+   "versao": 49
   },
   {
    "slug": "drive-auth",
    "verify_jwt": false,
-   "versao": 6
+   "versao": 8
   },
   {
    "slug": "drive-sync",
    "verify_jwt": false,
-   "versao": 10
+   "versao": 12
   },
   {
    "slug": "gravacoes",
    "verify_jwt": false,
-   "versao": 1
+   "versao": 3
   },
   {
    "slug": "notify",
    "verify_jwt": true,
-   "versao": 14
+   "versao": 16
+  },
+  {
+   "slug": "onedrive-auth",
+   "verify_jwt": false,
+   "versao": 3
   },
   {
    "slug": "pdf-texto",
    "verify_jwt": false,
-   "versao": 3
+   "versao": 5
   },
   {
    "slug": "sync-cc",
    "verify_jwt": false,
-   "versao": 1
+   "versao": 3
   },
   {
    "slug": "sync-librone",
    "verify_jwt": false,
-   "versao": 3
+   "versao": 5
   },
   {
    "slug": "sync-songs",
    "verify_jwt": true,
-   "versao": 7
+   "versao": 9
   },
   {
    "slug": "transcribe",
    "verify_jwt": false,
-   "versao": 12
+   "versao": 14
   }
  ],
  "segredos_das_funcoes": [
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
   "GROQ_API_KEY",
+  "MS_CLIENT_ID",
+  "MS_CLIENT_SECRET",
   "RESEND_API_KEY"
  ],
  "auth": {

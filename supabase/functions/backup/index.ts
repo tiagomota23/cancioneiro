@@ -1,11 +1,9 @@
-// Cópia de segurança (GitHub Actions «Cópia de segurança diária» copia-diaria.yml e, até ser retirada, «Cópia de segurança» backup.yml):
-// dá à Action os dados, o esquema, endereços temporários dos ficheiros e um acesso temporário ao destino:
-//  - op=onedrive: OneDrive pessoal do Tiago, só a pasta da app (Files.ReadWrite.AppFolder), autorizado em /functions/v1/onedrive-auth
-//  - op=google:   Google Drive de destino da cópia antiga (outra conta, drive-auth?para=copia; nunca o Drive do Coro, que só é lido)
+// Cópia de segurança diária (GitHub Action «Cópia de segurança diária», copia-diaria.yml): dá à Action os dados, o esquema,
+// endereços temporários dos ficheiros e um acesso de 1 hora ao destino (op=onedrive: OneDrive pessoal do Tiago, só a pasta da
+// app, Files.ReadWrite.AppFolder, autorizado em /functions/v1/onedrive-auth).
 // Sem segredos partilhados: a Action identifica-se com o token OIDC do GitHub, que só é aceite se vier do repositório
-// tiagomota23/cancioneiro, ramo main, workflow copia-diaria.yml ou backup.yml.
+// tiagomota23/cancioneiro, ramo main, workflow copia-diaria.yml.
 const SB = Deno.env.get('SUPABASE_URL'); const SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-const CID = Deno.env.get('GOOGLE_CLIENT_ID'); const CSECRET = Deno.env.get('GOOGLE_CLIENT_SECRET');
 const MSID = Deno.env.get('MS_CLIENT_ID'); const MSSECRET = Deno.env.get('MS_CLIENT_SECRET');
 const HDR = { apikey: SK, Authorization: `Bearer ${SK}`, 'Content-Type': 'application/json' };
 const ISS = 'https://token.actions.githubusercontent.com';
@@ -27,7 +25,7 @@ async function githubOk(req) {
   const now = Date.now() / 1000;
   return claims.iss === ISS && claims.aud === 'cancioneiro-backup' && claims.exp > now && claims.nbf <= now + 60 &&
     claims.repository === 'tiagomota23/cancioneiro' && claims.ref === 'refs/heads/main' &&
-    /^tiagomota23\/cancioneiro\/\.github\/workflows\/(copia-diaria|backup)\.yml@/.test(String(claims.workflow_ref || ''));
+    String(claims.workflow_ref || '').startsWith('tiagomota23/cancioneiro/.github/workflows/copia-diaria.yml@');
 }
 async function rest(path, init = {}) {
   const r = await fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { ...HDR, ...(init.headers || {}) } });
@@ -63,15 +61,6 @@ Deno.serve(async req => {
       const d = await r.json();
       if (!r.ok) return json({ error: 'sign ' + r.status }, 500);
       return json({ urls: d.map(x => ({ path: x.path, url: x.signedURL ? SB + '/storage/v1' + x.signedURL : null, error: x.error || null })) });
-    }
-    if (op === 'google') { // acesso de 1 hora ao Drive de DESTINO da cópia (outra conta; só os ficheiros criados pela app, drive.file)
-      const [g] = await rest('drive_state?key=eq.backup_google&select=value');
-      if (!g?.value?.refresh_token) return json({ error: 'Destino da cópia não ligado (autorização em /functions/v1/drive-auth?para=copia)' }, 409);
-      const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ client_id: CID, client_secret: CSECRET, refresh_token: g.value.refresh_token, grant_type: 'refresh_token' }) });
-      const t = await r.json();
-      if (!r.ok) return json({ error: 'Google recusou (' + (t.error || r.status) + '): é preciso autorizar de novo em /functions/v1/drive-auth?para=copia' }, 409);
-      return json({ access_token: t.access_token, expires_in: t.expires_in, scope: t.scope });
     }
     if (op === 'onedrive') { // acesso de 1 hora à pasta da app no OneDrive pessoal (a Microsoft roda o refresh token a cada uso: guarda-se o novo)
       const [m] = await rest('drive_state?key=eq.backup_onedrive&select=value');

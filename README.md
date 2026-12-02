@@ -78,8 +78,7 @@ Ecrãs novos ou mudados: acrescentar a `SCREENS` em `capture.mjs`.
 
 ## Manual, cópia de segurança e reconstrução
 - `docs/MANUAL.md`: descrição completa da solução (arquitetura, componentes, perfis, fluxos, segurança, operação).
-- Cópia de segurança semanal (GitHub Action «Cópia de segurança», `tools/backup/backup.mjs`, função `backup`): todos os cânticos
-  (uma pasta por cântico, com ficha e letra em texto, gravações, partituras e atalhos para as páginas dos livros), livros, base de dados
-  (dados e esquema completo), código (repositório git) e manual, num Google Drive de outra conta (autorização própria, só `drive.file`;
-  o Drive do Coro só é lido). Incremental. Esquema exportado por `supabase/backup.sql`.
+- Cópia de segurança diária (GitHub Action «Cópia de segurança diária», `tools/backup/zip.mjs`, função `backup`): um ZIP com
+  código (todos os ramos), esquema e dados, todos os ficheiros, documentação, ambiente de desenvolvimento e configuração dos
+  serviços, enviado para o OneDrive pessoal do Tiago (só a pasta da app). 7 diárias + 4 semanais. Esquema exportado por `supabase/backup.sql`.
 - `docs/RECONSTRUIR.md`: como reconstruir tudo a partir da cópia, incluindo o texto para uma sessão nova do Claude Code.

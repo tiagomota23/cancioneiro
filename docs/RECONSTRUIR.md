@@ -107,8 +107,7 @@ Se a cópia ficar mais de 90 dias sem correr, a autorização caduca: repetir o 
 - **Um cântico, uma letra ou uma coleção apagados por engano:** procure-os no `dados.json` de uma cópia anterior (há 7 diárias e 4 semanais).
 - **Só as sessões do Claude:** `ambiente/AMBIENTE.md`.
 
-## 6. Cópia antiga no Google Drive (a retirar)
+## 6. Cópia antiga no Google Drive (retirada)
 
-Até a cópia diária ter duas execuções boas, continua a correr a cópia semanal antiga (`backup.yml`, `tools/backup/backup.mjs`).
-É um espelho na pasta «Cancioneiro — cópia de segurança» de uma conta Google à parte. Depois disso é retirada e a pasta fica
-como está, congelada, como cópia histórica.
+Até 30 nov 2026 havia uma cópia semanal espelhada na pasta «Cancioneiro — cópia de segurança» de uma conta Google à parte.
+Foi retirada a 2 dez 2026 e a pasta ficou como estava, congelada. Pode servir de cópia histórica, mas a cópia atual é o ZIP diário.

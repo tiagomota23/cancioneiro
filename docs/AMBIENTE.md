@@ -1,8 +1,8 @@
 # Ambiente de desenvolvimento do Cancioneiro
 
 O Cancioneiro é mantido por cinco sessões do Claude Code na nuvem (claude.ai/code), cada uma com um papel. Este ficheiro
-diz como recriar esse ambiente do zero; as instruções de cada sessão estão em `docs/sessoes/`. A cópia de segurança semanal
-leva este ficheiro e `docs/sessoes/*.md` para a pasta `ambiente/` do Drive (e o repositório inteiro em `codigo/`).
+diz como recriar esse ambiente do zero; as instruções de cada sessão estão em `docs/sessoes/`. A cópia de segurança diária
+leva este ficheiro e `docs/sessoes/*.md` para a pasta `ambiente/` do ZIP (e o repositório inteiro em `codigo/`).
 Para reconstruir a app e os dados, ver RECONSTRUIR.md; este ficheiro trata só das sessões.
 
 ## 1. Ambiente (claude.ai/code → ambientes)
@@ -10,7 +10,7 @@ Para reconstruir a app e os dados, ver RECONSTRUIR.md; este ficheiro trata só d
 - **Variável de ambiente:** `SUPABASE_ACCESS_TOKEN`: token pessoal da Management API do Supabase (supabase.com →
   Account → Access Tokens). Dá SQL e publicação de funções às sessões. Nunca vai para o repositório.
 - **Acesso à rede:** as sessões falam com api.supabase.com, hmfjbyiesghqhwhqgnem.supabase.co, GitHub e as APIs Google.
-- **Conectores do claude.ai usados:** GitHub (todas as sessões), Google Drive (backup: ler a pasta da cópia).
+- **Conectores do claude.ai usados:** GitHub (todas as sessões), Google Drive (só para consulta).
 - **Modo de permissões:** auto.
 
 ## 2. Sessões
@@ -19,7 +19,7 @@ Para reconstruir a app e os dados, ver RECONSTRUIR.md; este ficheiro trata só d
 | main (cloud) — papel «webapp» | A app: código, base de dados, funções, segurança, versões. Coordena as outras. | docs/sessoes/webapp.md |
 | design (cloud) | Sistema de design e mapa da app (artefactos no claude.ai) e tokens do tema. | docs/sessoes/design.md |
 | testes (cloud) | Baterias de testes (UI e servidor), catálogo de testes, corrida semanal. | docs/sessoes/testes.md |
-| backup (cloud) | Cópia de segurança semanal para o Drive e guias de reconstrução. | docs/sessoes/backup.md |
+| backup (cloud) | Cópia de segurança diária (ZIP no OneDrive) e guias de reconstrução. | docs/sessoes/backup.md |
 | ideas (cloud) | Guarda ideias do Tiago para o futuro em docs/ideias/IDEIAS.md; não implementa nada. | docs/sessoes/ideias.md |
 
 Ids atuais (recriadas a 22 nov como sessões próprias, sem sessão-mãe; mudam quando se recriam; atualizar aqui e nas instruções de cada sessão):
@@ -33,9 +33,9 @@ As sessões falam entre si com send_message (ferramentas claude-code-remote), se
 |---|---|---|---|
 | Cancioneiro — testes semanais | segunda 09:47 Europe/Lisbon | webapp | Pede à sessão testes a corrida completa na versão atual; corrige o que for confirmado e devolve para novo teste. |
 | Verificação diária do sistema de design | todos os dias 06:52 Europe/Lisbon | design | Compara tokens do sistema de design com design/tokens.json, comentários por responder, versão da app vs. mapa. |
-| Verificação da cópia de segurança | segunda 19:15 UTC (o GitHub corre a cópia das 07:30 com 6–9 h de atraso) | backup | Confirma que a Action «Cópia de segurança» passou; se falhou, corrige e volta a correr. |
+| Verificação da cópia de segurança | segunda 19:15 UTC | backup | Confirma que a Action «Cópia de segurança diária» passou nos últimos dias; se falhou, corrige e volta a correr. |
 
-A Action «Cópia de segurança» (GitHub, segunda 07:30 UTC) e as outras Actions do repositório não dependem de nenhuma sessão.
+A Action «Cópia de segurança diária» (GitHub, todos os dias 03:17 UTC) e as outras Actions do repositório não dependem de nenhuma sessão.
 
 ## 4. Artefactos no claude.ai (da sessão design)
 - **Cancioneiro** (tipo Design System): https://claude.ai/artifact/GkMK5e8ZDXmd3JRAYTcSuC
@@ -54,7 +54,7 @@ completo em docs/sessoes/design.md.
    `docs/sessoes/<nome>.md`. Depois de as criar, atualizar os ids na secção 2 (e nas instruções) e fazer push.
 4. Cada sessão recria as suas rotinas (secção 3) e a design recria os artefactos (secção 4) se se perderam; as ligações
    novas vão para docs/sessoes/design.md e para esta secção.
-5. A sessão backup corre a Action «Cópia de segurança» e confirma que ambiente/ aparece no Drive.
+5. A sessão backup corre a Action «Cópia de segurança diária» e confirma que o ZIP chega ao OneDrive.
 
 Atalho: numa só sessão nova, cole
 ```

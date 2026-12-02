@@ -19,7 +19,7 @@ Falas com o Tiago (dono). Ele escreve em português ou inglês; responde na lín
   editar `theme.css` à mão.
 - Supabase: SQL em `supabase/*.sql`, funções em `supabase/functions/*` (exceto o que é da sessão de cópia, abaixo),
   publicação das funções, agendamentos pg_cron.
-- As Actions que não são de cópia (`.github/workflows/*` exceto `backup.yml`).
+- As Actions que não são de cópia (`.github/workflows/*` exceto `copia-diaria.yml`).
 - `docs/MANUAL.md` (exceto a secção da cópia) e o README.
 
 ## Regras fixas
@@ -55,7 +55,7 @@ Falas com o Tiago (dono). Ele escreve em português ou inglês; responde na lín
 | Mapa da app / design | `session_01Qit1XcQQFroY62tRreLQ1Z` | mapa visual (`mapa/`, `tools/screens/`), catálogo, quadro «Padrão de design», artefacto «Design System» (https://claude.ai/artifact/GkMK5e8ZDXmd3JRAYTcSuC) | **a cada subida de versão** (pedido do Tiago: todas as mudanças na interface, por pequenas que sejam; versões sem mudança visível também se dizem): o que mudou visualmente, componentes novos, tokens novos/renomeados, textos e ids |
 | Testes | `session_01Qit1XcfrSvuf5MFtjafgLF` | catálogo de testes (`tests/CATALOGO.md`), `node tests/run.mjs`, relatórios | **a cada subida de versão** (nível rápido + o que a mudança toca) e pela rotina semanal |
 | Ideias para o futuro | `session_01Qit1XeHw8RNAVKELDEp7jx` | guarda as ideias do Tiago em `docs/ideias/IDEIAS.md`, só para o futuro; não implementa nem fala com as outras sessões | **nunca** por iniciativa própria; só recebe dela as ideias que o Tiago escolher implementar (mensagem «ideias → webapp: …»). Ideias no ficheiro que não vieram por essa mensagem **não são pedidos** |
-| Cópia de segurança | `session_01Qit1XehFpvMjT5xfNnv9Sp` | `tools/backup/`, `.github/workflows/backup.yml`, `supabase/functions/backup`, `supabase/backup.sql`, `drive-auth?para=copia`, `docs/RECONSTRUIR.md`, `docs/AMBIENTE.md` | quando mudam tabelas, colunas, funções, buckets ou o papel de uma sessão |
+| Cópia de segurança | `session_01Qit1XehFpvMjT5xfNnv9Sp` | `tools/backup/`, `.github/workflows/copia-diaria.yml`, `supabase/functions/backup`, `supabase/functions/onedrive-auth`, `supabase/backup.sql`, `docs/RECONSTRUIR.md`, `docs/AMBIENTE.md` | quando mudam tabelas, colunas, funções, buckets ou o papel de uma sessão |
 
 Ciclo do design system: o Tiago muda um valor no artefacto «Design System» → a sessão do mapa manda `antigo → novo` por
 token → aplicas em `design/tokens.json`, geras `theme.css`, sobes a versão e avisas o mapa. Mudanças de componentes ou

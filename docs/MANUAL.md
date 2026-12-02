@@ -189,49 +189,36 @@ qualquer perfil — proteger as contas Google dos Gestores com verificação em 
 ## 8. Cópia de segurança
 
 ### 8.1 O que fica guardado
-GitHub Action **Cópia de segurança** (`.github/workflows/backup.yml`, script `tools/backup/backup.mjs`), todas as segundas às 07:30 UTC
-e a pedido. Escreve num Google Drive **à parte** (outra conta Google, definida em `drive_state` → `backup_target`), pasta **Cancioneiro — cópia de segurança**.
-Nunca escreve no Drive do Coro CLU, que só é lido (autorização separada, só de leitura):
+GitHub Action **Cópia de segurança diária** (`.github/workflows/copia-diaria.yml`, script `tools/backup/zip.mjs`), todos os dias
+às 03:17 UTC (o GitHub costuma atrasar várias horas) e a pedido. Faz um ZIP, `cancioneiro-AAAA-MM-DD.zip` (~0,5 GB), com tudo o
+que é preciso para relançar o projeto, e envia-o para o OneDrive pessoal do Tiago, pasta **Aplicações › Cancioneiro cópia**.
+Ficam 7 cópias diárias e mais 4 semanais; as outras vão para a reciclagem do OneDrive. O conteúdo do ZIP está descrito em
+`docs/RECONSTRUIR.md` (que vai no ZIP como `LEIA-ME.md`): código com todos os ramos, esquema e dados, todos os ficheiros do
+bucket `coro`, partituras externas, um `.txt` legível por cântico, ambiente de desenvolvimento e configuração dos serviços.
+Não guarda segredos (chaves e palavras-passe): recriam-se na reconstrução.
 
-```
-Cancioneiro — cópia de segurança/
-  LEIA-ME — Manual do Cancioneiro   (este manual, Google Doc)   MANUAL.md   RECONSTRUIR.md
-  canticos/
-    0001 - Título/
-      Título.txt                 ficha (número, autor, língua, fontes, etiquetas, direitos, livros), letra com acordes, tradução
-      Soprano.m4a, Partitura.pdf, …   gravações e partituras
-      Songbook, pág. 12          atalho para a página do livro
-  livros/       Songbook/ e CANTI 2024/ (páginas) + os livros completos
-  outros/       ficheiros do armazenamento que não pertencem a nenhum cântico
-  base-de-dados/  dados.json (todas as tabelas, com letras originais e editadas), esquema.sql (estrutura completa)
-  codigo/       cancioneiro.bundle (repositório git com todo o histórico), cancioneiro-codigo.zip (versão atual)
-  ambiente/     AMBIENTE.md e as instruções de cada sessão do Claude (webapp, design, testes, backup), para recriar o ambiente de desenvolvimento
-  removidos/    o que deixou de existir no Cancioneiro (nada é apagado)
-  .estado.json  estado da cópia incremental (não mexer)
-```
-
-No fim de cada execução, a cópia faz um inventário de tudo o que criou no Drive e compara-o com a base de dados (pastas, textos,
-ficheiros, base de dados, código); se faltar alguma coisa, a execução falha (e o GitHub avisa por email). Restos de execuções
-interrompidas vão para `removidos/duplicados`. As partituras que estão em sites externos são também copiadas para a pasta do cântico.
-
-É incremental: só envia o que mudou (impressão digital de cada ficheiro). Os ficheiros substituídos mantêm as versões
-anteriores no Drive (Gerir versões, cerca de 30 dias). Não guarda segredos (chaves e palavras-passe): recriam-se na reconstrução.
+Antes de enviar, a Action confirma que todos os ficheiros foram descarregados com o tamanho certo e testa o ZIP; depois do envio,
+confirma que a cópia está no OneDrive com o mesmo tamanho. Se alguma coisa falhar, a execução falha (e o GitHub avisa por email).
 
 ### 8.2 Como funciona
-A Action pede à função `backup` (identificando-se com o token OIDC do GitHub) os dados (`op=data`), o esquema (`op=schema`),
-a lista de ficheiros (`op=objects`), endereços de download (`op=sign`) e um acesso de 1 hora ao Drive de destino (`op=google`, a partir
-da autorização `backup_google` em `drive_state`). Essa autorização é só `drive.file`: a app não vê nada do resto dessa conta e só escreve
-nos ficheiros que ela própria criou. A cópia recusa-se a correr se a autorização tiver outro âmbito.
+A Action pede à função `backup` (identificando-se com o token OIDC do GitHub, só aceite de `copia-diaria.yml` em main) os dados
+(`op=data`), o esquema (`op=schema`), a lista de ficheiros (`op=objects`), endereços de download (`op=sign`) e um acesso de 1 hora
+ao OneDrive (`op=onedrive`, a partir da autorização `backup_onedrive` em `drive_state`). Essa autorização é só
+`Files.ReadWrite.AppFolder`: a app só vê a sua pasta no OneDrive. A cópia recusa-se a correr se a autorização tiver outro âmbito.
+App Microsoft «Cancioneiro cópia» (Entra, conta pessoal do Tiago); segredos `MS_CLIENT_ID` e `MS_CLIENT_SECRET` no Supabase.
 Os registos da Action são públicos: só mostram contagens.
 
 ### 8.3 Verificar e correr
-GitHub → Actions → Cópia de segurança: a última execução deve estar verde; o resumo mostra quantos ficheiros foram novos/atualizados.
-No Drive, `.estado.json` tem a data da última cópia (`last.at`). Correr a pedido: Run workflow.
-Se falhar com «autorizar de novo»: abrir `https://hmfjbyiesghqhwhqgnem.supabase.co/functions/v1/drive-auth?para=copia` e entrar com a conta de destino.
-Mudar a conta de destino: atualizar `drive_state` → `backup_target` = `{"email": "…"}` e autorizar de novo; a cópia recomeça do zero na conta nova.
+GitHub → Actions → Cópia de segurança diária: a última execução deve estar verde; o fim do registo diz o tamanho enviado e
+quantas cópias ficaram. Correr a pedido: Run workflow.
+Se falhar com «Microsoft recusou» ou «OneDrive não ligado»: pedir à sessão backup um link novo para `onedrive-auth` (com chave
+de uso único) e entrar com a conta Microsoft. O segredo da app Microsoft expira a cada 24 meses (o atual em nov 2028): renovar
+como em `docs/RECONSTRUIR.md`, secção 4.
 
 ### 8.4 Usar a cópia sem a app
-Cada pasta de cântico é legível diretamente no Drive (ficha + letra em texto, gravações, partituras, atalhos para as páginas dos livros).
+Descarregar o ZIP do OneDrive e descomprimir: `canticos/` tem a ficha e a letra de cada cântico em texto,
+`armazenamento/coro/` as gravações e partituras. A antiga cópia espelhada no Google Drive («Cancioneiro — cópia de segurança»,
+até 30 nov 2026) ficou como estava, congelada.
 
 ---
 
