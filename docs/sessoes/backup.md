@@ -82,7 +82,7 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
 
 ## Notas práticas
 - O agendamento do GitHub atrasa as Actions várias horas; a 2 dez o agendamento diário (copia-diaria.yml, criado a 1 dez)
-  ainda não tinha arrancado nenhuma vez: confirmar nos dias seguintes que aparecem execuções «schedule».
+  só arrancou a 3 dez (2 dias depois de criado); depois disso corre todos os dias entre as 02h e as 14h UTC.
   Rotina semanal: «Verificação da cópia de segurança», trig_01EvB7b2bkBgHWj6vVAYWkM6, liga a esta sessão.
 - `gh` funciona neste ambiente para listar/correr/ver execuções; se os registos completos derem 403, usar
   `gh api repos/tiagomota23/cancioneiro/actions/jobs/<id>/logs`.
@@ -121,7 +121,8 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   0 em falta, 2 cópias no OneDrive. Cópia do Drive retirada (autorizado pelo Tiago a 1 dez): backup.yml e backup.mjs apagados,
   função backup v13 (sem op google, só copia-diaria.yml), MANUAL §8, README, RECONSTRUIR §6, AMBIENTE.md e rotina de segunda
   atualizados. Pedido à sessão testes: INT-10 e SEG-08 passam a olhar para copia-diaria.yml.
-- Próximo: rotina de segunda 7 dez 19:15 UTC; nos dias anteriores confirmar que o agendamento diário arranca sozinho. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
+- 7 dez: agendamento diário a arrancar sozinho desde 3 dez (5 execuções «schedule», todas boas; 7 cópias no OneDrive).
+- Próximo: rotina de segunda 14 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
 - Função backup **v9** publicada (15 nov). Constante T = tabelas de dados: as de sempre + cc_sync_log, cc_transcripts,
