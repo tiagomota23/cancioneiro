@@ -16,9 +16,9 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 **Colunas** — *Como*: suite automática (`static` repositório · `live` produção sem sessão · `db` SQL pela Management API · `ui` Playwright/Chromium) ou `manual`. *Freq.*: **V** cada versão (`--quick`) · **S** semanal (`--full`) · **M** mensal (manual). *Estado*: resultado da última execução completa (✓ ok · ✗ falha · ! aviso · – não corrido · ☐ manual por fazer).
 
-Última execução completa: **v254, 2026-11-30 (semanal)** — 275 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-11-30-v254-full.md`.
+Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os testes escritos até à v254 passaram (semanal de 16/11). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v268** (2026-12-07). Nada por correr: todos os testes escritos até à v268 passaram (semanal de 7/12). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -46,7 +46,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | FUN-88 | Cache de letras (v249 v2, v251 v3; modo real simulado): cópias antigas apagadas e não usadas; letra pedida e guardada na chave v3; ao recarregar abre da cópia sem novo pedido | ui | média | V | ✓ (v252) |
 | FUN-89 | Librone dei canti (v250, ?demo, fonte injetada): Coro com livro na gaveta (contagem), chip e ligação https para o site (target/rel); ref com aspas codificada; Cancioneiro sem livro e sem ligação | ui | média | V | ✓ (v252) |
 | FUN-90 | «Editar cântico» com rascunho (v251, ?demo, Maestro): cântico sem letra com rascunho → #sn-text preenchido e aviso; Guardar publica; cântico com letra sem aviso | ui | média | V | ✓ (v252) |
-| FUN-91 | Escolher partituras do PDF (v255–v266, ?demo, Maestro; v264 só as do próprio cântico; v265 uma só opção sem página; v266/v268 várias opções no mesmo livro → «primeiras palavras…» só se todas tiverem texto e diferirem — casos pkS/pkT por correr): só as do próprio cântico, herdadas das versões não entram — casos pkV/pkV2/pkS; v265: uma só opção sem a página na nota — por correr): «Partituras do Coro», nome do livro sem «Livro»), cânticos pela ordem da folha com «Secção · Autor · opção», .pdf-pick-opt só com >1; págs. seguidas = «pág. N–M»; 2 recortes do mesmo ficheiro = 2 opções independentes, parcial = aria-checked mixed + .part; origem toda ligada desliga/religa; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → não pedida e menos páginas; repetido = 1 linha; no_scores e 0–1 → sem janela. FUN-28/54/57/67 aceitam a janela (helper `pdfPick`) | ui | média | V | ✓ (v266) |
+| FUN-91 | Escolher partituras do PDF (v255–v266, ?demo, Maestro; v264 só as do próprio cântico; v265 uma só opção sem página; v266/v268 várias opções no mesmo livro → «primeiras palavras…» só se todas tiverem texto e diferirem): só as do próprio cântico, herdadas das versões não entram): «Partituras do Coro», nome do livro sem «Livro»), cânticos pela ordem da folha com «Secção · Autor · opção», .pdf-pick-opt só com >1; págs. seguidas = «pág. N–M»; 2 recortes do mesmo ficheiro = 2 opções independentes, parcial = aria-checked mixed + .part; origem toda ligada desliga/religa; tudo desligado → «Gerar» desativado; Cancelar não gera; Adoro desligado → não pedida e menos páginas; repetido = 1 linha; no_scores e 0–1 → sem janela. FUN-28/54/57/67 aceitam a janela (helper `pdfPick`) | ui | média | V | ✓ (v266) |
 | FUN-92 | Data do evento e PDF no modelo da Missa (v256, ?demo, Maestro): #col-date na Nova folha e #ce-date em Editar folha gravam event_date (reabrir mostra; limpar → null); PDF sem acordes/partituras com data: 1 página, cabeçalho título + «14 de outubro de 2026», «Secção: Título», sem autores nem tradução, fonte serif; sem data só o título; v257: 10 cânticos em 2 colunas, ≤ 2 páginas | ui | média | V | ✓ (v257) |
 | FUN-93 | Autor e tradução no PDF (v260, ?demo, Maestro): #pdf-o-author / #pdf-o-trans desligados por omissão; sem eles sem autores nem tradução; com Autor «S. Tomás de Aquino»/«Antífona mariana»; com Tradução a do Salve Regina («/» entre versos, «/ /» entre estrofes); translation_language «es» não entra. O ramo Cancioneiro (só Autor/Tradução) não se alcança: esse perfil não tem #col-share | ui | média | V | ✓ (v262) |
 | FUN-94 | «Retirar este recorte» (v266, ?demo, Maestro, Amazing Grace): botão vermelho .danger-fill no diálogo de revisão; pede confirmação (Cancelar mantém); confirmar fecha, «Recorte retirado.» e o cântico fica sem a partitura nesta sessão | ui | média | V | ✓ (v266) |
@@ -244,7 +244,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | SEG-05 | config.js só tem role=anon | static | crítica | V | ✓ |
 | SEG-06 | Nenhuma letra versionada | static | alta | V | ✓ |
 | SEG-07 | vendor (pdf.js, pdf-lib) iguais à referência (`tests/baseline.json`) | static | alta | V | ✓ |
-| SEG-08 | CORS do conteudo; OIDC em backup/gravacoes (repo, ramo, workflow — backup: copia-diaria.yml desde 2 dez —, RS256) | static | alta | V | por correr (2 dez) |
+| SEG-08 | CORS do conteudo; OIDC em backup/gravacoes (repo, ramo, workflow — backup: copia-diaria.yml desde 2 dez —, RS256) | static | alta | V | ✓ (v268) |
 | SEG-09 | Workflows: permissões mínimas, ações com versão | static | alta | V | ✓ |
 | SEG-10 | novos.sql tem o filtro `approved` (compara com DB-RLS-05) | static | baixa | V | ✓ |
 | SEG-11 | conteudo `shared` com songs:true: só os campos previstos, letra com noChords (v150) | static | alta | V | ✓ |
@@ -286,7 +286,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | SEG-54 | sync-librone (v250, código): claimJob → 403 primeiro (10 min); site lido com JSON.parse (sem eval/import remoto); só GET ao site; não apaga cânticos/fontes/etiquetas; letra só onde lyrics_edit nulo e com a marca; librone_sync_log RLS/revoke | static | alta | V | ✓ (v252) |
 | SEG-55 | sync-librone (v250, produção): sem pedido do agendamento → 403, só sem pedido pendente (nunca consome um verdadeiro) | live | alta | S | ✓ (v252) |
 | SEG-56 | conteudo v46–v47 (v266–v268, código): scoretexts lvl < 2 → 403, limit(search) antes de ler (v268), só leitura de song_texts, ≤ 20 chaves sem aspas/barras, ~8 palavras; cropset remove só depois de reclamar a revisão, apaga só r.song_file_id, responde removed:true/path:null. SEG-26 inclui scoretexts/crops/cropset sem sessão → 403 | static | alta | V | ✓ (v266) |
-| SEG-57 | onedrive-auth (2 dez, código): chave de uso único em drive_state (k igual, ≤ 24 h), state no regresso, âmbito só AppFolder (+openid/profile/offline_access), contas pessoais, redirect_uri = a própria função, respostas só para …/drive.html, segredos do ambiente, sem tokens no registo | static | alta | V | por correr (2 dez) |
+| SEG-57 | onedrive-auth (2 dez, código): chave de uso único em drive_state (k igual, ≤ 24 h), state no regresso, âmbito só AppFolder (+openid/profile/offline_access), contas pessoais, redirect_uri = a própria função, respostas só para …/drive.html, segredos do ambiente, sem tokens no registo | static | alta | V | ✓ (v268) |
 | DB-RLS-01 | RLS ligada em todas as tabelas | db | crítica | V | ✓ |
 | DB-RLS-02 | anon sem permissões em public | db | crítica | V | ✓ |
 | DB-RLS-03 | authenticated: lista fechada de permissões (v209: groups, user_groups, collection_groups) | db | crítica | V | ✓ |
@@ -349,7 +349,7 @@ Catálogo atualizado até à **v254** (2026-11-18). Nada por correr: todos os te
 | INT-07 | Limpezas automáticas (partilhas, coleções, convites, pedidos) | db | média | V | ✓ |
 | INT-08 | 9 agendamentos pg_cron ativos e sem falhas recentes (cancioneiro-coros-companhia-semanal desde v226, cancioneiro-librone-semanal desde v250) | db | alta | V | ✓ |
 | INT-09 | sync_log, drive_sync_log, health_log ≤ 8 dias e sem erro | db | alta | V | ✓ |
-| INT-10 | Cópia de segurança diária (copia-diaria.yml, desde 2 dez) com sucesso ≤ 2 dias | db | alta | V | por correr (2 dez) |
+| INT-10 | Cópia de segurança diária (copia-diaria.yml, desde 2 dez) com sucesso ≤ 2 dias | db | alta | V | ✓ (v268) |
 | INT-11 | Verificação semanal e conversão de gravações sem falhas | db | média | V | ✓ |
 | INT-12 | Partituras externas (pdf_url http) respondem | db | baixa | S | ✓ |
 | MAN-50 | Restauro de teste da cópia (docs/RECONSTRUIR.md) num projeto Supabase à parte | manual | alta | trimestral | ☐ |
