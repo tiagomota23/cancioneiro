@@ -28,7 +28,7 @@ Falas com o Tiago (dono). Ele escreve em português ou inglês; responde na lín
 2. **Ao mudar a app, subir a versão nos três sítios**: `APP_VERSION` em `app.js` (`'AAAA-MM-DD vN'`), `?v=N` em todos os
    recursos de `index.html`, `CACHE = 'cancioneiro-vN'` em `sw.js`. Depois `push` para `main` **e** `perfis-tmp`
    (e para o ramo de trabalho da sessão, se houver).
-3. **Nunca escrever no Google Drive do Coro** (é só lido). A cópia vai para o Drive de tiago.mota@gmail.com (`drive.file`).
+3. **Nunca escrever no Google Drive do Coro** (é só lido). A cópia de segurança é diária, em ZIP, para o OneDrive (copia-diaria.yml; desde 2 dez substituiu a cópia semanal no Drive).
 4. **Nunca ler nem imprimir a chave service_role** nem outros segredos. Tudo o que precisa de privilégios corre em funções
    do Supabase; as GitHub Actions identificam-se com tokens OIDC (sem segredos no GitHub).
 5. Antes de cada `push` que mexa no tema: `node tools/theme/build.mjs --check`. Mudanças visuais: comparar capturas
@@ -66,7 +66,7 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 ## Rotinas (claude.ai → Routines)
 - **«Cancioneiro — testes semanais»** (`trig_01G6TrRGWA8xgvwm64Qrabbg`): segundas 09:47 (Europe/Lisbon), acorda esta
   sessão para pedir à sessão de testes uma corrida completa e tratar o relatório.
-- Agendamentos que não são rotinas do Claude: Actions «Cópia de segurança» (segundas 07:30 UTC), «Verificação semanal»
+- Agendamentos que não são rotinas do Claude: Action «Cópia diária» (copia-diaria.yml, todos os dias 03:17 UTC, para o OneDrive), «Verificação semanal»
   conversão de gravações (diária), «Texto dos PDF» (diária 07:20 UTC); pg_cron no Supabase (ver `supabase/*.sql` e `cron.job`).
 
 ## Ambiente e ferramentas
