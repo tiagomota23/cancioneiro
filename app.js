@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v279';
+  const APP_VERSION = '2026-12-08 v280';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2558,7 +2558,7 @@
       return [
         { go: goBo, msg: 'Bem-vindo ao Cancioneiro! Como Gestor, o início é a gestão da app.' },
         { go: goBo, el: '#admin h2', msg: '«Pendentes»: o que espera por uma decisão — pedidos de acesso, cânticos novos, rascunhos de letra, recortes dos livros e folhas por publicar. Cada linha abre a lista.' },
-        { go: async () => { await goBo(); const r = await waitFor('a.bo-row[href="#/gestao"]'); if (r) r.scrollIntoView({ block: 'center' }); }, el: 'a.bo-row[href="#/gestao"]', msg: '«Gerir»: utilizadores e grupos, folhas (publicar, prazos, apagar e as estatísticas de cada uma), templates de folha, fontes (sincronização, esconder uma fonte, correr já, pastas do Drive) e estatísticas de utilização. As definições chegam numa próxima versão.' },
+        { go: async () => { await goBo(); const r = await waitFor('a.bo-row[href="#/gestao"]'); if (r) r.scrollIntoView({ block: 'center' }); }, el: 'a.bo-row[href="#/gestao"]', msg: '«Gerir»: utilizadores, grupos, folhas (publicar, prazos, apagar e as estatísticas de cada uma), templates de folha, fontes (sincronização, esconder uma fonte, correr já, pastas do Drive) e estatísticas de utilização. As definições chegam numa próxima versão.' },
         { go: async () => { await goBo(); const r = await waitFor('#bo-perfil'); if (r) r.scrollIntoView({ block: 'center' }); }, el: '#bo-perfil', msg: 'Para ver e procurar cânticos, mude aqui para o perfil Maestro (ou outro); o tutorial desse perfil mostra o resto da app. Volta à gestão escolhendo de novo o perfil Gestor.' },
         { go: goBo, msg: 'Pronto! Pode rever este tutorial no Perfil → «i» → «Ver o tutorial».' },
       ];
@@ -2729,12 +2729,14 @@
   // ---------- Gestão de utilizadores (perfil Gestor) ----------
   const fmtDate = d => d ? new Date(d).toLocaleDateString('pt-PT') : '';
   const roleSelect = (cur, attrs, max = 4) => `<select ${attrs}>${PERFIS.slice(0, max).map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
-  async function showAdmin() {
-    show('view-admin'); $('admin-title').textContent = 'Utilizadores'; $('admin-back').style.visibility = '';
+  // part: 'users' (#/gestao: pedidos, utilizadores, acrescentar) ou 'grupos' (#/bo/grupos, só Gestor) — separados a pedido do Tiago (v280)
+  async function showAdmin(part = 'users') {
+    const grp = part === 'grupos' && lvl() >= 4;
+    show('view-admin'); $('admin-title').textContent = grp ? 'Grupos' : 'Utilizadores'; $('admin-back').style.visibility = '';
     const box = $('admin');
     if (lvl() < 3) { box.innerHTML = '<p class="note">Só os perfis Maestro e Gestor podem gerir utilizadores.</p>'; return; }
     const gestor = lvl() >= 4; // o Maestro só muda perfis entre Cancioneiro e Maestro (não vê os Gestores)
-    if (!box.dataset.ready) box.innerHTML = '<p class="note">A carregar…</p>';
+    if (box.dataset.ready !== part) box.innerHTML = '<p class="note">A carregar…</p>';
     let d, members = [], colLinks = [];
     try {
       d = await api('users', {});
@@ -2743,10 +2745,18 @@
       if (gestor && !DEMO) colLinks = (await sb.from('collection_groups').select('collection_id,group_id')).data || [];
     }
     catch (e) { box.innerHTML = `<p class="note">${esc(e instanceof Limit ? e.message : 'Não foi possível carregar: ' + e.message)}</p>`; return; }
-    box.dataset.ready = '1';
+    if (location.hash !== (grp ? '#/bo/grupos' : '#/gestao')) return; // mudou de ecrã entretanto
+    box.dataset.ready = part;
     const userGroups = email => members.filter(m => m.email === email).map(m => m.group_id).filter(id => groups.some(g => g.id === id));
     const users = d.users.slice().sort((a, b) => rankOf(b.role) - rankOf(a.role) || (a.name || a.email).localeCompare(b.name || b.email, 'pt'));
-    box.innerHTML =
+    const nameOf = email => { const u = d.users.find(x => x.email === email); return u ? u.name || u.google_name || email : email; };
+    if (grp) box.innerHTML = `<p class="small">Cada pessoa está em um ou mais grupos; as folhas publicam-se para grupos. Os grupos de cada pessoa mudam-se em «Utilizadores» (tocar nos grupos por baixo do nome).</p>
+      <ul class="adm-list">${groups.map(g => { const ms = members.filter(m => m.group_id === g.id).map(m => nameOf(m.email)).sort((a, b) => a.localeCompare(b, 'pt'));
+        return `<li data-group="${esc(g.id)}"><div class="adm-who adm-grp"><b>${esc(g.name)}</b><small>${ms.length} utilizador${ms.length === 1 ? '' : 'es'}${ms.length ? ': ' + esc(ms.join(', ')) : ''}</small></div>
+          <div class="adm-act"><button class="grp-ren">Mudar nome</button><button class="adm-del grp-del">Retirar</button></div></li>`; }).join('')}</ul>
+      <h2>Acrescentar grupo</h2>
+      <form class="adm-add" id="grp-add"><label class="adm-req"><input id="grp-name" placeholder="Nome do grupo" autocomplete="off" maxlength="40" required aria-required="true"><span class="req" aria-hidden="true">*</span></label><button type="submit">Acrescentar</button></form>`;
+    else box.innerHTML =
       (gestor && d.requests.length ? `<h2>Pedidos de acesso</h2><ul class="adm-list">${d.requests.map(q => `
         <li data-req="${esc(q.id)}" data-email="${esc(q.email)}"><div class="adm-who"><b>${esc(q.name || '(sem nome)')}</b><span>${esc(q.email)}</span><small>${fmtDate(q.created_at)}</small></div>
           <div class="adm-act">${roleSelect('cancioneiro', 'class="req-role" aria-label="Perfil"')}<button class="adm-ok">Autorizar</button><button class="adm-no">Recusar</button></div></li>`).join('')}</ul>` : '') +
@@ -2764,23 +2774,19 @@
         ${roleSelect('cancioneiro', 'id="add-role" aria-label="Perfil"')}
         <button type="submit">Acrescentar</button>
       </form>` : ''}
-      ${gestor ? `<h2>Grupos</h2><ul class="adm-list">${groups.map(g => `
-        <li data-group="${esc(g.id)}"><div class="adm-who adm-grp"><b>${esc(g.name)}</b><small>${members.filter(m => m.group_id === g.id).length} utilizadores</small></div>
-          <div class="adm-act"><button class="grp-ren">Mudar nome</button><button class="adm-del grp-del">Retirar</button></div></li>`).join('')}</ul>
-      <form class="adm-add" id="grp-add"><label class="adm-req"><input id="grp-name" placeholder="Nome do grupo" autocomplete="off" maxlength="40" required aria-required="true"><span class="req" aria-hidden="true">*</span></label><button type="submit">Acrescentar</button></form>` : ''}
       <p class="small">Os perfis são hierárquicos: <b>Cancioneiro</b> (só os cânticos do Cancioneiro, sem acordes, partituras nem gravações) &lt; <b>Coro</b> (tudo, sem editar) &lt; <b>Maestro</b> (edita letras, promove cânticos ao Cancioneiro e muda perfis entre Cancioneiro e Maestro) &lt; <b>Gestor</b> (gere todos os utilizadores; recebe os pedidos de acesso por email).</p>`;
     // Gestor: uso de cada pessoa nos últimos 30 dias (estatísticas, gestao.js)
-    if (gestor) bo().then(b => b.userStats()).then(m => box.querySelectorAll('li[data-email]').forEach(li => {
+    if (gestor && !grp) bo().then(b => b.userStats()).then(m => box.querySelectorAll('li[data-email]').forEach(li => {
       const el = li.querySelector('.adm-stats'), p = m.get(li.dataset.email); if (!el) return;
       el.textContent = p && +p.sessions ? `30 dias: ${p.sessions} sess${p.sessions == 1 ? 'ão' : 'ões'} · ${p.views} cântico${p.views == 1 ? '' : 's'} vistos · ${p.searches} pesquisa${p.searches == 1 ? '' : 's'}${+p.errors ? ` · ${p.errors} erro${p.errors == 1 ? '' : 's'}` : ''}` : 'Sem uso nos últimos 30 dias';
     })).catch(() => {});
     const call = async (op, body, msg, ids) => {
       try { await api(op, body); if (ids) await G.setUser(body.email, ids); if (msg) toast(msg); } catch (e) { appAlert(e instanceof Limit ? e.message : e.message); }
-      showAdmin();
+      showAdmin(part);
     };
     // grupos de uma pessoa nova (a pessoa também os escolhe na 1.ª vez que abre a app)
     const askNewGroups = email => pickGroups({ title: `Grupos de ${email}`, ok: 'OK', msg: 'Escolha os grupos desta pessoa. Na 1.ª vez que abrir a app, ela confirma ou muda.' });
-    const runGroup = async (fn, msg) => { try { const r = await fn(); if (msg) toast(typeof msg === 'function' ? msg(r) : msg); } catch (e) { appAlert(e.message || String(e)); } await loadGroups(); showAdmin(); };
+    const runGroup = async (fn, msg) => { try { const r = await fn(); if (msg) toast(typeof msg === 'function' ? msg(r) : msg); } catch (e) { appAlert(e.message || String(e)); } await loadGroups(); showAdmin(part); };
     box.querySelectorAll('.adm-groups').forEach(el => {
       const email = el.closest('li').dataset.email;
       const edit = async () => { const ids = await pickGroups({ title: `Grupos de ${email}`, ids: userGroups(email) }); if (ids !== null) runGroup(() => G.setUser(email, ids), 'Grupos alterados'); };
@@ -2798,7 +2804,7 @@
         if (ids !== null) runGroup(() => G.remove(g.id, ids), h => 'Grupo retirado' + (h ? ` · ${h} folha${h === 1 ? '' : 's'} por publicar` : ''));
       };
     });
-    if (gestor) {
+    if (grp) {
       reqGate($('grp-add').querySelector('button[type=submit]'), () => !!$('grp-name').value.trim(), $('grp-add'))();
       $('grp-add').onsubmit = e => { e.preventDefault(); const v = $('grp-name').value.trim().slice(0, 40); if (v) runGroup(() => G.save(null, v), 'Grupo acrescentado'); };
     }
@@ -2823,8 +2829,8 @@
       const rename = async () => { const v = await appPrompt('Nome', nm.textContent === '(sem nome)' ? '' : nm.textContent, '', true); if (v !== null) call('user', { email, role: was, name: v }, 'Nome alterado'); };
       nm.onclick = rename; nm.onkeydown = e => { if (e.key === 'Enter') rename(); };
     });
-    if (gestor) reqGate($('adm-add').querySelector('button[type=submit]'), () => /^\S+@\S+\.\S+$/.test($('add-email').value.trim()), $('adm-add'))(); // email obrigatório
-    if (gestor) $('adm-add').onsubmit = e => {
+    if (gestor && !grp) reqGate($('adm-add').querySelector('button[type=submit]'), () => /^\S+@\S+\.\S+$/.test($('add-email').value.trim()), $('adm-add'))(); // email obrigatório
+    if (gestor && !grp) $('adm-add').onsubmit = e => {
       e.preventDefault();
       const email = $('add-email').value.trim().toLowerCase();
       if (users.some(u => u.email === email)) { appAlert('Este email já tem acesso.'); return; }
@@ -3272,6 +3278,7 @@
     }
     closePdf();
     if (h === '#/gestao') { showAdmin(); window.scrollTo(0, 0); return; }
+    if (h === '#/bo/grupos' && lvl() >= 4) { showAdmin('grupos'); window.scrollTo(0, 0); return; }
     if (h === '#/estatisticas') { boGo('stats'); window.scrollTo(0, 0); return; }
     const bm = h.match(/^#\/bo\/(pendentes|folhas|templates|fontes)$/);
     if (bm && lvl() >= 4) { boGo({ pendentes: 'pending', folhas: 'folhas', templates: 'templates', fontes: 'fontes' }[bm[1]]); window.scrollTo(0, 0); return; }

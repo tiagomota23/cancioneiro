@@ -51,7 +51,8 @@ export function init(X) {
     const active = X.cols.filter(c => !X.expired(c) && !X.isRevCol(c)).length;
     box.innerHTML = `<h2>Pendentes</h2>${pend.length ? pend.map(([n, l, h]) => row(h, l, n)).join('') : '<p class="small">Nada à espera de decisão.</p>'}
       <h2>Gerir</h2>
-      ${row('#/gestao', 'Utilizadores e grupos', null, `${pl(X.groups.length, 'grupo', 'grupos')} · pedidos, perfis, acessos`)}
+      ${row('#/gestao', 'Utilizadores', null, 'pedidos, perfis, acessos, grupos de cada pessoa')}
+      ${row('#/bo/grupos', 'Grupos', X.groups.length, 'acrescentar, mudar nome, retirar')}
       ${row('#/bo/folhas', 'Folhas', active, 'ativas · publicar, prazos, apagar, estatísticas por folha')}
       ${row('#/bo/templates', 'Templates de folha', null, 'secções das folhas novas')}
       ${row('#/bo/fontes', 'Fontes', null, 'Coro, Coros & Companhia, Librone… · sincronização, visibilidade')}
