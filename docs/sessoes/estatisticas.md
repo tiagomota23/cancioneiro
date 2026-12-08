@@ -55,3 +55,6 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
 
 ## Estado
 - 8 dez 2026: sessão criada; registos da app desde 8 dez (v269). Antes disso só access_log.
+- 8 dez 2026, primeira leitura: usage_events vazio (0 eventos; a v269 ainda não registou nada). access_log, 30 dias:
+  600 pedidos, 11 pessoas, 18 dias com atividade; por tipo: file 253 (3 pessoas), search 136 (6), song 112 (11),
+  save 40 (2), transcribe 31 (3), match 27 (3), share 1 (1). 16 emails autorizados.
