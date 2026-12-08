@@ -203,7 +203,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v283 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** publicado até à v283 (main = perfis-tmp). v284 só no ramo de trabalho (o
+classificador bloqueou o push para main): ao fechar um ecrã da gestão, o início volta à posição onde estava (boHomeY em
+app.js, #admin[data-home=1]; reposta por home() em gestao.js). Publicar quando o Tiago disser «publica».
+Decisão pendente do Tiago: DES-01 (styles.css 81 KB > orçamento 80 KB) — recomendei subir o orçamento.
 v283 (pedido do Tiago): pesquisa sem resultados enquanto se escreve mostra «A pesquisar…» (lista de cânticos: lastTypeAt,
 900 ms; listas da gestão: 800 ms); só depois de uma pausa «Nenhum cântico encontrado» (era «0 resultados») / «Nada
 encontrado.». O «A procurar…» à espera do servidor passou também a «A pesquisar…».
@@ -224,9 +227,7 @@ backup: publicar a função backup com sources (pediu autorização ao Tiago dir
 - **Próximo trabalho: back office fase 3 — definições** (suspender pessoas, bloquear ações por pessoa, pausar
   funcionalidades, estatísticas por grupo). Mesmo método: SQL testado em PostgreSQL local com stubs (ver «Fase 2»),
   autorização do Tiago antes de aplicar, testar todos os ecrãs do Gestor no ?demo antes de publicar.
-- Pendentes externos: (1) verificação marcada para hoje 13:00 UTC (trig_01FWxwufg5YSrw9U9rzBbuTw) — às 09:20 UTC
-  usage_events ainda tinha 0 eventos; se continuar vazia, investigar o módulo T em app.js (sem isto as «vistas» das
-  Fontes ficam a 0). (2) Segunda 14 dez 06:15 UTC: confirmar em drive_sync_log que a drive-sync v13 (pastas lidas de
+- Pendentes externos: (1) [feito 8 dez 13:00] usage_events regista eventos (app.open, stats.open, perfil.switch de v277/v283). (2) Segunda 14 dez 06:15 UTC: confirmar em drive_sync_log que a drive-sync v13 (pastas lidas de
   sources.config.roots) correu sem erro. (3) A sessão estatísticas é filha desta (parent_session_id); só o Tiago a pode
   pôr ao nível das outras na app (não há ferramenta para sessões na nuvem).
 - Sessões: 6 (webapp, design, testes, backup, ideas, estatísticas — ids em docs/AMBIENTE.md). A cópia é diária para o
