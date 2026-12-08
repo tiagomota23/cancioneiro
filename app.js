@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v282';
+  const APP_VERSION = '2026-12-08 v283';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -659,7 +659,7 @@
   addEventListener('online', () => lyricFailed.clear());
   let lyricTimer = null;
   // devolve true enquanto se espera pelo servidor: a lista mostra já o que o telemóvel encontrou, mas o título diz
-  // «A procurar…» em vez do número de resultados (para não mostrar «0 resultados» e depois mudar)
+  // «A pesquisar…» em vez do número de resultados (para não mostrar «0 resultados» e depois mudar)
   function searchLyricsRemote(q) {
     const nq = searchKey(q);
     clearTimeout(lyricTimer);
@@ -1188,6 +1188,7 @@
     return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${title}${author}${sn}</span><span class="n">${pend}${s.approved === false ? '' : s.number}${s.book_page ? `<span class="bp">pág. ${s.book_page}</span>` : ''}</span></a></li>`;
   }
 
+  let lastTypeAt = 0; // última tecla na pesquisa
   function showList(catId) {
     autoRev = null; // ao voltar a uma lista, o próximo cântico de uma folha de revisão abre de novo a revisão
     show('view-list');
@@ -1202,7 +1203,11 @@
       // pesquisa: regista-se a que fica escrita 2,5 s (as letras a meio não contam); voz = veio do microfone
       clearTimeout(showList.t); showList.t = setTimeout(() => { if ($('search').value === q) T.track('search', null, { q: norm(q).trim().slice(0, 60), n: search(q).length }); }, 2500);
       title.hidden = false;
-      title.textContent = waiting ? 'A procurar…' : `${res.length} resultado${res.length === 1 ? '' : 's'}`;
+      // sem resultados enquanto se escreve (ou à espera do servidor): «A pesquisar…»; só depois de uma pausa se diz que não há (v283)
+      const typing = Date.now() - lastTypeAt < 900;
+      title.textContent = waiting || (!res.length && typing) ? 'A pesquisar…' : res.length ? `${res.length} resultado${res.length === 1 ? '' : 's'}` : 'Nenhum cântico encontrado';
+      clearTimeout(showList.z);
+      if (!res.length && typing && !waiting) showList.z = setTimeout(() => { if ($('search').value === q && !$('view-list').hidden) showList(catId); }, 950);
       rows.innerHTML = res.slice(0, 200).map(r => songRow(r.s, q, r.snip, r.marks, r.pdfSnip)).join('');
       // sem rede: só o que está no telemóvel (a letra é pesquisada no servidor)
       if (!navigator.onLine && !DEMO) $('status').textContent = 'Sem ligação: a pesquisa só procura nos títulos, autores, números e páginas.';
@@ -2744,15 +2749,19 @@
   const boSearch = (list, ph) => `<label class="bo-search"><input type="search" data-search="${esc(list)}" placeholder="${esc(ph)}" value="${esc(searchQ.get(list) || '')}" autocomplete="off" enterkeyhint="search" aria-label="${esc(ph)}"></label><p class="small bo-none" data-none="${esc(list)}" hidden>Nada encontrado.</p>`;
   const boSearchWire = root => root.querySelectorAll('input[data-search]').forEach(inp => {
     const list = inp.dataset.search;
-    const run = () => {
+    let tm = null;
+    const run = typing => {
       const q = norm(inp.value.trim()); searchQ.set(list, inp.value); let n = 0;
       root.querySelectorAll(`details.bo-item[data-fold="${list}"]`).forEach(d => {
         const host = d.closest('li, .bo-src-w') || d, ok = !q || norm(d.querySelector('summary').textContent + ' ' + d.dataset.key).includes(q);
         host.hidden = !ok; if (ok) n++;
       });
-      const none = root.querySelector(`[data-none="${list}"]`); if (none) none.hidden = !q || n > 0;
+      // sem resultados enquanto se escreve: «A pesquisar…»; «Nada encontrado.» só depois de uma pausa (v283)
+      const none = root.querySelector(`[data-none="${list}"]`); clearTimeout(tm); if (!none) return;
+      none.hidden = !q || n > 0; none.textContent = typing ? 'A pesquisar…' : 'Nada encontrado.';
+      if (typing && q && !n) tm = setTimeout(() => run(false), 800);
     };
-    inp.oninput = run; run();
+    inp.oninput = () => run(true); run(false);
   });
   // part: 'users' (#/gestao: pedidos, utilizadores, acrescentar) ou 'grupos' (#/bo/grupos, só Gestor) — separados a pedido do Tiago (v280)
   async function showAdmin(part = 'users') {
@@ -4346,6 +4355,7 @@
   $('src-filter').onchange = e => setSource(e.target.value);
   let t;
   $('search').addEventListener('input', () => {
+    lastTypeAt = Date.now();
     $('search-clear').hidden = !$('search').value;
     clearTimeout(t);
     t = setTimeout(() => { if ($('view-list').hidden) location.hash = lastListHash; showList((lastListHash.match(/^#\/lista\/(.+)$/) || [])[1]); window.scrollTo(0, 0); }, 120);

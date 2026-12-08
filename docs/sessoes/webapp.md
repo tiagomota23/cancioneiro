@@ -203,7 +203,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v282 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v283 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v283 (pedido do Tiago): pesquisa sem resultados enquanto se escreve mostra «A pesquisar…» (lista de cânticos: lastTypeAt,
+900 ms; listas da gestão: 800 ms); só depois de uma pausa «Nenhum cântico encontrado» (era «0 resultados») / «Nada
+encontrado.». O «A procurar…» à espera do servidor passou também a «A pesquisar…».
 v282 (pedidos do Tiago): início da gestão mostra logo o que se viu da última vez (cancioneiro.bo.inicio: contagens dos
 pendentes e resumo de 7 dias) e atualiza por trás («A atualizar…» no fim); pesquisa nas listas (boSearch/boSearchWire:
 Utilizadores — nome, email, perfil, grupo; Grupos — nome ou pessoa; Fontes; Folhas). Revisão do design: barras do
