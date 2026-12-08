@@ -471,7 +471,7 @@ async function suites(full) {
   // ---- v272–v275: back office do Gestor ----
   await t('FUN-98', 'Back office do Gestor (v272–v275, ?demo): cada ecrã da gestão (#/ «Gestão», #/bo/pendentes, #/bo/folhas, #/bo/templates, #/estatisticas, #/gestao) abre em view-admin, sai de «A carregar…» em ≤ 8 s e tem conteúdo (pedido da webapp depois da v274, que ficava presa); #/ sem botão voltar e com ligações para pendentes, folhas, templates, estatísticas e #bo-perfil; nos outros perfis #/ continua a ser a lista', async () => {
     const bad = [], ev = [];
-    const screens = [['#/', 'Gestão'], ['#/bo/pendentes', null], ['#/bo/folhas', null], ['#/bo/templates', null], ['#/estatisticas', 'Estatísticas'], ['#/gestao', null]];
+    const screens = [['#/', 'Gestão'], ['#/bo/pendentes', null], ['#/bo/folhas', null], ['#/bo/templates', null], ['#/bo/fontes', 'Fontes'], ['#/estatisticas', 'Estatísticas'], ['#/gestao', null]];
     for (const [hash, title] of screens) await withApp({ perfil: 'gestor', hash }, async ({ page }) => {
       let st = null;
       for (let i = 0; i < 40; i++) {
@@ -487,7 +487,7 @@ async function suites(full) {
       if (hash === '#/') {
         if (st.back) bad.push('#/: com botão voltar');
         const links = await page.evaluate(() => [...document.querySelectorAll('#admin a.bo-row')].map(a => a.getAttribute('href')));
-        for (const h of ['#/bo/pendentes', '#/bo/folhas', '#/bo/templates', '#/estatisticas', '#/gestao']) if (!links.includes(h)) bad.push('#/ sem ligação ' + h);
+        for (const h of ['#/bo/pendentes', '#/bo/folhas', '#/bo/templates', '#/bo/fontes', '#/estatisticas', '#/gestao']) if (!links.includes(h)) bad.push('#/ sem ligação ' + h);
         if (!(await count(page, '#bo-perfil'))) bad.push('#/ sem #bo-perfil «Ver cânticos»');
       }
     });
@@ -497,6 +497,47 @@ async function suites(full) {
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'alta' });
+  await t('FUN-99', 'Fontes (v277, ?demo, Gestor): #/bo/fontes com 7 cartões section.bo-src; esconder o Songbook pede confirmação, marca .bo-off e (Maestro) tira o Songbook da gaveta; mostrar repõe; Cancioneiro e Novos Cânticos com o interruptor desligado; suspender a sincronização do Coro pede confirmação e mostra «suspensa», retomar tira; «Correr já» fica desativado com «corrida pedida»; Pastas do Drive: acrescentar (ligação …/drive/folders/<id>, nome «Natal» → natal, uma subpasta por cântico) e retirar com confirmação', async () => {
+    const bad = [], ev = [];
+    const card = (page, id) => page.evaluate(i => { const s = document.querySelector(`#admin section.bo-src[data-id="${i}"]`); if (!s) return null;
+      const sw = k => { const b = s.querySelector(`.switch-row[data-k="${k}"]`); return b ? { on: b.classList.contains('on'), dis: b.disabled } : null; };
+      return { off: s.classList.contains('bo-off'), txt: s.textContent.replace(/\s+/g, ' '), vis: sw('visible'), sus: sw('suspended'), run: (b => b ? { dis: b.disabled } : null)(s.querySelector('.bo-run')), roots: [...s.querySelectorAll('.bo-roots li b')].map(b => b.textContent.trim()) }; }, id);
+    const tog = async (page, id, k, confirm) => { await page.click(`#admin section.bo-src[data-id="${id}"] .switch-row[data-k="${k}"]`); if (confirm !== undefined) { await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); if (!(await count(page, '#app-dlg[open]'))) bad.push(`${id} ${k}: sem confirmação`); else await page.click(confirm ? '#app-dlg-ok' : '#app-dlg-cancel'); } await sleep(1000); };
+    let hidden = null;
+    await withApp({ perfil: 'gestor', hash: '#/bo/fontes' }, async ({ page }) => {
+      await page.waitForSelector('#admin section.bo-src', { timeout: 10000 }).catch(() => {});
+      const ids = await page.evaluate(() => [...document.querySelectorAll('#admin section.bo-src')].map(s => s.dataset.id));
+      ev.push('cartões: ' + ids.join(','));
+      if (ids.length !== 7) bad.push(`${ids.length} cartões (esperados 7)`);
+      for (const id of ['original', 'novos']) { const c = await card(page, id); if (!c || !c.vis || !c.vis.dis) bad.push(`${id}: interruptor «Visível» não está desligado`); }
+      await tog(page, 'songbook', 'visible', false); let c = await card(page, 'songbook'); if (!c || c.off) bad.push('Cancelar escondeu na mesma o Songbook');
+      await tog(page, 'songbook', 'visible', true); c = await card(page, 'songbook'); if (!c || !c.off || c.vis.on) bad.push('esconder o Songbook: ' + JSON.stringify(c && { off: c.off, vis: c.vis }));
+      hidden = await page.evaluate(() => localStorage.getItem('cancioneiro.demo.fontes.escondidas'));
+      await tog(page, 'songbook', 'visible'); c = await card(page, 'songbook'); if (!c || c.off || !c.vis.on) bad.push('mostrar o Songbook não repôs');
+      await tog(page, 'coro_clu', 'suspended', true); c = await card(page, 'coro_clu'); if (!c || !/suspensa/.test(c.txt) || !c.sus.on) bad.push('suspender o Coro: ' + JSON.stringify(c && c.sus));
+      await tog(page, 'coro_clu', 'suspended'); c = await card(page, 'coro_clu'); if (!c || /— suspensa/.test(c.txt) || c.sus.on) bad.push('retomar o Coro não tirou «suspensa»');
+      await page.click('#admin section.bo-src[data-id="coros_companhia"] .bo-run'); await sleep(1000);
+      c = await card(page, 'coros_companhia'); if (!c || !c.run || !c.run.dis || !/corrida pedida/.test(c.txt)) bad.push('Correr já: ' + JSON.stringify(c && { run: c.run, pedida: /corrida pedida/.test(c.txt) }));
+      const r0 = (await card(page, 'coro_clu')).roots; ev.push('pastas: ' + r0.join(','));
+      await page.click('#admin section.bo-src[data-id="coro_clu"] .bo-root-add'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
+      await page.fill('#app-dlg-input', 'https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQr'); await page.click('#app-dlg-ok'); await sleep(500);
+      await page.fill('#app-dlg-input', 'Natal'); await page.click('#app-dlg-ok'); await sleep(500);
+      await page.locator('#app-dlg-list button').filter({ hasText: 'Uma subpasta por cântico' }).first().click(); await sleep(1200);
+      const r1 = (await card(page, 'coro_clu')).roots; if (!r1.includes('natal') || r1.length !== r0.length + 1) bad.push('acrescentar pasta: ' + r1.join(','));
+      const i = r1.indexOf('natal'); await page.click(`#admin section.bo-src[data-id="coro_clu"] .bo-roots li[data-i="${i}"] .bo-root-del`);
+      await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); await page.click('#app-dlg-ok'); await sleep(1200);
+      const r2 = (await card(page, 'coro_clu')).roots; if (r2.join(',') !== r0.join(',')) bad.push('retirar pasta: ' + r2.join(','));
+    });
+    // Songbook escondido: o Maestro não o vê na gaveta
+    await withApp({ perfil: 'maestro', storage: { 'cancioneiro.demo.fontes.escondidas': ['songbook'] } }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const sb = await count(page, '#az a[href="#/lista/livro-songbook"]'); ev.push('gaveta com Songbook escondido: ' + (sb ? 'tem' : 'sem'));
+      if (sb) bad.push('Songbook escondido continua na gaveta');
+    });
+    await withApp({ perfil: 'maestro' }, async ({ page }) => { await page.click('#btn-menu'); await sleep(600); if (!(await count(page, '#az a[href="#/lista/livro-songbook"]'))) bad.push('sem o Songbook na gaveta com tudo visível'); });
+    ev.push('guardado ao esconder: ' + hidden);
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
     const bad = [], H = '#/cantico/cantico_por_transcrever';
     await withApp({ perfil: 'coro', hash: H }, async ({ page }) => {
