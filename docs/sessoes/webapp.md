@@ -213,6 +213,8 @@ aprovar/recusar pendentes + suspender pessoas + bloquear ações por pessoa + pa
   #/bo/folhas (todas, estado, grupos, prazo, data do evento, estatísticas de 90 dias por folha, Editar/Apagar),
   #/bo/templates, #/estatisticas (passou de app.js para gestao.js), uso de 30 dias por pessoa em «Utilizadores».
   usage_stats ganhou «folhas» (aplicado em produção). Tutorial próprio do Gestor (5 passos). sw.js guarda gestao.js.
+- **v273 (revisão do design):** .bo-row junto às «Linhas de opção» (só width/margin/min-height próprios), linhas «em
+  preparação» como botão desativado sem tracejado, quadros-ligação com chevron.
 - **Fase 2 — fontes (por fazer):** tabela de fontes (estado, visível, suspensa), cartões por fonte com último
   sync/registos (sync_log, cc_sync_log, librone_sync_log, drive_sync_log), correr já (job_requests), horário (pg_cron),
   estatísticas por fonte (cânticos, vistas); pastas do Drive (drive_folders).

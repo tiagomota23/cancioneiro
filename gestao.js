@@ -33,8 +33,8 @@ export function init(X) {
     out.folhas = X.cols.filter(c => c.published === false && !X.expired(c) && !X.isRevCol(c));
     return out;
   }
-  const row = (href, label, n, sub = '') => `<a class="perfil-admin bo-row" href="${href}"><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="bo-n">${n == null ? '' : esc(String(n))}${chev}</span></a>`;
-  const soon = (label, sub) => `<div class="perfil-admin bo-row bo-soon" aria-disabled="true"><span>${esc(label)}<small>${esc(sub)}</small></span></div>`;
+  const row = (href, label, n, sub = '') => `<a class="bo-row" href="${href}"><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="bo-n">${n == null ? '' : esc(String(n))}${chev}</span></a>`;
+  const soon = (label, sub) => `<button type="button" class="bo-row" disabled><span>${esc(label)}<small>Em preparação · ${esc(sub)}</small></span></button>`;
 
   // ---------- Início da gestão ----------
   async function home() {
@@ -54,11 +54,11 @@ export function init(X) {
       ${row('#/bo/folhas', 'Folhas', active, 'ativas · publicar, prazos, apagar, estatísticas por folha')}
       ${row('#/bo/templates', 'Templates de folha', null, 'secções das folhas novas')}
       ${row('#/estatisticas', 'Estatísticas de utilização', null, 'pessoas, cânticos, funcionalidades, erros')}
-      <button type="button" class="perfil-admin bo-row" id="bo-perfil"><span>Ver cânticos<small>mudar de perfil (por exemplo para Maestro)</small></span><span class="bo-n">${chev}</span></button>
-      ${soon('Fontes', 'Coro, Coros & Companhia, Librone… — em preparação (fase 2)')}
-      ${soon('Definições', 'suspender pessoas, bloquear ações, pausar funcionalidades — em preparação (fase 3)')}
+      <button type="button" class="bo-row" id="bo-perfil"><span>Ver cânticos<small>mudar de perfil (por exemplo para Maestro)</small></span><span class="bo-n">${chev}</span></button>
+      ${soon('Fontes', 'Coro, Coros & Companhia, Librone…')}
+      ${soon('Definições', 'suspender pessoas, bloquear ações, pausar funcionalidades')}
       <h2>Últimos 7 dias</h2>
-      ${s ? `<div class="st-tiles">${[[S.users, 'Utilizadores ativos', `de ${num(S.registered)}`], [S.sessions, 'Sessões'], [S.views, 'Cânticos vistos'], [S.errors, 'Erros']].map(([n, l, sub]) => `<a class="st-tile bo-tile" href="#/estatisticas"><b>${num(n)}</b><span>${esc(l)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`).join('')}</div>` : '<p class="small">Estatísticas indisponíveis.</p>'}
+      ${s ? `<div class="st-tiles">${[[S.users, 'Utilizadores ativos', `de ${num(S.registered)}`], [S.sessions, 'Sessões'], [S.views, 'Cânticos vistos'], [S.errors, 'Erros']].map(([n, l, sub]) => `<a class="st-tile bo-tile" href="#/estatisticas">${chev}<b>${num(n)}</b><span>${esc(l)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`).join('')}</div>` : '<p class="small">Estatísticas indisponíveis.</p>'}
       <p class="small">Para ver e procurar cânticos, mude para o perfil Maestro em «Ver cânticos».</p>`;
     $('bo-perfil').onclick = () => X.openPerfis();
   }
