@@ -13,12 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30   # a falha de 11 nov (DNS do Ubuntu) ficou 1 h presa antes de falhar
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Instalar ffmpeg
         timeout-minutes: 10
-        # 3 tentativas, 30 s entre elas; o apt também repete cada ficheiro e desiste de cada pedido ao fim de 30 s
+        # 1.º: build estática do ffmpeg (GitHub, BtbN) — não depende dos servidores do Ubuntu, que falharam a 11 nov e 8 dez.
+        # 2.º, se falhar: apt, 2 tentativas, 30 s entre elas; o apt repete cada ficheiro e desiste de cada pedido ao fim de 30 s.
         run: |
-          for n in 1 2 3; do
+          url=https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          if curl -fsSL --retry 3 --retry-delay 10 --max-time 180 "$url" -o /tmp/ffmpeg.tar.xz \
+            && mkdir -p /tmp/ffmpeg && tar -xJf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1 \
+            && /tmp/ffmpeg/bin/ffmpeg -hide_banner -version | head -1; then
+            echo /tmp/ffmpeg/bin >> "$GITHUB_PATH"; exit 0
+          fi
+          echo "Build estática falhou; a instalar pelo apt"
+          for n in 1 2; do
             sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq \
               && sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -qq ffmpeg \
               && exit 0
