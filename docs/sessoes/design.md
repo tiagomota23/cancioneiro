@@ -182,7 +182,10 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v276)
+## Estado atual (8 dez 2026, v277)
+- v277 (Fontes, #/bo/fontes; ecrã `bo-fontes` no harness): desvios enviados — corrigir na origem a regra genérica
+  «.admin button» (que obriga a anular bo-row/col-pick-new/switch-row à mão), .bo-h3 → rótulo do padrão (fs-caps),
+  chevron no summary do registo (opcional). À espera da correção; o plano up276 terá de ser refeito nessa versão.
 - v269–v276 revistas; todos os desvios corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido
   na v275). Sem desvios abertos.
 - Sincronização preparada no scratchpad (up276/: 65 imagens + plan.json com blobs reutilizados por hash e por data/relógio).
