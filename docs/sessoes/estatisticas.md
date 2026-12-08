@@ -58,3 +58,9 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
 - 8 dez 2026, primeira leitura: usage_events vazio (0 eventos; a v269 ainda não registou nada). access_log, 30 dias:
   600 pedidos, 11 pessoas, 18 dias com atividade; por tipo: file 253 (3 pessoas), search 136 (6), song 112 (11),
   save 40 (2), transcribe 31 (3), match 27 (3), share 1 (1). 16 emails autorizados.
+- 8 dez 2026, 19h UTC: usage_events já regista (webapp: desde v277+; primeiro evento 8 dez 10:56 UTC). Até agora 16 eventos,
+  2 pessoas (versão mais recente vista: v283). Sem resposta pendente da webapp.
+
+## Pendentes
+- Primeira rotina semanal (segunda 14 dez): primeira comparação útil será a da semana seguinte (21 dez), com 7 dias completos
+  de usage_events. Até lá, comparar com access_log.
