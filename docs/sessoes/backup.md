@@ -123,6 +123,9 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   função backup v13 (sem op google, só copia-diaria.yml), MANUAL §8, README, RECONSTRUIR §6, AMBIENTE.md e rotina de segunda
   atualizados. Pedido à sessão testes: INT-10 e SEG-08 passam a olhar para copia-diaria.yml.
 - 7 dez: agendamento diário a arrancar sozinho desde 3 dez (5 execuções «schedule», todas boas; 7 cópias no OneDrive).
+- 8 dez: tabela nova sources (webapp, v277): esquema e funções já cobertos; acrescentada à constante T da função backup e à ORDEM
+  de restaurar-dados.mjs (commit). FALTA publicar a função backup: a publicação foi bloqueada pelo modo automático; pedir
+  autorização ao Tiago e publicar, depois correr copia-diaria.yml e confirmar que dados.json traz sources.
 - Próximo: rotina de segunda 14 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
