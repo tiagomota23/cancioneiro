@@ -186,7 +186,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - v277 (Fontes) revista; desvios corrigidos na v278 (regra «.admin button:where(:not(...))» na origem, .bo-h3 = rótulo
   fs-caps, chevron no registo). Sem desvios abertos. Limpeza a propor na próxima revisão: partes de anulação que ficaram
   sem efeito em .admin .bo-row / .admin .col-pick-new.
-- Sincronização preparada no scratchpad up278/ (73 imagens + plan.json). Pendente só a aprovação direta do Tiago.
+- Sincronização preparada no scratchpad up278/ (74 imagens + plan.json). Pendente só a aprovação direta do Tiago.
 - v269–v276 revistas; todos os desvios corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido
   na v275). Sem desvios abertos.
 - Se o scratchpad se perder: correr
@@ -194,10 +194,6 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - harness.mjs: ecrãs novos `bo-inicio` (#/ no Gestor), `bo-pendentes`, `bo-folhas`, `bo-templates`; `indice` e
   `indice-escuro` passam ao perfil Maestro (o início do Gestor deixou de ser o índice). Na sincronização: refazer o plano de
   imagens contra b268 (índice muda de cor; gaveta/pesquisa no Gestor mudam de fundo); quadros Listas/Edição/Fluxo.
-- v272 (back office do Gestor, bloco bo-) revista: desvios enviados à webapp (.bo-row repete a linha de opção em vez de
-  juntar-se aos seletores comuns; small/.chev repetidos; .bo-soon tracejado → linha desativada; a.bo-tile sem chevron).
-  À espera da correção. Depois: acrescentar ao harness os ecrãs #/bo/pendentes, #/bo/folhas, #/bo/templates e rever o
-  início do Gestor (passa a «Gestão»); juntar à sincronização pendente abaixo.
 - 8 dez: v269 revista; desvios (raios 4px, --fs-title em sans, --ink no admin, line-height solto, demo aleatória) corrigidos
   pela webapp na v270; plural no texto dos Padrões corrigido na v271. Ecrã `estatisticas` em SCREENS de `harness.mjs`.
   Pendente: aprovação direta do Tiago para carregar 14 imagens e publicar mapa + sistema. Reais: ecrãs `estatisticas`
