@@ -1,18 +1,30 @@
 {
- "version": "270",
+ "version": "277",
  "level": "quick",
  "date": "2026-12-08",
- "secs": 2048,
+ "secs": 2289,
+ "reruns": [
+  {
+   "at": "2026-12-08T09:59",
+   "only": "FUN-61,USA-24,USA-18,ESC-02",
+   "ids": [
+    "ESC-02",
+    "FUN-61",
+    "USA-24",
+    "USA-18"
+   ]
+  }
+ ],
  "results": [
   {
    "id": "EST-01",
    "title": "APP_VERSION, ?v=N (index.html) e CACHE (sw.js) coincidem",
    "status": "pass",
-   "detail": "v270",
+   "detail": "v277",
    "dim": "Estabilidade — versões",
    "sev": "alta",
    "where": "app.js APP_VERSION · index.html ?v= · sw.js CACHE",
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "EST-02",
@@ -49,7 +61,7 @@
    "detail": "",
    "dim": "Ligações e navegação — repositório",
    "sev": "média",
-   "ms": 0
+   "ms": 2
   },
   {
    "id": "LNK-02",
@@ -67,7 +79,7 @@
    "detail": "",
    "dim": "Ligações e navegação — repositório",
    "sev": "média",
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "SEG-01",
@@ -95,7 +107,7 @@
    "detail": "",
    "dim": "Segurança — repositório",
    "sev": "alta",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-04",
@@ -104,7 +116,7 @@
    "detail": "",
    "dim": "Segurança — repositório",
    "sev": "crítica",
-   "ms": 46
+   "ms": 93
   },
   {
    "id": "SEG-05",
@@ -113,7 +125,7 @@
    "detail": "",
    "dim": "Segurança — repositório",
    "sev": "crítica",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-06",
@@ -122,7 +134,7 @@
    "detail": "",
    "dim": "Segurança — repositório",
    "sev": "alta",
-   "ms": 6
+   "ms": 8
   },
   {
    "id": "SEG-07",
@@ -140,7 +152,7 @@
    "detail": "",
    "dim": "Segurança — repositório",
    "sev": "alta",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-57",
@@ -150,7 +162,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/functions/onedrive-auth/index.ts",
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "SEG-09",
@@ -159,7 +171,7 @@
    "detail": "",
    "dim": "Segurança — repositório",
    "sev": "alta",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-10",
@@ -218,7 +230,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/functions/conteudo/index.ts",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-17",
@@ -248,7 +260,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/functions/drive-sync/index.ts",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-38",
@@ -268,7 +280,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/texto-pdf.sql, supabase/functions/pdf-texto/index.ts, supabase/functions/conteudo/index.ts",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "SEG-54",
@@ -298,7 +310,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/functions/conteudo/index.ts",
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "SEG-51",
@@ -308,7 +320,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/functions/conteudo/index.ts",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "EST-06",
@@ -318,7 +330,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/catalogo-versao.sql, app.js (load, VER_KEY)",
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "SEG-48",
@@ -338,7 +350,7 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "index.html, sw.js",
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "SEG-14",
@@ -348,7 +360,7 @@
    "dim": "Segurança — repositório",
    "sev": "média",
    "where": "supabase/functions/transcribe/index.ts, supabase/reconhecimento.sql",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "USA-01",
@@ -357,7 +369,7 @@
    "detail": "",
    "dim": "Usabilidade — padrão de design",
    "sev": "baixa",
-   "ms": 69
+   "ms": 53
   },
   {
    "id": "USA-05",
@@ -376,7 +388,7 @@
    "detail": "",
    "dim": "Usabilidade — padrão de design",
    "sev": "baixa",
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "USA-03",
@@ -385,7 +397,7 @@
    "detail": "",
    "dim": "Usabilidade — padrão de design",
    "sev": "baixa",
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "USA-04",
@@ -395,7 +407,7 @@
    "dim": "Usabilidade — padrão de design",
    "sev": "média",
    "where": "index.html (viewport), styles.css (touch-action), app.js (gesture*/touchmove)",
-   "ms": 4
+   "ms": 5
   },
   {
    "id": "BUS-01",
@@ -424,16 +436,16 @@
    "detail": "",
    "dim": "Ligações e navegação — produção",
    "sev": "alta",
-   "ms": 559
+   "ms": 453
   },
   {
    "id": "LNK-11",
    "title": "Versão publicada = versão do repositório (index.html ?v=, app.js, sw.js)",
-   "status": "warn",
-   "detail": "publicado v269, repositório v270 (o GitHub Pages pode demorar alguns minutos)",
+   "status": "pass",
+   "detail": "v277",
    "dim": "Ligações e navegação — produção",
    "sev": "alta",
-   "ms": 685
+   "ms": 399
   },
   {
    "id": "LNK-12",
@@ -442,7 +454,7 @@
    "detail": "13 recursos",
    "dim": "Ligações e navegação — produção",
    "sev": "alta",
-   "ms": 1171
+   "ms": 1103
   },
   {
    "id": "LNK-13",
@@ -451,7 +463,7 @@
    "detail": "",
    "dim": "Ligações e navegação — produção",
    "sev": "alta",
-   "ms": 816
+   "ms": 621
   },
   {
    "id": "LNK-14",
@@ -460,7 +472,7 @@
    "detail": "",
    "dim": "Ligações e navegação — produção",
    "sev": "baixa",
-   "ms": 55
+   "ms": 54
   },
   {
    "id": "LNK-15",
@@ -469,7 +481,7 @@
    "detail": "5 ligações",
    "dim": "Ligações e navegação — produção",
    "sev": "baixa",
-   "ms": 2455
+   "ms": 2543
   },
   {
    "id": "LNK-16",
@@ -478,7 +490,7 @@
    "detail": "",
    "dim": "Ligações e navegação — produção",
    "sev": "alta",
-   "ms": 20
+   "ms": 19
   },
   {
    "id": "SEG-20",
@@ -487,7 +499,7 @@
    "detail": "registo npm (jsDelivr inacessível daqui)",
    "dim": "Segurança — produção",
    "sev": "crítica",
-   "ms": 160
+   "ms": 162
   },
   {
    "id": "SEG-21",
@@ -496,7 +508,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "crítica",
-   "ms": 4050
+   "ms": 3883
   },
   {
    "id": "SEG-22",
@@ -505,7 +517,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "crítica",
-   "ms": 3961
+   "ms": 3850
   },
   {
    "id": "SEG-23",
@@ -514,7 +526,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "crítica",
-   "ms": 656
+   "ms": 732
   },
   {
    "id": "SEG-24",
@@ -523,7 +535,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "alta",
-   "ms": 162
+   "ms": 164
   },
   {
    "id": "SEG-25",
@@ -532,7 +544,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "alta",
-   "ms": 204
+   "ms": 219
   },
   {
    "id": "SEG-26",
@@ -541,7 +553,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "crítica",
-   "ms": 5778
+   "ms": 4611
   },
   {
    "id": "SEG-27",
@@ -550,7 +562,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "alta",
-   "ms": 509
+   "ms": 748
   },
   {
    "id": "SEG-28",
@@ -559,7 +571,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "alta",
-   "ms": 43
+   "ms": 49
   },
   {
    "id": "SEG-29",
@@ -568,7 +580,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "baixa",
-   "ms": 106
+   "ms": 160
   },
   {
    "id": "SEG-30",
@@ -577,7 +589,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "alta",
-   "ms": 207
+   "ms": 490
   },
   {
    "id": "SEG-35",
@@ -587,7 +599,7 @@
    "dim": "Segurança — produção",
    "sev": "alta",
    "where": "supabase/functions/sync-cc/index.ts (claimJob)",
-   "ms": 1234
+   "ms": 1431
   },
   {
    "id": "SEG-55",
@@ -597,7 +609,7 @@
    "dim": "Segurança — produção",
    "sev": "alta",
    "where": "supabase/functions/sync-librone/index.ts (claimJob)",
-   "ms": 1883
+   "ms": 1155
   },
   {
    "id": "SEG-36",
@@ -607,7 +619,7 @@
    "dim": "Segurança — produção",
    "sev": "alta",
    "where": "supabase/functions/cc-transcribe/index.ts",
-   "ms": 2801
+   "ms": 1320
   },
   {
    "id": "SEG-31",
@@ -616,7 +628,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "crítica",
-   "ms": 425
+   "ms": 461
   },
   {
    "id": "SEG-47",
@@ -626,7 +638,7 @@
    "dim": "Segurança — produção",
    "sev": "crítica",
    "where": "supabase/functions/pdf-texto/index.ts",
-   "ms": 500
+   "ms": 596
   },
   {
    "id": "SEG-32",
@@ -635,7 +647,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "alta",
-   "ms": 318
+   "ms": 404
   },
   {
    "id": "SEG-33",
@@ -644,7 +656,7 @@
    "detail": "",
    "dim": "Segurança — produção",
    "sev": "baixa",
-   "ms": 252
+   "ms": 165
   },
   {
    "id": "SEG-34",
@@ -653,25 +665,25 @@
    "detail": "HSTS: max-age=31556952",
    "dim": "Segurança — produção",
    "sev": "baixa",
-   "ms": 455
+   "ms": 530
   },
   {
    "id": "DES-01",
    "title": "Tamanho dos ficheiros da app (app.js, styles.css, theme.css, index.html) dentro do orçamento",
    "status": "pass",
-   "detail": "app.js 339 KB, styles.css 77 KB, theme.css 8 KB, index.html 26 KB",
+   "detail": "app.js 331 KB, styles.css 79 KB, theme.css 8 KB, index.html 26 KB",
    "dim": "Desempenho — produção",
    "sev": "média",
-   "ms": 324
+   "ms": 334
   },
   {
    "id": "DES-02",
    "title": "Tempo de resposta do site e do Supabase (1 pedido cada, mediana de 3)",
    "status": "pass",
-   "detail": "site 19 ms, auth 135 ms, função conteudo 47 ms",
+   "detail": "site 23 ms, auth 142 ms, função conteudo 49 ms",
    "dim": "Desempenho — produção",
    "sev": "média",
-   "ms": 612
+   "ms": 666
   },
   {
    "id": "DB-RLS-01",
@@ -680,7 +692,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 743
+   "ms": 882
   },
   {
    "id": "DB-RLS-02",
@@ -689,7 +701,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 1374
+   "ms": 1368
   },
   {
    "id": "DB-RLS-03",
@@ -698,7 +710,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 623
+   "ms": 663
   },
   {
    "id": "DB-RLS-04",
@@ -707,17 +719,17 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 739
+   "ms": 659
   },
   {
    "id": "DB-RLS-12",
    "title": "Todas as colunas que a app pede pela API (fetchSongs e cada .from(…).select(…) em app.js) têm permissão SELECT para authenticated (v195: version_of sem grant partia a lista)",
    "status": "pass",
-   "detail": "63 colunas em 15 tabelas",
+   "detail": "65 colunas em 16 tabelas",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
    "where": "grants por coluna em public.* vs selects de app.js",
-   "ms": 675
+   "ms": 660
   },
   {
    "id": "DB-RLS-05",
@@ -727,7 +739,7 @@
    "dim": "Segurança — base de dados",
    "sev": "média",
    "where": "Supabase: policy «leitura familia» em public.songs (comparar com supabase/novos.sql)",
-   "ms": 1327
+   "ms": 1334
   },
   {
    "id": "DB-RLS-06",
@@ -736,7 +748,7 @@
    "detail": "{\"anon\":\"negado\",\"stranger\":{\"songs\":0,\"extra\":0,\"files\":0,\"tags\":0,\"cols\":0,\"sync\":0},\"cancioneiro\":{\"songs\":455,\"extra\":0,\"files\":0,\"tags\":0,\"cols\":0,\"sync\":13},\"coro\":{\"songs\":2255,\"extra\":1800,\"files\":2508,\"tags\":4470,\"cols\":0,\"sync\":13},\"maestro\":{\"songs\":2256,\"extra\":1801,\"files\":2508,\"tags\":4470,\"cols\":5,\"sync\":13},\"gestor\":{\"songs\":2256,\"extra\":1801,\"files\":2508,\"tags\":4470,\"cols\":5,\"sync\":13}}",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 4934
+   "ms": 5195
   },
   {
    "id": "DB-RLS-07",
@@ -745,7 +757,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 30951
+   "ms": 29694
   },
   {
    "id": "DB-RLS-08",
@@ -754,7 +766,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 677
+   "ms": 651
   },
   {
    "id": "DB-RLS-09",
@@ -763,7 +775,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 2079
+   "ms": 2006
   },
   {
    "id": "DB-RLS-11",
@@ -772,7 +784,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "crítica",
-   "ms": 3366
+   "ms": 2690
   },
   {
    "id": "DB-RLS-13",
@@ -782,7 +794,7 @@
    "dim": "Segurança — base de dados",
    "sev": "alta",
    "where": "supabase/folhas-letras.sql",
-   "ms": 10106
+   "ms": 10434
   },
   {
    "id": "DB-RLS-14",
@@ -791,7 +803,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "média",
-   "ms": 2016
+   "ms": 1981
   },
   {
    "id": "DB-RLS-15",
@@ -801,7 +813,7 @@
    "dim": "Segurança — base de dados",
    "sev": "alta",
    "where": "supabase/grupos.sql",
-   "ms": 10293
+   "ms": 10848
   },
   {
    "id": "DB-RLS-16",
@@ -811,7 +823,7 @@
    "dim": "Segurança — base de dados",
    "sev": "alta",
    "where": "supabase/grupos.sql (col_group_ok, «colecoes ler»)",
-   "ms": 4039
+   "ms": 4359
   },
   {
    "id": "SEG-52",
@@ -821,7 +833,7 @@
    "dim": "Segurança — base de dados",
    "sev": "crítica",
    "where": "supabase/rascunhos.sql",
-   "ms": 3418
+   "ms": 3360
   },
   {
    "id": "INT-27",
@@ -831,7 +843,7 @@
    "dim": "Segurança — base de dados",
    "sev": "média",
    "where": "dados (songs.lyrics do CANTI)",
-   "ms": 831
+   "ms": 770
   },
   {
    "id": "INT-28",
@@ -841,7 +853,7 @@
    "dim": "Segurança — base de dados",
    "sev": "média",
    "where": "supabase/librone.sql, dados",
-   "ms": 755
+   "ms": 669
   },
   {
    "id": "INT-26",
@@ -851,7 +863,7 @@
    "dim": "Segurança — base de dados",
    "sev": "média",
    "where": "supabase/rascunhos.sql",
-   "ms": 697
+   "ms": 662
   },
   {
    "id": "SEG-50",
@@ -861,7 +873,7 @@
    "dim": "Segurança — base de dados",
    "sev": "alta",
    "where": "supabase/catalogo-versao.sql",
-   "ms": 7405
+   "ms": 7471
   },
   {
    "id": "INT-25",
@@ -871,7 +883,7 @@
    "dim": "Segurança — base de dados",
    "sev": "média",
    "where": "supabase/catalogo-versao.sql",
-   "ms": 731
+   "ms": 662
   },
   {
    "id": "SEG-49",
@@ -881,7 +893,7 @@
    "dim": "Segurança — base de dados",
    "sev": "crítica",
    "where": "supabase/recortes.sql",
-   "ms": 7589
+   "ms": 7321
   },
   {
    "id": "SEG-46",
@@ -891,7 +903,7 @@
    "dim": "Segurança — base de dados",
    "sev": "crítica",
    "where": "supabase/texto-pdf.sql",
-   "ms": 4049
+   "ms": 4054
   },
   {
    "id": "DB-RLS-10",
@@ -900,7 +912,7 @@
    "detail": "",
    "dim": "Segurança — base de dados",
    "sev": "baixa",
-   "ms": 707
+   "ms": 660
   },
   {
    "id": "DB-FN-01",
@@ -909,7 +921,7 @@
    "detail": "",
    "dim": "Segurança — funções SQL e armazenamento",
    "sev": "alta",
-   "ms": 825
+   "ms": 663
   },
   {
    "id": "DB-FN-02",
@@ -918,17 +930,17 @@
    "detail": "",
    "dim": "Segurança — funções SQL e armazenamento",
    "sev": "alta",
-   "ms": 3303
+   "ms": 3369
   },
   {
    "id": "DB-FN-04",
    "title": "can_listen(): anon sem EXECUTE; sem acesso → false; cada perfil → o valor de allowed_emails.can_listen; SECURITY DEFINER com search_path (v201)",
    "status": "pass",
-   "detail": "6/16 contas com reconhecimento; {\"stranger\":false,\"cancioneiro\":true,\"coro\":false,\"maestro\":false,\"gestor\":true}",
+   "detail": "6/17 contas com reconhecimento; {\"stranger\":false,\"cancioneiro\":true,\"coro\":false,\"maestro\":false,\"gestor\":true}",
    "dim": "Segurança — funções SQL e armazenamento",
    "sev": "média",
    "where": "supabase/reconhecimento.sql",
-   "ms": 7554
+   "ms": 7958
   },
   {
    "id": "DB-FN-03",
@@ -937,7 +949,7 @@
    "detail": "",
    "dim": "Segurança — funções SQL e armazenamento",
    "sev": "alta",
-   "ms": 667
+   "ms": 652
   },
   {
    "id": "DB-ST-01",
@@ -946,7 +958,7 @@
    "detail": "",
    "dim": "Segurança — funções SQL e armazenamento",
    "sev": "alta",
-   "ms": 1941
+   "ms": 1979
   },
   {
    "id": "DB-ST-02",
@@ -955,7 +967,7 @@
    "detail": "0 partilhas",
    "dim": "Segurança — funções SQL e armazenamento",
    "sev": "alta",
-   "ms": 656
+   "ms": 625
   },
   {
    "id": "INT-01",
@@ -964,7 +976,7 @@
    "detail": "2508 linhas (ligações https externas fora, ver INT-21); livros por página: livros/songbook.pdf, livros/canti2024.pdf",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 1454
+   "ms": 1487
   },
   {
    "id": "INT-02",
@@ -973,7 +985,7 @@
    "detail": "34 internas; 12 ligações externas (ver INT-12)",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 659
+   "ms": 677
   },
   {
    "id": "INT-03",
@@ -982,7 +994,7 @@
    "detail": "1436 objetos",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 731
+   "ms": 696
   },
   {
    "id": "INT-04",
@@ -991,7 +1003,7 @@
    "detail": "2256 cânticos",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 684
+   "ms": 673
   },
   {
    "id": "INT-13",
@@ -1000,7 +1012,7 @@
    "detail": "",
    "dim": "Integridade dos dados",
    "sev": "média",
-   "ms": 662
+   "ms": 663
   },
   {
    "id": "INT-14",
@@ -1009,7 +1021,7 @@
    "detail": "",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 749
+   "ms": 663
   },
   {
    "id": "INT-15",
@@ -1018,7 +1030,7 @@
    "detail": "Cânticos do Movimento 23, Espirituais e gospel 23, Gestos 2, Infantis 7, Liturgia e Missa 235, Pop, rock e canções de autor 257, Populares e tradicionais 173",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 780
+   "ms": 644
   },
   {
    "id": "INT-16",
@@ -1027,7 +1039,7 @@
    "detail": "",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 724
+   "ms": 666
   },
   {
    "id": "INT-17",
@@ -1036,7 +1048,7 @@
    "detail": "36 versões",
    "dim": "Integridade dos dados",
    "sev": "média",
-   "ms": 680
+   "ms": 655
   },
   {
    "id": "INT-18",
@@ -1045,7 +1057,7 @@
    "detail": "4 versões de folha",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 667
+   "ms": 684
   },
   {
    "id": "INT-19",
@@ -1054,7 +1066,7 @@
    "detail": "5 grupos; undefined contas ainda por escolher",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 665
+   "ms": 643
   },
   {
    "id": "DB-RLS-17",
@@ -1064,7 +1076,7 @@
    "dim": "Integridade dos dados",
    "sev": "média",
    "where": "supabase/grupos-maestro.sql (políticas «colecoes gerir» e «grupos folha gerir»)",
-   "ms": 13694
+   "ms": 13891
   },
   {
    "id": "INT-29",
@@ -1073,7 +1085,7 @@
    "detail": "grava: 2026-12-25, vazio limpa: null, null limpa: null, sem a chave mantém: 2026-01-06",
    "dim": "Integridade dos dados",
    "sev": "média",
-   "ms": 3437
+   "ms": 3393
   },
   {
    "id": "INT-20",
@@ -1083,17 +1095,17 @@
    "dim": "Integridade dos dados",
    "sev": "média",
    "where": "supabase/functions/drive-sync/index.ts; tabelas drive_files, drive_folders, song_files",
-   "ms": 1394
+   "ms": 1382
   },
   {
    "id": "INT-21",
    "title": "Coros & Companhia (v226): cada ref de song_sources coros_companhia é único; song_files kind other só com endereços https; cc_sync_log com uma atualização nos últimos 8 dias e sem erro; cc_sync_log e cc_transcripts (v227) com RLS e sem grants a anon/authenticated",
    "status": "pass",
-   "detail": "104 cânticos da fonte, 105 ligações, 2 atualizações",
+   "detail": "104 cânticos da fonte, 105 ligações, 1 atualizações",
    "dim": "Integridade dos dados",
    "sev": "média",
    "where": "supabase/coros-companhia.sql, supabase/functions/sync-cc",
-   "ms": 695
+   "ms": 651
   },
   {
    "id": "INT-22",
@@ -1102,7 +1114,7 @@
    "detail": "Missa (5), Missa completa (10), Matrimónio (10), Baptismo (6), Funeral (9)",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 697
+   "ms": 673
   },
   {
    "id": "INT-23",
@@ -1112,7 +1124,7 @@
    "dim": "Integridade dos dados",
    "sev": "baixa",
    "where": "supabase/texto-pdf.sql, supabase/functions/pdf-texto/index.ts",
-   "ms": 897
+   "ms": 856
   },
   {
    "id": "INT-24",
@@ -1122,7 +1134,7 @@
    "dim": "Integridade dos dados",
    "sev": "baixa",
    "where": "supabase/recortes.sql, conteudo op cropset",
-   "ms": 678
+   "ms": 651
   },
   {
    "id": "INT-30",
@@ -1132,7 +1144,7 @@
    "dim": "Integridade dos dados",
    "sev": "média",
    "where": "supabase/recortes.sql",
-   "ms": 1373
+   "ms": 1313
   },
   {
    "id": "SEG-58",
@@ -1142,7 +1154,17 @@
    "dim": "Integridade dos dados",
    "sev": "alta",
    "where": "supabase/estatisticas.sql",
-   "ms": 4932
+   "ms": 4806
+  },
+  {
+   "id": "SEG-59",
+   "title": "Fontes (v277, em rollback): sources com RLS; anon sem privilégios; authenticated só SELECT das colunas id/label/kind/visible/sort (sem config, notes, sem escrita); source_stats/set/run/roots SECURITY DEFINER com search_path, sem EXECUTE para anon; Maestro recusado nas 4 (source_run recusado antes de correr); Gestor: esconder o Cancioneiro recusado, source_set visible volta em rollback, source_roots recusa nome/id inválidos e repetidos. Nunca chama source_run como Gestor",
+   "status": "pass",
+   "detail": "Maestro source_stats: recusado, Maestro source_set: recusado, Maestro source_run: recusado, Maestro source_roots: recusado",
+   "dim": "Integridade dos dados",
+   "sev": "alta",
+   "where": "supabase/fontes.sql",
+   "ms": 9668
   },
   {
    "id": "INT-31",
@@ -1152,7 +1174,7 @@
    "dim": "Integridade dos dados",
    "sev": "média",
    "where": "supabase/estatisticas.sql",
-   "ms": 2752
+   "ms": 2826
   },
   {
    "id": "INT-05",
@@ -1161,7 +1183,7 @@
    "detail": "",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 668
+   "ms": 795
   },
   {
    "id": "INT-06",
@@ -1170,7 +1192,7 @@
    "detail": "5 folhas",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 666
+   "ms": 644
   },
   {
    "id": "INT-07",
@@ -1179,7 +1201,7 @@
    "detail": "",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 682
+   "ms": 673
   },
   {
    "id": "INT-08",
@@ -1188,7 +1210,7 @@
    "detail": "",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 1338
+   "ms": 1424
   },
   {
    "id": "INT-09",
@@ -1197,7 +1219,7 @@
    "detail": "sync 2026-12-07, drive 2026-12-07, saúde 2026-12-07",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 2245
+   "ms": 714
   },
   {
    "id": "INT-10",
@@ -1206,7 +1228,7 @@
    "detail": "última boa 2026-12-07",
    "dim": "Integridade dos dados",
    "sev": "alta",
-   "ms": 585
+   "ms": 571
   },
   {
    "id": "INT-11",
@@ -1215,7 +1237,7 @@
    "detail": "verificacao-semanal.yml 2026-12-07, converter-gravacoes.yml 2026-12-07",
    "dim": "Integridade dos dados",
    "sev": "média",
-   "ms": 652
+   "ms": 717
   },
   {
    "id": "ESC-01",
@@ -1224,16 +1246,18 @@
    "detail": "",
    "dim": "Escalabilidade — base de dados",
    "sev": "baixa",
-   "ms": 655
+   "ms": 736
   },
   {
    "id": "ESC-02",
    "title": "Plano da lista de cânticos (perfil Coro, como a app pede) abaixo de 300 ms",
-   "status": "pass",
-   "detail": "89 ms",
+   "status": "warn",
+   "detail": "815 ms",
    "dim": "Escalabilidade — base de dados",
    "sev": "média",
-   "ms": 748
+   "evidence": "{\"Node Type\":\"Index Scan\",\"Parallel Aware\":false,\"Async Capable\":false,\"Scan Direction\":\"Forward\",\"Index Name\":\"songs_number_idx\",\"Relation Name\":\"songs\",\"Alias\":\"s\",\"Startup Cost\":1.06,\"Total Cost\":14418.34,\"Plan Rows\":755,\"Plan Width\":156,\"Actual Startup Time\":16.927,\"Actual Total Time\":814.941,\"A",
+   "ms": 1773,
+   "rerun": true
   },
   {
    "id": "ESC-03",
@@ -1242,16 +1266,16 @@
    "detail": "BD 31 MB, armazenamento 481 MB, access_log 1461",
    "dim": "Escalabilidade — base de dados",
    "sev": "média",
-   "ms": 698
+   "ms": 1087
   },
   {
    "id": "FUN-01.gestor",
-   "title": "Arranque no perfil gestor: índice com cânticos e sem erros JS",
+   "title": "Arranque no perfil gestor (v272): abre a gestão (view-admin «Gestão», sem botão voltar, com linhas .bo-row) e sem erros JS",
    "status": "pass",
-   "detail": "30 linhas, 2382 ms",
+   "detail": "gestão com 12 linhas, 2385 ms",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3713
+   "ms": 3751
   },
   {
    "id": "FUN-01.maestro",
@@ -1260,25 +1284,25 @@
    "detail": "30 linhas, 2387 ms",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3642
+   "ms": 3638
   },
   {
    "id": "FUN-01.coro",
    "title": "Arranque no perfil coro: índice com cânticos e sem erros JS",
    "status": "pass",
-   "detail": "30 linhas, 2397 ms",
+   "detail": "30 linhas, 2378 ms",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3650
+   "ms": 3632
   },
   {
    "id": "FUN-01.cancioneiro",
    "title": "Arranque no perfil cancioneiro: índice com cânticos e sem erros JS",
    "status": "pass",
-   "detail": "8 linhas, 2378 ms",
+   "detail": "8 linhas, 2363 ms",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3630
+   "ms": 3612
   },
   {
    "id": "FUN-02",
@@ -1287,7 +1311,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 7452
+   "ms": 7436
   },
   {
    "id": "FUN-73",
@@ -1296,7 +1320,7 @@
    "detail": "«12»: 4 primeiros na ordem; «99»: 0 resultados",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5461
+   "ms": 5453
   },
   {
    "id": "FUN-74",
@@ -1305,7 +1329,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 18479
+   "ms": 18529
   },
   {
    "id": "FUN-75",
@@ -1314,7 +1338,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 12427
+   "ms": 12426
   },
   {
    "id": "FUN-76",
@@ -1323,7 +1347,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5952
+   "ms": 5969
   },
   {
    "id": "FUN-77",
@@ -1332,7 +1356,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 11529
+   "ms": 11533
   },
   {
    "id": "FUN-78",
@@ -1341,7 +1365,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 29739
+   "ms": 30386
   },
   {
    "id": "FUN-89",
@@ -1350,7 +1374,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 11575
+   "ms": 11625
   },
   {
    "id": "FUN-88",
@@ -1359,7 +1383,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8383
+   "ms": 8384
   },
   {
    "id": "FUN-90",
@@ -1368,7 +1392,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 10645
+   "ms": 10653
   },
   {
    "id": "FUN-95",
@@ -1377,16 +1401,16 @@
    "detail": "{\"rasc\":2,\"rev\":3,\"fake\":16,\"missa\":12,\"livros\":4,\"folhas\":11}",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 4269
+   "ms": 4264
   },
   {
    "id": "FUN-96",
-   "title": "Estatísticas de utilização (v269, ?demo): no Perfil, a.perfil-stats «Estatísticas de utilização» só no Gestor, logo a seguir a «Gestão de utilizadores» (Maestro tem Gestão sem Estatísticas; Coro e Cancioneiro nenhum); #/estatisticas abre view-admin com o título «Estatísticas» e os dados de exemplo; botões de período 7/30/90/365 (data-days) mudam o período; noutro perfil #/estatisticas só mostra o aviso; o tutorial do Gestor tem o passo «Estatísticas de utilização»; no ?demo nenhum pedido rpc/log_usage",
+   "title": "Estatísticas de utilização (v269, ?demo): no Perfil, a.perfil-stats «Estatísticas de utilização» só no Gestor, logo a seguir a «Gestão de utilizadores» (Maestro tem Gestão sem Estatísticas; Coro e Cancioneiro nenhum); #/estatisticas abre view-admin com o título «Estatísticas» e os dados de exemplo; botões de período 7/30/90/365 (data-days) mudam o período; noutro perfil #/estatisticas só mostra o aviso; no ?demo nenhum pedido rpc/log_usage",
    "status": "pass",
-   "detail": "cancioneiro: — · coro: — · maestro: #/gestao · gestor: #/gestao,#/estatisticas · gestor: #/estatisticas, título «Estatísticas», períodos 7/30/90/365, 13 secções · tutorial Gestor: 21 passos, com Estatísticas",
+   "detail": "cancioneiro: — · coro: — · maestro: #/gestao · gestor: #/gestao,#/estatisticas · gestor: #/estatisticas, título «Estatísticas», períodos 7/30/90/365, 13 secções",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 41525
+   "ms": 24362
   },
   {
    "id": "FUN-97",
@@ -1395,7 +1419,25 @@
    "detail": "1 lote(s): app.open, song.view:salve_regina · sem conta: nenhum",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 47397
+   "ms": 47392
+  },
+  {
+   "id": "FUN-98",
+   "title": "Back office do Gestor (v272–v275, ?demo): cada ecrã da gestão (#/ «Gestão», #/bo/pendentes, #/bo/folhas, #/bo/templates, #/estatisticas, #/gestao) abre em view-admin, sai de «A carregar…» em ≤ 8 s e tem conteúdo (pedido da webapp depois da v274, que ficava presa); #/ sem botão voltar e com ligações para pendentes, folhas, templates, estatísticas e #bo-perfil; nos outros perfis #/ continua a ser a lista",
+   "status": "pass",
+   "detail": "#/: «Gestão» 19 itens · #/bo/pendentes: «Pendentes» 10 itens · #/bo/folhas: «Folhas» 4 itens · #/bo/templates: «Templates» 1 itens · #/bo/fontes: «Fontes» 36 itens · #/estatisticas: «Estatísticas» 64 itens · #/gestao: «Utilizadores» 12 itens",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 32662
+  },
+  {
+   "id": "FUN-99",
+   "title": "Fontes (v277, ?demo, Gestor): #/bo/fontes com 7 cartões section.bo-src; esconder o Songbook pede confirmação, marca .bo-off e (Maestro) tira o Songbook da gaveta; mostrar repõe; Cancioneiro e Novos Cânticos com o interruptor desligado; suspender a sincronização do Coro pede confirmação e mostra «suspensa», retomar tira; «Correr já» fica desativado com «corrida pedida»; Pastas do Drive: acrescentar (ligação …/drive/folders/<id>, nome «Natal» → natal, uma subpasta por cântico) e retirar com confirmação",
+   "status": "pass",
+   "detail": "cartões: original,coro_clu,songbook,canti2024,coros_companhia,librone,novos · pastas: missa,gestos,cancioneiros · gaveta com Songbook escondido: sem · guardado ao esconder: [\"songbook\"]",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 22142
   },
   {
    "id": "FUN-87",
@@ -1404,7 +1446,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 19580
+   "ms": 19593
   },
   {
    "id": "FUN-86",
@@ -1413,7 +1455,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 30863
+   "ms": 30858
   },
   {
    "id": "FUN-85",
@@ -1422,7 +1464,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 22666
+   "ms": 22947
   },
   {
    "id": "FUN-94",
@@ -1431,7 +1473,7 @@
    "detail": "botão «Retirar este recorte» (danger-fill) · partituras (a.pdf) 1 → 0",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8722
+   "ms": 8749
   },
   {
    "id": "FUN-84",
@@ -1440,7 +1482,7 @@
    "detail": "225% → canvas 300→703 px; beliscão → 200%",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 9095
+   "ms": 9260
   },
   {
    "id": "FUN-83",
@@ -1449,7 +1491,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 4609
+   "ms": 4635
   },
   {
    "id": "FUN-81",
@@ -1458,16 +1500,16 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 10208
+   "ms": 10204
   },
   {
    "id": "FUN-82",
-   "title": "Sem lotes repetidos (v241, modo real simulado, Gestor, folha ativa, op songs com 3 s): abrir a folha enquanto a pré-descarga pede as letras → nenhum cântico pedido em dois op songs; no fim todos têm letra (o cântico abre sem op song)",
+   "title": "Sem lotes repetidos (v241, modo real simulado, Maestro (Gestor até à v271), folha ativa, op songs com 3 s): abrir a folha enquanto a pré-descarga pede as letras → nenhum cântico pedido em dois op songs; no fim todos têm letra (o cântico abre sem op song)",
    "status": "pass",
    "detail": "1 op songs, 4 cânticos, sem repetidos",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 8695
+   "ms": 8806
   },
   {
    "id": "FUN-80",
@@ -1476,7 +1518,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 17624
+   "ms": 17698
   },
   {
    "id": "FUN-79",
@@ -1485,7 +1527,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 26072
+   "ms": 26216
   },
   {
    "id": "FUN-03",
@@ -1494,7 +1536,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 4044
+   "ms": 4065
   },
   {
    "id": "FUN-03b",
@@ -1503,7 +1545,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 4652
+   "ms": 4682
   },
   {
    "id": "FUN-47",
@@ -1512,7 +1554,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 10659
+   "ms": 10787
   },
   {
    "id": "FUN-48",
@@ -1521,7 +1563,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 9425
+   "ms": 9496
   },
   {
    "id": "FUN-49",
@@ -1530,7 +1572,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 4335
+   "ms": 4370
   },
   {
    "id": "FUN-04",
@@ -1539,7 +1581,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 8407
+   "ms": 8698
   },
   {
    "id": "FUN-05",
@@ -1548,7 +1590,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 4147
+   "ms": 4221
   },
   {
    "id": "FUN-06",
@@ -1557,7 +1599,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 8060
+   "ms": 8131
   },
   {
    "id": "FUN-07",
@@ -1566,7 +1608,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5356
+   "ms": 5419
   },
   {
    "id": "FUN-07b",
@@ -1575,7 +1617,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 4971
+   "ms": 5021
   },
   {
    "id": "FUN-08",
@@ -1584,7 +1626,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 4649
+   "ms": 4672
   },
   {
    "id": "FUN-09",
@@ -1593,7 +1635,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 12371
+   "ms": 12500
   },
   {
    "id": "FUN-10",
@@ -1602,7 +1644,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3921
+   "ms": 3957
   },
   {
    "id": "FUN-11",
@@ -1611,7 +1653,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 6844
+   "ms": 6922
   },
   {
    "id": "FUN-12",
@@ -1620,7 +1662,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5430
+   "ms": 5464
   },
   {
    "id": "FUN-13",
@@ -1629,7 +1671,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 6880
+   "ms": 6990
   },
   {
    "id": "FUN-13b",
@@ -1638,7 +1680,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5775
+   "ms": 5880
   },
   {
    "id": "FUN-13c",
@@ -1647,7 +1689,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 10080
+   "ms": 10173
   },
   {
    "id": "FUN-14",
@@ -1656,7 +1698,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5531
+   "ms": 5541
   },
   {
    "id": "FUN-15",
@@ -1665,7 +1707,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5710
+   "ms": 5692
   },
   {
    "id": "FUN-16",
@@ -1674,7 +1716,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5053
+   "ms": 5118
   },
   {
    "id": "FUN-50",
@@ -1683,7 +1725,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 15317
+   "ms": 15515
   },
   {
    "id": "FUN-17",
@@ -1692,7 +1734,7 @@
    "detail": "menu de partilha: #/p/demo_salve_regina",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5668
+   "ms": 5685
   },
   {
    "id": "FUN-17b",
@@ -1701,7 +1743,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 9985
+   "ms": 9987
   },
   {
    "id": "FUN-18",
@@ -1710,7 +1752,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 2901
+   "ms": 2934
   },
   {
    "id": "FUN-19",
@@ -1719,7 +1761,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3594
+   "ms": 3603
   },
   {
    "id": "FUN-20",
@@ -1728,7 +1770,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 4453
+   "ms": 4475
   },
   {
    "id": "FUN-21",
@@ -1737,7 +1779,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 8799
+   "ms": 8906
   },
   {
    "id": "FUN-22",
@@ -1746,7 +1788,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5578
+   "ms": 5593
   },
   {
    "id": "FUN-23",
@@ -1755,7 +1797,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 4454
+   "ms": 4489
   },
   {
    "id": "FUN-24",
@@ -1764,16 +1806,16 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 2902
+   "ms": 2922
   },
   {
    "id": "FUN-24b",
    "title": "Regresso do Google (?code=): a capa fica ~2 s como numa abertura normal (v173)",
    "status": "pass",
-   "detail": "2315 ms",
+   "detail": "2324 ms",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 2404
+   "ms": 2433
   },
   {
    "id": "FUN-25",
@@ -1782,7 +1824,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8360
+   "ms": 8354
   },
   {
    "id": "FUN-51",
@@ -1791,7 +1833,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 52522
+   "ms": 52986
   },
   {
    "id": "FUN-26",
@@ -1800,7 +1842,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 4898
+   "ms": 4960
   },
   {
    "id": "FUN-27",
@@ -1809,7 +1851,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5357
+   "ms": 5390
   },
   {
    "id": "FUN-33",
@@ -1818,7 +1860,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 7209
+   "ms": 7226
   },
   {
    "id": "FUN-45",
@@ -1827,7 +1869,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3620
+   "ms": 3629
   },
   {
    "id": "FUN-46",
@@ -1836,7 +1878,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 12698
+   "ms": 12777
   },
   {
    "id": "FUN-34",
@@ -1845,7 +1887,7 @@
    "detail": "22 categorias: Cancioneiro, Coro, Momentos da Missa, Songbook, CANTI 2024, Librone dei canti, Coros & Companhia, Todos os cânticos",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 11728
+   "ms": 11793
   },
   {
    "id": "FUN-35",
@@ -1854,7 +1896,7 @@
    "detail": "Coro: Preferidos, Novos Cânticos · Livros",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 16180
+   "ms": 16224
   },
   {
    "id": "FUN-36",
@@ -1863,16 +1905,16 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 17631
+   "ms": 17679
   },
   {
    "id": "FUN-71",
-   "title": "Tutorial completo em cada perfil (v228; v230 a 390×844, 375×667 e 360×640, caixa sempre no ecrã): com a lista de cânticos lenta (2,5 s) e grupos, percorre todos os passos até «Terminar»; cada passo com elemento fica destacado (.tour-hole visível, sem .center); passos do cântico presentes; Coro+ com temas e gravações; Maestro+ com «Editar cântico» e «Nova folha»",
-   "status": "pass",
-   "detail": "cancioneiro 390×844 12 passos (+língua) · coro 390×844 17 passos (+língua) (+partituras) · maestro 390×844 20 passos (+língua) (+partituras) · gestor 390×844 21 passos (+língua) (+partituras) · cancioneiro 375×667 12 passos (+língua) · coro 375×667 17 passos (+língua) (+partituras) · maestro 375×667 20 passos (+língua) (+partituras) · gestor 375×667 21 passos (+língua) (+partituras) · cancioneiro 360×640 12 passos (+língua) · coro 360×640 17 passos (+língua) (+partituras) · maestro 360×640 20 passos (+língua) (+partituras) · gestor 360×640 21 passos (+língua) (+partituras)",
+   "title": "Tutorial completo em cada perfil (v228; v230 a 390×844, 375×667 e 360×640, caixa sempre no ecrã; v272: o do Gestor é sobre a gestão — Pendentes, Gerir, Ver cânticos — e tem de abrir sozinho na 1.ª vez como os outros): com a lista de cânticos lenta (2,5 s) e grupos, percorre todos os passos até «Terminar»; cada passo com elemento fica destacado (.tour-hole visível, sem .center); passos do cântico presentes; Coro+ com temas e gravações; Maestro+ com «Editar cântico» e «Nova folha»",
+   "status": "fail",
+   "detail": "gestor 390×844: tutorial não apareceu | gestor 375×667: tutorial não apareceu | gestor 360×640: tutorial não apareceu",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 142359
+   "ms": 153352
   },
   {
    "id": "FUN-72",
@@ -1881,7 +1923,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 5487
+   "ms": 5513
   },
   {
    "id": "FUN-37",
@@ -1890,7 +1932,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 19724
+   "ms": 19867
   },
   {
    "id": "FUN-38",
@@ -1899,7 +1941,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 15421
+   "ms": 15472
   },
   {
    "id": "FUN-39",
@@ -1908,7 +1950,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 6937
+   "ms": 6968
   },
   {
    "id": "FUN-40",
@@ -1917,7 +1959,7 @@
    "detail": "Comunhão: 2 cânticos",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5654
+   "ms": 5682
   },
   {
    "id": "FUN-42",
@@ -1926,7 +1968,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 14611
+   "ms": 14739
   },
   {
    "id": "FUN-52",
@@ -1935,7 +1977,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 11426
+   "ms": 11701
   },
   {
    "id": "FUN-53",
@@ -1944,7 +1986,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 18192
+   "ms": 18351
   },
   {
    "id": "FUN-54",
@@ -1953,7 +1995,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 27570
+   "ms": 28007
   },
   {
    "id": "FUN-55",
@@ -1962,7 +2004,7 @@
    "detail": "840 caracteres extraídos",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5328
+   "ms": 5447
   },
   {
    "id": "FUN-56",
@@ -1971,7 +2013,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 21851
+   "ms": 22287
   },
   {
    "id": "FUN-57",
@@ -1980,7 +2022,7 @@
    "detail": "acordes 27 → 7 com no_chords; páginas 5 → 3 com no_scores",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 16346
+   "ms": 16603
   },
   {
    "id": "FUN-91",
@@ -1989,7 +2031,7 @@
    "detail": "demo1: Partituras do Coro [Adoro te devote — Comunhão · S. Tomás de Aquino · Partitura (PDF); Salve Regina — Comunhão · Antífona mariana · Partitura (PDF)] · páginas 3 → 2; pedidos adoro_te_devote,salve_regina → salve_regina · livros: Songbook: Amazing Grace — John Newton (1779) | CANTI 2024: Santa Lucia — Teodoro Cottrau (1849) · pkS: Songbook: Be Thou My Vision — Tradicional irlandês; Frère Jacques — Tradicional {pág. 30, pág. 33} · pkV: sem janela (só a pág. 26 própria) · pkV2: Frère Jacques — Tradicional | Amazing Grace — John Newton (1779) · pkT: «Primeira versão do cântico, com a letra…» / «Segunda versão, noutra página…»",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 65219
+   "ms": 65936
   },
   {
    "id": "FUN-93",
@@ -1998,7 +2040,7 @@
    "detail": "Maestro: Acordes=true, Partituras=true, Autor=false, Tradução em português=false · tradução: «Salve, Rainha, mãe de misericórdia,/ vida, doçura e esperança nossa, salv…» · Cancioneiro: sem #col-share",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 21091
+   "ms": 21325
   },
   {
    "id": "FUN-92",
@@ -2007,7 +2049,7 @@
    "detail": "nova: 2026-10-14 · editar: grava e limpa → null · com data: 1 pág., início «Missa de domingo / 14 de outubro de 2026», fontes serif · sem data: 1 pág., início «Missa de domingo / Entrada: Veni Creator Spiritus» · 10 cânticos: 1 pág., títulos em x=66/315",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 28309
+   "ms": 28530
   },
   {
    "id": "FUN-58",
@@ -2016,7 +2058,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8157
+   "ms": 8190
   },
   {
    "id": "FUN-59",
@@ -2025,7 +2067,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8524
+   "ms": 8567
   },
   {
    "id": "FUN-60",
@@ -2034,7 +2076,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 10489
+   "ms": 10667
   },
   {
    "id": "FUN-61",
@@ -2043,7 +2085,8 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 37078
+   "ms": 37185,
+   "rerun": true
   },
   {
    "id": "FUN-62",
@@ -2052,7 +2095,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 6800
+   "ms": 6978
   },
   {
    "id": "FUN-65",
@@ -2061,7 +2104,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 12334
+   "ms": 12539
   },
   {
    "id": "FUN-64",
@@ -2070,7 +2113,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 11300
+   "ms": 11437
   },
   {
    "id": "FUN-66",
@@ -2079,7 +2122,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 32280
+   "ms": 32891
   },
   {
    "id": "FUN-68",
@@ -2088,7 +2131,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 25349
+   "ms": 25757
   },
   {
    "id": "FUN-69",
@@ -2097,7 +2140,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8171
+   "ms": 8260
   },
   {
    "id": "FUN-70",
@@ -2106,7 +2149,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 8563
+   "ms": 8731
   },
   {
    "id": "FUN-63",
@@ -2115,7 +2158,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 6721
+   "ms": 6844
   },
   {
    "id": "FUN-67",
@@ -2124,7 +2167,7 @@
    "detail": "maestro/demo1: #000000 | maestro/demo2: #000000 | gestor/demo1: #000000 | gestor/demo2: #000000",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 21691
+   "ms": 22027
   },
   {
    "id": "SHR-01",
@@ -2133,7 +2176,7 @@
    "detail": "3 cânticos guardados",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3378
+   "ms": 3451
   },
   {
    "id": "SHR-02",
@@ -2142,7 +2185,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 3727
+   "ms": 3792
   },
   {
    "id": "SHR-03",
@@ -2151,7 +2194,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 9416
+   "ms": 9543
   },
   {
    "id": "SHR-04",
@@ -2160,7 +2203,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "baixa",
-   "ms": 3413
+   "ms": 3435
   },
   {
    "id": "SHR-05",
@@ -2169,7 +2212,7 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 4026
+   "ms": 4057
   },
   {
    "id": "SHR-06",
@@ -2178,16 +2221,16 @@
    "detail": "pedidas: de_colores, santa_lucia",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 9423
+   "ms": 9474
   },
   {
    "id": "LNK-20",
-   "title": "Todas as ligações internas (#/…) visíveis no índice, gaveta e cântico abrem um ecrã válido",
+   "title": "Todas as ligações internas (#/…) visíveis no índice, gaveta e cântico abrem um ecrã válido (Maestro; desde v272 o Gestor abre a gestão)",
    "status": "pass",
    "detail": "35 ligações",
    "dim": "Ligações e navegação — app",
    "sev": "média",
-   "ms": 12904
+   "ms": 13018
   },
   {
    "id": "SEG-40",
@@ -2196,7 +2239,7 @@
    "detail": "",
    "dim": "Segurança — interface",
    "sev": "crítica",
-   "ms": 8905
+   "ms": 8968
   },
   {
    "id": "SEG-41",
@@ -2205,7 +2248,7 @@
    "detail": "",
    "dim": "Segurança — interface",
    "sev": "crítica",
-   "ms": 4628
+   "ms": 4669
   },
   {
    "id": "SEG-42",
@@ -2214,7 +2257,7 @@
    "detail": "",
    "dim": "Segurança — interface",
    "sev": "baixa",
-   "ms": 3602
+   "ms": 3648
   },
   {
    "id": "SEG-43",
@@ -2232,25 +2275,25 @@
    "detail": "",
    "dim": "Segurança — interface",
    "sev": "alta",
-   "ms": 2898
+   "ms": 3005
   },
   {
    "id": "EST-10",
    "title": "Sessão longa: 150 navegações sem erros, memória e nós DOM estáveis",
    "status": "pass",
-   "detail": "heap 10 → 10 MB, nós 570 → 701",
+   "detail": "heap 10 → 10 MB, nós 568 → 699",
    "dim": "Estabilidade — interface",
    "sev": "alta",
-   "ms": 8973
+   "ms": 9091
   },
   {
    "id": "EST-11",
    "title": "Service worker regista-se, guarda a app e abre sem rede (offline)",
    "status": "pass",
-   "detail": "caches cancioneiro-v270; 30 linhas sem rede",
+   "detail": "caches cancioneiro-v277; 30 linhas sem rede",
    "dim": "Estabilidade — interface",
    "sev": "alta",
-   "ms": 10825
+   "ms": 10906
   },
   {
    "id": "EST-12",
@@ -2259,7 +2302,7 @@
    "detail": "",
    "dim": "Estabilidade — interface",
    "sev": "alta",
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "EST-13",
@@ -2268,25 +2311,25 @@
    "detail": "",
    "dim": "Estabilidade — interface",
    "sev": "média",
-   "ms": 3611
+   "ms": 3625
   },
   {
    "id": "RES-01",
    "title": "Supabase em baixo, com sessão guardada: a capa sai e há mensagem (não fica presa)",
    "status": "pass",
-   "detail": "2310 ms; «A carregar…»",
+   "detail": "2328 ms; «A carregar…»",
    "dim": "Resiliência",
    "sev": "alta",
-   "ms": 4917
+   "ms": 4968
   },
   {
    "id": "RES-02",
    "title": "Supabase lento (7 s por pedido): a app abre com a sessão guardada em ≤ 12 s",
    "status": "pass",
-   "detail": "2313 ms",
+   "detail": "2335 ms",
    "dim": "Resiliência",
    "sev": "média",
-   "ms": 2414
+   "ms": 2499
   },
   {
    "id": "RES-03",
@@ -2295,7 +2338,7 @@
    "detail": "      Não foi possível carregar a letra. Verifique a ligação à internet.",
    "dim": "Resiliência",
    "sev": "alta",
-   "ms": 4439
+   "ms": 4482
   },
   {
    "id": "RES-04",
@@ -2304,7 +2347,7 @@
    "detail": "",
    "dim": "Resiliência",
    "sev": "alta",
-   "ms": 4437
+   "ms": 4481
   },
   {
    "id": "RES-05",
@@ -2313,7 +2356,7 @@
    "detail": "Não foi possível carregar os cânticos. Verifique a ligação à internet.",
    "dim": "Resiliência",
    "sev": "alta",
-   "ms": 9414
+   "ms": 9464
   },
   {
    "id": "RES-06",
@@ -2322,7 +2365,7 @@
    "detail": "",
    "dim": "Resiliência",
    "sev": "alta",
-   "ms": 6119
+   "ms": 6172
   },
   {
    "id": "RES-07",
@@ -2331,7 +2374,7 @@
    "detail": "Não foi possível guardar o preferido. Verifique a ligação à internet.",
    "dim": "Resiliência",
    "sev": "média",
-   "ms": 4945
+   "ms": 5005
   },
   {
    "id": "RES-08",
@@ -2340,7 +2383,7 @@
    "detail": "",
    "dim": "Resiliência",
    "sev": "média",
-   "ms": 6530
+   "ms": 6570
   },
   {
    "id": "RES-10",
@@ -2349,7 +2392,7 @@
    "detail": "recarregou favorites, collections, songs",
    "dim": "Resiliência",
    "sev": "média",
-   "ms": 6917
+   "ms": 6968
   },
   {
    "id": "RES-12",
@@ -2358,7 +2401,7 @@
    "detail": "",
    "dim": "Resiliência",
    "sev": "média",
-   "ms": 15718
+   "ms": 16050
   },
   {
    "id": "RES-11",
@@ -2367,16 +2410,16 @@
    "detail": "",
    "dim": "Resiliência",
    "sev": "alta",
-   "ms": 2406
+   "ms": 2474
   },
   {
    "id": "ESC-10",
    "title": "Índice com 2000 cânticos: abre e desenha em tempo razoável",
    "status": "pass",
-   "detail": "30 linhas, abriu em 2348 ms (inclui capa de 2 s), tarefas longas 0 ms",
+   "detail": "30 linhas, abriu em 2384 ms (inclui capa de 2 s), tarefas longas 0 ms",
    "dim": "Escalabilidade e desempenho — interface",
    "sev": "média",
-   "ms": 2715
+   "ms": 2754
   },
   {
    "id": "ESC-11",
@@ -2385,16 +2428,16 @@
    "detail": "máx. 17 ms",
    "dim": "Escalabilidade e desempenho — interface",
    "sev": "média",
-   "ms": 3664
+   "ms": 3708
   },
   {
    "id": "ESC-12",
    "title": "Métricas de carregamento (FCP, LCP, CLS) no telemóvel",
    "status": "pass",
-   "detail": "FCP 44 ms, LCP 44 ms, CLS 0.000 (local, sem rede real)",
+   "detail": "FCP 56 ms, LCP 56 ms, CLS 0.000 (local, sem rede real)",
    "dim": "Escalabilidade e desempenho — interface",
    "sev": "baixa",
-   "ms": 3190
+   "ms": 3244
   },
   {
    "id": "USA-10",
@@ -2403,7 +2446,7 @@
    "detail": "exceções aceites: rec, edit-btn, adm-ok, adm-no, adm-del, usr-role, search, btn-edit, adm-add>button, col-mode, col-pub",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 18601
+   "ms": 18827
   },
   {
    "id": "USA-11",
@@ -2412,16 +2455,16 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 43649
+   "ms": 44058
   },
   {
    "id": "USA-12",
    "title": "Contraste de texto (WCAG AA 4.5:1) no índice e no cântico, claro e escuro, nos 4 perfis (cores por perfil desde v203); folha e edição",
-   "status": "pass",
-   "detail": "",
+   "status": "warn",
+   "detail": "2 textos abaixo de AA: índice/gestor/dark: span.bo-n «1» 2.11; índice/gestor/dark: span.bo-n «3» 2.11",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 72990
+   "ms": 73952
   },
   {
    "id": "USA-13",
@@ -2430,7 +2473,7 @@
    "detail": "btn-perfil → btn-menu → search → btn-mic → A → A → A → A",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 4734
+   "ms": 4783
   },
   {
    "id": "USA-14",
@@ -2439,7 +2482,7 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 18559
+   "ms": 18856
   },
   {
    "id": "USA-15",
@@ -2448,7 +2491,7 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "baixa",
-   "ms": 3582
+   "ms": 3649
   },
   {
    "id": "USA-17",
@@ -2457,7 +2500,7 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 9825
+   "ms": 10011
   },
   {
    "id": "USA-24",
@@ -2467,16 +2510,18 @@
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
    "where": "app.js setPerfil (~2016), theme.css :root.perfil-*, styles.css .splash / dialog h2",
-   "ms": 33506
+   "ms": 33834,
+   "rerun": true
   },
   {
    "id": "USA-18",
-   "title": "Texto e ícones sobre a cor da marca: texto ≥ 4.5:1 e opaco; ícones ≥ 3:1 (índice e gaveta nos 4 perfis, folha, e com a janela de edição aberta) (v203: cores por perfil)",
+   "title": "Texto e ícones sobre a cor da marca: texto ≥ 4.5:1 e opaco; ícones ≥ 3:1 (índice e gaveta nos 4 perfis — o Gestor no cântico, desde v272 começa na gestão —, folha, e com a janela de edição aberta) (v203: cores por perfil)",
    "status": "pass",
    "detail": "marca rgb(16,131,92) / rgb(11,107,75)",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 38742
+   "ms": 34999,
+   "rerun": true
   },
   {
    "id": "USA-19",
@@ -2485,7 +2530,7 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "média",
-   "ms": 21012
+   "ms": 21293
   },
   {
    "id": "USA-20",
@@ -2494,7 +2539,7 @@
    "detail": "7 linhas: Informação: info .info-actions [152.4, 152.4]; Novo cântico: song-new .edit-actions [157.3, 157.3]; Cântico por aprovar: song .pend-bar [78.1, 78.1]; Editar cântico: song-new .edit-actions [157.3, 157.3]",
    "dim": "Usabilidade e acessibilidade",
    "sev": "baixa",
-   "ms": 20278
+   "ms": 20660
   },
   {
    "id": "USA-21",
@@ -2503,7 +2548,7 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "baixa",
-   "ms": 9290
+   "ms": 9629
   },
   {
    "id": "USA-22",
@@ -2512,7 +2557,7 @@
    "detail": "390: linha [Apagar, Cancelar, Guardar] · 320: linha [Apagar, Cancelar, Guardar] · 260: coluna [Guardar, Cancelar, Apagar]",
    "dim": "Usabilidade e acessibilidade",
    "sev": "baixa",
-   "ms": 12644
+   "ms": 12843
   },
   {
    "id": "USA-23",
@@ -2521,7 +2566,7 @@
    "detail": "",
    "dim": "Usabilidade e acessibilidade",
    "sev": "baixa",
-   "ms": 21155
+   "ms": 21471
   },
   {
    "id": "COM-01",
@@ -2530,7 +2575,7 @@
    "detail": "",
    "dim": "Compatibilidade",
    "sev": "média",
-   "ms": 3593
+   "ms": 3651
   },
   {
    "id": "COM-02",
@@ -2548,7 +2593,7 @@
    "detail": "",
    "dim": "Compatibilidade",
    "sev": "média",
-   "ms": 0
+   "ms": 1
   }
  ]
 }

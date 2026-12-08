@@ -707,6 +707,27 @@ export default async function (level) {
     if (!cr) bad.push('sem a tarefa pg_cron cancioneiro-estatisticas-limpeza'); else if (!/usage_events/.test(cr.command) || !/400 days/.test(cr.command)) bad.push('limpeza: ' + cr.command);
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
   }, { sev: 'alta', where: 'supabase/estatisticas.sql' });
+  await t('SEG-59', 'Fontes (v277, em rollback): sources com RLS; anon sem privilégios; authenticated só SELECT das colunas id/label/kind/visible/sort (sem config, notes, sem escrita); source_stats/set/run/roots SECURITY DEFINER com search_path, sem EXECUTE para anon; Maestro recusado nas 4 (source_run recusado antes de correr); Gestor: esconder o Cancioneiro recusado, source_set visible volta em rollback, source_roots recusa nome/id inválidos e repetidos. Nunca chama source_run como Gestor', async () => {
+    const bad = [], ev = [];
+    const [m] = await sql(`begin; select c.relrowsecurity rls, has_table_privilege('anon', 'public.sources', 'select,insert,update,delete') anon_priv,
+      has_table_privilege('authenticated', 'public.sources', 'insert,update,delete') auth_w, has_column_privilege('authenticated', 'public.sources', 'config', 'select') auth_cfg,
+      has_column_privilege('authenticated', 'public.sources', 'visible', 'select') auth_vis from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = 'sources'; rollback;`);
+    if (!m) return 'sources não existe';
+    if (!m.rls) bad.push('sources sem RLS'); if (m.anon_priv) bad.push('anon com privilégios em sources'); if (m.auth_w) bad.push('authenticated escreve em sources'); if (m.auth_cfg) bad.push('authenticated lê sources.config'); if (!m.auth_vis) bad.push('authenticated não lê sources.visible');
+    const fns = await sql(`select p.proname n, p.prosecdef d, coalesce(array_to_string(p.proconfig, ','), '') cfg, has_function_privilege('anon', p.oid, 'execute') anon from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname in ('source_stats', 'source_set', 'source_run', 'source_roots')`);
+    for (const n of ['source_stats', 'source_set', 'source_run', 'source_roots']) { const f = fns.find(x => x.n === n); if (!f) { bad.push(n + ' não existe'); continue; } if (!f.d) bad.push(n + ' não é SECURITY DEFINER'); if (!/search_path=/.test(f.cfg)) bad.push(n + ' sem search_path'); if (f.anon) bad.push('anon executa ' + n); }
+    const as = (who, body) => `begin; select set_config('request.jwt.claims', json_build_object('email',${emailSql(who)},'role','authenticated')::text, true); set local role authenticated; ${body} rollback;`;
+    const tryq = async q => { try { const r = await sql(q); return { ok: true, r }; } catch (e) { return { ok: false, msg: e.message }; } };
+    for (const [n, call] of [['source_stats', `select public.source_stats(7);`], ['source_set', `select public.source_set('songbook', false, null);`], ['source_run', `select public.source_run('coros_companhia');`], ['source_roots', `select public.source_roots('[{"name":"teste","id":"1AbCdEfGhIjKlMnOp"}]'::jsonb);`]]) {
+      const r = await tryq(as('maestro', call)); const ok = !r.ok && /Só o perfil Gestor/.test(r.msg); ev.push(`Maestro ${n}: ${ok ? 'recusado' : r.ok ? 'ACEITE' : r.msg.slice(0, 50)}`); if (!ok) bad.push(`Maestro ${n}: ${r.ok ? 'aceite' : r.msg.slice(0, 60)}`); }
+    const [before] = await sql(`select visible from public.sources where id = 'songbook'`);
+    let r = await tryq(as('gestor', `select public.source_set('original', false, null);`)); if (r.ok || !/não se escondem/.test(r.msg)) bad.push('Gestor esconde o Cancioneiro: ' + (r.ok ? 'aceite' : r.msg.slice(0, 60)));
+    r = await tryq(as('gestor', `select public.source_set('songbook', false, null) s;`)); if (!r.ok || !r.r[0] || r.r[0].s.visible !== false) bad.push('Gestor source_set songbook: ' + (r.ok ? JSON.stringify(r.r[0]) : r.msg.slice(0, 60)));
+    for (const [k, j, re] of [['nome inválido', `[{"name":"Natal!","id":"1AbCdEfGhIjKlMnOp"}]`, /Nome de pasta inválido/], ['id inválido', `[{"name":"natal","id":"x"}]`, /Id de pasta/], ['repetida', `[{"name":"natal","id":"1AbCdEfGhIjKlMnOp"},{"name":"natal","id":"1AbCdEfGhIjKlMnOq"}]`, /repetida/], ['vazia', `[]`, /pelo menos uma/]]) {
+      const q = await tryq(as('gestor', `select public.source_roots('${j}'::jsonb);`)); if (q.ok || !re.test(q.msg)) bad.push(`source_roots ${k}: ${q.ok ? 'aceite' : q.msg.slice(0, 60)}`); }
+    const [after] = await sql(`select visible from public.sources where id = 'songbook'`); if (!after || !before || after.visible !== before.visible) bad.push('sources.songbook mudou depois do rollback?! ' + JSON.stringify({ before, after }));
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
+  }, { sev: 'alta', where: 'supabase/fontes.sql' });
   await t('INT-31', 'log_usage (v269, em rollback, Coro com sub de teste): grava só eventos com ev ~ ^[a-z][a-z_.]{0,39}$; no máximo 50 por chamada; meta > 1000 caracteres → null; at limitado a [agora − 2 dias, agora]; guarda email e perfil de allowed_emails; email sem acesso → 0; corpo que não é lista → 0', async () => {
     const bad = [], ev = [];
     const evs = JSON.stringify([{ ev: 'song.view', key: 'salve_regina', mode: 'coro', sess: 'teste', ver: 'teste' }, { ev: 'Mau Evento' }, { ev: 'search', at: '2001-01-01T00:00:00Z', meta: { q: 'x'.repeat(1200) } }, { ev: 'app.open', at: '2999-01-01T00:00:00Z' }]).replace(/'/g, "''");

@@ -109,7 +109,7 @@ async function open(o = {}) {
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_BLOCKED_BY_CLIENT|net::ERR_/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
-  const url = o.real ? `${BASE}real.html${o.q ? '?' + o.q : ''}${o.hash || '#/'}` : `${BASE}?demo&perfil=${o.perfil || 'gestor'}${o.q ? '&' + o.q : ''}${o.hash || '#/'}`;
+  const url = o.real ? `${BASE}real.html${o.q ? '?' + o.q : ''}${o.hash || '#/'}` : `${BASE}?demo&perfil=${o.perfil || 'maestro'}${o.q ? '&' + o.q : ''}${o.hash || '#/'}`;
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'load' });
   if (o.wait !== false) await page.waitForSelector(o.wait || '#splash.gone', { state: 'attached', timeout: o.timeout || 15000 });
@@ -166,7 +166,12 @@ async function suites(full) {
   // ===================== Funcionalidade =====================
   dim('Funcionalidade — interface', 'alta');
   for (const perfil of ['gestor', 'maestro', 'coro', 'cancioneiro']) {
-    await t(`FUN-01.${perfil}`, `Arranque no perfil ${perfil}: índice com cânticos e sem erros JS`, () => withApp({ perfil }, async ({ page, loadMs }) => {
+    await t(`FUN-01.${perfil}`, perfil === 'gestor' ? 'Arranque no perfil gestor (v272): abre a gestão (view-admin «Gestão», sem botão voltar, com linhas .bo-row) e sem erros JS' : `Arranque no perfil ${perfil}: índice com cânticos e sem erros JS`, () => withApp({ perfil }, async ({ page, loadMs }) => {
+      if (perfil === 'gestor') { // v272: o início do Gestor é a gestão da app
+        await page.waitForSelector('#admin .bo-row', { timeout: 10000 }).catch(() => {});
+        const g = await page.evaluate(() => ({ view: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim(), back: (b => !!b && !b.hidden && getComputedStyle(b).visibility !== 'hidden')(document.querySelector('#admin-back')), rows: document.querySelectorAll('#admin .bo-row').length, loading: /A carregar/.test(document.querySelector('#admin')?.textContent || '') }));
+        return g.view && g.title === 'Gestão' && !g.back && g.rows > 3 && !g.loading ? { pass: `gestão com ${g.rows} linhas, ${loadMs} ms` } : 'início do Gestor: ' + JSON.stringify(g);
+      }
       await page.waitForSelector('#rows li a', { timeout: 8000 });
       const n = await count(page, '#rows li');
       return n > 0 ? { pass: `${n} linhas, ${loadMs} ms` } : 'índice vazio';
@@ -414,10 +419,11 @@ async function suites(full) {
     });
   }, { sev: 'baixa' });
   // ---- v269: estatísticas de utilização ----
-  await t('FUN-96', 'Estatísticas de utilização (v269, ?demo): no Perfil, a.perfil-stats «Estatísticas de utilização» só no Gestor, logo a seguir a «Gestão de utilizadores» (Maestro tem Gestão sem Estatísticas; Coro e Cancioneiro nenhum); #/estatisticas abre view-admin com o título «Estatísticas» e os dados de exemplo; botões de período 7/30/90/365 (data-days) mudam o período; noutro perfil #/estatisticas só mostra o aviso; o tutorial do Gestor tem o passo «Estatísticas de utilização»; no ?demo nenhum pedido rpc/log_usage', async () => {
+  await t('FUN-96', 'Estatísticas de utilização (v269, ?demo): no Perfil, a.perfil-stats «Estatísticas de utilização» só no Gestor, logo a seguir a «Gestão de utilizadores» (Maestro tem Gestão sem Estatísticas; Coro e Cancioneiro nenhum); #/estatisticas abre view-admin com o título «Estatísticas» e os dados de exemplo; botões de período 7/30/90/365 (data-days) mudam o período; noutro perfil #/estatisticas só mostra o aviso; no ?demo nenhum pedido rpc/log_usage', async () => {
     const bad = [], ev = [];
     for (const perfil of ['cancioneiro', 'coro', 'maestro', 'gestor']) await withApp({ perfil }, async ({ page }) => {
-      await page.click('#btn-perfil'); await sleep(500);
+      if (perfil === 'gestor') await page.waitForSelector('#bo-perfil', { timeout: 10000 }).catch(() => {});
+      await page.click(perfil === 'gestor' ? '#bo-perfil' : '#btn-perfil'); await sleep(500); // v272: o Gestor abre a gestão; «Ver cânticos» abre o Perfil
       const l = await page.evaluate(() => [...document.querySelectorAll('#perfis-list .perfil-admin')].map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href'), st: a.classList.contains('perfil-stats') })));
       ev.push(perfil + ': ' + (l.map(x => x.h).join(',') || '—'));
       const want = perfil === 'gestor' ? '#/gestao,#/estatisticas' : perfil === 'maestro' ? '#/gestao' : '';
@@ -428,7 +434,7 @@ async function suites(full) {
     });
     await withApp({ perfil: 'gestor' }, async ({ page, calls }) => {
       const reqs = []; page.on('request', r => { if (/rpc\/log_usage|rpc\/usage_stats/.test(r.url())) reqs.push(r.url()); });
-      await page.click('#btn-perfil'); await sleep(500);
+      await page.waitForSelector('#bo-perfil', { timeout: 10000 }).catch(() => {}); await page.click('#bo-perfil'); await sleep(500);
       await page.click('#perfis-list a.perfil-stats'); await sleep(1200);
       const st = await page.evaluate(() => ({ h: location.hash, view: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim(), days: [...document.querySelectorAll('#admin [data-days]')].map(b => b.dataset.days), h2: [...document.querySelectorAll('#admin h2')].length, txt: document.querySelector('#admin')?.textContent.length || 0 }));
       ev.push(`gestor: ${st.h}, título «${st.title}», períodos ${st.days.join('/')}, ${st.h2} secções`);
@@ -440,13 +446,7 @@ async function suites(full) {
         if (!on) bad.push('90 dias: o botão não fica marcado'); }
       await sleep(500); if (reqs.length) bad.push('no ?demo houve pedidos: ' + reqs.join(', '));
     });
-    await withApp({ perfil: 'gestor', tour: true, settle: 1500 }, async ({ page }) => {
-      const seen = [];
-      for (let i = 0; i < 40; i++) { const m = await page.evaluate(() => document.querySelector('.tour-msg')?.textContent || ''); if (!m || seen.includes(m)) break; seen.push(m);
-        const next = page.locator('.tour-nav button').last(); if (!(await next.count())) break; await next.click().catch(() => {}); await sleep(600); }
-      const has = seen.some(m => /Estatísticas de utilização/.test(m)); ev.push(`tutorial Gestor: ${seen.length} passos${has ? ', com Estatísticas' : ''}`);
-      if (!has) bad.push('tutorial do Gestor sem o passo «Estatísticas de utilização»');
-    });
+    // v272: o tutorial do Gestor passou a ser sobre a gestão (sem o passo das Estatísticas) — coberto pelo FUN-71
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
   await t('FUN-97', 'Registo de utilização (v269, modo real simulado, Coro): abrir um cântico gera, no lote seguinte (≤ 20 s), um POST rpc/log_usage com app.open e song.view (key = slug, mode, ver, sess); sem sessão (sem conta) nenhum log_usage', async () => {
@@ -466,6 +466,76 @@ async function suites(full) {
       const sent = []; page.on('request', r => { if (/rpc\/log_usage/.test(r.url())) sent.push(r.url()); });
       await sleep(22000); if (sent.length) bad.push('sem conta: houve log_usage'); else ev.push('sem conta: nenhum');
     });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
+  // ---- v272–v275: back office do Gestor ----
+  await t('FUN-98', 'Back office do Gestor (v272–v275, ?demo): cada ecrã da gestão (#/ «Gestão», #/bo/pendentes, #/bo/folhas, #/bo/templates, #/estatisticas, #/gestao) abre em view-admin, sai de «A carregar…» em ≤ 8 s e tem conteúdo (pedido da webapp depois da v274, que ficava presa); #/ sem botão voltar e com ligações para pendentes, folhas, templates, estatísticas e #bo-perfil; nos outros perfis #/ continua a ser a lista', async () => {
+    const bad = [], ev = [];
+    const screens = [['#/', 'Gestão'], ['#/bo/pendentes', null], ['#/bo/folhas', null], ['#/bo/templates', null], ['#/bo/fontes', 'Fontes'], ['#/estatisticas', 'Estatísticas'], ['#/gestao', null]];
+    for (const [hash, title] of screens) await withApp({ perfil: 'gestor', hash }, async ({ page }) => {
+      let st = null;
+      for (let i = 0; i < 40; i++) {
+        st = await page.evaluate(() => { const a = document.querySelector('#admin'), t = (a?.textContent || '').replace(/\s+/g, ' ').trim();
+          return { view: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim(), loading: /A carregar/.test(t) && t.length < 40, len: t.length, kids: a ? a.querySelectorAll('li, .bo-row, h2, table, .st-tile').length : 0, back: (b => !!b && !b.hidden && getComputedStyle(b).visibility !== 'hidden')(document.querySelector('#admin-back')) }; });
+        if (st.view && !st.loading && st.len > 40 && st.kids) break; await sleep(200);
+      }
+      ev.push(`${hash}: «${st.title}» ${st.kids} itens`);
+      if (!st.view) bad.push(`${hash}: não abre view-admin`);
+      else if (st.loading) bad.push(`${hash}: ficou em «A carregar…»`);
+      else if (st.len <= 40 || !st.kids) bad.push(`${hash}: sem conteúdo (${st.len} caracteres, ${st.kids} itens)`);
+      if (title && st.title !== title) bad.push(`${hash}: título «${st.title}» (esperado «${title}»)`);
+      if (hash === '#/') {
+        if (st.back) bad.push('#/: com botão voltar');
+        const links = await page.evaluate(() => [...document.querySelectorAll('#admin a.bo-row')].map(a => a.getAttribute('href')));
+        for (const h of ['#/bo/pendentes', '#/bo/folhas', '#/bo/templates', '#/bo/fontes', '#/estatisticas', '#/gestao']) if (!links.includes(h)) bad.push('#/ sem ligação ' + h);
+        if (!(await count(page, '#bo-perfil'))) bad.push('#/ sem #bo-perfil «Ver cânticos»');
+      }
+    });
+    for (const perfil of ['maestro', 'coro']) await withApp({ perfil }, async ({ page }) => {
+      const ok = await page.waitForSelector('#rows li a', { timeout: 8000 }).then(() => true).catch(() => false);
+      if (!ok) bad.push(`${perfil}: #/ sem a lista de cânticos`);
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'alta' });
+  await t('FUN-99', 'Fontes (v277, ?demo, Gestor): #/bo/fontes com 7 cartões section.bo-src; esconder o Songbook pede confirmação, marca .bo-off e (Maestro) tira o Songbook da gaveta; mostrar repõe; Cancioneiro e Novos Cânticos com o interruptor desligado; suspender a sincronização do Coro pede confirmação e mostra «suspensa», retomar tira; «Correr já» fica desativado com «corrida pedida»; Pastas do Drive: acrescentar (ligação …/drive/folders/<id>, nome «Natal» → natal, uma subpasta por cântico) e retirar com confirmação', async () => {
+    const bad = [], ev = [];
+    const card = (page, id) => page.evaluate(i => { const s = document.querySelector(`#admin section.bo-src[data-id="${i}"]`); if (!s) return null;
+      const sw = k => { const b = s.querySelector(`.switch-row[data-k="${k}"]`); return b ? { on: b.classList.contains('on'), dis: b.disabled } : null; };
+      return { off: s.classList.contains('bo-off'), txt: s.textContent.replace(/\s+/g, ' '), vis: sw('visible'), sus: sw('suspended'), run: (b => b ? { dis: b.disabled } : null)(s.querySelector('.bo-run')), roots: [...s.querySelectorAll('.bo-roots li b')].map(b => b.textContent.trim()) }; }, id);
+    const tog = async (page, id, k, confirm) => { await page.click(`#admin section.bo-src[data-id="${id}"] .switch-row[data-k="${k}"]`); if (confirm !== undefined) { await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); if (!(await count(page, '#app-dlg[open]'))) bad.push(`${id} ${k}: sem confirmação`); else await page.click(confirm ? '#app-dlg-ok' : '#app-dlg-cancel'); } await sleep(1000); };
+    let hidden = null;
+    await withApp({ perfil: 'gestor', hash: '#/bo/fontes' }, async ({ page }) => {
+      await page.waitForSelector('#admin section.bo-src', { timeout: 10000 }).catch(() => {});
+      const ids = await page.evaluate(() => [...document.querySelectorAll('#admin section.bo-src')].map(s => s.dataset.id));
+      ev.push('cartões: ' + ids.join(','));
+      if (ids.length !== 7) bad.push(`${ids.length} cartões (esperados 7)`);
+      for (const id of ['original', 'novos']) { const c = await card(page, id); if (!c || !c.vis || !c.vis.dis) bad.push(`${id}: interruptor «Visível» não está desligado`); }
+      await tog(page, 'songbook', 'visible', false); let c = await card(page, 'songbook'); if (!c || c.off) bad.push('Cancelar escondeu na mesma o Songbook');
+      await tog(page, 'songbook', 'visible', true); c = await card(page, 'songbook'); if (!c || !c.off || c.vis.on) bad.push('esconder o Songbook: ' + JSON.stringify(c && { off: c.off, vis: c.vis }));
+      hidden = await page.evaluate(() => localStorage.getItem('cancioneiro.demo.fontes.escondidas'));
+      await tog(page, 'songbook', 'visible'); c = await card(page, 'songbook'); if (!c || c.off || !c.vis.on) bad.push('mostrar o Songbook não repôs');
+      await tog(page, 'coro_clu', 'suspended', true); c = await card(page, 'coro_clu'); if (!c || !/suspensa/.test(c.txt) || !c.sus.on) bad.push('suspender o Coro: ' + JSON.stringify(c && c.sus));
+      await tog(page, 'coro_clu', 'suspended'); c = await card(page, 'coro_clu'); if (!c || /— suspensa/.test(c.txt) || c.sus.on) bad.push('retomar o Coro não tirou «suspensa»');
+      await page.click('#admin section.bo-src[data-id="coros_companhia"] .bo-run'); await sleep(1000);
+      c = await card(page, 'coros_companhia'); if (!c || !c.run || !c.run.dis || !/corrida pedida/.test(c.txt)) bad.push('Correr já: ' + JSON.stringify(c && { run: c.run, pedida: /corrida pedida/.test(c.txt) }));
+      const r0 = (await card(page, 'coro_clu')).roots; ev.push('pastas: ' + r0.join(','));
+      await page.click('#admin section.bo-src[data-id="coro_clu"] .bo-root-add'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
+      await page.fill('#app-dlg-input', 'https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQr'); await page.click('#app-dlg-ok'); await sleep(500);
+      await page.fill('#app-dlg-input', 'Natal'); await page.click('#app-dlg-ok'); await sleep(500);
+      await page.locator('#app-dlg-list button').filter({ hasText: 'Uma subpasta por cântico' }).first().click(); await sleep(1200);
+      const r1 = (await card(page, 'coro_clu')).roots; if (!r1.includes('natal') || r1.length !== r0.length + 1) bad.push('acrescentar pasta: ' + r1.join(','));
+      const i = r1.indexOf('natal'); await page.click(`#admin section.bo-src[data-id="coro_clu"] .bo-roots li[data-i="${i}"] .bo-root-del`);
+      await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); await page.click('#app-dlg-ok'); await sleep(1200);
+      const r2 = (await card(page, 'coro_clu')).roots; if (r2.join(',') !== r0.join(',')) bad.push('retirar pasta: ' + r2.join(','));
+    });
+    // Songbook escondido: o Maestro não o vê na gaveta
+    await withApp({ perfil: 'maestro', storage: { 'cancioneiro.demo.fontes.escondidas': ['songbook'] } }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const sb = await count(page, '#az a[href="#/lista/livro-songbook"]'); ev.push('gaveta com Songbook escondido: ' + (sb ? 'tem' : 'sem'));
+      if (sb) bad.push('Songbook escondido continua na gaveta');
+    });
+    await withApp({ perfil: 'maestro' }, async ({ page }) => { await page.click('#btn-menu'); await sleep(600); if (!(await count(page, '#az a[href="#/lista/livro-songbook"]'))) bad.push('sem o Songbook na gaveta com tudo visível'); });
+    ev.push('guardado ao esconder: ' + hidden);
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
@@ -691,12 +761,12 @@ async function suites(full) {
       return bad.length ? bad.join('; ') : true;
     });
   }, { sev: 'média' });
-  await t('FUN-82', 'Sem lotes repetidos (v241, modo real simulado, Gestor, folha ativa, op songs com 3 s): abrir a folha enquanto a pré-descarga pede as letras → nenhum cântico pedido em dois op songs; no fim todos têm letra (o cântico abre sem op song)', async () => {
+  await t('FUN-82', 'Sem lotes repetidos (v241, modo real simulado, Maestro (Gestor até à v271), folha ativa, op songs com 3 s): abrir a folha enquanto a pré-descarga pede as letras → nenhum cântico pedido em dois op songs; no fim todos têm letra (o cântico abre sem op song)', async () => {
     const id = '00000000-0000-4000-8000-0000000000f2', slugs = ['salve_regina', 'amazing_grace', 'santa_lucia', 'adoro_te_devote'];
     const col = { id, title: 'Folha de teste ativa', audience: 'coro', duration: '1w', expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), created_by: null, published: true,
       songs: slugs.map((s, i) => ({ song_slug: s, position: i, no_chords: false, no_scores: false, edit: [] })), sections: [], groups: [] };
     // Gestor: vê todas as folhas (sem grupo próprio, Coro e Maestro não veem folhas — colGroupOk)
-    return withApp({ real: { role: 'gestor', songsDelay: 3000, rest: tb => tb === 'collections' ? { body: [col] } : null }, wait: '#rows li a', timeout: 20000, settle: 300 }, async ({ page, calls }) => {
+    return withApp({ real: { role: 'maestro', songsDelay: 3000, rest: tb => tb === 'collections' ? { body: [col] } : tb.startsWith('rpc/my_groups') ? { body: [{ group_id: '00000000-0000-4000-8000-0000000000a1', asked: true }] } : null }, wait: '#rows li a', timeout: 20000, settle: 300 }, async ({ page, calls }) => {
       const bad = [], sc = () => calls.filter(c => c.startsWith('songs:'));
       for (let i = 0; i < 60 && !sc().length; i++) await sleep(100); // a pré-descarga começou (1 s depois das folhas)
       if (!sc().length) { bad.push('a pré-descarga não pediu as letras da folha ativa'); }
@@ -1393,7 +1463,7 @@ async function suites(full) {
     return 'não chegou ao passo «Nova folha»';
   }), { sev: 'média' });
   // ---- v228: tutorial completo em cada perfil; ordem dos templates ----
-  await t('FUN-71', 'Tutorial completo em cada perfil (v228; v230 a 390×844, 375×667 e 360×640, caixa sempre no ecrã): com a lista de cânticos lenta (2,5 s) e grupos, percorre todos os passos até «Terminar»; cada passo com elemento fica destacado (.tour-hole visível, sem .center); passos do cântico presentes; Coro+ com temas e gravações; Maestro+ com «Editar cântico» e «Nova folha»', async () => {
+  await t('FUN-71', 'Tutorial completo em cada perfil (v228; v230 a 390×844, 375×667 e 360×640, caixa sempre no ecrã; v272: o do Gestor é sobre a gestão — Pendentes, Gerir, Ver cânticos — e tem de abrir sozinho na 1.ª vez como os outros): com a lista de cânticos lenta (2,5 s) e grupos, percorre todos os passos até «Terminar»; cada passo com elemento fica destacado (.tour-hole visível, sem .center); passos do cântico presentes; Coro+ com temas e gravações; Maestro+ com «Editar cântico» e «Nova folha»', async () => {
     const bad = [], info = [];
     const L = { cancioneiro: 1, coro: 2, maestro: 3, gestor: 4 };
     // v230: também ecrãs mais baixos (na v229 a 375×667 a caixa saía pelo topo no passo 15/20)
@@ -1420,6 +1490,10 @@ async function suites(full) {
         await page.locator('.tour-next').click(); await sleep(900);
         if (await vis(page, '.tour-box')) return '«Terminar» não fechou o tutorial';
         const has = re => msgs.some(m => re.test(m)), miss = [];
+        if (perfil === 'gestor') { // v272: tutorial do Gestor sobre a gestão (5 passos)
+          if (!has(/Pendentes/)) miss.push('Pendentes'); if (!has(/Gerir/)) miss.push('Gerir'); if (!has(/perfil Maestro/)) miss.push('Ver cânticos (perfil Maestro)');
+          return miss.length ? 'faltam passos: ' + miss.join(', ') + (dark.length ? '; sem destaque: ' + dark.join(', ') : '') : dark.length ? 'sem destaque: ' + dark.join(', ') : { pass: `${N} passos (gestão)` };
+        }
         if (!has(/Toque num cântico/)) miss.push('cântico');
         if (!has(/Os seus grupos/)) miss.push('grupos');
         if (L[perfil] >= 2 && !has(/categorias/)) miss.push('temas');
@@ -2202,7 +2276,8 @@ async function suites(full) {
     const bad = [];
     const cols = () => demoCols().map(c => c.id === 'demo1' ? { ...c, groups: [{ group_id: 'g1' }] } : c);
     const sees = async (perfil, mine) => withApp({ perfil, cols: cols(), storage: { 'cancioneiro.demo.mygroups': mine, 'cancioneiro.demo.groupsAsked': true } }, async ({ page }) => {
-      await page.click('#btn-menu'); await sleep(500);
+      if (perfil === 'gestor') { await page.evaluate(() => { location.hash = '#/bo/folhas'; }); await page.waitForSelector('#admin a[href^="#/lista/colecao-"]', { timeout: 10000 }).catch(() => {}); } // v272: o Gestor vê as folhas em Gestão → Folhas
+      else { await page.click('#btn-menu'); await sleep(500); }
       return page.evaluate(() => [...document.querySelectorAll('a[href^="#/lista/colecao-"]')].map(a => a.getAttribute('href').slice('#/lista/colecao-'.length)));
     });
     const want = [['coro', ['g2'], { demo1: false }], ['coro', ['g1'], { demo1: true }], ['maestro', [], { demo1: false }], ['maestro', ['g2'], { demo1: false }], ['maestro', ['g1'], { demo1: true }], ['gestor', [], { demo1: true }], ['cancioneiro', ['g4'], { demo2: true }], ['cancioneiro', [], { demo2: false }], ['coro', [], { demo1: false }]];
@@ -2589,7 +2664,7 @@ async function suites(full) {
 
   // ===================== Ligações (na app) =====================
   dim('Ligações e navegação — app', 'média');
-  await t('LNK-20', 'Todas as ligações internas (#/…) visíveis no índice, gaveta e cântico abrem um ecrã válido', () => withApp({ perfil: 'gestor' }, async ({ page }) => {
+  await t('LNK-20', 'Todas as ligações internas (#/…) visíveis no índice, gaveta e cântico abrem um ecrã válido (Maestro; desde v272 o Gestor abre a gestão)', () => withApp({ perfil: 'maestro' }, async ({ page }) => {
     await page.click('#btn-menu'); await sleep(400);
     const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#/"]')].map(a => a.getAttribute('href')))]);
     const bad = [];
@@ -2603,7 +2678,7 @@ async function suites(full) {
 
   // ===================== Segurança (interface) =====================
   dim('Segurança — interface', 'crítica');
-  await t('SEG-40', 'XSS: títulos, autores, letras, rótulos e etiquetas com HTML não executam (lista, pesquisa, cântico, folha, partilha)', () => withApp({ perfil: 'gestor', songs: xssFixture() }, async ({ page }) => {
+  await t('SEG-40', 'XSS: títulos, autores, letras, rótulos e etiquetas com HTML não executam (lista, pesquisa, cântico, folha, partilha)', () => withApp({ perfil: 'maestro', songs: xssFixture() }, async ({ page }) => {
     const routes = ['#/', '#/cantico/salve_regina', '#/cantico/amazing_grace', '#/lista/colecao-demo1', '#/lista/favoritos', '#/lista/la'];
     for (const h of routes) { await page.evaluate(x => { location.hash = x; }, h); await sleep(400); }
     await page.fill('#search', 'img'); await sleep(900);
@@ -2639,7 +2714,7 @@ async function suites(full) {
 
   // ===================== Estabilidade =====================
   dim('Estabilidade — interface', 'alta');
-  await t('EST-10', 'Sessão longa: 150 navegações sem erros, memória e nós DOM estáveis', () => withApp({ perfil: 'gestor', hash: '#/' }, async ({ page }) => {
+  await t('EST-10', 'Sessão longa: 150 navegações sem erros, memória e nós DOM estáveis', () => withApp({ perfil: 'maestro', hash: '#/' }, async ({ page }) => {
     const m = () => page.evaluate(() => ({ heap: performance.memory ? performance.memory.usedJSHeapSize : 0, nodes: document.getElementsByTagName('*').length }));
     const hashes = ['#/', '#/cantico/salve_regina', '#/lista/la', '#/cantico/amazing_grace', '#/lista/favoritos', '#/lista/colecao-demo1', '#/cantico/adoro_te_devote'];
     for (let i = 0; i < 14; i++) { await page.evaluate(x => { location.hash = x; }, hashes[i % hashes.length]); await sleep(80); }
@@ -2978,7 +3053,7 @@ async function suites(full) {
     // mudar de perfil (Gestor → Coro) troca a classe e a cor da marca
     await withApp({ perfil: 'gestor' }, async ({ page }) => {
       const before = await page.evaluate(() => (() => { const d = document.createElement('div'); d.style.color = 'var(--brand)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })());
-      await page.click('#btn-perfil'); await sleep(400);
+      await page.waitForSelector('#btn-perfil:visible, #bo-perfil', { timeout: 10000 }).catch(() => {}); await page.click((await vis(page, '#btn-perfil')) ? '#btn-perfil' : '#bo-perfil'); // v272: o Gestor começa na gestão await sleep(400);
       const b = page.locator('#perfis-list .perfil-opt[data-p="coro"]').first();
       if (!(await b.count())) { bad.push('mudar de perfil: opção «Coro» não encontrada no Perfil'); return; }
       await b.click(); await sleep(700);
@@ -2988,9 +3063,9 @@ async function suites(full) {
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' | ') } : { pass: ev.join(' | ') };
   }, { sev: 'média', where: 'app.js setPerfil (~2016), theme.css :root.perfil-*, styles.css .splash / dialog h2' });
-  await t('USA-18', 'Texto e ícones sobre a cor da marca: texto ≥ 4.5:1 e opaco; ícones ≥ 3:1 (índice e gaveta nos 4 perfis, folha, e com a janela de edição aberta) (v203: cores por perfil)', async () => {
+  await t('USA-18', 'Texto e ícones sobre a cor da marca: texto ≥ 4.5:1 e opaco; ícones ≥ 3:1 (índice e gaveta nos 4 perfis — o Gestor no cântico, desde v272 começa na gestão —, folha, e com a janela de edição aberta) (v203: cores por perfil)', async () => {
     const bad = [], ev = [];
-    for (const o of [{ perfil: 'cancioneiro' }, { perfil: 'cancioneiro', act: 'menu' }, { perfil: 'coro' }, { perfil: 'coro', act: 'menu' }, { perfil: 'gestor' }, { perfil: 'gestor', act: 'menu' }, { perfil: 'maestro' }, { perfil: 'maestro', act: 'menu' }, { perfil: 'maestro', hash: '#/lista/colecao-demo1' }, { perfil: 'maestro', hash: '#/lista/colecao-demoE', open: '#col-mode' }]) await withApp(o, async ({ page }) => {
+    for (const o of [{ perfil: 'cancioneiro' }, { perfil: 'cancioneiro', act: 'menu' }, { perfil: 'coro' }, { perfil: 'coro', act: 'menu' }, { perfil: 'gestor', hash: '#/cantico/salve_regina' }, { perfil: 'maestro' }, { perfil: 'maestro', act: 'menu' }, { perfil: 'maestro', hash: '#/lista/colecao-demo1' }, { perfil: 'maestro', hash: '#/lista/colecao-demoE', open: '#col-mode' }]) await withApp(o, async ({ page }) => {
       if (o.act === 'menu') { await page.click('#btn-menu'); await sleep(500); }
       const r = await page.evaluate(() => {
         const css = getComputedStyle(document.documentElement);
