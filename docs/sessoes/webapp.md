@@ -203,8 +203,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v277 (fase 2 do back office — Fontes) (main = perfis-tmp =
-ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v278 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v278: revisão do design às Fontes (.admin button:where(:not(.switch-row, .bo-row, .col-pick-new)) — :where para não subir a
+especificidade; .bo-h3 = rótulo do padrão; chevron no registo) + testes: FUN-71 (tutorial do Gestor espera por
+view-admin), USA-12 (.admin .bo-row/.st-tile com --accent claro, brancos também no modo escuro). Pendente da sessão
+backup: publicar a função backup com sources (pediu autorização ao Tiago diretamente).
 - **Próximo trabalho: back office fase 3 — definições** (suspender pessoas, bloquear ações por pessoa, pausar
   funcionalidades, estatísticas por grupo). Mesmo método: SQL testado em PostgreSQL local com stubs (ver «Fase 2»),
   autorização do Tiago antes de aplicar, testar todos os ecrãs do Gestor no ?demo antes de publicar.
