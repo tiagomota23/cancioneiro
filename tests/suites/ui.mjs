@@ -132,6 +132,8 @@ async function withApp(o, fn) {
 const swOn = (page, sel) => page.evaluate(q => { const e = document.querySelector(q); return e ? e.getAttribute('aria-checked') === 'true' : undefined; }, sel);
 const swSet = async (page, sel, v) => { if ((await swOn(page, sel)) !== v) { await page.click(sel); await sleep(150); } };
 // v255: com «Partituras» e mais de uma partitura na folha, «Gerar» abre a janela «Partituras» (.pdf-pick); aceita tudo como está
+// v281: itens da gestão em <details class="bo-item"> fechados — abrir o item (summary) antes de usar as ações
+const openFold = async (page, sel) => { const q = `${sel} details.bo-item`; if (await page.evaluate(x => { const d = document.querySelector(x); return !!d && !d.open; }, q)) { await page.click(`${q} > summary`); await sleep(250); } };
 const pdfPick = async page => { await sleep(500); if (!(await page.evaluate(() => !!document.querySelector('#app-dlg[open] .pdf-pick')))) return false; await page.click('#app-dlg-ok'); return true; };
 const vis = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
 // textContent (o CSS põe títulos em maiúsculas: innerText devolveria «CANCIONEIRO» em vez do texto real)
@@ -469,9 +471,9 @@ async function suites(full) {
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
   // ---- v272–v275: back office do Gestor ----
-  await t('FUN-98', 'Back office do Gestor (v272–v275, ?demo): cada ecrã da gestão (#/ «Gestão», #/bo/pendentes, #/bo/folhas, #/bo/templates, #/estatisticas, #/gestao) abre em view-admin, sai de «A carregar…» em ≤ 8 s e tem conteúdo (pedido da webapp depois da v274, que ficava presa); #/ sem botão voltar e com ligações para pendentes, folhas, templates, estatísticas e #bo-perfil; nos outros perfis #/ continua a ser a lista', async () => {
+  await t('FUN-98', 'Back office do Gestor (v272–v281, ?demo): cada ecrã da gestão (#/ «Gestão», #/bo/pendentes, #/bo/folhas, #/bo/templates, #/bo/fontes, #/bo/grupos (v280, Maestro vai para a lista), #/estatisticas, #/gestao) abre em view-admin, sai de «A carregar…» em ≤ 8 s e tem conteúdo (pedido da webapp depois da v274, que ficava presa); #/ sem botão voltar e com ligações para pendentes, folhas, templates, estatísticas e #bo-perfil; nos outros perfis #/ continua a ser a lista', async () => {
     const bad = [], ev = [];
-    const screens = [['#/', 'Gestão'], ['#/bo/pendentes', null], ['#/bo/folhas', null], ['#/bo/templates', null], ['#/bo/fontes', 'Fontes'], ['#/estatisticas', 'Estatísticas'], ['#/gestao', null]];
+    const screens = [['#/', 'Gestão'], ['#/bo/pendentes', null], ['#/bo/folhas', null], ['#/bo/templates', null], ['#/bo/fontes', 'Fontes'], ['#/bo/grupos', null], ['#/estatisticas', 'Estatísticas'], ['#/gestao', null]];
     for (const [hash, title] of screens) await withApp({ perfil: 'gestor', hash }, async ({ page }) => {
       let st = null;
       for (let i = 0; i < 40; i++) {
@@ -484,6 +486,7 @@ async function suites(full) {
       else if (st.loading) bad.push(`${hash}: ficou em «A carregar…»`);
       else if (st.len <= 40 || !st.kids) bad.push(`${hash}: sem conteúdo (${st.len} caracteres, ${st.kids} itens)`);
       if (title && st.title !== title) bad.push(`${hash}: título «${st.title}» (esperado «${title}»)`);
+      if (hash !== '#/' && !st.back) bad.push(`${hash}: sem botão voltar (v279)`);
       if (hash === '#/') {
         if (st.back) bad.push('#/: com botão voltar');
         const links = await page.evaluate(() => [...document.querySelectorAll('#admin a.bo-row')].map(a => a.getAttribute('href')));
@@ -491,22 +494,24 @@ async function suites(full) {
         if (!(await count(page, '#bo-perfil'))) bad.push('#/ sem #bo-perfil «Ver cânticos»');
       }
     });
+    // v280: #/bo/grupos só no Gestor; o Maestro vai para a lista
+    await withApp({ perfil: 'maestro', hash: '#/bo/grupos' }, async ({ page }) => { await sleep(1200); const h = await page.evaluate(() => ({ h: location.hash, list: !document.querySelector('#view-list')?.hidden })); if (!h.list) bad.push('Maestro em #/bo/grupos: ' + JSON.stringify(h)); });
     for (const perfil of ['maestro', 'coro']) await withApp({ perfil }, async ({ page }) => {
       const ok = await page.waitForSelector('#rows li a', { timeout: 8000 }).then(() => true).catch(() => false);
       if (!ok) bad.push(`${perfil}: #/ sem a lista de cânticos`);
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'alta' });
-  await t('FUN-99', 'Fontes (v277, ?demo, Gestor): #/bo/fontes com 7 cartões section.bo-src; esconder o Songbook pede confirmação, marca .bo-off e (Maestro) tira o Songbook da gaveta; mostrar repõe; Cancioneiro e Novos Cânticos com o interruptor desligado; suspender a sincronização do Coro pede confirmação e mostra «suspensa», retomar tira; «Correr já» fica desativado com «corrida pedida»; Pastas do Drive: acrescentar (ligação …/drive/folders/<id>, nome «Natal» → natal, uma subpasta por cântico) e retirar com confirmação', async () => {
+  await t('FUN-99', 'Fontes (v277, ?demo, Gestor): #/bo/fontes com 7 cartões .bo-src-w[data-id] (v281: em <details class="bo-item"> fechados, abertos antes das ações); esconder o Songbook pede confirmação, marca .bo-off e (Maestro) tira o Songbook da gaveta; mostrar repõe; Cancioneiro e Novos Cânticos com o interruptor desligado; suspender a sincronização do Coro pede confirmação e mostra «suspensa», retomar tira; «Correr já» fica desativado com «corrida pedida»; Pastas do Drive: acrescentar (ligação …/drive/folders/<id>, nome «Natal» → natal, uma subpasta por cântico) e retirar com confirmação', async () => {
     const bad = [], ev = [];
-    const card = (page, id) => page.evaluate(i => { const s = document.querySelector(`#admin section.bo-src[data-id="${i}"]`); if (!s) return null;
+    const card = (page, id) => page.evaluate(i => { const s = document.querySelector(`#admin .bo-src-w[data-id="${i}"]`); if (!s) return null;
       const sw = k => { const b = s.querySelector(`.switch-row[data-k="${k}"]`); return b ? { on: b.classList.contains('on'), dis: b.disabled } : null; };
-      return { off: s.classList.contains('bo-off'), txt: s.textContent.replace(/\s+/g, ' '), vis: sw('visible'), sus: sw('suspended'), run: (b => b ? { dis: b.disabled } : null)(s.querySelector('.bo-run')), roots: [...s.querySelectorAll('.bo-roots li b')].map(b => b.textContent.trim()) }; }, id);
-    const tog = async (page, id, k, confirm) => { await page.click(`#admin section.bo-src[data-id="${id}"] .switch-row[data-k="${k}"]`); if (confirm !== undefined) { await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); if (!(await count(page, '#app-dlg[open]'))) bad.push(`${id} ${k}: sem confirmação`); else await page.click(confirm ? '#app-dlg-ok' : '#app-dlg-cancel'); } await sleep(1000); };
+      return { off: (s.classList.contains('bo-off') || !!s.querySelector('.bo-off')), txt: s.textContent.replace(/\s+/g, ' '), vis: sw('visible'), sus: sw('suspended'), run: (b => b ? { dis: b.disabled } : null)(s.querySelector('.bo-run')), roots: [...s.querySelectorAll('.bo-roots li b')].map(b => b.textContent.trim()) }; }, id);
+    const tog = async (page, id, k, confirm) => { await openFold(page, `#admin .bo-src-w[data-id="${id}"]`); await page.click(`#admin .bo-src-w[data-id="${id}"] .switch-row[data-k="${k}"]`); if (confirm !== undefined) { await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); if (!(await count(page, '#app-dlg[open]'))) bad.push(`${id} ${k}: sem confirmação`); else await page.click(confirm ? '#app-dlg-ok' : '#app-dlg-cancel'); } await sleep(1000); };
     let hidden = null;
     await withApp({ perfil: 'gestor', hash: '#/bo/fontes' }, async ({ page }) => {
-      await page.waitForSelector('#admin section.bo-src', { timeout: 10000 }).catch(() => {});
-      const ids = await page.evaluate(() => [...document.querySelectorAll('#admin section.bo-src')].map(s => s.dataset.id));
+      await page.waitForSelector('#admin .bo-src-w[data-id]', { timeout: 10000 }).catch(() => {});
+      const ids = await page.evaluate(() => [...document.querySelectorAll('#admin .bo-src-w[data-id]')].map(s => s.dataset.id));
       ev.push('cartões: ' + ids.join(','));
       if (ids.length !== 7) bad.push(`${ids.length} cartões (esperados 7)`);
       for (const id of ['original', 'novos']) { const c = await card(page, id); if (!c || !c.vis || !c.vis.dis) bad.push(`${id}: interruptor «Visível» não está desligado`); }
@@ -516,15 +521,15 @@ async function suites(full) {
       await tog(page, 'songbook', 'visible'); c = await card(page, 'songbook'); if (!c || c.off || !c.vis.on) bad.push('mostrar o Songbook não repôs');
       await tog(page, 'coro_clu', 'suspended', true); c = await card(page, 'coro_clu'); if (!c || !/suspensa/.test(c.txt) || !c.sus.on) bad.push('suspender o Coro: ' + JSON.stringify(c && c.sus));
       await tog(page, 'coro_clu', 'suspended'); c = await card(page, 'coro_clu'); if (!c || /— suspensa/.test(c.txt) || c.sus.on) bad.push('retomar o Coro não tirou «suspensa»');
-      await page.click('#admin section.bo-src[data-id="coros_companhia"] .bo-run'); await sleep(1000);
+      await openFold(page, '#admin .bo-src-w[data-id="coros_companhia"]'); await page.click('#admin .bo-src-w[data-id="coros_companhia"] .bo-run'); await sleep(1000);
       c = await card(page, 'coros_companhia'); if (!c || !c.run || !c.run.dis || !/corrida pedida/.test(c.txt)) bad.push('Correr já: ' + JSON.stringify(c && { run: c.run, pedida: /corrida pedida/.test(c.txt) }));
       const r0 = (await card(page, 'coro_clu')).roots; ev.push('pastas: ' + r0.join(','));
-      await page.click('#admin section.bo-src[data-id="coro_clu"] .bo-root-add'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
+      await openFold(page, '#admin .bo-src-w[data-id="coro_clu"]'); await page.click('#admin .bo-src-w[data-id="coro_clu"] .bo-root-add'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
       await page.fill('#app-dlg-input', 'https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQr'); await page.click('#app-dlg-ok'); await sleep(500);
       await page.fill('#app-dlg-input', 'Natal'); await page.click('#app-dlg-ok'); await sleep(500);
       await page.locator('#app-dlg-list button').filter({ hasText: 'Uma subpasta por cântico' }).first().click(); await sleep(1200);
       const r1 = (await card(page, 'coro_clu')).roots; if (!r1.includes('natal') || r1.length !== r0.length + 1) bad.push('acrescentar pasta: ' + r1.join(','));
-      const i = r1.indexOf('natal'); await page.click(`#admin section.bo-src[data-id="coro_clu"] .bo-roots li[data-i="${i}"] .bo-root-del`);
+      const i = r1.indexOf('natal'); await openFold(page, '#admin .bo-src-w[data-id="coro_clu"]'); await page.click(`#admin .bo-src-w[data-id="coro_clu"] .bo-roots li[data-i="${i}"] .bo-root-del`);
       await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {}); await page.click('#app-dlg-ok'); await sleep(1200);
       const r2 = (await card(page, 'coro_clu')).roots; if (r2.join(',') !== r0.join(',')) bad.push('retirar pasta: ' + r2.join(','));
     });
@@ -2557,9 +2562,13 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-63', 'Gestão e grupos (v209, Gestor): .adm-groups por utilizador; secção «Grupos» com li[data-group] (g1..g5), .grp-ren e .grp-del; #grp-add com nome obrigatório e único sem distinguir maiúsculas; Retirar pede os grupos destino', () => withApp({ perfil: 'gestor', hash: '#/gestao' }, async ({ page }) => {
+  await t('FUN-63', 'Gestão e grupos (v209, Gestor; v280 grupos em #/bo/grupos e fora de #/gestao; v281 itens em <details>): .adm-groups por utilizador em #/gestao; em #/bo/grupos li[data-group] (g1..g5), .grp-ren e .grp-del; #grp-add com nome obrigatório e único sem distinguir maiúsculas; Retirar pede os grupos destino', () => withApp({ perfil: 'gestor', hash: '#/gestao' }, async ({ page }) => {
+    await page.waitForSelector('.adm-groups', { timeout: 10000 }).catch(() => {});
+    const nUsers = await page.evaluate(() => document.querySelectorAll('.adm-groups').length);
+    if (await count(page, '#grp-add')) return '#/gestao ainda tem a secção Grupos (v280: só em #/bo/grupos)';
+    await page.evaluate(() => { location.hash = '#/bo/grupos'; }); // v280: os grupos passaram para Gestão → Grupos
     await page.waitForSelector('li[data-group]', { timeout: 10000 }).catch(() => {});
-    const r = await page.evaluate(() => ({ users: document.querySelectorAll('.adm-groups').length, groups: [...document.querySelectorAll('li[data-group]')].map(l => l.dataset.group + (l.querySelector('.grp-ren') && l.querySelector('.grp-del') ? '' : '!')) }));
+    const r = await page.evaluate(n => ({ users: n, groups: [...document.querySelectorAll('li[data-group]')].map(l => l.dataset.group + (l.querySelector('.grp-ren') && l.querySelector('.grp-del') ? '' : '!')) }), nUsers);
     if (!r.users) return 'sem .adm-groups nos utilizadores';
     if (r.groups.join() !== 'g1,g2,g3,g4,g5') return 'grupos: ' + r.groups.join();
     const sub = '#grp-add button[type=submit]';
@@ -2571,6 +2580,7 @@ async function suites(full) {
     await page.fill('#grp-name', 'Grupo novo de teste'); await page.click(sub); await sleep(800);
     const n = await page.evaluate(() => [...document.querySelectorAll('li[data-group]')].filter(l => /Grupo novo de teste/.test(l.textContent)).length);
     if (n !== 1) return 'grupo novo não apareceu';
+    await openFold(page, 'li[data-group="g5"]');
     await page.click('li[data-group="g5"] .grp-del'); await page.waitForSelector('#app-dlg[open]', { timeout: 3000 }).catch(() => {});
     const t1 = await page.evaluate(() => document.querySelector('#app-dlg[open]')?.textContent || '');
     if (!/Retirar o grupo «Fraternidade»/.test(t1)) return 'Retirar: ' + t1.slice(0, 60);
