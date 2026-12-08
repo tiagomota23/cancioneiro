@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v280';
+  const APP_VERSION = '2026-12-08 v281';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2719,7 +2719,7 @@
     openTemplateEditor, loadTemplates, loadCollections, loadDrafts, expired, colUntil, groupsLabel, colGroupIds, colSongs, isRevCol, get bySlug() { return bySlug; },
     get cols() { return cols; }, setCols: v => { cols = v; colStore(); }, get allSongs() { return allSongs; }, get groups() { return groups; },
     get draftSlugs() { return draftSlugs; }, get tpls() { return tpls || []; }, openPerfis: () => $('btn-perfil').click(),
-    appPrompt, appChoose, store, reloadSources: loadHiddenSources });
+    appPrompt, appChoose, store, reloadSources: loadHiddenSources, boFold, boAct, boFoldTrack });
   let boMod = null;
   async function bo() {
     if (!boMod) { const m = await import('./gestao.js?v=' + APP_VERSION.split(' v')[1]); boMod = m.init(boCtx()); }
@@ -2729,6 +2729,16 @@
   // ---------- Gestão de utilizadores (perfil Gestor) ----------
   const fmtDate = d => d ? new Date(d).toLocaleDateString('pt-PT') : '';
   const roleSelect = (cur, attrs, max = 4) => `<select ${attrs}>${PERFIS.slice(0, max).map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
+  // Listas da gestão (v281, pedido do Tiago): cada item fechado numa linha (nome, estado, medidor de atividade); tocar abre as opções.
+  // Medidor: 4 barras relativas ao mais ativo da lista (0 = sem atividade). O que está aberto fica aberto ao voltar a desenhar.
+  const boMeter = (v, max) => { const n = +v > 0 ? Math.max(1, Math.ceil(4 * v / Math.max(1, +max || 0, +v))) : 0;
+    return `<span class="bo-meter" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`; };
+  const boAct = (v, max, label) => `${boMeter(v, max)}<small>${esc(label)}</small>`;
+  const foldOpen = new Map(); // lista → ids abertos
+  const boFold = (list, key, title, sub, act, body, cls = '') => `<details class="bo-item ${cls}" data-fold="${esc(list)}" data-key="${esc(key)}"${(foldOpen.get(list) || new Set()).has(key) ? ' open' : ''}>
+    <summary><span class="bo-sum-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="bo-act">${act || ''}</span>${chev}</summary><div class="bo-body">${body}</div></details>`;
+  const boFoldTrack = root => root.querySelectorAll('details.bo-item').forEach(d => d.addEventListener('toggle', () => {
+    const set = foldOpen.get(d.dataset.fold) || new Set(); d.open ? set.add(d.dataset.key) : set.delete(d.dataset.key); foldOpen.set(d.dataset.fold, set); }));
   // part: 'users' (#/gestao: pedidos, utilizadores, acrescentar) ou 'grupos' (#/bo/grupos, só Gestor) — separados a pedido do Tiago (v280)
   async function showAdmin(part = 'users') {
     const grp = part === 'grupos' && lvl() >= 4;
@@ -2751,22 +2761,26 @@
     const users = d.users.slice().sort((a, b) => rankOf(b.role) - rankOf(a.role) || (a.name || a.email).localeCompare(b.name || b.email, 'pt'));
     const nameOf = email => { const u = d.users.find(x => x.email === email); return u ? u.name || u.google_name || email : email; };
     if (grp) box.innerHTML = `<p class="small">Cada pessoa está em um ou mais grupos; as folhas publicam-se para grupos. Os grupos de cada pessoa mudam-se em «Utilizadores» (tocar nos grupos por baixo do nome).</p>
-      <ul class="adm-list">${groups.map(g => { const ms = members.filter(m => m.group_id === g.id).map(m => nameOf(m.email)).sort((a, b) => a.localeCompare(b, 'pt'));
-        return `<li data-group="${esc(g.id)}"><div class="adm-who adm-grp"><b>${esc(g.name)}</b><small>${ms.length} utilizador${ms.length === 1 ? '' : 'es'}${ms.length ? ': ' + esc(ms.join(', ')) : ''}</small></div>
-          <div class="adm-act"><button class="grp-ren">Mudar nome</button><button class="adm-del grp-del">Retirar</button></div></li>`; }).join('')}</ul>
+      <p class="small">O medidor à direita: pessoas do grupo que usaram a app nos últimos 30 dias.</p>
+      <ul class="adm-list bo-fold">${groups.map(g => { const ms = members.filter(m => m.group_id === g.id).map(m => nameOf(m.email)).sort((a, b) => a.localeCompare(b, 'pt'));
+        return `<li data-group="${esc(g.id)}">${boFold('grupos', g.id, esc(g.name), `${ms.length} utilizador${ms.length === 1 ? '' : 'es'}`, '',
+          `<div class="adm-who adm-grp"><small>${ms.length ? esc(ms.join(', ')) : 'Ainda sem pessoas.'}</small></div>
+          <div class="adm-act"><button class="grp-ren">Mudar nome</button><button class="adm-del grp-del">Retirar</button></div>`)}</li>`; }).join('')}</ul>
       <h2>Acrescentar grupo</h2>
       <form class="adm-add" id="grp-add"><label class="adm-req"><input id="grp-name" placeholder="Nome do grupo" autocomplete="off" maxlength="40" required aria-required="true"><span class="req" aria-hidden="true">*</span></label><button type="submit">Acrescentar</button></form>`;
     else box.innerHTML =
       (gestor && d.requests.length ? `<h2>Pedidos de acesso</h2><ul class="adm-list">${d.requests.map(q => `
         <li data-req="${esc(q.id)}" data-email="${esc(q.email)}"><div class="adm-who"><b>${esc(q.name || '(sem nome)')}</b><span>${esc(q.email)}</span><small>${fmtDate(q.created_at)}</small></div>
           <div class="adm-act">${roleSelect('cancioneiro', 'class="req-role" aria-label="Perfil"')}<button class="adm-ok">Autorizar</button><button class="adm-no">Recusar</button></div></li>`).join('')}</ul>` : '') +
-      `<h2>Utilizadores (${users.length})</h2><ul class="adm-list">${users.map(u => `
-        <li data-email="${esc(u.email)}"><div class="adm-who"><svg viewBox="0 0 24 24" class="perfil-ic">${PERFIS[rankOf(u.role) - 1].icon}</svg>
-          <b class="adm-name"${gestor && !u.google_name ? ' role="button" tabindex="0" title="Mudar o nome (até a pessoa entrar com o Google)"' : ''}>${esc(u.name || u.google_name || '(sem nome)')}</b><span>${esc(u.email)}</span>
-          <small>${u.last_sign_in_at ? 'Última entrada: ' + fmtDate(u.last_sign_in_at) : 'Ainda não entrou'}${u.email === d.me ? ' · (eu)' : ''}</small>
-          <small class="adm-groups" role="button" tabindex="0" title="Mudar os grupos">${esc(userGroups(u.email).map(groupName).join(', ') || 'Sem grupo')}</small>${gestor ? '<small class="adm-stats"></small>' : ''}</div>
+      `<h2>Utilizadores (${users.length})</h2>${gestor ? '<p class="small">O medidor à direita: sessões nos últimos 30 dias.</p>' : ''}<ul class="adm-list bo-fold">${users.map(u => { const nm = u.name || u.google_name || '(sem nome)';
+        return `<li data-email="${esc(u.email)}" data-name="${esc(u.name || '')}">${boFold('users', u.email, `<svg viewBox="0 0 24 24" class="perfil-ic">${PERFIS[rankOf(u.role) - 1].icon}</svg>${esc(nm)}`,
+          esc(`${PERFIS[rankOf(u.role) - 1].label} · ${userGroups(u.email).map(groupName).join(', ') || 'sem grupo'}${u.email === d.me ? ' · (eu)' : ''}`), '',
+          `<div class="adm-who"><span>${esc(u.email)}</span>
+          <small>${u.last_sign_in_at ? 'Última entrada: ' + fmtDate(u.last_sign_in_at) : 'Ainda não entrou'}</small>
+          <small>Grupos: <span class="adm-groups" role="button" tabindex="0" title="Mudar os grupos">${esc(userGroups(u.email).map(groupName).join(', ') || 'Sem grupo')}</span></small>${gestor ? '<small class="adm-stats"></small>' : ''}
+          ${gestor && !u.google_name ? '<small><span class="adm-name" role="button" tabindex="0">Mudar o nome</span> (até a pessoa entrar com o Google)</small>' : ''}</div>
           ${u.role === 'gestor' && !d.owner && u.email !== d.me ? '<div class="adm-act"><small class="adm-lock">Só o administrador muda outro Gestor</small></div>'
-            : `<div class="adm-act">${roleSelect(u.role, 'class="usr-role" aria-label="Perfil"', gestor ? 4 : 3)}${gestor ? '<button class="adm-del" aria-label="Retirar acesso">Retirar</button>' : ''}</div>`}</li>`).join('')}</ul>
+            : `<div class="adm-act">${roleSelect(u.role, 'class="usr-role" aria-label="Perfil"', gestor ? 4 : 3)}${gestor ? '<button class="adm-del" aria-label="Retirar acesso">Retirar</button>' : ''}</div>`}`)}</li>`; }).join('')}</ul>
       ${gestor ? `<h2>Acrescentar utilizador</h2>
       <form class="adm-add" id="adm-add">
         <input id="add-name" placeholder="Nome (o Google substitui ao entrar)" autocomplete="off" maxlength="80">
@@ -2776,10 +2790,23 @@
       </form>` : ''}
       <p class="small">Os perfis são hierárquicos: <b>Cancioneiro</b> (só os cânticos do Cancioneiro, sem acordes, partituras nem gravações) &lt; <b>Coro</b> (tudo, sem editar) &lt; <b>Maestro</b> (edita letras, promove cânticos ao Cancioneiro e muda perfis entre Cancioneiro e Maestro) &lt; <b>Gestor</b> (gere todos os utilizadores; recebe os pedidos de acesso por email).</p>`;
     // Gestor: uso de cada pessoa nos últimos 30 dias (estatísticas, gestao.js)
-    if (gestor && !grp) bo().then(b => b.userStats()).then(m => box.querySelectorAll('li[data-email]').forEach(li => {
-      const el = li.querySelector('.adm-stats'), p = m.get(li.dataset.email); if (!el) return;
-      el.textContent = p && +p.sessions ? `30 dias: ${p.sessions} sess${p.sessions == 1 ? 'ão' : 'ões'} · ${p.views} cântico${p.views == 1 ? '' : 's'} vistos · ${p.searches} pesquisa${p.searches == 1 ? '' : 's'}${+p.errors ? ` · ${p.errors} erro${p.errors == 1 ? '' : 's'}` : ''}` : 'Sem uso nos últimos 30 dias';
-    })).catch(() => {});
+    boFoldTrack(box);
+    if (gestor) bo().then(b => b.userStats()).then(m => {
+      const ses = e => +((m.get(e) || {}).sessions) || 0;
+      if (grp) { // grupos: pessoas ativas / pessoas do grupo
+        const act = g => { const es = [...new Set(members.filter(x => x.group_id === g.id).map(x => x.email))]; return [es.filter(e => ses(e) > 0).length, es.length]; };
+        const max = Math.max(0, ...groups.map(g => act(g)[0]));
+        box.querySelectorAll('li[data-group]').forEach(li => { const [a, n] = act(groups.find(g => g.id === li.dataset.group)); li.querySelector('.bo-act').innerHTML = boAct(a, max, `${a}/${n} ativos`); });
+        return;
+      }
+      const max = Math.max(0, ...users.map(u => ses(u.email)));
+      box.querySelectorAll('li[data-email]:not([data-req])').forEach(li => {
+        const p = m.get(li.dataset.email), n = ses(li.dataset.email);
+        li.querySelector('.bo-act').innerHTML = boAct(n, max, `${n} sess${n === 1 ? 'ão' : 'ões'}`);
+        const el = li.querySelector('.adm-stats'); if (!el) return;
+        el.textContent = n ? `30 dias: ${p.sessions} sess${p.sessions == 1 ? 'ão' : 'ões'} · ${p.views} cântico${p.views == 1 ? '' : 's'} vistos · ${p.searches} pesquisa${p.searches == 1 ? '' : 's'}${+p.errors ? ` · ${p.errors} erro${p.errors == 1 ? '' : 's'}` : ''}` : 'Sem uso nos últimos 30 dias';
+      });
+    }).catch(() => {});
     const call = async (op, body, msg, ids) => {
       try { await api(op, body); if (ids) await G.setUser(body.email, ids); if (msg) toast(msg); } catch (e) { appAlert(e instanceof Limit ? e.message : e.message); }
       showAdmin(part);
@@ -2826,7 +2853,7 @@
       li.querySelector('.adm-del').onclick = e => { if (tapConfirm(e.currentTarget, 'Confirmar')) call('user', { email, remove: true }, 'Acesso retirado'); };
       const nm = li.querySelector('.adm-name[role=button]');
       if (!nm) return; // o nome vem do Google
-      const rename = async () => { const v = await appPrompt('Nome', nm.textContent === '(sem nome)' ? '' : nm.textContent, '', true); if (v !== null) call('user', { email, role: was, name: v }, 'Nome alterado'); };
+      const rename = async () => { const v = await appPrompt('Nome', li.dataset.name || '', '', true); if (v !== null) call('user', { email, role: was, name: v }, 'Nome alterado'); };
       nm.onclick = rename; nm.onkeydown = e => { if (e.key === 'Enter') rename(); };
     });
     if (gestor && !grp) reqGate($('adm-add').querySelector('button[type=submit]'), () => /^\S+@\S+\.\S+$/.test($('add-email').value.trim()), $('adm-add'))(); // email obrigatório

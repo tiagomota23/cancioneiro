@@ -94,14 +94,17 @@ export function init(X) {
     if (!stillOn('#/bo/folhas')) return;
     const byId = new Map(((st && st.folhas) || []).map(f => [f.id, f]));
     const state = c => X.expired(c) ? 'expirada' : c.published === false ? 'por publicar' : 'publicada';
+    const maxOpens = Math.max(0, ...[...byId.values()].map(f => +f.opens || 0));
     const list = X.cols.filter(c => !X.isRevCol(c)).slice().sort((a, b) => X.expired(a) - X.expired(b) || Date.parse(b.expires_at) - Date.parse(a.expires_at));
     box.innerHTML = `<p class="small">Todas as folhas, também as por publicar e as expiradas (apagadas um mês depois de expirar). Estatísticas dos últimos 90 dias.</p>
-      <ul class="adm-list">${list.map(c => { const f = byId.get(c.id) || {};
-        return `<li data-id="${esc(c.id)}" class="${X.expired(c) ? 'bo-off' : ''}"><div class="adm-who"><b><a href="#/lista/colecao-${c.id}">${esc(c.title)}</a></b>
-          <span>${c.audience === 'coro' ? 'Coro' : 'Cancioneiro'} · ${state(c)} · ${esc(X.colUntil(c))}${c.event_date ? ' · evento ' + day(c.event_date) : ''}</span>
+      <p class="small">O medidor à direita: aberturas nos últimos 90 dias. Toque numa folha para ver e mudar.</p>
+      <ul class="adm-list bo-fold">${list.map(c => { const f = byId.get(c.id) || {};
+        return `<li data-id="${esc(c.id)}" class="${X.expired(c) ? 'bo-off' : ''}">${X.boFold('folhas', c.id, esc(c.title), esc(`${c.audience === 'coro' ? 'Coro' : 'Cancioneiro'} · ${state(c)} · ${X.colUntil(c)}`),
+          X.boAct(f.opens, maxOpens, pl(f.opens, 'abertura', 'aberturas')), `<div class="adm-who"><span><a href="#/lista/colecao-${c.id}">Abrir a folha</a>${c.event_date ? ' · evento ' + day(c.event_date) : ''}</span>
           <small>${pl(X.colSongs(c).length, 'cântico', 'cânticos')} · grupos: ${esc(X.groupsLabel(X.colGroupIds(c)))}</small>
           <small>${pl(f.opens, 'abertura', 'aberturas')} por ${pl(f.users, 'pessoa', 'pessoas')} · ${pl(f.pdf, 'PDF', 'PDF')} · ${pl(f.share, 'partilha', 'partilhas')}${f.last ? ' · último uso ' + day(f.last) : ''}</small></div>
-          <div class="adm-act"><button class="grp-ren bo-edit">Editar</button><button class="adm-del bo-del">Apagar</button></div></li>`; }).join('') || '<li><p class="small">Ainda não há folhas.</p></li>'}</ul>`;
+          <div class="adm-act"><button class="grp-ren bo-edit">Editar</button><button class="adm-del bo-del">Apagar</button></div>`)}</li>`; }).join('') || '<li><p class="small">Ainda não há folhas.</p></li>'}</ul>`;
+    X.boFoldTrack(box);
     box.querySelectorAll('li[data-id]').forEach(li => {
       const c = X.cols.find(x => x.id === li.dataset.id);
       li.querySelector('.bo-edit').onclick = () => { location.hash = '#/lista/colecao-' + c.id; setTimeout(() => X.openColEditor(c), 300); };
@@ -178,13 +181,16 @@ export function init(X) {
     let d; try { d = await getSources(srcDays); } catch (e) { box.innerHTML = `<p class="note">Não foi possível carregar: ${esc(e.message || e)}</p>`; return; }
     if (!stillOn('#/bo/fontes')) return;
     const sw = (k, label, on, sub, dis) => `<button type="button" class="switch-row pdf-opt${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-k="${k}"${dis ? ' disabled' : ''}><span class="pdf-pick-lbl">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="switch"></span></button>`;
+    const maxViews = Math.max(0, ...(d.sources || []).map(f => +f.views || 0));
     const card = f => {
       const last = (f.runs || [])[0], next = f.cron && f.cron.active ? nextRun(f.cron.schedule) : null, fixed = f.id === 'original' || f.id === 'novos';
       const sync = !f.cron ? `<p class="small">${f.kind === 'livro' ? 'Livro importado uma vez (PDF e recortes); sem sincronização.' : f.kind === 'app' ? 'Cânticos acrescentados na app (aprovados pelo Gestor); sem sincronização.' : 'Sem sincronização.'}</p>`
         : `<p class="small">Sincronização: ${esc(schedText(f.cron.schedule))}${f.suspended ? ' — <b>suspensa</b>' : next ? ` · próxima ${esc(when(next))}` : ''}${f.pending ? ` · corrida pedida às ${esc(hm(new Date(f.pending)))}` : ''}</p>`;
       const items = last && !last.error ? runItems(last) : [];
-      return `<section class="bo-src${f.visible ? '' : ' bo-off'}" data-id="${esc(f.id)}">
-        <h2>${esc(f.label)}</h2>
+      // fechada: nome, tipo · cânticos · estado; medidor = vistas no período
+      const flags = [!f.visible && 'escondida', f.suspended && 'suspensa', last && last.error && 'erro na última corrida'].filter(Boolean);
+      return `<div class="bo-src-w" data-id="${esc(f.id)}">${X.boFold('fontes', f.id, esc(f.label), `${esc(KIND[f.kind] || f.kind)} · ${pl(f.songs, 'cântico', 'cânticos')}${flags.length ? ` · <b class="bo-flag">${esc(flags.join(' · '))}</b>` : ''}`,
+        X.boAct(f.views, maxViews, pl(f.views, 'vista', 'vistas')), `
         <p class="small">${esc(KIND[f.kind] || f.kind)}${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url.replace(/^https?:\/\/(www\.)?/, ''))}</a>` : ''}${f.visible ? '' : ' · <b>escondida na app</b>'}</p>
         <div class="st-tiles">
           <div class="st-tile"><b>${num(f.songs)}</b><span>Cânticos</span><small>${num(f.only)} só desta fonte</small></div>
@@ -198,19 +204,19 @@ export function init(X) {
         ${f.cron ? `<div class="adm-act bo-src-act"><button type="button" class="grp-ren bo-run"${f.pending ? ' disabled' : ''}>Correr já</button></div>` : ''}
         ${f.id === 'coro_clu' ? roots(f) : ''}
         ${(f.runs || []).length ? `<details class="bo-log"><summary>Registo das últimas corridas${chev}</summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody>${f.runs.map(r => `<tr${r.error ? ' class="bo-err"' : ''}><td>${esc(when(r.at))}</td><td class="st-msg">${esc(runText(r))}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
-        ${f.updated_by ? `<p class="small">Última alteração: ${esc(f.updated_by.split('@')[0])} · ${esc(when(f.updated_at))}</p>` : ''}
-      </section>`;
+        ${f.updated_by ? `<p class="small">Última alteração: ${esc(f.updated_by.split('@')[0])} · ${esc(when(f.updated_at))}</p>` : ''}`, f.visible ? 'bo-src' : 'bo-src bo-off')}</div>`;
     };
     const roots = f => { const rs = (f.config && f.config.roots) || [];
       return `<h3 class="bo-h3">Pastas do Drive</h3><p class="small">Pastas que a sincronização percorre. A conta ligada ao Drive do Coro tem de as conseguir ler.</p>
         <ul class="adm-list bo-roots">${rs.map((r, i) => `<li data-i="${i}"><div class="adm-who"><b>${esc(r.name)}</b><small>${r.songs ? 'cada subpasta é um cântico' : 'ficheiros soltos (sem cântico por subpasta)'} · <a href="https://drive.google.com/drive/folders/${esc(r.id)}" target="_blank" rel="noopener">abrir no Drive</a></small></div><div class="adm-act"><button type="button" class="adm-del bo-root-del"${rs.length < 2 ? ' disabled' : ''}>Retirar</button></div></li>`).join('')}</ul>
         <p><button type="button" class="col-pick-new bo-root-add">+ Acrescentar pasta</button></p>`; };
     box.innerHTML = `<div class="aud-switch st-period" role="group" aria-label="Período das vistas">${[7, 30, 90].map(n => `<button type="button" data-days="${n}" class="${n === d.days ? 'on' : ''}" aria-pressed="${n === d.days}">${n} dias</button>`).join('')}</div>
-      <p class="small">De onde vêm os cânticos. Esconder uma fonte tira da app os cânticos que só vêm dela (para todos); suspender para a sincronização semanal. Uma fonte de tipo novo (outro site ou livro) é feita no código.</p>
-      ${(d.sources || []).map(card).join('')}`;
+      <p class="small">De onde vêm os cânticos. Esconder uma fonte tira da app os cânticos que só vêm dela (para todos); suspender para a sincronização semanal. Uma fonte de tipo novo (outro site ou livro) é feita no código. O medidor à direita: vistas no período. Toque numa fonte para ver e mudar.</p>
+      <div class="bo-fold">${(d.sources || []).map(card).join('')}</div>`;
+    X.boFoldTrack(box);
     box.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { srcDays = +b.dataset.days; fontes(); });
     const call = async (fn, args, demo) => { if (DEMO) return demo(); const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
-    box.querySelectorAll('section[data-id]').forEach(sec => {
+    box.querySelectorAll('.bo-src-w[data-id]').forEach(sec => {
       const f = d.sources.find(x => x.id === sec.dataset.id), dm = () => demoSrc.find(x => x.id === f.id);
       sec.querySelectorAll('.switch-row[data-k]').forEach(b => b.onclick = async () => {
         const k = b.dataset.k, v = !b.classList.contains('on');
