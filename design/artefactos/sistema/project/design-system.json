@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-01T17:00:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v268)",
-  "note": "Interruptor: estado oficial «meio ligado» (.switch-row.part), decisão do Tiago de 1 dez; referência da app atualizada para a v268."
+  "at": "2026-12-08T12:00:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v283)",
+  "note": "CSS da app espelhado até à v283: estatísticas, gestão do Gestor (linhas de gestão, listas fechadas com medidor, Fontes, Grupos), «.admin button» restrito aos botões de ação. Sem tokens novos."
  }
 }

@@ -600,7 +600,7 @@ body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
 .perfil-opt:focus, .perfil-opt:focus-visible, .perfis h2:focus { outline: none; box-shadow: none; }
-.perfil-admin .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
+.perfil-admin .chev, .bo-n .chev, .bo-tile .chev, .bo-log summary .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
 .promo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: -.6em 0 1.2em; font-size: var(--fs-small); color: var(--ink-soft); }
 
 /* Gestão de utilizadores */
@@ -815,7 +815,7 @@ dialog h2 { color: var(--accent); margin: 0 0 8px; }
 .pdf-title { text-transform: uppercase; letter-spacing: var(--ls-row); }
 
 /* Etiquetas em maiúsculas (cabeçalhos de secção, rótulos de campos) */
-.recs h2, .col-field, .song-new .sn-f, .song-new .sn-flabel, .col-ed .ce-label, .sec-add .sa-sec {
+.recs h2, .bo-h3, .col-field, .song-new .sn-f, .song-new .sn-flabel, .col-ed .ce-label, .sec-add .sa-sec {
   font-size: var(--fs-caps); font-weight: 700; letter-spacing: var(--ls-caps); text-transform: uppercase;
 }
 /* Títulos de secção nas listas verdes (página inicial, folhas, menu): serif, maiores, com um traço branco por baixo */
@@ -846,7 +846,8 @@ dialog form button.ghost, .edit-actions button.ghost, .info-actions button.ghost
 }
 .edit-actions button.ghost.danger { border-color: var(--danger-border); color: var(--danger); }
 .edit-actions button.danger-fill { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
-.edit-btn, .ghost-btn, .admin button {
+/* botões de ação da vista admin; as linhas de opção, os interruptores e o «+ Novo» tracejado têm estilo próprio */
+.edit-btn, .ghost-btn, .admin button:where(:not(.switch-row, .bo-row, .col-pick-new)) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
   height: var(--h-btn-sm); padding: 0 14px; border-radius: var(--pill); border: 1px solid var(--accent);
   font: 700 var(--fs-small)/1 var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap;
@@ -917,17 +918,17 @@ dialog form button.perfil-i:focus:not(:focus-visible) { outline: none; }
 .tour-n { flex: 1; font-size: var(--fs-caps); font-weight: 700; letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--text-faint); }
 
 /* Linhas de opção (escolhas dentro das janelas) */
-.perfil-opt, .tpl-apply, .col-pick, .perfil-admin, .tpl-edit {
+.perfil-opt, .tpl-apply, .col-pick, .perfil-admin, .tpl-edit, .admin .bo-row {
   box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--surface); color: var(--text); font: 400 var(--fs-ui)/1.35 var(--sans); text-align: left; text-decoration: none; outline: none;
 }
-.perfil-opt, .col-pick, .perfil-admin { display: flex; align-items: center; gap: 12px; }
-.perfil-admin { justify-content: space-between; }
+.perfil-opt, .col-pick, .perfil-admin, .admin .bo-row { display: flex; align-items: center; gap: 12px; }
+.perfil-admin, .admin .bo-row { justify-content: space-between; }
 .tpl-apply { display: block; flex: 1; }
 .tpl-edit { display: inline-flex; align-items: center; flex: none; color: var(--accent); }
-.perfil-opt b, .tpl-apply b, .col-pick span, .perfil-admin, .tpl-edit { font-weight: 700; text-transform: uppercase; letter-spacing: var(--ls-row); }
+.perfil-opt b, .tpl-apply b, .col-pick span, .perfil-admin, .tpl-edit, .admin .bo-row { font-weight: 700; text-transform: uppercase; letter-spacing: var(--ls-row); }
 .perfil-opt b, .tpl-apply b { display: block; font-size: var(--fs-ui); }
-.perfil-opt small, .tpl-apply small, .col-pick small {
+.perfil-opt small, .tpl-apply small, .col-pick small, .admin .bo-row small {
   display: block; margin-top: 2px; font-size: var(--fs-small); font-weight: 400; line-height: 1.35; color: var(--text-soft); text-transform: none; letter-spacing: 0;
 }
 .perfil-opt svg { width: var(--icon); height: var(--icon); flex: none; color: var(--accent); --ic-bg: var(--surface); }
@@ -948,7 +949,7 @@ dialog form button.perfil-i:focus:not(:focus-visible) { outline: none; }
 .col-pick input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--light-accent); }
 
 /* "+ novo": tracejado nas janelas; nas listas verdes, o mesmo texto */
-.col-pick-new { display: flex; align-items: center; width: 100%; min-height: var(--hit); margin-top: 4px; padding: 0 14px; border: 1px dashed var(--border-dash);
+.col-pick-new { display: flex; align-items: center; justify-content: flex-start; width: 100%; height: auto; min-height: var(--hit); margin-top: 4px; padding: 0 14px; border: 1px dashed var(--border-dash);
   border-radius: var(--radius); background: none; color: var(--accent); text-align: left; }
 .col-pick-new, .rows li.col-add-sec button, .books .col-new, .books .col-new .t { font: 700 var(--fs-small)/1.3 var(--sans); letter-spacing: var(--ls-chip); text-transform: uppercase; }
 .rows li.col-add-sec button { width: 100%; min-height: var(--hit); text-align: left; padding: 14px; color: var(--on-brand); }
@@ -1096,7 +1097,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); text-trans
 body:not(.solo) #info-groups { display: none; } /* quem tem mais perfis muda os grupos na janela Perfil */
 .ce-state { margin: 6px 0 0; } .ce-state .revert-link { padding: 6px 2px; }
 .ce-groups { display: block; width: 100%; margin-top: 4px; min-height: var(--hit); padding: 0 12px; text-align: left; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 400 var(--fs-field)/1.2 var(--sans); text-transform: none; letter-spacing: 0; }
-.adm-groups { position: relative; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); }
+.adm-groups, .bo-body .adm-name { position: relative; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); }
 .adm-groups::after { content: ""; position: absolute; inset: -14px 0; } /* área de toque de 44 px */
 .switch-row.pdf-opt { display: flex; width: 100%; justify-content: space-between; border-bottom: 1px solid var(--line); border-radius: 0; }
 /* Gerar PDF → Partituras: uma linha por partitura, agrupadas pelo cântico; a lista rola se for longa */
@@ -1164,9 +1165,84 @@ dialog.crop-dlg { width: min(96vw, 760px); }
 .draft-bar .draft-note { font-size: var(--fs-small); text-transform: none; letter-spacing: 0; font-style: italic; }
 .draft-bar .draft-text { margin: 10px 0; padding: 10px 12px; background: var(--surface); border-radius: var(--radius); color: var(--text); text-transform: none; letter-spacing: 0; }
 .draft-bar .draft-text * { text-transform: none; letter-spacing: 0; }
+
+/* Estatísticas de utilização (Gestor, v269): números, barras e colunas numa só cor (a de destaque); texto nas cores do texto */
+.admin .st-period { margin: 8px 0 0; }
+.admin .st-period button { min-height: var(--h-btn-sm); }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0 4px; }
+.st-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.st-tile b { font: 700 var(--fs-ui)/1.2 var(--sans); color: var(--text); }
+.st-tile span { font-size: var(--fs-ui); color: var(--text); }
+.st-tile small, .st-bars small, .st-cols small { color: var(--text-soft); font-size: var(--fs-small); }
+.st-pats { margin: 0; padding-left: 1.2em; }
+.st-pats li + li { margin-top: 4px; }
+.st-bars { list-style: none; margin: 0; padding: 0; }
+.st-bars li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.st-l { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-ui); }
+.st-l small { display: block; }
+.st-b { height: 10px; }
+.st-b i { display: block; height: 100%; background: var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.st-v { font-variant-numeric: tabular-nums; font-size: var(--fs-ui); min-width: 3ch; text-align: right; }
+.st-cols { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-bottom: 18px; border-bottom: 1px solid var(--line); position: relative; }
+.st-c { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 0; }
+.st-c i { display: block; width: 100%; max-width: 18px; background: var(--accent); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.st-c small { position: absolute; bottom: -18px; white-space: nowrap; }
+.st-scroll { overflow-x: auto; }
+.st-table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+.st-table th, .st-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
+.st-table th { color: var(--text-soft); font-weight: 400; }
+.st-table td:nth-child(n+4) { font-variant-numeric: tabular-nums; }
+.st-table .st-msg { white-space: normal; overflow-wrap: anywhere; min-width: 200px; }
+.st-table tr.st-idle td { color: var(--text-soft); }
+
+/* Back office do Gestor (v272–v273): as linhas são linhas de opção (secção «Linhas de opção»); aqui só o que é próprio */
+.admin .bo-row { width: 100%; margin: 0 0 8px; min-height: var(--hit); cursor: pointer; }
+.admin .bo-row > span:first-child { min-width: 0; }
+/* linhas e quadros brancos também em modo escuro (como as janelas): destaque claro, para o contraste (número, chevron) */
+.admin .bo-row, .admin .st-tile { --accent: var(--light-accent); }
+.admin button.bo-row:disabled { cursor: default; }
+.bo-n { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+a.bo-tile { position: relative; text-decoration: none; color: inherit; }
+.bo-tile .chev { position: absolute; top: 12px; right: 10px; color: var(--accent); }
+.adm-list li.bo-off .adm-who { color: var(--text-soft); }
+.adm-who a { color: inherit; }
+/* Fontes (fase 2, v277): um bloco por fonte, separado por uma linha; registo das corridas fechado por omissão */
+/* Listas da gestão fechadas (v281): uma linha por item (nome, estado, medidor de atividade); tocar abre as opções */
+.adm-list.bo-fold > li { display: block; padding: 0; }
+.bo-search { display: block; margin: 12px 0 4px; }
+.bo-search input { box-sizing: border-box; width: 100%; }
+.adm-list.bo-fold > li[hidden], .bo-src-w[hidden] { display: none; }
+.bo-fold > .bo-src-w > .bo-item { border-bottom: 1px solid var(--line); }
+.bo-item > summary { display: flex; align-items: center; gap: 12px; min-height: var(--hit); padding: 10px 0; cursor: pointer; list-style: none; }
+.bo-item > summary::-webkit-details-marker { display: none; }
+.bo-sum-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.bo-sum-t b { display: flex; align-items: center; gap: 8px; font: 700 var(--fs-ui)/1.3 var(--sans); color: var(--text); overflow-wrap: anywhere; }
+.bo-sum-t b svg { --ic-bg: var(--paper); width: var(--icon); height: var(--icon); flex: none; color: var(--accent); }
+.bo-sum-t small { font-size: var(--fs-small); color: var(--text-soft); }
+.bo-sum-t small .bo-flag { font-weight: 700; color: var(--text); }
+.bo-act { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+.bo-act small { font-size: var(--fs-small); color: var(--text-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bo-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.bo-meter i { width: 4px; background: var(--border); }
+.bo-meter i:nth-child(1) { height: 5px; } .bo-meter i:nth-child(2) { height: 8px; } .bo-meter i:nth-child(3) { height: 11px; } .bo-meter i:nth-child(4) { height: 14px; }
+.bo-meter i.on { background: var(--accent); }
+.bo-item > summary > .chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; fill: none; stroke: currentColor; stroke-width: var(--stroke); color: var(--accent); transition: transform .15s; }
+.bo-item[open] > summary > .chev { transform: rotate(90deg); }
+.bo-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 0 0 14px; }
+.bo-item.bo-src > .bo-body { display: block; }
+.bo-item.bo-off .bo-sum-t b, li.bo-off .bo-sum-t b { color: var(--text-soft); }
+.bo-src a { color: var(--accent); }
+.admin .bo-h3 { margin: 16px 0 4px; font-family: var(--sans); line-height: 1.3; color: var(--text); }
+.bo-run-items { margin: 0 0 8px; padding-left: 18px; color: var(--text-soft); }
+.bo-src-act { margin: 8px 0; }
+.bo-log summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent); cursor: pointer; list-style: none; }
+.bo-log summary::-webkit-details-marker { display: none; }
+.bo-log summary .chev { transition: transform .15s; }
+.bo-log[open] summary .chev { transform: rotate(90deg); }
+.bo-log tr.bo-err td { color: var(--danger); }
 </style></head>
 <body class="can-listen solo perfil-cancioneiro lvl-1 lvl-lt3 lvl-lt4">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v268</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v283</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1254,7 +1330,7 @@ dialog.crop-dlg { width: min(96vw, 760px); }
       <button class="icon-btn" id="admin-back" aria-label="Voltar">
         <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
       </button>
-      <h1 class="admin-title">Utilizadores</h1>
+      <h1 class="admin-title" id="admin-title">Utilizadores</h1>
       <div class="spacer"></div>
     </header>
     <div id="admin" class="admin"></div>
@@ -1327,7 +1403,7 @@ dialog.crop-dlg { width: min(96vw, 760px); }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">23 cânticos (Cancioneiro) · versão 2026-12-01 v268</p>
+    <p class="small" id="info-count">23 cânticos (Cancioneiro) · versão 2026-12-08 v283</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>

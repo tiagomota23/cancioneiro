@@ -68,7 +68,7 @@ falhe um aviso). Texto atual (inglês), passos:
    famílias menos `meta`. Mudança de valor → envia à webapp antes → depois por token. `node tools/theme/build.mjs --check`
    antes de qualquer push. O que não for só valor (token novo/retirado, componente, regra do README) vai primeiro ao Tiago.
 2. Comentários por responder nos dois artefactos e republicações de qualquer deles ainda não tratadas
-   (`Artifact action:"list"`: o mapa foi publicado pela última vez a 1 dez).
+   (`Artifact action:"list"`: o mapa foi publicado pela última vez a 8 dez).
 3. Se a versão da app (app.js) for mais recente do que a da capa do mapa, faz a sincronização (abaixo); imagens sem mudança
    reaproveitadas por hash; push de `mapa/` para main e perfis-tmp.
 4. Valores soltos em `styles.css` (`grep -nE "#[0-9a-fA-F]{3,6}\b|font-size: *[0-9.]+px|border-radius: *[0-9]+px" styles.css`)
@@ -182,56 +182,19 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v278)
-- v277 (Fontes) revista; desvios corrigidos na v278 (regra «.admin button:where(:not(...))» na origem, .bo-h3 = rótulo
-  fs-caps, chevron no registo). Sem desvios abertos. Limpeza a propor na próxima revisão: partes de anulação que ficaram
-  sem efeito em .admin .bo-row / .admin .col-pick-new.
-- Sincronização preparada no scratchpad up278/ (74 imagens + plan.json). Pendente só a aprovação direta do Tiago.
-- v269–v276 revistas; todos os desvios corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido
-  na v275). Sem desvios abertos.
-- Se o scratchpad se perder: correr
-  capture/catalogue e refazer o plano contra os blobs atuais (design/artefactos/mapa/blobs/).
-- harness.mjs: ecrãs novos `bo-inicio` (#/ no Gestor), `bo-pendentes`, `bo-folhas`, `bo-templates`; `indice` e
-  `indice-escuro` passam ao perfil Maestro (o início do Gestor deixou de ser o índice). Na sincronização: refazer o plano de
-  imagens contra b268 (índice muda de cor; gaveta/pesquisa no Gestor mudam de fundo); quadros Listas/Edição/Fluxo.
-- 8 dez: v269 revista; desvios (raios 4px, --fs-title em sans, --ink no admin, line-height solto, demo aleatória) corrigidos
-  pela webapp na v270; plural no texto dos Padrões corrigido na v271. Ecrã `estatisticas` em SCREENS de `harness.mjs`.
-  Pendente: aprovação direta do Tiago para carregar 14 imagens e publicar mapa + sistema. Reais: ecrãs `estatisticas`
-  (novo), `perfis` (link novo), `tutorial` (1/21); catálogo v045, v068, v071, v158–v165 (renumeração +8 depois de v157).
-  O resto é relógio/datas: reutilizar blobs antigos por semelhança (login, folha*, gestao, partilhado; v001, v002, v050,
-  v057, v079, v083, v093, v095, v131, v146, v149, v168←v160, v169←v161, v187←v179). Depois: quadro Edição/Fluxo, capa
-  «versão 271», design-system.mjs, publicar, push, Estado atual.
-- 1 dez: sincronização das v255–v268 feita com autorização direta do Tiago (o filtro automático tinha recusado duas vezes
-  o carregamento sem essa aprovação). Carregadas 7 imagens: ecrãs `folha-nova` e `folha-edicao` (campo «Data do evento»)
-  e catálogo v090–v092 (janela «Nova folha»), v186 (linha recuada da janela «Partituras»), v187 (título em negrito).
-  Estado novo `x-pdf-partituras` em EXTRA de `catalogue.mjs`. Capa «versão 268 · 1 dez 2026»; legendas do quadro Folhas
-  com «data do evento». Mapa versão 108, sistema de design versões 59–60. Nada pendente.
-- Desvios da janela «Partituras» (v255, v258) corrigidos pela webapp na v257 e v259.
-- 22 nov: migração pedida pelo Tiago (via webapp) — esta sessão passa a sessão de nível de topo (era sub-sessão da webapp);
-  papel e funcionamento iguais, só muda o id. A webapp trata das rotinas e dos ids (docs/AMBIENTE.md). Na sessão nova: ler
-  este ficheiro e docs/AMBIENTE.md, confirmar que os dois artefactos abrem e que a rotina diária acorda a sessão nova.
-- Verificações diárias de 19 nov–1 dez: sem mudanças (tokens iguais, sem comentários, app v254 = capa do mapa, styles.css só
-  com as exceções documentadas, nenhum quadro de opções no mapa).
-- Retomar depois de um /clear: ler este ficheiro e docs/AMBIENTE.md; a rotina diária (06:52) continua a acordar esta sessão;
-  nada pendente (decisões de 15 nov aplicadas na v253 e verificadas; regra 15 e cor do perfil nos recortes no README).
-- App v254 («Rever recorte» também no visor de um livro sem recorte; sem imagens novas; sincronizada pela rotina — o aviso
-  da webapp não chegou); capa do mapa «versão 254 · 15 nov 2026» (mapa versão 107, sistema de design versão 58). v252: Ecrã novo `cantico-librone`
-  (no fim de SCREENS, quadro «Cântico» com 8 ecrãs, 3496 px) com o cântico de exemplo «Dell'aurora tu sorgi più bella»
-  (hino mariano tradicional, domínio público; fonte librone). Índice 1734 px → quadro «Listas» 1988 px, quadros por baixo +107.
-  Catálogo: peça nova v157 (linha de refrão, já existia na app), numeração +1 a partir daí.
-- v253 aplicou as 3 decisões de 15 nov (verificado no código e no mapa): `.crop-bar` com rótulo «Recorte a rever» e explicação
-  em texto normal (catálogo v099, v114; `cantico-acordes` 929 px); proposto e contorno do visor em `--accent`; `--app-brand`
-  só no ecrã de arranque (.splash). Mapa versão 106, sistema de design versão 57. Nada pendente.
-- Ajudas: v229–v251 no registo do git; ecrãs que mudam só por relógio: ver «Sincronização» (lista atualizada).
-- Artefactos privados (só o Tiago); partilhar é no menu Share de cada um (não o posso fazer). Só têm dados fictícios.
-- Consistência (10 nov): `styles.css` sem cores soltas; os px que restam são só exceções documentadas (A−/A+ 19/24, «i» 24,
-  etiqueta teste 9.5, mark 2px, pdfbar 22). Arrumação de 8 nov (fs-* e `pill` no botão Google) feita na v229.
-- Rotina ativa: trig_016g9gyrEL8WgWautkbh8Dgi («Verificação diária do sistema de design», 06:52 Lisboa). Depois de um /clear
-  continua a acordar esta sessão; não é preciso recriá-la.
-- Decisões de design por tomar: nenhuma. Fora do design, por fazer: as opções de partilha por email esperam pelo domínio de
-  envio no Resend (o alerta «verificação do Drive falhou» de 26 out ficou resolvido na v223).
-- Ajudas do rascunho (`$S` = pasta de rascunho da sessão; perdem-se com o contentor, não fazem falta): cópias `bNNN` do estado
-  anterior e imagens de comparação lado a lado. Tudo o que é preciso para refazer está em `tools/screens/` e neste ficheiro.
+## Estado atual (8 dez 2026, v283)
+- 8 dez: sincronização v269–v283 feita com autorização direta do Tiago. Carregadas 83 imagens (ecrãs da Gestão, Estatísticas,
+  índice/pesquisa/menu/nova folha no perfil Maestro, Perfil e tutorial do Gestor; peças do catálogo). Reutilizadas por hash
+  ou por diferença só de data/relógio as restantes. Mapa versões 109–110, sistema de design versões 61–62. Nada pendente.
+- Mapa: quadro novo «Gestão (Gestor)» (Gestao.dc.html: início, pendentes, utilizadores, grupos, folhas, templates, fontes,
+  estatísticas); «Edição e gestão» passou a «Edição»; o catálogo de controlos passava os 8000px → quadro novo
+  «Catálogo — linhas de lista» (CatalogoListas.dc.html; PARTS em catalogue-board.mjs). Fluxo: cartão `bo-inicio`.
+- Capturas (harness.mjs): o início do Gestor é a Gestão desde a v272 → `indice`, `indice-escuro`, `pesquisa`, `gaveta`,
+  `folha-nova` no perfil Maestro; `perfis` abre o Perfil pelo botão escondido; ecrãs `estatisticas` e `bo-*`.
+  catalogue.mjs: `x-retirar-grupo` em #/bo/grupos (abre o primeiro item fechado).
+- Desvios v269–v283 todos corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido na v275).
+- Por propor ao Tiago: documentar no sistema de design os componentes novos da gestão (linha de gestão .bo-row, lista
+  fechada .bo-item com medidor .bo-meter, pesquisa nas listas) — hoje só estão no CSS espelhado (bundle.css).
 
 ## Como falar com o Tiago
 Respostas curtas (2–3 linhas), sem jargão; mostrar opções como maquetas no mapa (quadro «Opções — …») e marcar a escolhida.

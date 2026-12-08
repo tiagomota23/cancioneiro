@@ -14,7 +14,8 @@ const bf = path.join(DIR, 'blobs.json');
 const blobs = fs.existsSync(bf) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : null;
 const W = 2400;
 const PARTS = [
-  { file: 'Catalogo.dc.html', title: 'Catálogo — controlos', groups: ['botões', 'botões de ícone', 'ligações e botões de texto', 'campos', 'escolhas', 'linhas de lista'] },
+  { file: 'Catalogo.dc.html', title: 'Catálogo — controlos', groups: ['botões', 'botões de ícone', 'ligações e botões de texto', 'campos', 'escolhas'] },
+  { file: 'CatalogoListas.dc.html', title: 'Catálogo — linhas de lista', groups: ['linhas de lista'] },
   { file: 'CatalogoCaixas.dc.html', title: 'Catálogo — etiquetas, barras e caixas', groups: ['etiquetas', 'barras', 'caixas'] },
   { file: 'CatalogoTexto.dc.html', title: 'Catálogo — texto, ícones e cores', groups: ['texto', 'ícones'], cores: true },
 ];
