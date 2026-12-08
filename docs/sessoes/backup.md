@@ -22,7 +22,8 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   Operações: schema (rpc backup_schema), objects (rpc backup_objects, páginas de 1000), data (lista de tabelas: ver a
   constante T no código; cada tabela nova tem de entrar aí e na ORDEM de restaurar-dados.mjs), sign (endereços assinados
   do bucket privado `coro`), onedrive (token de 1 h; guarda o refresh token novo que a Microsoft devolve).
-  Tabelas excluídas de propósito: access_log, access_requests, invites, drive_files, drive_state, health_log, job_requests.
+  Tabelas excluídas de propósito: access_log, access_requests, invites, drive_files, drive_state, health_log, job_requests,
+  usage_events (8 dez: estatísticas com emails, apagadas aos 400 dias; o esquema, as funções e o job vão na cópia).
 - `supabase/functions/onedrive-auth/index.ts` (verify_jwt false): liga o OneDrive. Só funciona com a chave de uso único que
   esta sessão grava em drive_state 'oauth_state_onedrive' {key, at} (válida 24 h); guarda o refresh token em 'backup_onedrive'.
   App Microsoft «Cancioneiro cópia» (Entra do Tiago, Default Directory), client id cf735af3-e121-4962-b273-d14b6e1be4fb, só

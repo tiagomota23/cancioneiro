@@ -182,7 +182,13 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (1 dez 2026, v268)
+## Estado atual (8 dez 2026, v269)
+- 8 dez: v269 (ecrã «Estatísticas» do Gestor, link no Perfil) revista. Desvios enviados à webapp: raios 4px soltos
+  (.st-b i, .st-c i), .st-tile b com --fs-title em sans, cores --ink/--ink-soft em vez de --text/--text-soft, line-height 1.5
+  em .st-pats, números da demo aleatórios (Math.random). Ecrã `estatisticas` já está em SCREENS de `harness.mjs`.
+  Pendente: quando a webapp publicar a correção, sincronizar o mapa — ecrãs novos/alterados `estatisticas`, `perfis`
+  (link novo), `tutorial` (1/21); peças do catálogo das estatísticas e do Perfil; quadro Edição/Fluxo; capa; sistema.
+  Carregar imagens exige aprovação direta do Tiago nesta sessão (ver 1 dez).
 - 1 dez: sincronização das v255–v268 feita com autorização direta do Tiago (o filtro automático tinha recusado duas vezes
   o carregamento sem essa aprovação). Carregadas 7 imagens: ecrãs `folha-nova` e `folha-edicao` (campo «Data do evento»)
   e catálogo v090–v092 (janela «Nova folha»), v186 (linha recuada da janela «Partituras»), v187 (título em negrito).

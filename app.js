@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v269';
+  const APP_VERSION = '2026-12-08 v270';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2691,7 +2691,9 @@
   let statsDays = 30;
   // dados de exemplo para o modo demo (sem base de dados)
   function demoStats(days) {
-    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), daily = Array.from({ length: days + 1 }, (_, i) => { const d = new Date(Date.now() - (days - i) * 864e5); const sun = d.getDay() === 0; return { d: d.toISOString().slice(0, 10), users: sun ? r(5, 9) : r(0, 4), sessions: sun ? r(6, 12) : r(0, 5), views: sun ? r(20, 45) : r(0, 12) }; });
+    // números fixos (semente constante): as capturas do mapa ficam sempre iguais
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const r = (a, b) => a + Math.floor(rnd() * (b - a + 1)), daily = Array.from({ length: days + 1 }, (_, i) => { const d = new Date(Date.now() - (days - i) * 864e5); const sun = d.getDay() === 0; return { d: d.toISOString().slice(0, 10), users: sun ? r(5, 9) : r(0, 4), sessions: sun ? r(6, 12) : r(0, 5), views: sun ? r(20, 45) : r(0, 12) }; });
     return { days, first_event: new Date(Date.now() - 20 * 864e5).toISOString(),
       summary: { users: 11, sessions: 84, views: 412, songs: 96, searches: 58, downloads: 9, scores: 37, audio: 21, errors: 3, registered: 16 },
       sessions_info: { median_min: 6.5, avg_views: 4.9, with_search: 41 }, daily,

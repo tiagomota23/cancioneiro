@@ -994,26 +994,26 @@ dialog.crop-dlg { width: min(96vw, 760px); }
 .admin .st-period button { min-height: var(--h-btn-sm); }
 .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0 4px; }
 .st-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
-.st-tile b { font: 700 var(--fs-title)/1.1 var(--sans); color: var(--ink); }
-.st-tile span { font-size: var(--fs-ui); color: var(--ink); }
-.st-tile small, .st-bars small, .st-cols small { color: var(--ink-soft); font-size: var(--fs-small); }
-.st-pats { margin: 0; padding-left: 1.2em; line-height: 1.5; }
+.st-tile b { font: 700 var(--fs-ui)/1.2 var(--sans); color: var(--text); }
+.st-tile span { font-size: var(--fs-ui); color: var(--text); }
+.st-tile small, .st-bars small, .st-cols small { color: var(--text-soft); font-size: var(--fs-small); }
+.st-pats { margin: 0; padding-left: 1.2em; }
 .st-pats li + li { margin-top: 4px; }
 .st-bars { list-style: none; margin: 0; padding: 0; }
 .st-bars li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .st-l { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-ui); }
 .st-l small { display: block; }
 .st-b { height: 10px; }
-.st-b i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.st-b i { display: block; height: 100%; background: var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .st-v { font-variant-numeric: tabular-nums; font-size: var(--fs-ui); min-width: 3ch; text-align: right; }
 .st-cols { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-bottom: 18px; border-bottom: 1px solid var(--line); position: relative; }
 .st-c { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 0; }
-.st-c i { display: block; width: 100%; max-width: 18px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.st-c i { display: block; width: 100%; max-width: 18px; background: var(--accent); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .st-c small { position: absolute; bottom: -18px; white-space: nowrap; }
 .st-scroll { overflow-x: auto; }
 .st-table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
 .st-table th, .st-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
-.st-table th { color: var(--ink-soft); font-weight: 400; }
+.st-table th { color: var(--text-soft); font-weight: 400; }
 .st-table td:nth-child(n+4) { font-variant-numeric: tabular-nums; }
 .st-table .st-msg { white-space: normal; overflow-wrap: anywhere; min-width: 200px; }
-.st-table tr.st-idle td { color: var(--ink-soft); }
+.st-table tr.st-idle td { color: var(--text-soft); }
