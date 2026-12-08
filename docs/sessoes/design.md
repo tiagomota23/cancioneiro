@@ -182,7 +182,12 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v272)
+## Estado atual (8 dez 2026, v273)
+- v273: desvios do bloco bo- corrigidos. Novo desvio enviado: no início da Gestão o header perde a altura do botão de
+  voltar escondido (título 26px mais acima). À espera da correção.
+- harness.mjs: ecrãs novos `bo-inicio` (#/ no Gestor), `bo-pendentes`, `bo-folhas`, `bo-templates`; `indice` e
+  `indice-escuro` passam ao perfil Maestro (o início do Gestor deixou de ser o índice). Na sincronização: refazer o plano de
+  imagens contra b268 (índice muda de cor; gaveta/pesquisa no Gestor mudam de fundo); quadros Listas/Edição/Fluxo.
 - v272 (back office do Gestor, bloco bo-) revista: desvios enviados à webapp (.bo-row repete a linha de opção em vez de
   juntar-se aos seletores comuns; small/.chev repetidos; .bo-soon tracejado → linha desativada; a.bo-tile sem chevron).
   À espera da correção. Depois: acrescentar ao harness os ecrãs #/bo/pendentes, #/bo/folhas, #/bo/templates e rever o
