@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v281';
+  const APP_VERSION = '2026-12-08 v282';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2719,7 +2719,7 @@
     openTemplateEditor, loadTemplates, loadCollections, loadDrafts, expired, colUntil, groupsLabel, colGroupIds, colSongs, isRevCol, get bySlug() { return bySlug; },
     get cols() { return cols; }, setCols: v => { cols = v; colStore(); }, get allSongs() { return allSongs; }, get groups() { return groups; },
     get draftSlugs() { return draftSlugs; }, get tpls() { return tpls || []; }, openPerfis: () => $('btn-perfil').click(),
-    appPrompt, appChoose, store, reloadSources: loadHiddenSources, boFold, boAct, boFoldTrack });
+    appPrompt, appChoose, store, reloadSources: loadHiddenSources, boFold, boAct, boFoldTrack, boSearch, boSearchWire });
   let boMod = null;
   async function bo() {
     if (!boMod) { const m = await import('./gestao.js?v=' + APP_VERSION.split(' v')[1]); boMod = m.init(boCtx()); }
@@ -2739,6 +2739,21 @@
     <summary><span class="bo-sum-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="bo-act">${act || ''}</span>${chev}</summary><div class="bo-body">${body}</div></details>`;
   const boFoldTrack = root => root.querySelectorAll('details.bo-item').forEach(d => d.addEventListener('toggle', () => {
     const set = foldOpen.get(d.dataset.fold) || new Set(); d.open ? set.add(d.dataset.key) : set.delete(d.dataset.key); foldOpen.set(d.dataset.fold, set); }));
+  // Pesquisa nas listas da gestão (v282): filtra os itens pelo texto da linha (nome, estado) e pela chave (ex.: o email)
+  const searchQ = new Map();
+  const boSearch = (list, ph) => `<label class="bo-search"><input type="search" data-search="${esc(list)}" placeholder="${esc(ph)}" value="${esc(searchQ.get(list) || '')}" autocomplete="off" enterkeyhint="search" aria-label="${esc(ph)}"></label><p class="small bo-none" data-none="${esc(list)}" hidden>Nada encontrado.</p>`;
+  const boSearchWire = root => root.querySelectorAll('input[data-search]').forEach(inp => {
+    const list = inp.dataset.search;
+    const run = () => {
+      const q = norm(inp.value.trim()); searchQ.set(list, inp.value); let n = 0;
+      root.querySelectorAll(`details.bo-item[data-fold="${list}"]`).forEach(d => {
+        const host = d.closest('li, .bo-src-w') || d, ok = !q || norm(d.querySelector('summary').textContent + ' ' + d.dataset.key).includes(q);
+        host.hidden = !ok; if (ok) n++;
+      });
+      const none = root.querySelector(`[data-none="${list}"]`); if (none) none.hidden = !q || n > 0;
+    };
+    inp.oninput = run; run();
+  });
   // part: 'users' (#/gestao: pedidos, utilizadores, acrescentar) ou 'grupos' (#/bo/grupos, só Gestor) — separados a pedido do Tiago (v280)
   async function showAdmin(part = 'users') {
     const grp = part === 'grupos' && lvl() >= 4;
@@ -2762,8 +2777,9 @@
     const nameOf = email => { const u = d.users.find(x => x.email === email); return u ? u.name || u.google_name || email : email; };
     if (grp) box.innerHTML = `<p class="small">Cada pessoa está em um ou mais grupos; as folhas publicam-se para grupos. Os grupos de cada pessoa mudam-se em «Utilizadores» (tocar nos grupos por baixo do nome).</p>
       <p class="small">O medidor à direita: pessoas do grupo que usaram a app nos últimos 30 dias.</p>
+      ${boSearch('grupos', 'Procurar grupo ou pessoa')}
       <ul class="adm-list bo-fold">${groups.map(g => { const ms = members.filter(m => m.group_id === g.id).map(m => nameOf(m.email)).sort((a, b) => a.localeCompare(b, 'pt'));
-        return `<li data-group="${esc(g.id)}">${boFold('grupos', g.id, esc(g.name), `${ms.length} utilizador${ms.length === 1 ? '' : 'es'}`, '',
+        return `<li data-group="${esc(g.id)}">${boFold('grupos', g.id + ' ' + ms.join(' '), esc(g.name), `${ms.length} utilizador${ms.length === 1 ? '' : 'es'}`, '',
           `<div class="adm-who adm-grp"><small>${ms.length ? esc(ms.join(', ')) : 'Ainda sem pessoas.'}</small></div>
           <div class="adm-act"><button class="grp-ren">Mudar nome</button><button class="adm-del grp-del">Retirar</button></div>`)}</li>`; }).join('')}</ul>
       <h2>Acrescentar grupo</h2>
@@ -2772,7 +2788,7 @@
       (gestor && d.requests.length ? `<h2>Pedidos de acesso</h2><ul class="adm-list">${d.requests.map(q => `
         <li data-req="${esc(q.id)}" data-email="${esc(q.email)}"><div class="adm-who"><b>${esc(q.name || '(sem nome)')}</b><span>${esc(q.email)}</span><small>${fmtDate(q.created_at)}</small></div>
           <div class="adm-act">${roleSelect('cancioneiro', 'class="req-role" aria-label="Perfil"')}<button class="adm-ok">Autorizar</button><button class="adm-no">Recusar</button></div></li>`).join('')}</ul>` : '') +
-      `<h2>Utilizadores (${users.length})</h2>${gestor ? '<p class="small">O medidor à direita: sessões nos últimos 30 dias.</p>' : ''}<ul class="adm-list bo-fold">${users.map(u => { const nm = u.name || u.google_name || '(sem nome)';
+      `<h2>Utilizadores (${users.length})</h2>${gestor ? '<p class="small">O medidor à direita: sessões nos últimos 30 dias.</p>' : ''}${boSearch('users', 'Procurar nome, email, perfil ou grupo')}<ul class="adm-list bo-fold">${users.map(u => { const nm = u.name || u.google_name || '(sem nome)';
         return `<li data-email="${esc(u.email)}" data-name="${esc(u.name || '')}">${boFold('users', u.email, `<svg viewBox="0 0 24 24" class="perfil-ic">${PERFIS[rankOf(u.role) - 1].icon}</svg>${esc(nm)}`,
           esc(`${PERFIS[rankOf(u.role) - 1].label} · ${userGroups(u.email).map(groupName).join(', ') || 'sem grupo'}${u.email === d.me ? ' · (eu)' : ''}`), '',
           `<div class="adm-who"><span>${esc(u.email)}</span>
@@ -2790,7 +2806,7 @@
       </form>` : ''}
       <p class="small">Os perfis são hierárquicos: <b>Cancioneiro</b> (só os cânticos do Cancioneiro, sem acordes, partituras nem gravações) &lt; <b>Coro</b> (tudo, sem editar) &lt; <b>Maestro</b> (edita letras, promove cânticos ao Cancioneiro e muda perfis entre Cancioneiro e Maestro) &lt; <b>Gestor</b> (gere todos os utilizadores; recebe os pedidos de acesso por email).</p>`;
     // Gestor: uso de cada pessoa nos últimos 30 dias (estatísticas, gestao.js)
-    boFoldTrack(box);
+    boFoldTrack(box); boSearchWire(box);
     if (gestor) bo().then(b => b.userStats()).then(m => {
       const ses = e => +((m.get(e) || {}).sessions) || 0;
       if (grp) { // grupos: pessoas ativas / pessoas do grupo

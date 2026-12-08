@@ -1033,6 +1033,9 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 /* Fontes (fase 2, v277): um bloco por fonte, separado por uma linha; registo das corridas fechado por omissão */
 /* Listas da gestão fechadas (v281): uma linha por item (nome, estado, medidor de atividade); tocar abre as opções */
 .adm-list.bo-fold > li { display: block; padding: 0; }
+.bo-search { display: block; margin: 12px 0 4px; }
+.bo-search input { box-sizing: border-box; width: 100%; }
+.adm-list.bo-fold > li[hidden], .bo-src-w[hidden] { display: none; }
 .bo-fold > .bo-src-w > .bo-item { border-bottom: 1px solid var(--line); }
 .bo-item > summary { display: flex; align-items: center; gap: 12px; min-height: var(--hit); padding: 10px 0; cursor: pointer; list-style: none; }
 .bo-item > summary::-webkit-details-marker { display: none; }
