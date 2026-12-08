@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v270';
+  const APP_VERSION = '2026-12-08 v271';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2748,7 +2748,7 @@
       si.median_min != null ? `Uma sessão típica dura ${String(si.median_min).replace('.', ',')} min e abre ${String(si.avg_views ?? 0).replace('.', ',')} cânticos; ${si.with_search ?? 0}% das sessões usam a pesquisa.` : '',
       peakW.n ? `O dia com mais uso é ${WEEKDAYS[peakW.w - 1]}; a hora com mais sessões é das ${peakH.h}h às ${peakH.h + 1}h.` : '',
       d.searches && d.searches.total ? `${pct(d.searches.empty, d.searches.total)}% das pesquisas não encontraram nada${d.searches.empty_top && d.searches.empty_top.length ? ' (ver abaixo: podem ser cânticos que faltam)' : ''}; ${pct(d.searches.voice, d.searches.total)}% foram por voz.` : '',
-      old ? `${old} pessoa${old === 1 ? '' : 's'} ainda usou uma versão antiga da app (feche e abra a app para atualizar).` : '',
+      old ? `${old} pessoa${old === 1 ? ' ainda usou' : 's ainda usaram'} uma versão antiga da app (fechar e abrir a app atualiza-a).` : '',
       S.errors ? `${num(S.errors)} erro${S.errors === 1 ? '' : 's'} registado${S.errors === 1 ? '' : 's'} (ver «Erros»).` : '',
     ].filter(Boolean);
     const devLabel = { ios: 'iPhone / iPad', android: 'Android', windows: 'Windows', mac: 'Mac', outro: 'Outro' };
