@@ -424,7 +424,7 @@ body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
 .perfil-opt:focus, .perfil-opt:focus-visible, .perfis h2:focus { outline: none; box-shadow: none; }
-.perfil-admin .chev, .bo-n .chev, .bo-tile .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
+.perfil-admin .chev, .bo-n .chev, .bo-tile .chev, .bo-log summary .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
 .promo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: -.6em 0 1.2em; font-size: var(--fs-small); color: var(--ink-soft); }
 
 /* Gestão de utilizadores */
@@ -639,7 +639,7 @@ dialog h2 { color: var(--accent); margin: 0 0 8px; }
 .pdf-title { text-transform: uppercase; letter-spacing: var(--ls-row); }
 
 /* Etiquetas em maiúsculas (cabeçalhos de secção, rótulos de campos) */
-.recs h2, .col-field, .song-new .sn-f, .song-new .sn-flabel, .col-ed .ce-label, .sec-add .sa-sec {
+.recs h2, .bo-h3, .col-field, .song-new .sn-f, .song-new .sn-flabel, .col-ed .ce-label, .sec-add .sa-sec {
   font-size: var(--fs-caps); font-weight: 700; letter-spacing: var(--ls-caps); text-transform: uppercase;
 }
 /* Títulos de secção nas listas verdes (página inicial, folhas, menu): serif, maiores, com um traço branco por baixo */
@@ -670,7 +670,8 @@ dialog form button.ghost, .edit-actions button.ghost, .info-actions button.ghost
 }
 .edit-actions button.ghost.danger { border-color: var(--danger-border); color: var(--danger); }
 .edit-actions button.danger-fill { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
-.edit-btn, .ghost-btn, .admin button {
+/* botões de ação da vista admin; as linhas de opção, os interruptores e o «+ Novo» tracejado têm estilo próprio */
+.edit-btn, .ghost-btn, .admin button:where(:not(.switch-row, .bo-row, .col-pick-new)) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
   height: var(--h-btn-sm); padding: 0 14px; border-radius: var(--pill); border: 1px solid var(--accent);
   font: 700 var(--fs-small)/1 var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap;
@@ -1031,10 +1032,11 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-src { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .bo-src.bo-off h2 { color: var(--text-soft); }
 .bo-src a { color: var(--accent); }
-.admin button.switch-row.pdf-opt { height: auto; min-height: var(--hit); padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
-  background: none; color: var(--text); font: 400 var(--fs-ui)/1.3 var(--sans); white-space: normal; text-align: left; }
-.bo-h3 { margin: 16px 0 4px; font: 700 var(--fs-ui)/1.3 var(--sans); color: var(--text); }
+.admin .bo-h3 { margin: 16px 0 4px; font-family: var(--sans); line-height: 1.3; color: var(--text); }
 .bo-run-items { margin: 0 0 8px; padding-left: 18px; color: var(--text-soft); }
 .bo-src-act { margin: 8px 0; }
-.bo-log summary { display: flex; align-items: center; min-height: var(--hit); color: var(--accent); cursor: pointer; }
+.bo-log summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent); cursor: pointer; list-style: none; }
+.bo-log summary::-webkit-details-marker { display: none; }
+.bo-log summary .chev { transition: transform .15s; }
+.bo-log[open] summary .chev { transform: rotate(90deg); }
 .bo-log tr.bo-err td { color: var(--danger); }

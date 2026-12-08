@@ -196,7 +196,7 @@ export function init(X) {
         ${f.cron ? sw('suspended', 'Sincronização suspensa', f.suspended, f.suspended ? 'o agendamento semanal está parado' : '') : ''}
         ${f.cron ? `<div class="adm-act bo-src-act"><button type="button" class="grp-ren bo-run"${f.pending ? ' disabled' : ''}>Correr já</button></div>` : ''}
         ${f.id === 'coro_clu' ? roots(f) : ''}
-        ${(f.runs || []).length ? `<details class="bo-log"><summary>Registo das últimas corridas</summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody>${f.runs.map(r => `<tr${r.error ? ' class="bo-err"' : ''}><td>${esc(when(r.at))}</td><td class="st-msg">${esc(runText(r))}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+        ${(f.runs || []).length ? `<details class="bo-log"><summary>Registo das últimas corridas${chev}</summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody>${f.runs.map(r => `<tr${r.error ? ' class="bo-err"' : ''}><td>${esc(when(r.at))}</td><td class="st-msg">${esc(runText(r))}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
         ${f.updated_by ? `<p class="small">Última alteração: ${esc(f.updated_by.split('@')[0])} · ${esc(when(f.updated_at))}</p>` : ''}
       </section>`;
     };
