@@ -182,14 +182,14 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v277)
-- v277 (Fontes, #/bo/fontes; ecrã `bo-fontes` no harness): desvios enviados — corrigir na origem a regra genérica
-  «.admin button» (que obriga a anular bo-row/col-pick-new/switch-row à mão), .bo-h3 → rótulo do padrão (fs-caps),
-  chevron no summary do registo (opcional). À espera da correção; o plano up276 terá de ser refeito nessa versão.
+## Estado atual (8 dez 2026, v278)
+- v277 (Fontes) revista; desvios corrigidos na v278 (regra «.admin button:where(:not(...))» na origem, .bo-h3 = rótulo
+  fs-caps, chevron no registo). Sem desvios abertos. Limpeza a propor na próxima revisão: partes de anulação que ficaram
+  sem efeito em .admin .bo-row / .admin .col-pick-new.
+- Sincronização preparada no scratchpad up278/ (73 imagens + plan.json). Pendente só a aprovação direta do Tiago.
 - v269–v276 revistas; todos os desvios corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido
   na v275). Sem desvios abertos.
-- Sincronização preparada no scratchpad (up276/: 65 imagens + plan.json com blobs reutilizados por hash e por data/relógio).
-  Pendente só a aprovação direta do Tiago para carregar e publicar mapa + sistema. Se o scratchpad se perder: correr
+- Se o scratchpad se perder: correr
   capture/catalogue e refazer o plano contra os blobs atuais (design/artefactos/mapa/blobs/).
 - harness.mjs: ecrãs novos `bo-inicio` (#/ no Gestor), `bo-pendentes`, `bo-folhas`, `bo-templates`; `indice` e
   `indice-escuro` passam ao perfil Maestro (o início do Gestor deixou de ser o índice). Na sincronização: refazer o plano de
