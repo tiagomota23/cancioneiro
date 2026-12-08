@@ -110,6 +110,7 @@ export const SCREENS = [
   { id: 'bo-folhas', group: 'Gestão', title: 'Folhas (gestão)', hash: '#/bo/folhas', full: true },
   { id: 'bo-templates', group: 'Gestão', title: 'Templates de folha', hash: '#/bo/templates', full: true },
   { id: 'bo-fontes', group: 'Gestão', title: 'Fontes', hash: '#/bo/fontes', full: true },
+  { id: 'bo-grupos', group: 'Gestão', title: 'Grupos', hash: '#/bo/grupos', full: true },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache

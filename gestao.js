@@ -38,21 +38,20 @@ export function init(X) {
   const soon = (label, sub) => `<button type="button" class="bo-row" disabled><span>${esc(label)}<small>Em preparação · ${esc(sub)}</small></span></button>`;
 
   // ---------- Início da gestão ----------
+  // Mostra logo o que se viu da última vez (guardado no telemóvel) e atualiza por trás: os pedidos ao servidor (pedidos de
+  // acesso, recortes, rascunhos, estatísticas) podem demorar uns segundos e o início não fica em «A carregar…» (v282)
+  const HOME_KEY = 'cancioneiro.bo.inicio';
   async function home() {
     const box = view('Gestão');
-    const [p, s] = await Promise.all([pendingData(), getStats(7).catch(() => null)]);
-    if (!stillOn('#/')) return;
-    const S = s && s.summary || {};
-    const pend = [
-      [p.requests.length, 'Pedidos de acesso', '#/gestao'], [p.novos.length, 'Cânticos novos por aprovar', '#/bo/pendentes'],
-      [p.drafts.length, 'Rascunhos de letra por rever', '#/bo/pendentes'], [p.crops.length, 'Recortes dos livros por rever', '#/bo/pendentes'],
-      [p.folhas.length, 'Folhas por publicar', '#/bo/pendentes'],
-    ].filter(x => x[0]);
-    const active = X.cols.filter(c => !X.expired(c) && !X.isRevCol(c)).length;
-    box.innerHTML = `<h2>Pendentes</h2>${pend.length ? pend.map(([n, l, h]) => row(h, l, n)).join('') : '<p class="small">Nada à espera de decisão.</p>'}
+    let last = X.store.get(HOME_KEY, null), shown = '';
+    const paint = (pend, S, fresh) => {
+      const key = JSON.stringify([pend, S, X.groups.length, X.cols.length, fresh]);
+      if (key === shown) return; shown = key;
+      const active = X.cols.filter(c => !X.expired(c) && !X.isRevCol(c)).length;
+      box.innerHTML = `<h2>Pendentes</h2>${!pend ? '<p class="small">A verificar…</p>' : pend.length ? pend.map(([n, l, h]) => row(h, l, n)).join('') : '<p class="small">Nada à espera de decisão.</p>'}
       <h2>Gerir</h2>
       ${row('#/gestao', 'Utilizadores', null, 'pedidos, perfis, acessos, grupos de cada pessoa')}
-      ${row('#/bo/grupos', 'Grupos', X.groups.length, 'acrescentar, mudar nome, retirar')}
+      ${row('#/bo/grupos', 'Grupos', X.groups.length || null, 'acrescentar, mudar nome, retirar')}
       ${row('#/bo/folhas', 'Folhas', active, 'ativas · publicar, prazos, apagar, estatísticas por folha')}
       ${row('#/bo/templates', 'Templates de folha', null, 'secções das folhas novas')}
       ${row('#/bo/fontes', 'Fontes', null, 'Coro, Coros & Companhia, Librone… · sincronização, visibilidade')}
@@ -60,9 +59,21 @@ export function init(X) {
       <button type="button" class="bo-row" id="bo-perfil"><span>Ver cânticos<small>mudar de perfil (por exemplo para Maestro)</small></span><span class="bo-n">${chev}</span></button>
       ${soon('Definições', 'suspender pessoas, bloquear ações, pausar funcionalidades')}
       <h2>Últimos 7 dias</h2>
-      ${s ? `<div class="st-tiles">${[[S.users, 'Utilizadores ativos', `de ${num(S.registered)}`], [S.sessions, 'Sessões'], [S.views, 'Cânticos vistos'], [S.errors, 'Erros']].map(([n, l, sub]) => `<a class="st-tile bo-tile" href="#/estatisticas">${chev}<b>${num(n)}</b><span>${esc(l)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`).join('')}</div>` : '<p class="small">Estatísticas indisponíveis.</p>'}
-      <p class="small">Para ver e procurar cânticos, mude para o perfil Maestro em «Ver cânticos».</p>`;
-    $('bo-perfil').onclick = () => X.openPerfis();
+      ${S === undefined ? '<p class="small">A carregar…</p>' : S ? `<div class="st-tiles">${[[S.users, 'Utilizadores ativos', `de ${num(S.registered)}`], [S.sessions, 'Sessões'], [S.views, 'Cânticos vistos'], [S.errors, 'Erros']].map(([n, l, sub]) => `<a class="st-tile bo-tile" href="#/estatisticas">${chev}<b>${num(n)}</b><span>${esc(l)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`).join('')}</div>` : '<p class="small">Estatísticas indisponíveis.</p>'}
+      <p class="small">Para ver e procurar cânticos, mude para o perfil Maestro em «Ver cânticos».${fresh ? '' : ' <span class="bo-upd">A atualizar…</span>'}</p>`;
+      $('bo-perfil').onclick = () => X.openPerfis();
+    };
+    paint(last ? last.pend : null, last ? last.S : undefined, false);
+    const [p, s] = await Promise.all([pendingData(), getStats(7).catch(() => null)]);
+    if (!stillOn('#/')) return;
+    const pend = [
+      [p.requests.length, 'Pedidos de acesso', '#/gestao'], [p.novos.length, 'Cânticos novos por aprovar', '#/bo/pendentes'],
+      [p.drafts.length, 'Rascunhos de letra por rever', '#/bo/pendentes'], [p.crops.length, 'Recortes dos livros por rever', '#/bo/pendentes'],
+      [p.folhas.length, 'Folhas por publicar', '#/bo/pendentes'],
+    ].filter(x => x[0]);
+    const S = s ? s.summary || {} : null;
+    X.store.set(HOME_KEY, { pend, S });
+    paint(pend, S, true);
   }
 
   // ---------- Pendentes ----------
@@ -98,13 +109,13 @@ export function init(X) {
     const list = X.cols.filter(c => !X.isRevCol(c)).slice().sort((a, b) => X.expired(a) - X.expired(b) || Date.parse(b.expires_at) - Date.parse(a.expires_at));
     box.innerHTML = `<p class="small">Todas as folhas, também as por publicar e as expiradas (apagadas um mês depois de expirar). Estatísticas dos últimos 90 dias.</p>
       <p class="small">O medidor à direita: aberturas nos últimos 90 dias. Toque numa folha para ver e mudar.</p>
-      <ul class="adm-list bo-fold">${list.map(c => { const f = byId.get(c.id) || {};
+      ${X.boSearch('folhas', 'Procurar folha')}<ul class="adm-list bo-fold">${list.map(c => { const f = byId.get(c.id) || {};
         return `<li data-id="${esc(c.id)}" class="${X.expired(c) ? 'bo-off' : ''}">${X.boFold('folhas', c.id, esc(c.title), esc(`${c.audience === 'coro' ? 'Coro' : 'Cancioneiro'} · ${state(c)} · ${X.colUntil(c)}`),
           X.boAct(f.opens, maxOpens, pl(f.opens, 'abertura', 'aberturas')), `<div class="adm-who"><span><a href="#/lista/colecao-${c.id}">Abrir a folha</a>${c.event_date ? ' · evento ' + day(c.event_date) : ''}</span>
           <small>${pl(X.colSongs(c).length, 'cântico', 'cânticos')} · grupos: ${esc(X.groupsLabel(X.colGroupIds(c)))}</small>
           <small>${pl(f.opens, 'abertura', 'aberturas')} por ${pl(f.users, 'pessoa', 'pessoas')} · ${pl(f.pdf, 'PDF', 'PDF')} · ${pl(f.share, 'partilha', 'partilhas')}${f.last ? ' · último uso ' + day(f.last) : ''}</small></div>
           <div class="adm-act"><button class="grp-ren bo-edit">Editar</button><button class="adm-del bo-del">Apagar</button></div>`)}</li>`; }).join('') || '<li><p class="small">Ainda não há folhas.</p></li>'}</ul>`;
-    X.boFoldTrack(box);
+    X.boFoldTrack(box); X.boSearchWire(box);
     box.querySelectorAll('li[data-id]').forEach(li => {
       const c = X.cols.find(x => x.id === li.dataset.id);
       li.querySelector('.bo-edit').onclick = () => { location.hash = '#/lista/colecao-' + c.id; setTimeout(() => X.openColEditor(c), 300); };
@@ -212,8 +223,8 @@ export function init(X) {
         <p><button type="button" class="col-pick-new bo-root-add">+ Acrescentar pasta</button></p>`; };
     box.innerHTML = `<div class="aud-switch st-period" role="group" aria-label="Período das vistas">${[7, 30, 90].map(n => `<button type="button" data-days="${n}" class="${n === d.days ? 'on' : ''}" aria-pressed="${n === d.days}">${n} dias</button>`).join('')}</div>
       <p class="small">De onde vêm os cânticos. Esconder uma fonte tira da app os cânticos que só vêm dela (para todos); suspender para a sincronização semanal. Uma fonte de tipo novo (outro site ou livro) é feita no código. O medidor à direita: vistas no período. Toque numa fonte para ver e mudar.</p>
-      <div class="bo-fold">${(d.sources || []).map(card).join('')}</div>`;
-    X.boFoldTrack(box);
+      ${X.boSearch('fontes', 'Procurar fonte')}<div class="bo-fold">${(d.sources || []).map(card).join('')}</div>`;
+    X.boFoldTrack(box); X.boSearchWire(box);
     box.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { srcDays = +b.dataset.days; fontes(); });
     const call = async (fn, args, demo) => { if (DEMO) return demo(); const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
     box.querySelectorAll('.bo-src-w[data-id]').forEach(sec => {
