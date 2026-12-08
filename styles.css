@@ -772,9 +772,9 @@ dialog form button.perfil-i:focus:not(:focus-visible) { outline: none; }
 .col-pick input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--light-accent); }
 
 /* "+ novo": tracejado nas janelas; nas listas verdes, o mesmo texto */
-.col-pick-new { display: flex; align-items: center; width: 100%; min-height: var(--hit); margin-top: 4px; padding: 0 14px; border: 1px dashed var(--border-dash);
+.col-pick-new, .admin .col-pick-new { display: flex; align-items: center; justify-content: flex-start; width: 100%; height: auto; min-height: var(--hit); margin-top: 4px; padding: 0 14px; border: 1px dashed var(--border-dash);
   border-radius: var(--radius); background: none; color: var(--accent); text-align: left; }
-.col-pick-new, .rows li.col-add-sec button, .books .col-new, .books .col-new .t { font: 700 var(--fs-small)/1.3 var(--sans); letter-spacing: var(--ls-chip); text-transform: uppercase; }
+.col-pick-new, .admin .col-pick-new, .rows li.col-add-sec button, .books .col-new, .books .col-new .t { font: 700 var(--fs-small)/1.3 var(--sans); letter-spacing: var(--ls-chip); text-transform: uppercase; }
 .rows li.col-add-sec button { width: 100%; min-height: var(--hit); text-align: left; padding: 14px; color: var(--on-brand); }
 .books .col-new { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; color: var(--on-brand); }
 

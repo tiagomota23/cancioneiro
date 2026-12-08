@@ -202,8 +202,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - Folhas e Preferidos são descarregados ao abrir a app; os endereços públicos de folhas trazem todas as letras num só
   pedido e ficam guardados no telemóvel até expirarem.
 
-## Estado e pendentes (8 dez 2026, v275)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v275 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+## Estado e pendentes (8 dez 2026, v276)
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v276 (v276: «+ Novo template» com o aspeto tracejado do padrão) (main = perfis-tmp = ramo de trabalho). Nada a meio.
 - **Próximo trabalho: back office do Gestor, fase 2 — FONTES** (pedido do Tiago; ver o bloco «Back office do Gestor» abaixo
   para as decisões). Plano:
   1. BD (pedir autorização ao Tiago antes de aplicar; o classificador recusa sem ela): tabela `sources` (id text pk = o
