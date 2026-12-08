@@ -684,6 +684,47 @@ export default async function (level) {
     if (fk.d !== 'c') return { fail: `crop_reviews.${fk.col} → song_files com on delete «${fk.d}» (esperado cascade «c») — ` + info };
     return { pass: `FK ${fk.col} on delete cascade; ` + info };
   }, { sev: 'média', where: 'supabase/recortes.sql' });
+  // ---- v269: estatísticas de utilização ----
+  const usageAs = (who, body, sub = '00000000-0000-4000-8000-0000000000e1') => `begin; select set_config('request.jwt.claims', json_build_object('sub','${sub}','email',${who === 'nenhum' ? "'ninguem@example.invalid'" : emailSql(who)},'role','authenticated')::text, true); set local role authenticated; ${body} rollback;`;
+  await t('SEG-58', 'Estatísticas (v269): usage_events com RLS, sem políticas e sem privilégios para anon/authenticated (Coro não lê); log_usage e usage_stats SECURITY DEFINER com search_path, sem EXECUTE para anon e com EXECUTE para authenticated; usage_stats recusa Maestro e Coro e responde ao Gestor (em rollback); limpeza pg_cron aos 400 dias', async () => {
+    const bad = [], ev = [];
+    const [m] = await sql(`begin; select c.relrowsecurity rls, (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = 'usage_events')::int pols,
+      has_table_privilege('anon', 'public.usage_events', 'select,insert,update,delete') anon_priv, has_table_privilege('authenticated', 'public.usage_events', 'select,insert,update,delete') auth_priv
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname = 'usage_events'; rollback;`);
+    if (!m) return 'usage_events não existe';
+    if (!m.rls) bad.push('usage_events sem RLS'); if (m.pols) bad.push(`usage_events com ${m.pols} políticas`); if (m.anon_priv) bad.push('anon com privilégios em usage_events'); if (m.auth_priv) bad.push('authenticated com privilégios em usage_events');
+    const fns = await sql(`select p.proname n, p.prosecdef d, coalesce(array_to_string(p.proconfig, ','), '') cfg, has_function_privilege('anon', p.oid, 'execute') anon, has_function_privilege('authenticated', p.oid, 'execute') auth
+      from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname in ('log_usage', 'usage_stats')`);
+    for (const n of ['log_usage', 'usage_stats']) { const f = fns.find(x => x.n === n); if (!f) { bad.push(n + ' não existe'); continue; }
+      if (!f.d) bad.push(n + ' não é SECURITY DEFINER'); if (!/search_path=/.test(f.cfg)) bad.push(n + ' sem search_path'); if (f.anon) bad.push('anon executa ' + n); if (!f.auth) bad.push('authenticated não executa ' + n); }
+    let coroLe; try { await sql(usageAs('coro', `select count(*) from public.usage_events;`)); coroLe = 'lê'; } catch (e) { coroLe = /permission denied/.test(e.message) ? 'recusado' : 'erro ' + e.message.slice(0, 60); }
+    ev.push('Coro a ler usage_events: ' + coroLe); if (coroLe !== 'recusado') bad.push('Coro a ler usage_events: ' + coroLe);
+    for (const who of ['coro', 'maestro']) { let r; try { await sql(usageAs(who, `select public.usage_stats(7);`)); r = 'aceite'; } catch (e) { r = /Gestor/.test(e.message) ? 'recusado' : 'erro ' + e.message.slice(0, 60); }
+      ev.push(`${who} usage_stats: ${r}`); if (r !== 'recusado') bad.push(`${who} usage_stats: ${r}`); }
+    try { const [g] = await sql(usageAs('gestor', `select public.usage_stats(1000) s;`)); const s = g && g.s; ev.push('Gestor: days=' + (s && s.days)); if (!s || s.days !== 400 || !s.summary) bad.push('Gestor usage_stats(1000): ' + JSON.stringify(s && { days: s.days, keys: Object.keys(s).length })); }
+    catch (e) { bad.push('Gestor usage_stats: ' + e.message.slice(0, 80)); }
+    const [cr] = await sql(`select schedule, command from cron.job where jobname = 'cancioneiro-estatisticas-limpeza'`);
+    if (!cr) bad.push('sem a tarefa pg_cron cancioneiro-estatisticas-limpeza'); else if (!/usage_events/.test(cr.command) || !/400 days/.test(cr.command)) bad.push('limpeza: ' + cr.command);
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
+  }, { sev: 'alta', where: 'supabase/estatisticas.sql' });
+  await t('INT-31', 'log_usage (v269, em rollback, Coro com sub de teste): grava só eventos com ev ~ ^[a-z][a-z_.]{0,39}$; no máximo 50 por chamada; meta > 1000 caracteres → null; at limitado a [agora − 2 dias, agora]; guarda email e perfil de allowed_emails; email sem acesso → 0; corpo que não é lista → 0', async () => {
+    const bad = [], ev = [];
+    const evs = JSON.stringify([{ ev: 'song.view', key: 'salve_regina', mode: 'coro', sess: 'teste', ver: 'teste' }, { ev: 'Mau Evento' }, { ev: 'search', at: '2001-01-01T00:00:00Z', meta: { q: 'x'.repeat(1200) } }, { ev: 'app.open', at: '2999-01-01T00:00:00Z' }]).replace(/'/g, "''");
+    // log_usage como o Coro; depois volta ao dono (reset role) para ler o que ficou — o Coro não lê usage_events
+    const [a] = await sql(usageAs('coro', `select set_config('t.n', public.log_usage('${evs}'::jsonb)::text, true); reset role; select current_setting('t.n')::int n, (select json_agg(json_build_object('ev', ev, 'meta', meta, 'ok_at', at between now() - interval '2 days 1 minute' and now() + interval '1 minute', 'role', role, 'mail', email is not null) order by id) from public.usage_events where user_id = '00000000-0000-4000-8000-0000000000e1') rows;`));
+    ev.push('4 enviados → ' + (a && a.n));
+    if (!a || a.n !== 3) bad.push('4 eventos (1 com ev inválido) → ' + JSON.stringify(a && a.n) + ' (esperado 3)');
+    const rows = (a && a.rows) || [];
+    if (rows.some(r => !r.ok_at)) bad.push('at fora de [agora − 2 dias, agora]: ' + JSON.stringify(rows.map(r => r.ok_at)));
+    const se = rows.find(r => r.ev === 'search'); if (se && se.meta !== null) bad.push('meta > 1000 caracteres não ficou null');
+    if (rows.some(r => r.role !== 'coro' || !r.mail)) bad.push('perfil/email: ' + JSON.stringify(rows.map(r => r.role + '/' + r.mail)));
+    const many = JSON.stringify(Array.from({ length: 60 }, () => ({ ev: 'song.view' })));
+    const [b] = await sql(usageAs('coro', `select public.log_usage('${many}'::jsonb) n;`)); ev.push('60 → ' + (b && b.n)); if (!b || b.n !== 50) bad.push('60 eventos → ' + JSON.stringify(b && b.n) + ' (esperado 50)');
+    const [c] = await sql(usageAs('nenhum', `select public.log_usage('[{"ev":"song.view"}]'::jsonb) n;`)); if (!c || c.n !== 0) bad.push('email sem acesso → ' + JSON.stringify(c && c.n));
+    const [d] = await sql(usageAs('coro', `select public.log_usage('{"ev":"song.view"}'::jsonb) n;`)); if (!d || d.n !== 0) bad.push('corpo objeto (não lista) → ' + JSON.stringify(d && d.n));
+    ev.push('sem acesso → ' + (c && c.n) + ', objeto → ' + (d && d.n));
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
+  }, { sev: 'média', where: 'supabase/estatisticas.sql' });
   await t('INT-05','Cancioneiro: cânticos do site original estão todos no Cancioneiro', async () => {
     const [r] = await sql(`select count(*)::int n from public.songs s where not cancioneiro and exists (select 1 from public.song_sources x where x.song_slug=s.slug and x.source='original')`);
     return r.n ? `${r.n} cânticos do original fora do Cancioneiro` : true;
