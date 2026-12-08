@@ -203,27 +203,16 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v276 (v276: «+ Novo template» com o aspeto tracejado do padrão) (main = perfis-tmp = ramo de trabalho). Nada a meio.
-- **Próximo trabalho: back office do Gestor, fase 2 — FONTES** (pedido do Tiago; ver o bloco «Back office do Gestor» abaixo
-  para as decisões). Plano:
-  1. BD (pedir autorização ao Tiago antes de aplicar; o classificador recusa sem ela): tabela `sources` (id text pk = o
-     código de song_sources: coro_clu, coros_companhia, librone, songbook, canti2024, original, novos; label, kind
-     drive/site/livro/app, visible bool (a app esconde os cânticos só dessa fonte), suspended bool (o pg_cron/função não
-     corre), cron_job text, sync_fn text, notes, updated_by/at) + RLS (ler: autorizados; escrever: Gestor) + função
-     `source_stats(p_days)` (só Gestor): cânticos por fonte, vistos (usage_events song.view × song_sources), último
-     sync e últimos erros (sync_log / drive_sync_log para Coro, cc_sync_log, librone_sync_log), próxima corrida (cron.job).
-     Suspender = cron.alter_job(active false) numa função security definer só do Gestor; correr já = job_requests (como
-     já fazem drive-sync / sync-cc / sync-librone, ver supabase/agendamentos.sql e as funções).
-  2. gestao.js: #/bo/fontes — um cartão por fonte (cânticos, vistas 30 dias, último sync e resultado, próxima corrida,
-     interruptores Visível / Suspensa, «Correr já», registo das últimas corridas); pastas do Drive do Coro
-     (drive_folders) com acrescentar/retirar (self-service). Linha «Fontes» do início deixa de estar desativada.
-  3. app.js: respeitar sources.visible (filtro dos livros/fontes) — confirmar como applySource/srcOf filtram hoje.
-  4. Testar no ?demo todos os ecrãs do Gestor ANTES de publicar (a v274 partiu a gestão por não o ter feito); avisar
-     design, testes e backup (tabela nova).
-- Depois: **fase 3 — definições** (suspender pessoas, bloquear ações por pessoa, pausar funcionalidades, estatísticas por
-  grupo).
-- Pendente externo: verificação marcada para hoje 13:00 UTC (trig_01FWxwufg5YSrw9U9rzBbuTw) — confirmar que a app regista
-  eventos em usage_events (v269+); se não, investigar o módulo T em app.js.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v277 (fase 2 do back office — Fontes) (main = perfis-tmp =
+ramo de trabalho). Nada a meio.
+- **Próximo trabalho: back office fase 3 — definições** (suspender pessoas, bloquear ações por pessoa, pausar
+  funcionalidades, estatísticas por grupo). Mesmo método: SQL testado em PostgreSQL local com stubs (ver «Fase 2»),
+  autorização do Tiago antes de aplicar, testar todos os ecrãs do Gestor no ?demo antes de publicar.
+- Pendentes externos: (1) verificação marcada para hoje 13:00 UTC (trig_01FWxwufg5YSrw9U9rzBbuTw) — às 09:20 UTC
+  usage_events ainda tinha 0 eventos; se continuar vazia, investigar o módulo T em app.js (sem isto as «vistas» das
+  Fontes ficam a 0). (2) Segunda 14 dez 06:15 UTC: confirmar em drive_sync_log que a drive-sync v13 (pastas lidas de
+  sources.config.roots) correu sem erro. (3) A sessão estatísticas é filha desta (parent_session_id); só o Tiago a pode
+  pôr ao nível das outras na app (não há ferramenta para sessões na nuvem).
 - Sessões: 6 (webapp, design, testes, backup, ideas, estatísticas — ids em docs/AMBIENTE.md). A cópia é diária para o
   OneDrive (sessão backup). A sessão estatísticas tem rotina às segundas 10:41.
 
@@ -239,9 +228,17 @@ aprovar/recusar pendentes + suspender pessoas + bloquear ações por pessoa + pa
   usage_stats ganhou «folhas» (aplicado em produção). Tutorial próprio do Gestor (5 passos). sw.js guarda gestao.js.
 - **v273 (revisão do design):** .bo-row junto às «Linhas de opção» (só width/margin/min-height próprios), linhas «em
   preparação» como botão desativado sem tracejado, quadros-ligação com chevron.
-- **Fase 2 — fontes (por fazer):** tabela de fontes (estado, visível, suspensa), cartões por fonte com último
-  sync/registos (sync_log, cc_sync_log, librone_sync_log, drive_sync_log), correr já (job_requests), horário (pg_cron),
-  estatísticas por fonte (cânticos, vistas); pastas do Drive (drive_folders).
+- **Fase 2 — fontes, v277 (feita, 8 dez; BD aplicada com autorização do Tiago):** supabase/fontes.sql — tabela
+  `sources` (id = código de song_sources; visible, suspended, cron_job, job, log_table, url, config.roots = pastas do
+  Drive do Coro) e funções só do Gestor: source_stats(p_days) (cânticos, «só desta fonte», vistas song.view, horário e
+  estado do pg_cron, pedido pendente, últimas 8 corridas resumidas por source_brief: listas → {n, first}),
+  source_set (visível / suspensa = cron.alter_job), source_run (corre o comando do cron.job; 1 por 10 min),
+  source_roots (pastas do Drive, validadas). O Cancioneiro e os Novos Cânticos não se escondem. A app (setSongs) lê
+  sources.visible a cada carregamento (loadHiddenSources, guardado em cancioneiro.fontes.escondidas): cânticos só de
+  fontes escondidas saem (cópias; a lista guardada fica intacta), as etiquetas do livro escondido saem (secções da
+  página inicial), o livro sai da gaveta (BOOKS_LIST[].src). drive-sync v13: pastas de sources.config.roots (reserva
+  no código), «pastas novas» para as raízes com songs=true. gestao.js: fontes() em #/bo/fontes. Teste local da BD:
+  PostgreSQL 16 em /var/tmp (initdb como postgres; stubs de auth.jwt, my_rank, cron.job/alter_job).
 - **Fase 3 — definições (por fazer):** suspender pessoas (allowed_emails), bloquear ações por pessoa, pausar
   funcionalidades (tabela de definições lida pela app e pelas funções), estatísticas por grupo.
 **v270 (8 dez, revisão do design):** bloco .st-* com var(--radius-sm), números dos quadros em --fs-ui 700, cores
