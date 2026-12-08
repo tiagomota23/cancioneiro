@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v283';
+  const APP_VERSION = '2026-12-08 v284';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2724,8 +2724,8 @@
     openTemplateEditor, loadTemplates, loadCollections, loadDrafts, expired, colUntil, groupsLabel, colGroupIds, colSongs, isRevCol, get bySlug() { return bySlug; },
     get cols() { return cols; }, setCols: v => { cols = v; colStore(); }, get allSongs() { return allSongs; }, get groups() { return groups; },
     get draftSlugs() { return draftSlugs; }, get tpls() { return tpls || []; }, openPerfis: () => $('btn-perfil').click(),
-    appPrompt, appChoose, store, reloadSources: loadHiddenSources, boFold, boAct, boFoldTrack, boSearch, boSearchWire });
-  let boMod = null;
+    appPrompt, appChoose, store, reloadSources: loadHiddenSources, boFold, boAct, boFoldTrack, boSearch, boSearchWire, get boHomeY() { return boHomeY; } });
+  let boMod = null, boHomeY = 0;
   async function bo() {
     if (!boMod) { const m = await import('./gestao.js?v=' + APP_VERSION.split(' v')[1]); boMod = m.init(boCtx()); }
     return boMod;
@@ -3335,7 +3335,7 @@
     const bm = h.match(/^#\/bo\/(pendentes|folhas|templates|fontes)$/);
     if (bm && lvl() >= 4) { boGo({ pendentes: 'pending', folhas: 'folhas', templates: 'templates', fontes: 'fontes' }[bm[1]]); window.scrollTo(0, 0); return; }
     // perfil Gestor: o início é a gestão da app (para ver cânticos, muda-se para o perfil Maestro); pesquisar continua a dar a lista
-    if (lvl() >= 4 && (h === '#/' || h === '#') && !$('search').value.trim()) { lastListHash = h; boGo('home'); window.scrollTo(0, 0); return; }
+    if (lvl() >= 4 && (h === '#/' || h === '#') && !$('search').value.trim()) { lastListHash = h; boGo('home'); return; } // o início da gestão volta ao sítio onde estava (gestao.js)
     if (h === '#/ouvir') { lastListHash = h; showListenResults(); return; }
     lastListHash = h;
     const c = h.match(/^#\/lista\/(.+)$/);
@@ -4362,6 +4362,8 @@
   });
   $('search').addEventListener('keydown', e => { if (e.key === 'Enter') $('search').blur(); });
   $('search-clear').onclick = () => { $('search').value = ''; $('search-clear').hidden = true; route(); $('search').focus(); };
+  // início da gestão (Gestor): onde estava, para voltar ao mesmo sítio ao fechar um ecrã (v284, pedido do Tiago)
+  window.addEventListener('scroll', () => { if (!$('view-admin').hidden && (location.hash === '#/' || location.hash === '') && lvl() >= 4 && $('admin').dataset.home === '1') boHomeY = window.scrollY; }, { passive: true });
   window.addEventListener('scroll', () => {
     if (!$('view-list').hidden && !$('search').value) store.set('cancioneiro.scroll.' + (location.hash || '#/'), window.scrollY);
   }, { passive: true });

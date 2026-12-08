@@ -9,7 +9,7 @@ export function init(X) {
   const pl = (n, one, many) => `${num(n)} ${+n === 1 ? one : many}`;
   // cabeçalho do ecrã (vista branca da Gestão de utilizadores); o botão de voltar leva ao início da gestão
   // no início o botão de voltar fica invisível mas a ocupar o lugar (título à mesma altura em todos os ecrãs da gestão)
-  const view = title => { show('view-admin'); $('admin-title').textContent = title; $('admin-back').style.visibility = title === 'Gestão' ? 'hidden' : ''; const box = $('admin'); box.innerHTML = '<p class="note">A carregar…</p>'; return box; };
+  const view = title => { $('admin').dataset.home = ''; show('view-admin'); $('admin-title').textContent = title; $('admin-back').style.visibility = title === 'Gestão' ? 'hidden' : ''; const box = $('admin'); box.innerHTML = '<p class="note">A carregar…</p>'; return box; };
   const stillOn = h => location.hash === h || (h === '#/' && (location.hash === '' || location.hash === '#/'));
   // estatísticas (usage_stats) guardadas 2 min por período, para o início, as folhas e os utilizadores não pedirem de novo
   const statsCache = new Map();
@@ -64,6 +64,7 @@ export function init(X) {
       $('bo-perfil').onclick = () => X.openPerfis();
     };
     paint(last ? last.pend : null, last ? last.S : undefined, false);
+    const want = X.boHomeY; window.scrollTo(0, want); // volta ao sítio onde estava antes de abrir um ecrã
     const [p, s] = await Promise.all([pendingData(), getStats(7).catch(() => null)]);
     if (!stillOn('#/')) return;
     const pend = [
@@ -74,6 +75,8 @@ export function init(X) {
     const S = s ? s.summary || {} : null;
     X.store.set(HOME_KEY, { pend, S });
     paint(pend, S, true);
+    if (Math.abs(window.scrollY - want) > 2) window.scrollTo(0, want); // sem cópia guardada, a página só agora tem a altura toda
+    box.dataset.home = '1'; // daqui em diante a posição conta (app.js guarda-a ao deslocar)
   }
 
   // ---------- Pendentes ----------
