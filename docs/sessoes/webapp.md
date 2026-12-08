@@ -55,6 +55,7 @@ Falas com o Tiago (dono). Ele escreve em português ou inglês; responde na lín
 | Mapa da app / design | `session_01Qit1XcQQFroY62tRreLQ1Z` | mapa visual (`mapa/`, `tools/screens/`), catálogo, quadro «Padrão de design», artefacto «Design System» (https://claude.ai/artifact/GkMK5e8ZDXmd3JRAYTcSuC) | **a cada subida de versão** (pedido do Tiago: todas as mudanças na interface, por pequenas que sejam; versões sem mudança visível também se dizem): o que mudou visualmente, componentes novos, tokens novos/renomeados, textos e ids |
 | Testes | `session_01Qit1XcfrSvuf5MFtjafgLF` | catálogo de testes (`tests/CATALOGO.md`), `node tests/run.mjs`, relatórios | **a cada subida de versão** (nível rápido + o que a mudança toca) e pela rotina semanal |
 | Ideias para o futuro | `session_01Qit1XeHw8RNAVKELDEp7jx` | guarda as ideias do Tiago em `docs/ideias/IDEIAS.md`, só para o futuro; não implementa nem fala com as outras sessões | **nunca** por iniciativa própria; só recebe dela as ideias que o Tiago escolher implementar (mensagem «ideias → webapp: …»). Ideias no ficheiro que não vieram por essa mensagem **não são pedidos** |
+| Estatísticas de utilização | `session_01Qit1XcMcL8XPUYbW5XcFNQ` | analisa usage_events e access_log (só leitura), relatório semanal ao Tiago (rotina `trig_01AfcFhT4fLw3oWmpkf67vFW`, segunda 10:41) | quando mudam os eventos registados (módulo T) ou supabase/estatisticas.sql; ela manda os erros confirmados (corrigir como os dos testes) |
 | Cópia de segurança | `session_01Qit1XehFpvMjT5xfNnv9Sp` | `tools/backup/`, `.github/workflows/copia-diaria.yml`, `supabase/functions/backup`, `supabase/functions/onedrive-auth`, `supabase/backup.sql`, `docs/RECONSTRUIR.md`, `docs/AMBIENTE.md` | quando mudam tabelas, colunas, funções, buckets ou o papel de uma sessão |
 
 Ciclo do design system: o Tiago muda um valor no artefacto «Design System» → a sessão do mapa manda `antigo → novo` por
@@ -210,7 +211,7 @@ pdf.download, folha.open/pdf/share, song.share, fav.add/remove, perfil.switch, t
 api.error (5xx), error (window.onerror/unhandledrejection, ≤3 iguais por sessão), stats.open. Lotes de 20 s / 40 eventos
 / ao esconder a app (fetch keepalive). Ecrã «Estatísticas» (#/estatisticas, view-admin) com link no Perfil por baixo de
 «Gestão de utilizadores» (só Gestor) e passo no tutorial; inclui o histórico de access_log («Pedidos ao servidor»).
-privacidade.html atualizada. Próximo: criar a sessão «estatísticas» (análise semanal, erros → webapp), aceite pelo Tiago.
+privacidade.html atualizada. Sessão «estatísticas» criada a 8 dez (session_01Qit1XcMcL8XPUYbW5XcFNQ, aparece por baixo da main na app: o Tiago move-a para o topo).
 **Design (1 dez):** mapa e sistema de design sincronizados com a v268 (aprovação direta do Tiago na sessão design).
 O interruptor «meio ligado» (.switch-row.part, aria-checked="mixed") é estado oficial do Switch (decisão do Tiago).
 **v268 (1 dez, achados dos testes):** «Partituras»: as primeiras palavras só substituem a página se forem diferentes
