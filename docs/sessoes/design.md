@@ -182,10 +182,12 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v275)
-- v274 partia a Gestão (comentário // a meio da linha em gestao.js; detetado nas capturas) → corrigido na v275.
-- v275: título alinhado. Desvio enviado: «+ Novo template» (.col-pick-new) sai como botão cheio dentro de .admin em vez
-  da linha tracejada. À espera da correção; depois sincronização completa (o catálogo renumerou muito: refazer o plano).
+## Estado atual (8 dez 2026, v276)
+- v269–v276 revistas; todos os desvios corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido
+  na v275). Sem desvios abertos.
+- Sincronização preparada no scratchpad (up276/: 65 imagens + plan.json com blobs reutilizados por hash e por data/relógio).
+  Pendente só a aprovação direta do Tiago para carregar e publicar mapa + sistema. Se o scratchpad se perder: correr
+  capture/catalogue e refazer o plano contra os blobs atuais (design/artefactos/mapa/blobs/).
 - harness.mjs: ecrãs novos `bo-inicio` (#/ no Gestor), `bo-pendentes`, `bo-folhas`, `bo-templates`; `indice` e
   `indice-escuro` passam ao perfil Maestro (o início do Gestor deixou de ser o índice). Na sincronização: refazer o plano de
   imagens contra b268 (índice muda de cor; gaveta/pesquisa no Gestor mudam de fundo); quadros Listas/Edição/Fluxo.
