@@ -413,6 +413,61 @@ async function suites(full) {
       return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(o) } : { pass: JSON.stringify(o) };
     });
   }, { sev: 'baixa' });
+  // ---- v269: estatísticas de utilização ----
+  await t('FUN-96', 'Estatísticas de utilização (v269, ?demo): no Perfil, a.perfil-stats «Estatísticas de utilização» só no Gestor, logo a seguir a «Gestão de utilizadores» (Maestro tem Gestão sem Estatísticas; Coro e Cancioneiro nenhum); #/estatisticas abre view-admin com o título «Estatísticas» e os dados de exemplo; botões de período 7/30/90/365 (data-days) mudam o período; noutro perfil #/estatisticas só mostra o aviso; o tutorial do Gestor tem o passo «Estatísticas de utilização»; no ?demo nenhum pedido rpc/log_usage', async () => {
+    const bad = [], ev = [];
+    for (const perfil of ['cancioneiro', 'coro', 'maestro', 'gestor']) await withApp({ perfil }, async ({ page }) => {
+      await page.click('#btn-perfil'); await sleep(500);
+      const l = await page.evaluate(() => [...document.querySelectorAll('#perfis-list .perfil-admin')].map(a => ({ t: a.textContent.trim(), h: a.getAttribute('href'), st: a.classList.contains('perfil-stats') })));
+      ev.push(perfil + ': ' + (l.map(x => x.h).join(',') || '—'));
+      const want = perfil === 'gestor' ? '#/gestao,#/estatisticas' : perfil === 'maestro' ? '#/gestao' : '';
+      if (l.map(x => x.h).join(',') !== want) bad.push(`${perfil}: ligações ${JSON.stringify(l.map(x => x.h))} (esperado ${want || 'nenhuma'})`);
+      const s = l.find(x => x.st); if (s && !/^Estatísticas de utilização/.test(s.t)) bad.push('texto da ligação: ' + s.t);
+      if (perfil === 'maestro') { await page.keyboard.press('Escape'); await page.evaluate(() => { location.hash = '#/estatisticas'; }); await sleep(800);
+        const n = await page.evaluate(() => document.querySelector('#admin')?.textContent || ''); if (!/Só o perfil Gestor/.test(n)) bad.push('Maestro em #/estatisticas: ' + n.slice(0, 80)); }
+    });
+    await withApp({ perfil: 'gestor' }, async ({ page, calls }) => {
+      const reqs = []; page.on('request', r => { if (/rpc\/log_usage|rpc\/usage_stats/.test(r.url())) reqs.push(r.url()); });
+      await page.click('#btn-perfil'); await sleep(500);
+      await page.click('#perfis-list a.perfil-stats'); await sleep(1200);
+      const st = await page.evaluate(() => ({ h: location.hash, view: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim(), days: [...document.querySelectorAll('#admin [data-days]')].map(b => b.dataset.days), h2: [...document.querySelectorAll('#admin h2')].length, txt: document.querySelector('#admin')?.textContent.length || 0 }));
+      ev.push(`gestor: ${st.h}, título «${st.title}», períodos ${st.days.join('/')}, ${st.h2} secções`);
+      if (st.h !== '#/estatisticas' || !st.view || st.title !== 'Estatísticas') bad.push('ecrã: ' + JSON.stringify(st));
+      if (st.days.join(',') !== '7,30,90,365') bad.push('períodos: ' + st.days.join(','));
+      if (st.h2 < 3 || st.txt < 200) bad.push('dados de exemplo em falta: ' + JSON.stringify({ h2: st.h2, txt: st.txt }));
+      const b = page.locator('#admin [data-days="90"]'); if (await b.count()) { await b.first().click(); await sleep(900);
+        const on = await page.evaluate(() => { const x = document.querySelector('#admin [data-days="90"]'); return x && (x.classList.contains('on') || x.getAttribute('aria-pressed') === 'true' || x.getAttribute('aria-current') !== null); });
+        if (!on) bad.push('90 dias: o botão não fica marcado'); }
+      await sleep(500); if (reqs.length) bad.push('no ?demo houve pedidos: ' + reqs.join(', '));
+    });
+    await withApp({ perfil: 'gestor', tour: true, settle: 1500 }, async ({ page }) => {
+      const seen = [];
+      for (let i = 0; i < 40; i++) { const m = await page.evaluate(() => document.querySelector('.tour-msg')?.textContent || ''); if (!m || seen.includes(m)) break; seen.push(m);
+        const next = page.locator('.tour-nav button').last(); if (!(await next.count())) break; await next.click().catch(() => {}); await sleep(600); }
+      const has = seen.some(m => /Estatísticas de utilização/.test(m)); ev.push(`tutorial Gestor: ${seen.length} passos${has ? ', com Estatísticas' : ''}`);
+      if (!has) bad.push('tutorial do Gestor sem o passo «Estatísticas de utilização»');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
+  await t('FUN-97', 'Registo de utilização (v269, modo real simulado, Coro): abrir um cântico gera, no lote seguinte (≤ 20 s), um POST rpc/log_usage com app.open e song.view (key = slug, mode, ver, sess); sem sessão (sem conta) nenhum log_usage', async () => {
+    const bad = [], ev = [];
+    await withApp({ real: { role: 'coro' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+      const sent = []; page.on('request', r => { if (/rpc\/log_usage/.test(r.url())) { try { sent.push(JSON.parse(r.postData() || '{}')); } catch (e) { sent.push({}); } } });
+      await page.evaluate(() => { location.hash = '#/cantico/salve_regina'; }); await sleep(1500);
+      for (let i = 0; i < 26 && !sent.length; i++) await sleep(1000);
+      const evs = sent.flatMap(b => b.evs || []);
+      ev.push(`${sent.length} lote(s): ` + evs.map(e => e.ev + (e.key ? ':' + e.key : '')).join(', '));
+      if (!sent.length) { bad.push('nenhum POST rpc/log_usage em 26 s'); return; }
+      if (!evs.some(e => e.ev === 'app.open')) bad.push('sem app.open');
+      const sv = evs.find(e => e.ev === 'song.view' && e.key === 'salve_regina'); if (!sv) bad.push('sem song.view do salve_regina');
+      else if (!sv.sess || !sv.ver || sv.mode !== 'coro') bad.push('song.view sem sess/ver/mode coro: ' + JSON.stringify(sv));
+    });
+    await withApp({ q: 'semconta', hash: '#/p/demoC_demo1', wait: '#rows li' }, async ({ page }) => {
+      const sent = []; page.on('request', r => { if (/rpc\/log_usage/.test(r.url())) sent.push(r.url()); });
+      await sleep(22000); if (sent.length) bad.push('sem conta: houve log_usage'); else ev.push('sem conta: nenhum');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
     const bad = [], H = '#/cantico/cantico_por_transcrever';
     await withApp({ perfil: 'coro', hash: H }, async ({ page }) => {
