@@ -182,11 +182,13 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v278)
+## Estado atual (8 dez 2026, v283)
 - v277 (Fontes) revista; desvios corrigidos na v278 (regra «.admin button:where(:not(...))» na origem, .bo-h3 = rótulo
   fs-caps, chevron no registo). Sem desvios abertos. Limpeza a propor na próxima revisão: partes de anulação que ficaram
   sem efeito em .admin .bo-row / .admin .col-pick-new.
-- Sincronização preparada no scratchpad up278/ (74 imagens + plan.json). Pendente só a aprovação direta do Tiago.
+- v279–v283 revistas (Grupos, listas fechadas .bo-item, pesquisa nas listas); desvios corrigidos na v282. Capturas:
+  pesquisa/gaveta/folha-nova passam ao perfil Maestro (o início do Gestor é a Gestão); `bo-fontes`, `bo-grupos` novos.
+- Sincronização preparada no scratchpad up283/ (v283; imagens + plan.json). Pendente só a aprovação direta do Tiago.
 - v269–v276 revistas; todos os desvios corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido
   na v275). Sem desvios abertos.
 - Se o scratchpad se perder: correr
