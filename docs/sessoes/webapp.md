@@ -203,10 +203,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** publicado até à v283 (main = perfis-tmp). v284 só no ramo de trabalho (o
-classificador bloqueou o push para main): ao fechar um ecrã da gestão, o início volta à posição onde estava (boHomeY em
-app.js, #admin[data-home=1]; reposta por home() em gestao.js). Publicar quando o Tiago disser «publica».
-Decisão pendente do Tiago: DES-01 (styles.css 81 KB > orçamento 80 KB) — recomendei subir o orçamento.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v284 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v284 (pedido do Tiago): ao fechar um ecrã da gestão, o início volta à posição onde estava (boHomeY em app.js,
+#admin[data-home=1]; reposta por home() em gestao.js). DES-01: o Tiago aprovou subir o orçamento do styles.css para
+90 KB (a sessão de testes muda o orçamento).
 v283 (pedido do Tiago): pesquisa sem resultados enquanto se escreve mostra «A pesquisar…» (lista de cânticos: lastTypeAt,
 900 ms; listas da gestão: 800 ms); só depois de uma pausa «Nenhum cântico encontrado» (era «0 resultados») / «Nada
 encontrado.». O «A procurar…» à espera do servidor passou também a «A pesquisar…».
