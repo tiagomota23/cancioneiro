@@ -182,13 +182,14 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v269)
-- 8 dez: v269 (ecrã «Estatísticas» do Gestor, link no Perfil) revista. Desvios enviados à webapp: raios 4px soltos
-  (.st-b i, .st-c i), .st-tile b com --fs-title em sans, cores --ink/--ink-soft em vez de --text/--text-soft, line-height 1.5
-  em .st-pats, números da demo aleatórios (Math.random). Ecrã `estatisticas` já está em SCREENS de `harness.mjs`.
-  Pendente: quando a webapp publicar a correção, sincronizar o mapa — ecrãs novos/alterados `estatisticas`, `perfis`
-  (link novo), `tutorial` (1/21); peças do catálogo das estatísticas e do Perfil; quadro Edição/Fluxo; capa; sistema.
-  Carregar imagens exige aprovação direta do Tiago nesta sessão (ver 1 dez).
+## Estado atual (8 dez 2026, v271)
+- 8 dez: v269 revista; desvios (raios 4px, --fs-title em sans, --ink no admin, line-height solto, demo aleatória) corrigidos
+  pela webapp na v270; plural no texto dos Padrões corrigido na v271. Ecrã `estatisticas` em SCREENS de `harness.mjs`.
+  Pendente: aprovação direta do Tiago para carregar 14 imagens e publicar mapa + sistema. Reais: ecrãs `estatisticas`
+  (novo), `perfis` (link novo), `tutorial` (1/21); catálogo v045, v068, v071, v158–v165 (renumeração +8 depois de v157).
+  O resto é relógio/datas: reutilizar blobs antigos por semelhança (login, folha*, gestao, partilhado; v001, v002, v050,
+  v057, v079, v083, v093, v095, v131, v146, v149, v168←v160, v169←v161, v187←v179). Depois: quadro Edição/Fluxo, capa
+  «versão 271», design-system.mjs, publicar, push, Estado atual.
 - 1 dez: sincronização das v255–v268 feita com autorização direta do Tiago (o filtro automático tinha recusado duas vezes
   o carregamento sem essa aprovação). Carregadas 7 imagens: ecrãs `folha-nova` e `folha-edicao` (campo «Data do evento»)
   e catálogo v090–v092 (janela «Nova folha»), v186 (linha recuada da janela «Partituras»), v187 (título em negrito).
