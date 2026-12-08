@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v271';
+  const APP_VERSION = '2026-12-08 v272';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2531,6 +2531,17 @@
       || pool.find(s => s.has_translation) || pool[0];
   }
   function tourSteps() {
+    // perfil Gestor em uso: o início é a gestão da app (v272); a volta mostra-a e lembra que os cânticos estão no perfil Maestro
+    if (lvl() >= 4) {
+      const goBo = async () => { await goHome(); await waitFor('.bo-row'); };
+      return [
+        { go: goBo, msg: 'Bem-vindo ao Cancioneiro! Como Gestor, o início é a gestão da app.' },
+        { go: goBo, el: '#admin h2', msg: '«Pendentes»: o que espera por uma decisão — pedidos de acesso, cânticos novos, rascunhos de letra, recortes dos livros e folhas por publicar. Cada linha abre a lista.' },
+        { go: async () => { await goBo(); const r = await waitFor('a.bo-row[href="#/gestao"]'); if (r) r.scrollIntoView({ block: 'center' }); }, el: 'a.bo-row[href="#/gestao"]', msg: '«Gerir»: utilizadores e grupos, folhas (publicar, prazos, apagar e as estatísticas de cada uma), templates de folha e estatísticas de utilização. As fontes e as definições chegam nas próximas versões.' },
+        { go: async () => { await goBo(); const r = await waitFor('#bo-perfil'); if (r) r.scrollIntoView({ block: 'center' }); }, el: '#bo-perfil', msg: 'Para ver e procurar cânticos, mude aqui para o perfil Maestro (ou outro); o tutorial desse perfil mostra o resto da app. Volta à gestão escolhendo de novo o perfil Gestor.' },
+        { go: goBo, msg: 'Pronto! Pode rever este tutorial no Perfil → «i» → «Ver o tutorial».' },
+      ];
+    }
     const L = rankOf(maxRole) || 1, solo = document.body.classList.contains('solo'), song = tourSong(L);
     const openSong = async () => { closeAllDialogs(); closeDrawer(); if (song) { location.hash = '#/cantico/' + encodeURIComponent(song.slug); await waitFor('#song h1'); window.scrollTo(0, 0); } };
     const st = [
@@ -2677,103 +2688,23 @@
   $('perfil-info').onclick = () => { $('perfis').close(); $('info').showModal(); $('info').scrollTop = 0; };
   $('perfis').addEventListener('click', e => { if (e.target === $('perfis')) $('perfis').close(); });
 
-  // ---------- Estatísticas de utilização (perfil Gestor, v269): resumo dos eventos da app (supabase/estatisticas.sql) ----------
-  const EV_LABEL = {
-    'app.open': 'Aberturas da app', 'song.view': 'Cânticos vistos', search: 'Pesquisas', 'score.open': 'Partituras abertas',
-    'audio.play': 'Gravações ouvidas', 'pdf.download': 'PDF descarregados', 'folha.open': 'Folhas abertas', 'folha.pdf': 'PDF de folhas gerados',
-    'folha.share': 'Folhas partilhadas', 'song.share': 'Cânticos partilhados', 'fav.add': 'Preferidos acrescentados', 'fav.remove': 'Preferidos retirados',
-    'perfil.switch': 'Mudanças de perfil', 'tour.start': 'Tutorial aberto', 'listen.start': 'Identificar pelo som', 'listen.result': 'Resultados de identificar pelo som',
-    limit: 'Limites de uso atingidos', 'stats.open': 'Estatísticas abertas',
-  };
-  const SRV_LABEL = { song: 'Letras pedidas', file: 'Ficheiros (partituras, gravações)', search: 'Pesquisas nas letras', save: 'Edições guardadas', match: 'Identificar pelo som', transcribe: 'Transcrições de voz', share: 'Partilhas' };
-  const MODE_LABEL = id => (PERFIS.find(p => p.id === id) || { label: id || '—' }).label;
-  const WEEKDAYS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-  let statsDays = 30;
-  // dados de exemplo para o modo demo (sem base de dados)
-  function demoStats(days) {
-    // números fixos (semente constante): as capturas do mapa ficam sempre iguais
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const r = (a, b) => a + Math.floor(rnd() * (b - a + 1)), daily = Array.from({ length: days + 1 }, (_, i) => { const d = new Date(Date.now() - (days - i) * 864e5); const sun = d.getDay() === 0; return { d: d.toISOString().slice(0, 10), users: sun ? r(5, 9) : r(0, 4), sessions: sun ? r(6, 12) : r(0, 5), views: sun ? r(20, 45) : r(0, 12) }; });
-    return { days, first_event: new Date(Date.now() - 20 * 864e5).toISOString(),
-      summary: { users: 11, sessions: 84, views: 412, songs: 96, searches: 58, downloads: 9, scores: 37, audio: 21, errors: 3, registered: 16 },
-      sessions_info: { median_min: 6.5, avg_views: 4.9, with_search: 41 }, daily,
-      modes: [{ mode: 'coro', users: 5, sessions: 40, events: 380 }, { mode: 'cancioneiro', users: 4, sessions: 25, events: 150 }, { mode: 'maestro', users: 3, sessions: 15, events: 120 }, { mode: 'gestor', users: 1, sessions: 4, events: 30 }],
-      features: [{ ev: 'song.view', n: 412, users: 11 }, { ev: 'app.open', n: 84, users: 11 }, { ev: 'search', n: 58, users: 8 }, { ev: 'score.open', n: 37, users: 6 }, { ev: 'audio.play', n: 21, users: 4 }, { ev: 'folha.open', n: 19, users: 7 }, { ev: 'pdf.download', n: 9, users: 3 }, { ev: 'fav.add', n: 6, users: 4 }, { ev: 'listen.start', n: 5, users: 2 }, { ev: 'folha.pdf', n: 3, users: 1 }],
-      top_songs: allSongs.slice(0, 8).map((s, i) => ({ slug: s.slug, title: s.title, n: 30 - i * 3, users: 8 - i })),
-      searches: { total: 58, voice: 7, empty: 6, empty_top: [{ q: 'noite feliz', n: 3 }, { q: 'cantico novo', n: 2 }, { q: 'ave maria schubert', n: 1 }] },
-      downloads: [{ what: 'partitura', n: 6, users: 2 }, { what: 'folha', n: 3, users: 1 }],
-      hours: Array.from({ length: 24 }, (_, h) => ({ h, n: h >= 9 && h <= 12 ? r(6, 14) : h >= 18 && h <= 22 ? r(3, 9) : r(0, 2) })),
-      weekdays: Array.from({ length: 7 }, (_, i) => ({ w: i + 1, n: i === 6 ? 38 : r(3, 10) })),
-      devices: [{ dev: 'ios', app: true, n: 6 }, { dev: 'android', app: false, n: 3 }, { dev: 'mac', app: false, n: 2 }],
-      versions: [{ ver: APP_VERSION, users: 9, last: new Date().toISOString() }, { ver: '2026-11-15 v254', users: 2, last: new Date(Date.now() - 9 * 864e5).toISOString() }],
-      people: [{ email: 'maria@exemplo.pt', name: 'Maria', role: 'maestro', last: new Date().toISOString(), days: 12, sessions: 30, views: 150, searches: 20, downloads: 5, errors: 0, mode: 'maestro', server: 80 },
-        { email: 'joao@exemplo.pt', name: 'João', role: 'coro', last: new Date(Date.now() - 2 * 864e5).toISOString(), days: 6, sessions: 12, views: 60, searches: 9, downloads: 0, errors: 1, mode: 'coro', server: 20 },
-        { email: 'ana@exemplo.pt', name: 'Ana', role: 'cancioneiro', last: new Date(Date.now() - 45 * 864e5).toISOString(), days: 0, sessions: 0, views: 0, searches: 0, downloads: 0, errors: 0, mode: null, server: 0 },
-        { email: 'rui@exemplo.pt', name: 'Rui', role: 'coro', last: null, days: 0, sessions: 0, views: 0, searches: 0, downloads: 0, errors: 0, mode: null, server: 0 }],
-      errors: [{ msg: 'conteudo: HTTP 502', n: 2, users: 1, last: new Date().toISOString(), ver: APP_VERSION }, { msg: "Cannot read properties of null (reading 'files')", n: 1, users: 1, last: new Date(Date.now() - 3 * 864e5).toISOString(), ver: APP_VERSION }],
-      server: [{ kind: 'song', n: 112, users: 11 }, { kind: 'file', n: 253, users: 3 }, { kind: 'search', n: 136, users: 6 }], server_daily: daily.map(x => ({ d: x.d, users: x.users })) };
+  // ---------- Back office do Gestor (v272): gestao.js, carregado só quando é preciso ----------
+  // a app dá ao módulo o que ele usa (getters para o que muda: folhas, cânticos, grupos, rascunhos, templates)
+  const boCtx = () => ({ $, esc, sb, T, PERFIS, APP_VERSION, DEMO, show, lvl, api, toast, appAlert, appConfirm, decideSong, openColEditor,
+    openTemplateEditor, loadTemplates, loadCollections, loadDrafts, expired, colUntil, groupsLabel, colGroupIds, colSongs, isRevCol, get bySlug() { return bySlug; },
+    get cols() { return cols; }, setCols: v => { cols = v; colStore(); }, get allSongs() { return allSongs; }, get groups() { return groups; },
+    get draftSlugs() { return draftSlugs; }, get tpls() { return tpls || []; }, openPerfis: () => $('btn-perfil').click() });
+  let boMod = null;
+  async function bo() {
+    if (!boMod) { const m = await import('./gestao.js?v=' + APP_VERSION.split(' v')[1]); boMod = m.init(boCtx()); }
+    return boMod;
   }
-  async function showStats() {
-    show('view-admin'); $('admin-title').textContent = 'Estatísticas';
-    const box = $('admin');
-    if (lvl() < 4) { box.innerHTML = '<p class="note">Só o perfil Gestor vê as estatísticas de utilização.</p>'; return; }
-    box.innerHTML = '<p class="note">A carregar…</p>';
-    T.track('stats.open');
-    let d;
-    try {
-      if (DEMO) d = demoStats(statsDays);
-      else { const { data, error } = await sb.rpc('usage_stats', { p_days: statsDays }); if (error) throw error; d = data; }
-    } catch (e) { box.innerHTML = `<p class="note">Não foi possível carregar: ${esc(e.message || e)}</p>`; return; }
-    if (location.hash !== '#/estatisticas') return;
-    box.innerHTML = renderStats(d);
-    box.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { statsDays = +b.dataset.days; showStats(); });
-  }
-  function renderStats(d) {
-    const S = d.summary || {}, num = n => (+n || 0).toLocaleString('pt-PT'), day = x => x ? new Date(x).toLocaleDateString('pt-PT') : '—';
-    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
-    const tile = (n, label, sub = '') => `<div class="st-tile"><b>${n}</b><span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-    // barras horizontais (uma só série, na cor de destaque): rótulo, barra, valor
-    const bars = (rows, label, val, sub) => { const max = Math.max(1, ...rows.map(val)); return rows.length ? `<ul class="st-bars">${rows.map(r => `<li title="${esc(label(r) + ': ' + num(val(r)) + (sub ? ' · ' + sub(r) : ''))}"><span class="st-l">${esc(label(r))}${sub ? `<small>${esc(sub(r))}</small>` : ''}</span><span class="st-b"><i style="width:${Math.max(2, 100 * val(r) / max)}%"></i></span><span class="st-v">${num(val(r))}</span></li>`).join('')}</ul>` : '<p class="small">Sem dados neste período.</p>'; };
-    // colunas (por dia, por hora): a altura é o valor; o valor e o rótulo aparecem ao tocar / passar por cima
-    const cols = (rows, label, val, every = 1) => { const max = Math.max(1, ...rows.map(val)); return `<div class="st-cols" role="img" aria-label="${esc(rows.map(r => label(r) + ': ' + val(r)).join('; '))}">${rows.map((r, i) => `<span class="st-c" title="${esc(label(r) + ': ' + num(val(r)))}"><i style="height:${val(r) ? Math.max(4, 100 * val(r) / max) : 0}%"></i><small>${i % every ? '' : esc(label(r))}</small></span>`).join('')}</div>`; };
-    const sec = (title, body, note = '') => `<h2>${esc(title)}</h2>${note ? `<p class="small">${note}</p>` : ''}${body}`;
-    const people = d.people || [], idle = people.filter(p => !+p.sessions), si = d.sessions_info || {};
-    const hours = d.hours || [], wd = d.weekdays || [], peakH = hours.reduce((a, b) => (b.n > a.n ? b : a), { n: 0 }), peakW = wd.reduce((a, b) => (b.n > a.n ? b : a), { n: 0 });
-    const vers = d.versions || [], old = vers.filter(v => v.ver !== APP_VERSION).reduce((t, v) => t + v.users, 0);
-    const since = d.first_event ? `Os registos da app começaram a ${day(d.first_event)}.` : 'Ainda não há registos da app (começam com a versão 269).';
-    // padrões: frases curtas calculadas a partir dos números
-    const pats = [
-      S.registered ? `${num(S.users)} de ${num(S.registered)} pessoas autorizadas usaram a app neste período (${pct(S.users, S.registered)}%).` : '',
-      idle.length ? `Sem uso no período: ${idle.slice(0, 8).map(p => esc(p.name)).join(', ')}${idle.length > 8 ? ` e mais ${idle.length - 8}` : ''}.` : '',
-      si.median_min != null ? `Uma sessão típica dura ${String(si.median_min).replace('.', ',')} min e abre ${String(si.avg_views ?? 0).replace('.', ',')} cânticos; ${si.with_search ?? 0}% das sessões usam a pesquisa.` : '',
-      peakW.n ? `O dia com mais uso é ${WEEKDAYS[peakW.w - 1]}; a hora com mais sessões é das ${peakH.h}h às ${peakH.h + 1}h.` : '',
-      d.searches && d.searches.total ? `${pct(d.searches.empty, d.searches.total)}% das pesquisas não encontraram nada${d.searches.empty_top && d.searches.empty_top.length ? ' (ver abaixo: podem ser cânticos que faltam)' : ''}; ${pct(d.searches.voice, d.searches.total)}% foram por voz.` : '',
-      old ? `${old} pessoa${old === 1 ? ' ainda usou' : 's ainda usaram'} uma versão antiga da app (fechar e abrir a app atualiza-a).` : '',
-      S.errors ? `${num(S.errors)} erro${S.errors === 1 ? '' : 's'} registado${S.errors === 1 ? '' : 's'} (ver «Erros»).` : '',
-    ].filter(Boolean);
-    const devLabel = { ios: 'iPhone / iPad', android: 'Android', windows: 'Windows', mac: 'Mac', outro: 'Outro' };
-    return `<div class="aud-switch st-period" role="group" aria-label="Período">${[7, 30, 90, 365].map(n => `<button type="button" data-days="${n}" class="${n === d.days ? 'on' : ''}" aria-pressed="${n === d.days}">${n === 365 ? '1 ano' : n + ' dias'}</button>`).join('')}</div>
-      <p class="small">${since} Sem IP nem localização; guardados 400 dias.</p>
-      <div class="st-tiles">${tile(num(S.users), 'Utilizadores ativos', `de ${num(S.registered)} autorizados`)}${tile(num(S.sessions), 'Sessões')}${tile(num(S.views), 'Cânticos vistos', `${num(S.songs)} diferentes`)}${tile(num(S.searches), 'Pesquisas')}${tile(num(S.scores), 'Partituras abertas')}${tile(num(S.audio), 'Gravações ouvidas')}${tile(num(S.downloads), 'PDF descarregados')}${tile(num(S.errors), 'Erros')}</div>
-      ${pats.length ? sec('Padrões', `<ul class="st-pats">${pats.map(p => `<li>${p}</li>`).join('')}</ul>`) : ''}
-      ${sec('Utilizadores por dia', cols(d.daily || [], r => r.d.slice(8, 10) + '/' + r.d.slice(5, 7), r => r.users, Math.ceil((d.daily || []).length / 8)))}
-      ${sec('Perfis em uso', bars(d.modes || [], r => MODE_LABEL(r.mode), r => r.sessions, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`), 'Sessões por perfil em uso (quem tem um perfil acima pode usar os de baixo).')}
-      ${sec('Funcionalidades', bars((d.features || []).filter(f => EV_LABEL[f.ev]), r => EV_LABEL[r.ev], r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`))}
-      ${sec('Cânticos mais vistos', bars(d.top_songs || [], r => r.title || r.slug, r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`))}
-      ${sec('Pesquisas sem resultados', bars((d.searches || {}).empty_top || [], r => r.q, r => r.n), 'O que se procurou e não existe na app: podem ser cânticos a acrescentar.')}
-      ${sec('PDF descarregados', bars(d.downloads || [], r => r.what === 'folha' ? 'Folhas' : r.what === 'partitura' ? 'Partituras' : r.what, r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`))}
-      ${sec('Quando', `<p class="small">Sessões por hora do dia (Lisboa)</p>${cols(hours, r => r.h + 'h', r => r.n, 3)}<p class="small">Sessões por dia da semana</p>${bars(wd, r => WEEKDAYS[r.w - 1], r => r.n)}`)}
-      ${sec('Dispositivos', bars(d.devices || [], r => (devLabel[r.dev] || r.dev) + (r.app ? ' · app instalada' : ' · no browser'), r => r.n), 'Pessoas por tipo de aparelho.')}
-      ${sec('Versões da app', bars(vers, r => r.ver + (r.ver === APP_VERSION ? ' (atual)' : ''), r => r.users, r => 'último uso ' + day(r.last)))}
-      ${sec('Pessoas', `<div class="st-scroll"><table class="st-table"><thead><tr><th>Nome</th><th>Perfil</th><th>Último uso</th><th>Dias</th><th>Sessões</th><th>Cânticos</th><th>Pesquisas</th><th>PDF</th><th>Perfil em uso</th><th>Erros</th></tr></thead><tbody>${people.map(p => `<tr class="${+p.sessions ? '' : 'st-idle'}"><td>${esc(p.name)}</td><td>${esc(MODE_LABEL(p.role))}</td><td>${day(p.last)}</td><td>${num(p.days)}</td><td>${num(p.sessions)}</td><td>${num(p.views)}</td><td>${num(p.searches)}</td><td>${num(p.downloads)}</td><td>${p.mode ? esc(MODE_LABEL(p.mode)) : '—'}</td><td>${num(p.errors)}</td></tr>`).join('')}</tbody></table></div>`, 'A cinzento: sem uso no período.')}
-      ${sec('Erros', (d.errors || []).length ? `<div class="st-scroll"><table class="st-table"><thead><tr><th>Erro</th><th>Vezes</th><th>Pessoas</th><th>Último</th><th>Versão</th></tr></thead><tbody>${d.errors.map(e => `<tr><td class="st-msg">${esc(e.msg)}</td><td>${num(e.n)}</td><td>${num(e.users)}</td><td>${day(e.last)}</td><td>${esc(String(e.ver || '').replace(/^\S+ /, ''))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Sem erros registados neste período.</p>')}
-      ${sec('Pedidos ao servidor', bars(d.server || [], r => SRV_LABEL[r.kind] || r.kind, r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`) + `<p class="small">Pessoas por dia (pedidos ao servidor)</p>${cols(d.server_daily || [], r => r.d.slice(8, 10) + '/' + r.d.slice(5, 7), r => r.users, Math.ceil((d.server_daily || []).length / 8))}`, 'Registo do servidor desde outubro de 2026, anterior a estas estatísticas: letras pedidas pela primeira vez (depois ficam no telemóvel), ficheiros, pesquisas nas letras, edições.')}`;
-  }
+  const boGo = name => bo().then(b => b[name]()).catch(e => { $('admin').innerHTML = `<p class="note">Não foi possível abrir: ${esc(e.message || e)}</p>`; });
   // ---------- Gestão de utilizadores (perfil Gestor) ----------
   const fmtDate = d => d ? new Date(d).toLocaleDateString('pt-PT') : '';
   const roleSelect = (cur, attrs, max = 4) => `<select ${attrs}>${PERFIS.slice(0, max).map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
   async function showAdmin() {
-    show('view-admin'); $('admin-title').textContent = 'Utilizadores';
+    show('view-admin'); $('admin-title').textContent = 'Utilizadores'; $('admin-back').hidden = false;
     const box = $('admin');
     if (lvl() < 3) { box.innerHTML = '<p class="note">Só os perfis Maestro e Gestor podem gerir utilizadores.</p>'; return; }
     const gestor = lvl() >= 4; // o Maestro só muda perfis entre Cancioneiro e Maestro (não vê os Gestores)
@@ -2797,7 +2728,7 @@
         <li data-email="${esc(u.email)}"><div class="adm-who"><svg viewBox="0 0 24 24" class="perfil-ic">${PERFIS[rankOf(u.role) - 1].icon}</svg>
           <b class="adm-name"${gestor && !u.google_name ? ' role="button" tabindex="0" title="Mudar o nome (até a pessoa entrar com o Google)"' : ''}>${esc(u.name || u.google_name || '(sem nome)')}</b><span>${esc(u.email)}</span>
           <small>${u.last_sign_in_at ? 'Última entrada: ' + fmtDate(u.last_sign_in_at) : 'Ainda não entrou'}${u.email === d.me ? ' · (eu)' : ''}</small>
-          <small class="adm-groups" role="button" tabindex="0" title="Mudar os grupos">${esc(userGroups(u.email).map(groupName).join(', ') || 'Sem grupo')}</small></div>
+          <small class="adm-groups" role="button" tabindex="0" title="Mudar os grupos">${esc(userGroups(u.email).map(groupName).join(', ') || 'Sem grupo')}</small>${gestor ? '<small class="adm-stats"></small>' : ''}</div>
           ${u.role === 'gestor' && !d.owner && u.email !== d.me ? '<div class="adm-act"><small class="adm-lock">Só o administrador muda outro Gestor</small></div>'
             : `<div class="adm-act">${roleSelect(u.role, 'class="usr-role" aria-label="Perfil"', gestor ? 4 : 3)}${gestor ? '<button class="adm-del" aria-label="Retirar acesso">Retirar</button>' : ''}</div>`}</li>`).join('')}</ul>
       ${gestor ? `<h2>Acrescentar utilizador</h2>
@@ -2812,6 +2743,11 @@
           <div class="adm-act"><button class="grp-ren">Mudar nome</button><button class="adm-del grp-del">Retirar</button></div></li>`).join('')}</ul>
       <form class="adm-add" id="grp-add"><label class="adm-req"><input id="grp-name" placeholder="Nome do grupo" autocomplete="off" maxlength="40" required aria-required="true"><span class="req" aria-hidden="true">*</span></label><button type="submit">Acrescentar</button></form>` : ''}
       <p class="small">Os perfis são hierárquicos: <b>Cancioneiro</b> (só os cânticos do Cancioneiro, sem acordes, partituras nem gravações) &lt; <b>Coro</b> (tudo, sem editar) &lt; <b>Maestro</b> (edita letras, promove cânticos ao Cancioneiro e muda perfis entre Cancioneiro e Maestro) &lt; <b>Gestor</b> (gere todos os utilizadores; recebe os pedidos de acesso por email).</p>`;
+    // Gestor: uso de cada pessoa nos últimos 30 dias (estatísticas, gestao.js)
+    if (gestor) bo().then(b => b.userStats()).then(m => box.querySelectorAll('li[data-email]').forEach(li => {
+      const el = li.querySelector('.adm-stats'), p = m.get(li.dataset.email); if (!el) return;
+      el.textContent = p && +p.sessions ? `30 dias: ${p.sessions} sess${p.sessions == 1 ? 'ão' : 'ões'} · ${p.views} cântico${p.views == 1 ? '' : 's'} vistos · ${p.searches} pesquisa${p.searches == 1 ? '' : 's'}${+p.errors ? ` · ${p.errors} erro${p.errors == 1 ? '' : 's'}` : ''}` : 'Sem uso nos últimos 30 dias';
+    })).catch(() => {});
     const call = async (op, body, msg, ids) => {
       try { await api(op, body); if (ids) await G.setUser(body.email, ids); if (msg) toast(msg); } catch (e) { appAlert(e instanceof Limit ? e.message : e.message); }
       showAdmin();
@@ -2870,7 +2806,7 @@
       askNewGroups(email).then(ids => { if (ids !== null) call('user', { email, role, name }, 'Utilizador acrescentado', ids); });
     };
   }
-  $('admin-back').onclick = () => { location.hash = '#/'; };
+  $('admin-back').onclick = () => { if (location.hash === '#/' || location.hash === '') return; location.hash = '#/'; };
   $('edit-cancel').onclick = () => $('editor').close();
 
   // ---------- Ficheiros do Coro (gravações e partituras no Storage privado "coro") ----------
@@ -3310,7 +3246,11 @@
     }
     closePdf();
     if (h === '#/gestao') { showAdmin(); window.scrollTo(0, 0); return; }
-    if (h === '#/estatisticas') { showStats(); window.scrollTo(0, 0); return; }
+    if (h === '#/estatisticas') { boGo('stats'); window.scrollTo(0, 0); return; }
+    const bm = h.match(/^#\/bo\/(pendentes|folhas|templates)$/);
+    if (bm && lvl() >= 4) { boGo({ pendentes: 'pending', folhas: 'folhas', templates: 'templates' }[bm[1]]); window.scrollTo(0, 0); return; }
+    // perfil Gestor: o início é a gestão da app (para ver cânticos, muda-se para o perfil Maestro); pesquisar continua a dar a lista
+    if (lvl() >= 4 && (h === '#/' || h === '#') && !$('search').value.trim()) { lastListHash = h; boGo('home'); window.scrollTo(0, 0); return; }
     if (h === '#/ouvir') { lastListHash = h; showListenResults(); return; }
     lastListHash = h;
     const c = h.match(/^#\/lista\/(.+)$/);

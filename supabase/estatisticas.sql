@@ -111,6 +111,11 @@ begin
     'errors', (select coalesce(jsonb_agg(jsonb_build_object('msg', m, 'n', n, 'users', u, 'last', l, 'ver', v) order by n desc), '[]')
         from (select coalesce(meta->>'msg', ev) m, count(*) n, count(distinct user_id) u, max(at) l, max(ver) v
               from ev where ev in ('error', 'api.error') group by 1 order by 2 desc limit 20) x),
+    -- por folha (v272, back office): aberturas, pessoas, PDF gerados, partilhas
+    'folhas', (select coalesce(jsonb_agg(jsonb_build_object('id', key, 'opens', o, 'users', u, 'pdf', p, 'share', sh, 'last', l)), '[]')
+        from (select key, count(*) filter (where ev = 'folha.open') o, count(distinct user_id) filter (where ev = 'folha.open') u,
+                     count(*) filter (where ev = 'folha.pdf') p, count(*) filter (where ev = 'folha.share') sh, max(at) l
+              from ev where ev like 'folha.%' and key is not null group by key) x),
     -- pedidos ao servidor (access_log, desde out/2026): já existiam antes destas estatísticas
     'server', (select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'n', n, 'users', u) order by n desc), '[]')
         from (select kind, count(*) n, count(distinct user_id) u from srv where kind <> 'alerta' group by 1) x),

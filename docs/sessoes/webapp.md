@@ -203,6 +203,21 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**Back office do Gestor (pedido do Tiago, 8 dez) — em fases.** Decisões: no perfil Gestor o início é a gestão (os
+cânticos veem-se mudando para Maestro); fontes configuráveis na app (visível/suspensa, horário, correr já, registo,
+estatísticas; mais uma pasta do Drive é self-service; uma fonte de tipo novo (site, livro) faço eu); bloquear =
+aprovar/recusar pendentes + suspender pessoas + bloquear ações por pessoa + pausar funcionalidades para todos.
+- **Fase 1 — v272 (feita):** gestao.js (módulo carregado só quando é preciso, import('./gestao.js?v=N'), init(boCtx())):
+  início (#/ no perfil Gestor: Pendentes com contagens, Gerir, últimos 7 dias, «Ver cânticos» abre o Perfil),
+  #/bo/pendentes (pedidos, cânticos novos com Aprovar/Recusar, rascunhos, recortes, folhas por publicar),
+  #/bo/folhas (todas, estado, grupos, prazo, data do evento, estatísticas de 90 dias por folha, Editar/Apagar),
+  #/bo/templates, #/estatisticas (passou de app.js para gestao.js), uso de 30 dias por pessoa em «Utilizadores».
+  usage_stats ganhou «folhas» (aplicado em produção). Tutorial próprio do Gestor (5 passos). sw.js guarda gestao.js.
+- **Fase 2 — fontes (por fazer):** tabela de fontes (estado, visível, suspensa), cartões por fonte com último
+  sync/registos (sync_log, cc_sync_log, librone_sync_log, drive_sync_log), correr já (job_requests), horário (pg_cron),
+  estatísticas por fonte (cânticos, vistas); pastas do Drive (drive_folders).
+- **Fase 3 — definições (por fazer):** suspender pessoas (allowed_emails), bloquear ações por pessoa, pausar
+  funcionalidades (tabela de definições lida pela app e pelas funções), estatísticas por grupo.
 **v270 (8 dez, revisão do design):** bloco .st-* com var(--radius-sm), números dos quadros em --fs-ui 700, cores
 --text/--text-soft (as da vista admin), sem entrelinha solta; dados de exemplo das estatísticas no ?demo com semente fixa.
 **v269 (8 dez, pedido do Tiago): estatísticas de utilização.** Tabela usage_events + funções log_usage (registar; utilizador

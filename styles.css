@@ -1017,3 +1017,15 @@ dialog.crop-dlg { width: min(96vw, 760px); }
 .st-table td:nth-child(n+4) { font-variant-numeric: tabular-nums; }
 .st-table .st-msg { white-space: normal; overflow-wrap: anywhere; min-width: 200px; }
 .st-table tr.st-idle td { color: var(--text-soft); }
+
+/* Back office do Gestor (v272): linhas de área/pendente (como «Gestão de utilizadores» no Perfil), com subtítulo e número */
+.admin .bo-row { width: 100%; margin: 0 0 8px; cursor: pointer; }
+.admin .bo-row > span:first-child { min-width: 0; }
+.admin .bo-row small { display: block; margin-top: 2px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-soft); font-size: var(--fs-small); }
+.bo-n { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+.bo-n .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
+.admin .bo-soon { cursor: default; color: var(--text-soft); border-style: dashed; }
+a.bo-tile { text-decoration: none; color: inherit; }
+.adm-list li.bo-off .adm-who { color: var(--text-soft); }
+.adm-who a { color: inherit; }
+.admin button.bo-row { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); height: auto; min-height: var(--hit); font: 700 var(--fs-ui)/1.35 var(--sans); text-transform: uppercase; letter-spacing: var(--ls-row); padding: 12px 14px; }
