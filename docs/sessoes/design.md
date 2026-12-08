@@ -182,7 +182,11 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
-## Estado atual (8 dez 2026, v271)
+## Estado atual (8 dez 2026, v272)
+- v272 (back office do Gestor, bloco bo-) revista: desvios enviados à webapp (.bo-row repete a linha de opção em vez de
+  juntar-se aos seletores comuns; small/.chev repetidos; .bo-soon tracejado → linha desativada; a.bo-tile sem chevron).
+  À espera da correção. Depois: acrescentar ao harness os ecrãs #/bo/pendentes, #/bo/folhas, #/bo/templates e rever o
+  início do Gestor (passa a «Gestão»); juntar à sincronização pendente abaixo.
 - 8 dez: v269 revista; desvios (raios 4px, --fs-title em sans, --ink no admin, line-height solto, demo aleatória) corrigidos
   pela webapp na v270; plural no texto dos Padrões corrigido na v271. Ecrã `estatisticas` em SCREENS de `harness.mjs`.
   Pendente: aprovação direta do Tiago para carregar 14 imagens e publicar mapa + sistema. Reais: ecrãs `estatisticas`
