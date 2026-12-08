@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v275';
+  const APP_VERSION = '2026-12-08 v277';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -459,7 +459,27 @@
     return all;
   }
 
+  // Fontes escondidas pelo Gestor (tabela sources, «Gestão → Fontes»): os cânticos que só vêm delas não aparecem e a fonte
+  // sai dos livros e do filtro. Lido a cada carregamento (pequeno); guardado para abrir sem rede.
+  const HIDDEN_KEY = 'cancioneiro.fontes.escondidas';
+  let hiddenSrc = new Set(store.get(HIDDEN_KEY, [])), rawSongs = [];
+  async function loadHiddenSources() {
+    let ids;
+    if (DEMO) ids = store.get('cancioneiro.demo.fontes.escondidas', []);
+    else { const { data, error } = await sb.from('sources').select('id,visible'); if (error) return; ids = (data || []).filter(x => x.visible === false).map(x => x.id); }
+    const k = ids.slice().sort().join(',');
+    if (k === [...hiddenSrc].sort().join(',')) return;
+    hiddenSrc = new Set(ids); store.set(HIDDEN_KEY, [...hiddenSrc]);
+    if (rawSongs.length) { setSongs(rawSongs); route(); }
+  }
   function setSongs(list) {
+    rawSongs = list;
+    if (hiddenSrc.size) { // cópias (a lista guardada fica como veio do servidor); saem também as secções do livro escondido
+      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia' };
+      const hid = x => hiddenSrc.has(x.source), hidTag = x => hiddenSrc.has(TAG_SRC[x.grp]);
+      list = list.filter(s => !(s.sources || []).length || s.sources.some(x => !hid(x)))
+        .map(s => (s.sources || []).some(hid) || (s.tags || []).some(hidTag) ? { ...s, sources: (s.sources || []).filter(x => !hid(x)), tags: (s.tags || []).filter(x => !hidTag(x)) } : s);
+    }
     allSongs = list;
     for (const s of allSongs) {
       s._t = norm(s.title);
@@ -545,6 +565,7 @@
     try { const h = sessionStorage.getItem('cancioneiro.depois'); if (h) { sessionStorage.removeItem('cancioneiro.depois'); history.replaceState(null, '', location.pathname + h); } } catch (e) {}
     const cached = store.get(CACHE_KEY, null);
     if (cached && cached.length) { setSongs(cached); route(); }
+    loadHiddenSources().catch(() => {});
     try {
       const v = await catalogVersion();
       if (v && cached && cached.length && store.get(VER_KEY, null) === listKey(v)) return; // nada mudou: fica a cópia guardada
@@ -2537,7 +2558,7 @@
       return [
         { go: goBo, msg: 'Bem-vindo ao Cancioneiro! Como Gestor, o início é a gestão da app.' },
         { go: goBo, el: '#admin h2', msg: '«Pendentes»: o que espera por uma decisão — pedidos de acesso, cânticos novos, rascunhos de letra, recortes dos livros e folhas por publicar. Cada linha abre a lista.' },
-        { go: async () => { await goBo(); const r = await waitFor('a.bo-row[href="#/gestao"]'); if (r) r.scrollIntoView({ block: 'center' }); }, el: 'a.bo-row[href="#/gestao"]', msg: '«Gerir»: utilizadores e grupos, folhas (publicar, prazos, apagar e as estatísticas de cada uma), templates de folha e estatísticas de utilização. As fontes e as definições chegam nas próximas versões.' },
+        { go: async () => { await goBo(); const r = await waitFor('a.bo-row[href="#/gestao"]'); if (r) r.scrollIntoView({ block: 'center' }); }, el: 'a.bo-row[href="#/gestao"]', msg: '«Gerir»: utilizadores e grupos, folhas (publicar, prazos, apagar e as estatísticas de cada uma), templates de folha, fontes (sincronização, esconder uma fonte, correr já, pastas do Drive) e estatísticas de utilização. As definições chegam numa próxima versão.' },
         { go: async () => { await goBo(); const r = await waitFor('#bo-perfil'); if (r) r.scrollIntoView({ block: 'center' }); }, el: '#bo-perfil', msg: 'Para ver e procurar cânticos, mude aqui para o perfil Maestro (ou outro); o tutorial desse perfil mostra o resto da app. Volta à gestão escolhendo de novo o perfil Gestor.' },
         { go: goBo, msg: 'Pronto! Pode rever este tutorial no Perfil → «i» → «Ver o tutorial».' },
       ];
@@ -2693,7 +2714,8 @@
   const boCtx = () => ({ $, esc, sb, T, PERFIS, APP_VERSION, DEMO, show, lvl, api, toast, appAlert, appConfirm, decideSong, openColEditor,
     openTemplateEditor, loadTemplates, loadCollections, loadDrafts, expired, colUntil, groupsLabel, colGroupIds, colSongs, isRevCol, get bySlug() { return bySlug; },
     get cols() { return cols; }, setCols: v => { cols = v; colStore(); }, get allSongs() { return allSongs; }, get groups() { return groups; },
-    get draftSlugs() { return draftSlugs; }, get tpls() { return tpls || []; }, openPerfis: () => $('btn-perfil').click() });
+    get draftSlugs() { return draftSlugs; }, get tpls() { return tpls || []; }, openPerfis: () => $('btn-perfil').click(),
+    appPrompt, appChoose, store, reloadSources: loadHiddenSources });
   let boMod = null;
   async function bo() {
     if (!boMod) { const m = await import('./gestao.js?v=' + APP_VERSION.split(' v')[1]); boMod = m.init(boCtx()); }
@@ -3247,8 +3269,8 @@
     closePdf();
     if (h === '#/gestao') { showAdmin(); window.scrollTo(0, 0); return; }
     if (h === '#/estatisticas') { boGo('stats'); window.scrollTo(0, 0); return; }
-    const bm = h.match(/^#\/bo\/(pendentes|folhas|templates)$/);
-    if (bm && lvl() >= 4) { boGo({ pendentes: 'pending', folhas: 'folhas', templates: 'templates' }[bm[1]]); window.scrollTo(0, 0); return; }
+    const bm = h.match(/^#\/bo\/(pendentes|folhas|templates|fontes)$/);
+    if (bm && lvl() >= 4) { boGo({ pendentes: 'pending', folhas: 'folhas', templates: 'templates', fontes: 'fontes' }[bm[1]]); window.scrollTo(0, 0); return; }
     // perfil Gestor: o início é a gestão da app (para ver cânticos, muda-se para o perfil Maestro); pesquisar continua a dar a lista
     if (lvl() >= 4 && (h === '#/' || h === '#') && !$('search').value.trim()) { lastListHash = h; boGo('home'); window.scrollTo(0, 0); return; }
     if (h === '#/ouvir') { lastListHash = h; showListenResults(); return; }
@@ -4208,11 +4230,11 @@
     // Maestro / Gestor: cânticos com rascunho de letra por rever (só aparece se houver)
     { id: 'livro-rascunhos', label: 'Rascunhos de letra', maestro: true, top: true, icon: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>', test: s => draftSlugs.has(s.slug) },
     { id: 'livro-cancioneiro', label: 'Cancioneiro', test: s => inCancioneiro(s) },
-    { id: 'livro-coro', label: 'Coro', coro: true, test: s => srcOf(s).includes('coro_clu') },
-    { id: 'livro-songbook', label: 'Songbook', coro: true, book: 'songbook', test: s => srcOf(s).includes('songbook') },
-    { id: 'livro-canti', label: 'CANTI 2024', coro: true, book: 'canti2024', test: s => srcOf(s).includes('canti2024') },
-    { id: 'livro-cc', label: 'Coros & Companhia', coro: true, test: s => srcOf(s).includes('coros_companhia') },
-    { id: 'livro-librone', label: 'Librone dei canti', coro: true, test: s => srcOf(s).includes('librone') },
+    { id: 'livro-coro', src: 'coro_clu', label: 'Coro', coro: true, test: s => srcOf(s).includes('coro_clu') },
+    { id: 'livro-songbook', src: 'songbook', label: 'Songbook', coro: true, book: 'songbook', test: s => srcOf(s).includes('songbook') },
+    { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', test: s => srcOf(s).includes('canti2024') },
+    { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, test: s => srcOf(s).includes('coros_companhia') },
+    { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, test: s => srcOf(s).includes('librone') },
   ];
   // página de um cântico num livro (do endereço da página: livros/<livro>.pdf#p=N)
   const pageIn = (s, book) => { const f = (s.files || []).find(f => f.path.startsWith(`livros/${book}.pdf`)); return f ? +(f.path.match(/[#&]p=(\d+)/) || [])[1] || 0 : 0; };
@@ -4223,7 +4245,7 @@
     };
     // no topo, sem título: Preferidos e Novos Cânticos; depois as secções Livros e Folhas (uma secção vazia não aparece)
     const sec = (title, body) => body ? `<li class="cat-head">${title}</li>${body}` : '';
-    const books = BOOKS_LIST.filter(b => (!b.coro || lvl() >= 2) && (!b.maestro || (lvl() >= 3 && draftSlugs.size))), top = b => b.id === 'favoritos' || b.novos || b.top;
+    const books = BOOKS_LIST.filter(b => !hiddenSrc.has(b.src) && (!b.coro || lvl() >= 2) && (!b.maestro || (lvl() >= 3 && draftSlugs.size))), top = b => b.id === 'favoritos' || b.novos || b.top;
     $('az').innerHTML = books.filter(top).map(row).join('') + (lvl() >= 3 ? renderCollectionsMenu(true) : '') +
       (lvl() >= 2 ? sec('Livros', books.filter(b => !top(b)).map(row).join('')) : books.filter(b => !top(b)).map(row).join('')) + // perfil Cancioneiro: só o Cancioneiro, sem título
       sec('Folhas', renderCollectionsMenu());

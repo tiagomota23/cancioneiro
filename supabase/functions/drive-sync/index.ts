@@ -1,7 +1,9 @@
 const SB = Deno.env.get('SUPABASE_URL'); const SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); const CID = Deno.env.get('GOOGLE_CLIENT_ID'); const CSECRET = Deno.env.get('GOOGLE_CLIENT_SECRET'); const RESEND = Deno.env.get('RESEND_API_KEY');
 const ADMIN = 'tiago.mota@gmail.com'; const APP = 'https://tiagomota23.github.io/cancioneiro/';
 const TOP = '1s97kgMruXIrPI25RU7SC1DA3I38pt4l4';
-const ROOTS = [['missa', '1Rd37zBWre5iv03lr89E9b-kxhqUX6o58'], ['gestos', '1GCfBC-xv0LiuZZnkJobyoQihp33p2Ozy'], ['cancioneiros', '1K9sQfKoop2nLsCOVy8HOLAbuf-Px0ZH6']];
+// Pastas percorridas: vêm de sources.config.roots (o Gestor acrescenta/retira em «Gestão → Fontes»; supabase/fontes.sql).
+// Estas são a reserva, se a tabela não responder. songs: cada subpasta é um cântico (as novas vão para «pastas novas»).
+const ROOTS_FALLBACK = [{ name: 'missa', id: '1Rd37zBWre5iv03lr89E9b-kxhqUX6o58', songs: true }, { name: 'gestos', id: '1GCfBC-xv0LiuZZnkJobyoQihp33p2Ozy', songs: true }, { name: 'cancioneiros', id: '1K9sQfKoop2nLsCOVy8HOLAbuf-Px0ZH6', songs: false }];
 const AUDIO = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg' };
 const SCORE = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
 // Ficheiros sem extensão no nome (ex.: «Soprano Anima Christi»): usa o tipo que o Drive indica
@@ -112,9 +114,12 @@ Deno.serve(async () => {
     const tok = await accessToken();
     const items = [];
     const shortcuts = [], visited = new Set([TOP]);
-    for (const [name, id] of ROOTS) await walk(tok, id, name, items, 3, shortcuts, visited);
+    let ROOTS = ROOTS_FALLBACK;
+    try { const [src] = await rest('sources?id=eq.coro_clu&select=config'); const r = src && src.config && src.config.roots; if (Array.isArray(r) && r.length) ROOTS = r; } catch (_) { /* fica a reserva */ }
+    const songRoots = new Set(ROOTS.filter(r => r.songs !== false).map(r => r.name));
+    for (const { name, id } of ROOTS) await walk(tok, id, name, items, 3, shortcuts, visited);
     await followShortcuts(tok, items, shortcuts, visited, sum);
-    for (const f of await children(tok, TOP)) if (!ROOTS.some(([, id]) => id === f.id)) items.push({ id: f.id, path: 'raiz/' + f.name.trim(), name: f.name, mime: f.mimeType, size: f.size ? +f.size : null, md5: f.md5Checksum || null, modified: f.modifiedTime, folder: isFolder(f) });
+    for (const f of await children(tok, TOP)) if (!ROOTS.some(r => r.id === f.id)) items.push({ id: f.id, path: 'raiz/' + f.name.trim(), name: f.name, mime: f.mimeType, size: f.size ? +f.size : null, md5: f.md5Checksum || null, modified: f.modifiedTime, folder: isFolder(f) });
     const known = new Map((await all('drive_files?select=id,path,md5,modified,status,mime')).map(k => [k.id, k]));
     const now = new Date().toISOString();
     const row = (it, status, song_slug = null) => ({ id: it.id, path: it.path, name: it.name, mime: it.mime, size: it.size, md5: it.md5, modified: it.modified, status, song_slug, last_seen: now });
@@ -136,7 +141,7 @@ Deno.serve(async () => {
         }
         const parts = it.path.split('/');
         if (it.folder) {
-          if (parts.length === 2 && (parts[0] === 'missa' || parts[0] === 'gestos') && !folders.has(nk(it.path))) { sum.newFolders.push(it.path); upserts.push(row(it, 'reported')); }
+          if (parts.length === 2 && songRoots.has(parts[0]) && !folders.has(nk(it.path))) { sum.newFolders.push(it.path); upserts.push(row(it, 'reported')); }
           else upserts.push(row(it, 'seen'));
           continue;
         }

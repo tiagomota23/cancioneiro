@@ -202,7 +202,31 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - Folhas e Preferidos são descarregados ao abrir a app; os endereços públicos de folhas trazem todas as letras num só
   pedido e ficam guardados no telemóvel até expirarem.
 
-## Estado e pendentes (18 nov 2026, v254)
+## Estado e pendentes (8 dez 2026, v276)
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v276 (v276: «+ Novo template» com o aspeto tracejado do padrão) (main = perfis-tmp = ramo de trabalho). Nada a meio.
+- **Próximo trabalho: back office do Gestor, fase 2 — FONTES** (pedido do Tiago; ver o bloco «Back office do Gestor» abaixo
+  para as decisões). Plano:
+  1. BD (pedir autorização ao Tiago antes de aplicar; o classificador recusa sem ela): tabela `sources` (id text pk = o
+     código de song_sources: coro_clu, coros_companhia, librone, songbook, canti2024, original, novos; label, kind
+     drive/site/livro/app, visible bool (a app esconde os cânticos só dessa fonte), suspended bool (o pg_cron/função não
+     corre), cron_job text, sync_fn text, notes, updated_by/at) + RLS (ler: autorizados; escrever: Gestor) + função
+     `source_stats(p_days)` (só Gestor): cânticos por fonte, vistos (usage_events song.view × song_sources), último
+     sync e últimos erros (sync_log / drive_sync_log para Coro, cc_sync_log, librone_sync_log), próxima corrida (cron.job).
+     Suspender = cron.alter_job(active false) numa função security definer só do Gestor; correr já = job_requests (como
+     já fazem drive-sync / sync-cc / sync-librone, ver supabase/agendamentos.sql e as funções).
+  2. gestao.js: #/bo/fontes — um cartão por fonte (cânticos, vistas 30 dias, último sync e resultado, próxima corrida,
+     interruptores Visível / Suspensa, «Correr já», registo das últimas corridas); pastas do Drive do Coro
+     (drive_folders) com acrescentar/retirar (self-service). Linha «Fontes» do início deixa de estar desativada.
+  3. app.js: respeitar sources.visible (filtro dos livros/fontes) — confirmar como applySource/srcOf filtram hoje.
+  4. Testar no ?demo todos os ecrãs do Gestor ANTES de publicar (a v274 partiu a gestão por não o ter feito); avisar
+     design, testes e backup (tabela nova).
+- Depois: **fase 3 — definições** (suspender pessoas, bloquear ações por pessoa, pausar funcionalidades, estatísticas por
+  grupo).
+- Pendente externo: verificação marcada para hoje 13:00 UTC (trig_01FWxwufg5YSrw9U9rzBbuTw) — confirmar que a app regista
+  eventos em usage_events (v269+); se não, investigar o módulo T em app.js.
+- Sessões: 6 (webapp, design, testes, backup, ideas, estatísticas — ids em docs/AMBIENTE.md). A cópia é diária para o
+  OneDrive (sessão backup). A sessão estatísticas tem rotina às segundas 10:41.
+
 **Back office do Gestor (pedido do Tiago, 8 dez) — em fases.** Decisões: no perfil Gestor o início é a gestão (os
 cânticos veem-se mudando para Maestro); fontes configuráveis na app (visível/suspensa, horário, correr já, registo,
 estatísticas; mais uma pasta do Drive é self-service; uma fonte de tipo novo (site, livro) faço eu); bloquear =
