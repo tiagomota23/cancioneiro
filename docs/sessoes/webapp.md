@@ -202,6 +202,15 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v269 (8 dez, pedido do Tiago): estatísticas de utilização.** Tabela usage_events + funções log_usage (registar; utilizador
+autorizado, ≤50 por chamada, ≤3000/dia) e usage_stats(p_days) (só Gestor) em supabase/estatisticas.sql, aplicadas em
+produção com autorização do Tiago; limpeza pg_cron aos 400 dias. Na app: módulo T (track/error/flush/start) depois de
+api(): eventos app.open, song.view, search (2,5 s parada; q normalizada, n resultados), score.open, audio.play,
+pdf.download, folha.open/pdf/share, song.share, fav.add/remove, perfil.switch, tour.start, listen.start/result, limit,
+api.error (5xx), error (window.onerror/unhandledrejection, ≤3 iguais por sessão), stats.open. Lotes de 20 s / 40 eventos
+/ ao esconder a app (fetch keepalive). Ecrã «Estatísticas» (#/estatisticas, view-admin) com link no Perfil por baixo de
+«Gestão de utilizadores» (só Gestor) e passo no tutorial; inclui o histórico de access_log («Pedidos ao servidor»).
+privacidade.html atualizada. Próximo: criar a sessão «estatísticas» (análise semanal, erros → webapp), aceite pelo Tiago.
 **Design (1 dez):** mapa e sistema de design sincronizados com a v268 (aprovação direta do Tiago na sessão design).
 O interruptor «meio ligado» (.switch-row.part, aria-checked="mixed") é estado oficial do Switch (decisão do Tiago).
 **v268 (1 dez, achados dos testes):** «Partituras»: as primeiras palavras só substituem a página se forem diferentes

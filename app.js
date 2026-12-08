@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-01 v268';
+  const APP_VERSION = '2026-12-08 v269';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -221,6 +221,7 @@
   }
   async function toggleFav(slug) {
     const was = isFav(slug);
+    T.track(was ? 'fav.remove' : 'fav.add', slug);
     favs = was ? favs.filter(x => x !== slug) : favs.concat(slug);
     store.set(favKey(), favs);
     if (DEMO) { refreshFavUI(); return; }
@@ -287,10 +288,44 @@
     let r = await call(false);
     if (r.status === 401) r = await call(true);
     const d = await r.json().catch(() => ({}));
-    if (r.status === 429) throw new Limit(d.message || 'Atingiu o limite de uso por agora. Tente de novo mais tarde.');
-    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    if (r.status === 429) { T.track('limit', op); throw new Limit(d.message || 'Atingiu o limite de uso por agora. Tente de novo mais tarde.'); }
+    if (!r.ok) { if (r.status >= 500 || r.status === 0) T.track('api.error', op, { msg: op + ': ' + String(d.error || 'HTTP ' + r.status).slice(0, 150), status: r.status }); throw new Error(d.error || ('HTTP ' + r.status)); }
     return d;
   }
+  // ---------- Estatísticas de utilização (v269): eventos para o Gestor ver em «Estatísticas de utilização» ----------
+  // Só depois de entrar e fora do modo demo; sem IP nem localização. Vão em lotes (20 s, 40 eventos, ou ao sair da app)
+  // para a função log_usage (supabase/estatisticas.sql). Sessão = uma abertura da app; nova depois de 30 min parada.
+  const T = (() => {
+    let q = [], sess = null, last = 0, timer = null, tok = null; const errs = new Map();
+    const ua = navigator.userAgent;
+    const dev = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : 'outro';
+    const pwa = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+    const on = () => !DEMO && !!session && !!session.user;
+    const push = (ev, key, meta) => {
+      q.push({ ev, key: key == null ? null : String(key), meta: meta || null, at: new Date().toISOString(), sess, mode: PERFIS[lvl() - 1].id, ver: APP_VERSION });
+      if (q.length >= 40) flush(); else if (!timer) timer = setTimeout(flush, 20000);
+    };
+    // começa uma sessão nova (abertura da app) se não houver ou se esteve parada mais de 30 min
+    const wake = () => { const now = Date.now(); if (!sess || now - last > 30 * 60e3) { sess = now.toString(36) + Math.random().toString(36).slice(2, 8); last = now; push('app.open', null, { dev, pwa: pwa(), w: innerWidth }); } last = now; };
+    function track(ev, key = null, meta = null) { if (!on()) return; try { wake(); push(ev, key, meta); } catch (e) { /* as estatísticas nunca estragam a app */ } }
+    // erros: no máximo 3 iguais por sessão
+    function error(msg, src) { if (!on()) return; msg = String(msg || 'erro').slice(0, 200); const n = (errs.get(msg) || 0) + 1; errs.set(msg, n); if (n <= 3) track('error', null, { msg, src: String(src || '').slice(0, 120) }); }
+    async function flush(leaving) {
+      clearTimeout(timer); timer = null;
+      if (!q.length || !on()) return;
+      const evs = q.splice(0, 50);
+      try {
+        if (leaving && tok) { fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/log_usage', { method: 'POST', keepalive: true, headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ evs }) }).catch(() => {}); return; }
+        tok = await accessToken(false);
+        const { error: e } = await sb.rpc('log_usage', { evs }); if (e) throw e;
+      } catch (e) { if (q.length < 200) q.unshift(...evs); } // sem rede: tenta de novo mais tarde
+      if (q.length && !timer) timer = setTimeout(flush, 20000);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); else if (on()) wake(); });
+    addEventListener('error', e => error(e.message, (e.filename || '').split('/').pop() + ':' + e.lineno));
+    addEventListener('unhandledrejection', e => { const r = e.reason; if (r instanceof Limit) return; error(r && r.message || r, 'promessa'); });
+    return { track, error, flush, start: () => { if (on()) wake(); } };
+  })();
   const pending = new Map();
   // pedida como Maestro (m): traz o rascunho, se houver; guardada antes disso, um Maestro pede-a de novo
   const hasLyrics = slug => lyr.has(slug) && !(lyr.get(slug).nc && lvl() >= 2) && !(lvl() >= 3 && !lyr.get(slug).m);
@@ -797,6 +832,7 @@
   }
 
   async function openListen() {
+    T.track('listen.start');
     $('listen').hidden = false; $('listen-text').textContent = ''; $('listen-hint').textContent = ''; $('listen-diag').textContent = '';
     renderLangs();
     const cv = $('listen-eq'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
@@ -936,6 +972,7 @@
     let res = lastMatch.text === heard ? lastMatch.res : null;
     if (!res) { try { res = await matchRemote(heard); } catch (e) { res = []; } }
     listenResult = { text: heard, res };
+    T.track('listen.result', res[0] && res[0].s ? res[0].s.slug : null, { found: res.length > 0 });
     heard = '';
     $('listen').hidden = true;
     $('search').value = ''; $('search-clear').hidden = true;
@@ -1141,6 +1178,8 @@
     if (q.trim()) {
       const waiting = searchLyricsRemote(q);
       const res = search(q);
+      // pesquisa: regista-se a que fica escrita 2,5 s (as letras a meio não contam); voz = veio do microfone
+      clearTimeout(showList.t); showList.t = setTimeout(() => { if ($('search').value === q) T.track('search', null, { q: norm(q).trim().slice(0, 60), n: search(q).length }); }, 2500);
       title.hidden = false;
       title.textContent = waiting ? 'A procurar…' : `${res.length} resultado${res.length === 1 ? '' : 's'}`;
       rows.innerHTML = res.slice(0, 200).map(r => songRow(r.s, q, r.snip, r.marks, r.pdfSnip)).join('');
@@ -1434,6 +1473,7 @@
     if (lvl() >= 2 && stanzas) list.push({ value: 'letra', label: canShare() ? 'Partilhar letra' : 'Copiar letra', sub: 'Título e letra, sem acordes' + (canShare() ? ' (também fica copiada)' : '') });
     list.push({ value: 'url', label: urlLabel(), sub: 'Qualquer pessoa pode abrir durante 24 horas (sem conta: só a letra e a tradução)' });
     const v = await appChoose('Partilhar', list);
+    if (v) T.track('song.share', s.slug, { how: v });
     if (v === 'letra') copyLyrics(s, stanzas);
     else if (v === 'url') copyShareUrl(api('share', { slug: s.slug }), 'válido 24 horas', s.title);
   }
@@ -1470,6 +1510,7 @@
       { value: 'mail-url', label: 'Enviar endereço por email', sub: 'A todos os utilizadores dos grupos da folha · em breve', disabled: true },
       { value: 'mail-pdf', label: 'Enviar PDF por email', sub: 'A todos os utilizadores dos grupos da folha, em anexo · em breve', disabled: true }];
     const v = await appChoose('Partilhar folha', list);
+    if (v) T.track('folha.share', c.id, { how: v });
     if (v === 'url') copyShareUrl(api('share', { collection: c.id }), 'válido até ' + fim, c.title);
     else if (v === 'pdf') { const o = await pdfOptions(c); if (o && (!o.scores || (o.pick = await pdfScorePick(c)))) collectionPdf(c, o); }
   }
@@ -1673,6 +1714,7 @@
   }).join('');
   let pdfGen = null; // { blob, name, title } do PDF gerado que está a ser mostrado
   async function collectionPdf(c, o) {
+    T.track('folha.pdf', c.id, { chords: !!o.chords, scores: !!o.scores, author: !!o.author, trans: !!o.trans });
     const kind = o.chords && o.scores ? 'coro' : o.chords ? 'acordes' : o.scores ? 'partituras' : '';
     const title = c.title + (kind ? ` (${kind === 'coro' ? 'Coro' : kind})` : '');
     pdfGen = null; pdfUrl = null; $('pdf-download').hidden = true;
@@ -2405,6 +2447,7 @@
   function setPerfil(id, save) {
     if (!rankOf(id) || rankOf(id) > rankOf(maxRole)) id = maxRole;
     const changed = id !== perfil;
+    if (changed && save) T.track('perfil.switch', null, { from: perfil, to: id });
     perfil = id;
     store.set(perfilKey(), { max: maxRole, active: perfil });
     applyPerfil();
@@ -2435,15 +2478,17 @@
     await loadListen(); // antes do tutorial da 1.ª abertura, que mostra o passo do microfone só a quem o tem
     const meta = !DEMO && session && session.user.user_metadata || {};
     setPerfil((c && c.active) || meta.cancioneiro_perfil || maxRole);
+    T.start(); // abertura da app (estatísticas), já com o perfil certo
   }
   function openPerfis() {
     const cur = PERFIS[lvl() - 1].id;
     $('perfis-list').innerHTML = PERFIS.slice(0, rankOf(maxRole)).map(p =>
       `<button class="perfil-opt${p.id === cur ? ' on' : ''}" data-p="${p.id}"><svg viewBox="0 0 24 24" class="perfil-ic">${p.icon}</svg><span><b>${esc(p.label)}</b><small>${esc(p.desc)}</small></span></button>`).join('') +
       (rankOf(cur) >= 3 ? `<a class="perfil-admin" href="#/gestao">Gestão de utilizadores ${chev}</a>` : '') +
+      (rankOf(cur) >= 4 ? `<a class="perfil-admin perfil-stats" href="#/estatisticas">Estatísticas de utilização ${chev}</a>` : '') +
       (rankOf(maxRole) && rankOf(maxRole) < PERFIS.length ? `<p class="small">O seu perfil é <b>${esc(PERFIS[rankOf(maxRole) - 1].label)}</b>. Pode usar este e os anteriores.</p>` : '');
     $('perfis-list').querySelectorAll('.perfil-opt').forEach(b => b.onclick = () => { setPerfil(b.dataset.p, true); $('perfis').close(); });
-    $('perfis-list').querySelector('.perfil-admin')?.addEventListener('click', () => $('perfis').close());
+    $('perfis-list').querySelectorAll('.perfil-admin').forEach(a => a.addEventListener('click', () => $('perfis').close()));
     $('perfis').showModal();
   }
   $('btn-perfil').onclick = () => { if (rankOf(maxRole) <= 1) { $('info').showModal(); $('info').scrollTop = 0; } else openPerfis(); };
@@ -2521,6 +2566,7 @@
       st.push({ go: openPerfil, el: '#perfis-install', msg: 'Instalar a app no ecrã principal do telemóvel.' });
       if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? '' : ' Um Maestro aprova-o.') });
       if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: L >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
+      if (L >= 4) st.push({ go: openPerfil, el: '.perfil-stats', msg: '«Estatísticas de utilização»: quem usa a app, que cânticos se veem, que funcionalidades e perfis se usam, descarregamentos, padrões e erros.' });
       st.push({ go: openPerfil, el: '#perfil-info', msg: 'O «i» tem a ajuda, partilhar a app (com convite para um perfil) e «Ver o tutorial», para rever esta volta.' });
     }
     if (L >= 3) st.push({ go: async () => { closeAllDialogs(); openDrawer(); await waitFor('.col-new'); }, el: '.col-new', msg: 'Nas coleções, «+ Nova folha» cria a folha de uma Missa: escolhe um template ao criá-la (ex.: Missa) e abre logo a edição, com «+ Adicionar cântico» em cada secção (✎ num cântico muda a letra só nessa folha). A folha fica por publicar (só Maestros e Gestores a veem) até «Publicar», onde escolhe os grupos que a recebem; depois pode partilhá-la e gerar o PDF. Os cânticos novos esperam aqui pela sua aprovação, em «Novos Cânticos».' });
@@ -2529,6 +2575,7 @@
     return st.filter(x => (x.el !== '#btn-mic' || document.body.classList.contains('can-listen')) && (!/-groups$/.test(x.el || '') || hasGroups));
   }
   async function startTour(force) {
+    if (force) T.track('tour.start');
     if (!force && store.get(TOUR_KEY, 0)) { installCoach(); return; }
     if (!force && ($('view-list').hidden || document.querySelector('dialog[open]'))) { installCoach(); return; }
     // na 1.ª abertura a lista de cânticos pode ainda estar a chegar: sem ela, os passos do cântico ficavam de fora
@@ -2630,11 +2677,101 @@
   $('perfil-info').onclick = () => { $('perfis').close(); $('info').showModal(); $('info').scrollTop = 0; };
   $('perfis').addEventListener('click', e => { if (e.target === $('perfis')) $('perfis').close(); });
 
+  // ---------- Estatísticas de utilização (perfil Gestor, v269): resumo dos eventos da app (supabase/estatisticas.sql) ----------
+  const EV_LABEL = {
+    'app.open': 'Aberturas da app', 'song.view': 'Cânticos vistos', search: 'Pesquisas', 'score.open': 'Partituras abertas',
+    'audio.play': 'Gravações ouvidas', 'pdf.download': 'PDF descarregados', 'folha.open': 'Folhas abertas', 'folha.pdf': 'PDF de folhas gerados',
+    'folha.share': 'Folhas partilhadas', 'song.share': 'Cânticos partilhados', 'fav.add': 'Preferidos acrescentados', 'fav.remove': 'Preferidos retirados',
+    'perfil.switch': 'Mudanças de perfil', 'tour.start': 'Tutorial aberto', 'listen.start': 'Identificar pelo som', 'listen.result': 'Resultados de identificar pelo som',
+    limit: 'Limites de uso atingidos', 'stats.open': 'Estatísticas abertas',
+  };
+  const SRV_LABEL = { song: 'Letras pedidas', file: 'Ficheiros (partituras, gravações)', search: 'Pesquisas nas letras', save: 'Edições guardadas', match: 'Identificar pelo som', transcribe: 'Transcrições de voz', share: 'Partilhas' };
+  const MODE_LABEL = id => (PERFIS.find(p => p.id === id) || { label: id || '—' }).label;
+  const WEEKDAYS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+  let statsDays = 30;
+  // dados de exemplo para o modo demo (sem base de dados)
+  function demoStats(days) {
+    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), daily = Array.from({ length: days + 1 }, (_, i) => { const d = new Date(Date.now() - (days - i) * 864e5); const sun = d.getDay() === 0; return { d: d.toISOString().slice(0, 10), users: sun ? r(5, 9) : r(0, 4), sessions: sun ? r(6, 12) : r(0, 5), views: sun ? r(20, 45) : r(0, 12) }; });
+    return { days, first_event: new Date(Date.now() - 20 * 864e5).toISOString(),
+      summary: { users: 11, sessions: 84, views: 412, songs: 96, searches: 58, downloads: 9, scores: 37, audio: 21, errors: 3, registered: 16 },
+      sessions_info: { median_min: 6.5, avg_views: 4.9, with_search: 41 }, daily,
+      modes: [{ mode: 'coro', users: 5, sessions: 40, events: 380 }, { mode: 'cancioneiro', users: 4, sessions: 25, events: 150 }, { mode: 'maestro', users: 3, sessions: 15, events: 120 }, { mode: 'gestor', users: 1, sessions: 4, events: 30 }],
+      features: [{ ev: 'song.view', n: 412, users: 11 }, { ev: 'app.open', n: 84, users: 11 }, { ev: 'search', n: 58, users: 8 }, { ev: 'score.open', n: 37, users: 6 }, { ev: 'audio.play', n: 21, users: 4 }, { ev: 'folha.open', n: 19, users: 7 }, { ev: 'pdf.download', n: 9, users: 3 }, { ev: 'fav.add', n: 6, users: 4 }, { ev: 'listen.start', n: 5, users: 2 }, { ev: 'folha.pdf', n: 3, users: 1 }],
+      top_songs: allSongs.slice(0, 8).map((s, i) => ({ slug: s.slug, title: s.title, n: 30 - i * 3, users: 8 - i })),
+      searches: { total: 58, voice: 7, empty: 6, empty_top: [{ q: 'noite feliz', n: 3 }, { q: 'cantico novo', n: 2 }, { q: 'ave maria schubert', n: 1 }] },
+      downloads: [{ what: 'partitura', n: 6, users: 2 }, { what: 'folha', n: 3, users: 1 }],
+      hours: Array.from({ length: 24 }, (_, h) => ({ h, n: h >= 9 && h <= 12 ? r(6, 14) : h >= 18 && h <= 22 ? r(3, 9) : r(0, 2) })),
+      weekdays: Array.from({ length: 7 }, (_, i) => ({ w: i + 1, n: i === 6 ? 38 : r(3, 10) })),
+      devices: [{ dev: 'ios', app: true, n: 6 }, { dev: 'android', app: false, n: 3 }, { dev: 'mac', app: false, n: 2 }],
+      versions: [{ ver: APP_VERSION, users: 9, last: new Date().toISOString() }, { ver: '2026-11-15 v254', users: 2, last: new Date(Date.now() - 9 * 864e5).toISOString() }],
+      people: [{ email: 'maria@exemplo.pt', name: 'Maria', role: 'maestro', last: new Date().toISOString(), days: 12, sessions: 30, views: 150, searches: 20, downloads: 5, errors: 0, mode: 'maestro', server: 80 },
+        { email: 'joao@exemplo.pt', name: 'João', role: 'coro', last: new Date(Date.now() - 2 * 864e5).toISOString(), days: 6, sessions: 12, views: 60, searches: 9, downloads: 0, errors: 1, mode: 'coro', server: 20 },
+        { email: 'ana@exemplo.pt', name: 'Ana', role: 'cancioneiro', last: new Date(Date.now() - 45 * 864e5).toISOString(), days: 0, sessions: 0, views: 0, searches: 0, downloads: 0, errors: 0, mode: null, server: 0 },
+        { email: 'rui@exemplo.pt', name: 'Rui', role: 'coro', last: null, days: 0, sessions: 0, views: 0, searches: 0, downloads: 0, errors: 0, mode: null, server: 0 }],
+      errors: [{ msg: 'conteudo: HTTP 502', n: 2, users: 1, last: new Date().toISOString(), ver: APP_VERSION }, { msg: "Cannot read properties of null (reading 'files')", n: 1, users: 1, last: new Date(Date.now() - 3 * 864e5).toISOString(), ver: APP_VERSION }],
+      server: [{ kind: 'song', n: 112, users: 11 }, { kind: 'file', n: 253, users: 3 }, { kind: 'search', n: 136, users: 6 }], server_daily: daily.map(x => ({ d: x.d, users: x.users })) };
+  }
+  async function showStats() {
+    show('view-admin'); $('admin-title').textContent = 'Estatísticas';
+    const box = $('admin');
+    if (lvl() < 4) { box.innerHTML = '<p class="note">Só o perfil Gestor vê as estatísticas de utilização.</p>'; return; }
+    box.innerHTML = '<p class="note">A carregar…</p>';
+    T.track('stats.open');
+    let d;
+    try {
+      if (DEMO) d = demoStats(statsDays);
+      else { const { data, error } = await sb.rpc('usage_stats', { p_days: statsDays }); if (error) throw error; d = data; }
+    } catch (e) { box.innerHTML = `<p class="note">Não foi possível carregar: ${esc(e.message || e)}</p>`; return; }
+    if (location.hash !== '#/estatisticas') return;
+    box.innerHTML = renderStats(d);
+    box.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { statsDays = +b.dataset.days; showStats(); });
+  }
+  function renderStats(d) {
+    const S = d.summary || {}, num = n => (+n || 0).toLocaleString('pt-PT'), day = x => x ? new Date(x).toLocaleDateString('pt-PT') : '—';
+    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const tile = (n, label, sub = '') => `<div class="st-tile"><b>${n}</b><span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+    // barras horizontais (uma só série, na cor de destaque): rótulo, barra, valor
+    const bars = (rows, label, val, sub) => { const max = Math.max(1, ...rows.map(val)); return rows.length ? `<ul class="st-bars">${rows.map(r => `<li title="${esc(label(r) + ': ' + num(val(r)) + (sub ? ' · ' + sub(r) : ''))}"><span class="st-l">${esc(label(r))}${sub ? `<small>${esc(sub(r))}</small>` : ''}</span><span class="st-b"><i style="width:${Math.max(2, 100 * val(r) / max)}%"></i></span><span class="st-v">${num(val(r))}</span></li>`).join('')}</ul>` : '<p class="small">Sem dados neste período.</p>'; };
+    // colunas (por dia, por hora): a altura é o valor; o valor e o rótulo aparecem ao tocar / passar por cima
+    const cols = (rows, label, val, every = 1) => { const max = Math.max(1, ...rows.map(val)); return `<div class="st-cols" role="img" aria-label="${esc(rows.map(r => label(r) + ': ' + val(r)).join('; '))}">${rows.map((r, i) => `<span class="st-c" title="${esc(label(r) + ': ' + num(val(r)))}"><i style="height:${val(r) ? Math.max(4, 100 * val(r) / max) : 0}%"></i><small>${i % every ? '' : esc(label(r))}</small></span>`).join('')}</div>`; };
+    const sec = (title, body, note = '') => `<h2>${esc(title)}</h2>${note ? `<p class="small">${note}</p>` : ''}${body}`;
+    const people = d.people || [], idle = people.filter(p => !+p.sessions), si = d.sessions_info || {};
+    const hours = d.hours || [], wd = d.weekdays || [], peakH = hours.reduce((a, b) => (b.n > a.n ? b : a), { n: 0 }), peakW = wd.reduce((a, b) => (b.n > a.n ? b : a), { n: 0 });
+    const vers = d.versions || [], old = vers.filter(v => v.ver !== APP_VERSION).reduce((t, v) => t + v.users, 0);
+    const since = d.first_event ? `Os registos da app começaram a ${day(d.first_event)}.` : 'Ainda não há registos da app (começam com a versão 269).';
+    // padrões: frases curtas calculadas a partir dos números
+    const pats = [
+      S.registered ? `${num(S.users)} de ${num(S.registered)} pessoas autorizadas usaram a app neste período (${pct(S.users, S.registered)}%).` : '',
+      idle.length ? `Sem uso no período: ${idle.slice(0, 8).map(p => esc(p.name)).join(', ')}${idle.length > 8 ? ` e mais ${idle.length - 8}` : ''}.` : '',
+      si.median_min != null ? `Uma sessão típica dura ${String(si.median_min).replace('.', ',')} min e abre ${String(si.avg_views ?? 0).replace('.', ',')} cânticos; ${si.with_search ?? 0}% das sessões usam a pesquisa.` : '',
+      peakW.n ? `O dia com mais uso é ${WEEKDAYS[peakW.w - 1]}; a hora com mais sessões é das ${peakH.h}h às ${peakH.h + 1}h.` : '',
+      d.searches && d.searches.total ? `${pct(d.searches.empty, d.searches.total)}% das pesquisas não encontraram nada${d.searches.empty_top && d.searches.empty_top.length ? ' (ver abaixo: podem ser cânticos que faltam)' : ''}; ${pct(d.searches.voice, d.searches.total)}% foram por voz.` : '',
+      old ? `${old} pessoa${old === 1 ? '' : 's'} ainda usou uma versão antiga da app (feche e abra a app para atualizar).` : '',
+      S.errors ? `${num(S.errors)} erro${S.errors === 1 ? '' : 's'} registado${S.errors === 1 ? '' : 's'} (ver «Erros»).` : '',
+    ].filter(Boolean);
+    const devLabel = { ios: 'iPhone / iPad', android: 'Android', windows: 'Windows', mac: 'Mac', outro: 'Outro' };
+    return `<div class="aud-switch st-period" role="group" aria-label="Período">${[7, 30, 90, 365].map(n => `<button type="button" data-days="${n}" class="${n === d.days ? 'on' : ''}" aria-pressed="${n === d.days}">${n === 365 ? '1 ano' : n + ' dias'}</button>`).join('')}</div>
+      <p class="small">${since} Sem IP nem localização; guardados 400 dias.</p>
+      <div class="st-tiles">${tile(num(S.users), 'Utilizadores ativos', `de ${num(S.registered)} autorizados`)}${tile(num(S.sessions), 'Sessões')}${tile(num(S.views), 'Cânticos vistos', `${num(S.songs)} diferentes`)}${tile(num(S.searches), 'Pesquisas')}${tile(num(S.scores), 'Partituras abertas')}${tile(num(S.audio), 'Gravações ouvidas')}${tile(num(S.downloads), 'PDF descarregados')}${tile(num(S.errors), 'Erros')}</div>
+      ${pats.length ? sec('Padrões', `<ul class="st-pats">${pats.map(p => `<li>${p}</li>`).join('')}</ul>`) : ''}
+      ${sec('Utilizadores por dia', cols(d.daily || [], r => r.d.slice(8, 10) + '/' + r.d.slice(5, 7), r => r.users, Math.ceil((d.daily || []).length / 8)))}
+      ${sec('Perfis em uso', bars(d.modes || [], r => MODE_LABEL(r.mode), r => r.sessions, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`), 'Sessões por perfil em uso (quem tem um perfil acima pode usar os de baixo).')}
+      ${sec('Funcionalidades', bars((d.features || []).filter(f => EV_LABEL[f.ev]), r => EV_LABEL[r.ev], r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`))}
+      ${sec('Cânticos mais vistos', bars(d.top_songs || [], r => r.title || r.slug, r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`))}
+      ${sec('Pesquisas sem resultados', bars((d.searches || {}).empty_top || [], r => r.q, r => r.n), 'O que se procurou e não existe na app: podem ser cânticos a acrescentar.')}
+      ${sec('PDF descarregados', bars(d.downloads || [], r => r.what === 'folha' ? 'Folhas' : r.what === 'partitura' ? 'Partituras' : r.what, r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`))}
+      ${sec('Quando', `<p class="small">Sessões por hora do dia (Lisboa)</p>${cols(hours, r => r.h + 'h', r => r.n, 3)}<p class="small">Sessões por dia da semana</p>${bars(wd, r => WEEKDAYS[r.w - 1], r => r.n)}`)}
+      ${sec('Dispositivos', bars(d.devices || [], r => (devLabel[r.dev] || r.dev) + (r.app ? ' · app instalada' : ' · no browser'), r => r.n), 'Pessoas por tipo de aparelho.')}
+      ${sec('Versões da app', bars(vers, r => r.ver + (r.ver === APP_VERSION ? ' (atual)' : ''), r => r.users, r => 'último uso ' + day(r.last)))}
+      ${sec('Pessoas', `<div class="st-scroll"><table class="st-table"><thead><tr><th>Nome</th><th>Perfil</th><th>Último uso</th><th>Dias</th><th>Sessões</th><th>Cânticos</th><th>Pesquisas</th><th>PDF</th><th>Perfil em uso</th><th>Erros</th></tr></thead><tbody>${people.map(p => `<tr class="${+p.sessions ? '' : 'st-idle'}"><td>${esc(p.name)}</td><td>${esc(MODE_LABEL(p.role))}</td><td>${day(p.last)}</td><td>${num(p.days)}</td><td>${num(p.sessions)}</td><td>${num(p.views)}</td><td>${num(p.searches)}</td><td>${num(p.downloads)}</td><td>${p.mode ? esc(MODE_LABEL(p.mode)) : '—'}</td><td>${num(p.errors)}</td></tr>`).join('')}</tbody></table></div>`, 'A cinzento: sem uso no período.')}
+      ${sec('Erros', (d.errors || []).length ? `<div class="st-scroll"><table class="st-table"><thead><tr><th>Erro</th><th>Vezes</th><th>Pessoas</th><th>Último</th><th>Versão</th></tr></thead><tbody>${d.errors.map(e => `<tr><td class="st-msg">${esc(e.msg)}</td><td>${num(e.n)}</td><td>${num(e.users)}</td><td>${day(e.last)}</td><td>${esc(String(e.ver || '').replace(/^\S+ /, ''))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Sem erros registados neste período.</p>')}
+      ${sec('Pedidos ao servidor', bars(d.server || [], r => SRV_LABEL[r.kind] || r.kind, r => r.n, r => `${r.users} pessoa${r.users === 1 ? '' : 's'}`) + `<p class="small">Pessoas por dia (pedidos ao servidor)</p>${cols(d.server_daily || [], r => r.d.slice(8, 10) + '/' + r.d.slice(5, 7), r => r.users, Math.ceil((d.server_daily || []).length / 8))}`, 'Registo do servidor desde outubro de 2026, anterior a estas estatísticas: letras pedidas pela primeira vez (depois ficam no telemóvel), ficheiros, pesquisas nas letras, edições.')}`;
+  }
   // ---------- Gestão de utilizadores (perfil Gestor) ----------
   const fmtDate = d => d ? new Date(d).toLocaleDateString('pt-PT') : '';
   const roleSelect = (cur, attrs, max = 4) => `<select ${attrs}>${PERFIS.slice(0, max).map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
   async function showAdmin() {
-    show('view-admin');
+    show('view-admin'); $('admin-title').textContent = 'Utilizadores';
     const box = $('admin');
     if (lvl() < 3) { box.innerHTML = '<p class="note">Só os perfis Maestro e Gestor podem gerir utilizadores.</p>'; return; }
     const gestor = lvl() >= 4; // o Maestro só muda perfis entre Cancioneiro e Maestro (não vê os Gestores)
@@ -2804,6 +2941,7 @@
       a.src = src.blob ? URL.createObjectURL(src.blob) : src.url;
       li.appendChild(a);
       nowRec = { a, path: f.path, slug: s.slug, title: s.title || '', label: f.label };
+      T.track('audio.play', s.slug, { label: String(f.label || '').slice(0, 40) });
       for (const ev of ['play', 'pause', 'ended']) a.addEventListener(ev, miniUpdate);
       await a.play().catch(() => {});
       miniUpdate();
@@ -2851,6 +2989,7 @@
   }
   // src: { url } (um PDF ou imagem) ou { pages: [{ n, url }] } (páginas soltas de um livro, cada uma um PDF de 1 página)
   async function openPdf(src, title, slug, mime, page = 0, crops = null) {
+    if (slug) T.track('score.open', slug, { kind: crops ? 'livro' : /^image\//.test(mime || '') ? 'imagem' : 'pdf' });
     const key = JSON.stringify(src.pages ? src.pages.map(p => p.n) : src.url || title + page);
     const sameCrops = JSON.stringify(crops) === JSON.stringify(pdfCrops);
     pdfCrops = crops; pdfWhole = false; pdfMulti = null;
@@ -3059,6 +3198,7 @@
     return d.src.blob || await (await fetch(d.src.url)).blob();
   }
   $('pdf-download').onclick = async () => {
+    T.track('pdf.download', pdfSlug || null, { what: pdfGen ? 'folha' : 'partitura' });
     if (!pdfGen && pdfDl) {
       const b = $('pdf-download'); if (b.disabled) return; b.disabled = true;
       try {
@@ -3161,12 +3301,14 @@
       }
       const back = !$('pdfview').hidden && lastSongSlug === slug;
       closePdf();
+      if (!back && lastSongSlug !== slug) T.track('song.view', slug, songCol ? { from: 'folha' } : $('search').value.trim() ? { from: 'pesquisa' } : null);
       showSong(slug); lastSongSlug = slug;
       window.scrollTo(0, back ? songScroll : 0);
       return;
     }
     closePdf();
     if (h === '#/gestao') { showAdmin(); window.scrollTo(0, 0); return; }
+    if (h === '#/estatisticas') { showStats(); window.scrollTo(0, 0); return; }
     if (h === '#/ouvir') { lastListHash = h; showListenResults(); return; }
     lastListHash = h;
     const c = h.match(/^#\/lista\/(.+)$/);
@@ -3434,6 +3576,7 @@
   const colUntil = c => { const fim = new Date(c.expires_at); return `${expired(c) ? 'expirou' : 'até'} ${fim.toLocaleDateString('pt-PT')} ${fim.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`; };
   function showCollection(id) {
     const c = cols.find(x => x.id === id);
+    if (c && showCollection.last !== id) { showCollection.last = id; T.track('folha.open', id, { aud: c.audience }); }
     const title = $('list-title'), rows = $('rows');
     title.hidden = false; $('status').textContent = '';
     if (!c || !colVisible(c)) { title.textContent = 'Folha'; rows.innerHTML = ''; $('status').textContent = c ? 'Esta folha já não está disponível.' : 'A carregar…'; if (!c) loadCollections().then(() => { if (location.hash === '#/lista/colecao-' + id) showCollection(id); }); return; }
