@@ -203,7 +203,12 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v281 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v282 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v282 (pedidos do Tiago): início da gestão mostra logo o que se viu da última vez (cancioneiro.bo.inicio: contagens dos
+pendentes e resumo de 7 dias) e atualiza por trás («A atualizar…» no fim); pesquisa nas listas (boSearch/boSearchWire:
+Utilizadores — nome, email, perfil, grupo; Grupos — nome ou pessoa; Fontes; Folhas). Revisão do design: barras do
+medidor retas, chevron de .bo-item em --accent, sem anulações redundantes em .admin .bo-row/.col-pick-new.
+Possível a seguir: o mesmo «mostrar o último e atualizar» nos ecrãs Utilizadores, Folhas e Fontes (o Tiago decide).
 v279–v281 (pedidos do Tiago): v279 Estatísticas com o botão de voltar (showStats repõe admin-back); v280 Utilizadores e
 Grupos separados (showAdmin(part): 'users' em #/gestao, 'grupos' em #/bo/grupos, só Gestor); v281 listas da gestão
 fechadas (Utilizadores, Grupos, Fontes, Folhas): boFold/boAct/boMeter/boFoldTrack em app.js (passados ao gestao.js em
