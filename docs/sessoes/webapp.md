@@ -203,7 +203,12 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v278 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v281 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v279–v281 (pedidos do Tiago): v279 Estatísticas com o botão de voltar (showStats repõe admin-back); v280 Utilizadores e
+Grupos separados (showAdmin(part): 'users' em #/gestao, 'grupos' em #/bo/grupos, só Gestor); v281 listas da gestão
+fechadas (Utilizadores, Grupos, Fontes, Folhas): boFold/boAct/boMeter/boFoldTrack em app.js (passados ao gestao.js em
+boCtx), <details class="bo-item">, medidor de 4 barras relativo ao mais ativo, o aberto fica aberto ao redesenhar.
+Nota: o envio para main/perfis-tmp pode ser bloqueado pelo classificador de permissões; pedir ao Tiago «publica».
 v278: revisão do design às Fontes (.admin button:where(:not(.switch-row, .bo-row, .col-pick-new)) — :where para não subir a
 especificidade; .bo-h3 = rótulo do padrão; chevron no registo) + testes: FUN-71 (tutorial do Gestor espera por
 view-admin), USA-12 (.admin .bo-row/.st-tile com --accent claro, brancos também no modo escuro). Pendente da sessão
