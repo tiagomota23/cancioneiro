@@ -254,19 +254,19 @@ async function suites(full) {
     if (!l) bad.push('hit da letra não aparece'); else if (/Na partitura/.test(l.t)) bad.push('hit da letra com «Na partitura:»');
     return bad.length ? bad.join('; ') : true;
   }), { sev: 'média' });
-  await t('FUN-77', '«A procurar…» (v235, modo real simulado, servidor da pesquisa com 2 s de atraso): «grace» → #list-title «A procurar…» com as linhas do telemóvel já na lista, depois «N resultados»; número logo para «12», «sw», «grace» repetido (cache) e depois de um erro do servidor na mesma pesquisa (sem nova chamada)', () => withApp({ real: { role: 'coro', searchDelay: 2000, conteudo: (op, b) => op === 'search' && /zzzerro/.test(b.q) ? { body: { error: 'erro simulado' }, status: 500 } : null }, wait: '#rows li a', timeout: 20000, allowErrors: true }, async ({ page, calls }) => {
-    const bad = [], NUM = /^\d+ resultados?$/;
+  await t('FUN-77', '«A pesquisar…» (v235; v283 «A pesquisar…» e «Nenhum cântico encontrado», que só aparece depois de ~900 ms sem teclas; modo real simulado, servidor da pesquisa com 2 s de atraso): «grace» → #list-title «A procurar…» com as linhas do telemóvel já na lista, depois «N resultados»; número logo para «12», «sw», «grace» repetido (cache) e depois de um erro do servidor na mesma pesquisa (sem nova chamada)', () => withApp({ real: { role: 'coro', searchDelay: 2000, conteudo: (op, b) => op === 'search' && /zzzerro/.test(b.q) ? { body: { error: 'erro simulado' }, status: 500 } : null }, wait: '#rows li a', timeout: 20000, allowErrors: true }, async ({ page, calls }) => {
+    const bad = [], NUM = /^(\d+ resultados?|Nenhum cântico encontrado)$/; // v283: «Nenhum cântico encontrado» em vez de «0 resultados»
     const title = () => page.evaluate(() => document.querySelector('#list-title')?.textContent.trim() || '');
     const at = async (q, ms) => { await page.fill('#search', q); await sleep(ms); return title(); };
     const nCalls = () => calls.filter(c => c.startsWith('search:')).length;
     let t1 = await at('grace', 300);
-    if (t1 !== 'A procurar…') bad.push(`«grace» à espera: «${t1}»`);
+    if (t1 !== 'A pesquisar…') bad.push(`«grace» à espera: «${t1}»`); // v283: «A pesquisar…» (antes «A procurar…»)
     const rows = await slugsOf(page); if (!rows.includes('amazing_grace')) bad.push('«grace» à espera: lista sem o que o telemóvel encontrou');
     await sleep(2800); t1 = await title(); if (!NUM.test(t1)) bad.push(`«grace» depois da resposta: «${t1}»`);
-    for (const q of ['12', 'sw']) { const x = await at(q, 300); if (!NUM.test(x)) bad.push(`«${q}»: «${x}» (esperado o número logo)`); }
+    for (const q of ['12', 'sw']) { const x = await at(q, 1100); /* v283: sem resultados mostra «A pesquisar…» até ~900 ms sem teclas */ if (!NUM.test(x)) bad.push(`«${q}»: «${x}» (esperado o número logo)`); }
     const c0 = nCalls(), tc = await at('grace', 300); if (!NUM.test(tc)) bad.push(`«grace» em cache: «${tc}»`); if (nCalls() !== c0) bad.push('«grace» em cache voltou a chamar o servidor');
     await at('zzzerro', 300); await sleep(2800); const te = await title(); if (!NUM.test(te)) bad.push(`depois do erro: «${te}»`);
-    await at('x', 300); const c1 = nCalls(), tr = await at('zzzerro', 300);
+    await at('x', 300); const c1 = nCalls(), tr = await at('zzzerro', 1100);
     if (!NUM.test(tr)) bad.push(`«zzzerro» depois do erro: «${tr}» (esperado o número logo)`); await sleep(800); if (nCalls() !== c1) bad.push('«zzzerro» depois do erro voltou a chamar o servidor');
     return bad.length ? bad.join('; ') : true;
   }), { sev: 'baixa' });
@@ -541,6 +541,29 @@ async function suites(full) {
     });
     await withApp({ perfil: 'maestro' }, async ({ page }) => { await page.click('#btn-menu'); await sleep(600); if (!(await count(page, '#az a[href="#/lista/livro-songbook"]'))) bad.push('sem o Songbook na gaveta com tudo visível'); });
     ev.push('guardado ao esconder: ' + hidden);
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
+  await t('FUN-100', 'Pesquisa nas listas da gestão (v282–v283, ?demo, Gestor): input[data-search] em #/gestao, #/bo/grupos, #/bo/fontes e #/bo/folhas; um texto que existe deixa só os itens que correspondem (os outros [hidden]); um texto sem resultados mostra .bo-none «A pesquisar…» enquanto se escreve e «Nada encontrado.» depois de ~800 ms; limpar repõe tudo', async () => {
+    const bad = [], ev = [];
+    for (const [hash, q] of [['#/gestao', 'coral'], ['#/bo/grupos', 'liceus'], ['#/bo/fontes', 'songbook'], ['#/bo/folhas', 'missa']]) await withApp({ perfil: 'gestor', hash }, async ({ page }) => {
+      await page.waitForSelector('#admin input[data-search]', { timeout: 10000 }).catch(() => {});
+      if (!(await count(page, '#admin input[data-search]'))) { bad.push(`${hash}: sem input[data-search]`); return; }
+      await sleep(400);
+      const state = () => page.evaluate(() => { const items = [...document.querySelectorAll('#admin details.bo-item')].map(d => d.closest('li, .bo-src-w') || d); const none = document.querySelector('#admin [data-none]');
+        return { total: items.length, shown: items.filter(h => !h.hidden).length, none: none && !none.hidden ? none.textContent.trim() : '' }; });
+      const s0 = await state();
+      await page.fill('#admin input[data-search]', q); await sleep(300); const s1 = await state();
+      await page.fill('#admin input[data-search]', 'zzzqqq'); await sleep(200); const s2 = await state(); await sleep(1100); const s3 = await state();
+      await page.fill('#admin input[data-search]', ''); await sleep(300); const s4 = await state();
+      ev.push(`${hash}: ${s0.total} → «${q}» ${s1.shown} → «zzzqqq» «${s2.none}»/«${s3.none}» → limpo ${s4.shown}`);
+      if (!s0.total) bad.push(`${hash}: sem itens`);
+      else {
+        if (!(s1.shown >= 1 && s1.shown < s0.total)) bad.push(`${hash} «${q}»: ${s1.shown} de ${s0.total} visíveis`);
+        if (s2.none !== 'A pesquisar…') bad.push(`${hash}: a escrever sem resultados «${s2.none}» (esperado «A pesquisar…»)`);
+        if (s3.none !== 'Nada encontrado.') bad.push(`${hash}: depois da pausa «${s3.none}» (esperado «Nada encontrado.»)`);
+        if (s4.shown !== s0.total || s4.none) bad.push(`${hash}: limpar não repôs (${s4.shown}/${s0.total}, «${s4.none}»)`);
+      }
+    });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
