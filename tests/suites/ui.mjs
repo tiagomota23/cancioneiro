@@ -2276,7 +2276,8 @@ async function suites(full) {
     const bad = [];
     const cols = () => demoCols().map(c => c.id === 'demo1' ? { ...c, groups: [{ group_id: 'g1' }] } : c);
     const sees = async (perfil, mine) => withApp({ perfil, cols: cols(), storage: { 'cancioneiro.demo.mygroups': mine, 'cancioneiro.demo.groupsAsked': true } }, async ({ page }) => {
-      await page.click('#btn-menu'); await sleep(500);
+      if (perfil === 'gestor') { await page.evaluate(() => { location.hash = '#/bo/folhas'; }); await page.waitForSelector('#admin a[href^="#/lista/colecao-"]', { timeout: 10000 }).catch(() => {}); } // v272: o Gestor vê as folhas em Gestão → Folhas
+      else { await page.click('#btn-menu'); await sleep(500); }
       return page.evaluate(() => [...document.querySelectorAll('a[href^="#/lista/colecao-"]')].map(a => a.getAttribute('href').slice('#/lista/colecao-'.length)));
     });
     const want = [['coro', ['g2'], { demo1: false }], ['coro', ['g1'], { demo1: true }], ['maestro', [], { demo1: false }], ['maestro', ['g2'], { demo1: false }], ['maestro', ['g1'], { demo1: true }], ['gestor', [], { demo1: true }], ['cancioneiro', ['g4'], { demo2: true }], ['cancioneiro', [], { demo2: false }], ['coro', [], { demo1: false }]];
@@ -3052,7 +3053,7 @@ async function suites(full) {
     // mudar de perfil (Gestor → Coro) troca a classe e a cor da marca
     await withApp({ perfil: 'gestor' }, async ({ page }) => {
       const before = await page.evaluate(() => (() => { const d = document.createElement('div'); d.style.color = 'var(--brand)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })());
-      await page.click('#btn-perfil'); await sleep(400);
+      await page.waitForSelector('#btn-perfil:visible, #bo-perfil', { timeout: 10000 }).catch(() => {}); await page.click((await vis(page, '#btn-perfil')) ? '#btn-perfil' : '#bo-perfil'); // v272: o Gestor começa na gestão await sleep(400);
       const b = page.locator('#perfis-list .perfil-opt[data-p="coro"]').first();
       if (!(await b.count())) { bad.push('mudar de perfil: opção «Coro» não encontrada no Perfil'); return; }
       await b.click(); await sleep(700);
@@ -3062,9 +3063,9 @@ async function suites(full) {
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' | ') } : { pass: ev.join(' | ') };
   }, { sev: 'média', where: 'app.js setPerfil (~2016), theme.css :root.perfil-*, styles.css .splash / dialog h2' });
-  await t('USA-18', 'Texto e ícones sobre a cor da marca: texto ≥ 4.5:1 e opaco; ícones ≥ 3:1 (índice e gaveta nos 4 perfis, folha, e com a janela de edição aberta) (v203: cores por perfil)', async () => {
+  await t('USA-18', 'Texto e ícones sobre a cor da marca: texto ≥ 4.5:1 e opaco; ícones ≥ 3:1 (índice e gaveta nos 4 perfis — o Gestor no cântico, desde v272 começa na gestão —, folha, e com a janela de edição aberta) (v203: cores por perfil)', async () => {
     const bad = [], ev = [];
-    for (const o of [{ perfil: 'cancioneiro' }, { perfil: 'cancioneiro', act: 'menu' }, { perfil: 'coro' }, { perfil: 'coro', act: 'menu' }, { perfil: 'gestor' }, { perfil: 'gestor', act: 'menu' }, { perfil: 'maestro' }, { perfil: 'maestro', act: 'menu' }, { perfil: 'maestro', hash: '#/lista/colecao-demo1' }, { perfil: 'maestro', hash: '#/lista/colecao-demoE', open: '#col-mode' }]) await withApp(o, async ({ page }) => {
+    for (const o of [{ perfil: 'cancioneiro' }, { perfil: 'cancioneiro', act: 'menu' }, { perfil: 'coro' }, { perfil: 'coro', act: 'menu' }, { perfil: 'gestor', hash: '#/cantico/salve_regina' }, { perfil: 'maestro' }, { perfil: 'maestro', act: 'menu' }, { perfil: 'maestro', hash: '#/lista/colecao-demo1' }, { perfil: 'maestro', hash: '#/lista/colecao-demoE', open: '#col-mode' }]) await withApp(o, async ({ page }) => {
       if (o.act === 'menu') { await page.click('#btn-menu'); await sleep(500); }
       const r = await page.evaluate(() => {
         const css = getComputedStyle(document.documentElement);
