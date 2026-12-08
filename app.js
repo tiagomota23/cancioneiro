@@ -2609,10 +2609,14 @@
   async function startTour(force) {
     if (force) T.track('tour.start');
     if (!force && store.get(TOUR_KEY, 0)) { installCoach(); return; }
-    if (!force && ($('view-list').hidden || document.querySelector('dialog[open]'))) { installCoach(); return; }
-    // na 1.ª abertura a lista de cânticos pode ainda estar a chegar: sem ela, os passos do cântico ficavam de fora
-    for (let t = 0; !allSongs.length && t < 8000; t += 200) await new Promise(r => setTimeout(r, 200));
-    if (!force && ($('view-list').hidden || document.querySelector('dialog[open]'))) { installCoach(); return; }
+    // o início é a lista de cânticos (no perfil Gestor, a gestão: v272); noutro ecrã ou com uma janela aberta, fica para depois
+    const away = () => (lvl() >= 4 ? $('view-admin') : $('view-list')).hidden || document.querySelector('dialog[open]');
+    // a gestão carrega à parte (gestao.js): espera até 3 s que apareça
+    for (let t = 0; !force && lvl() >= 4 && $('view-admin').hidden && t < 3000; t += 100) await new Promise(r => setTimeout(r, 100));
+    if (!force && away()) { installCoach(); return; }
+    // na 1.ª abertura a lista de cânticos pode ainda estar a chegar: sem ela, os passos do cântico ficavam de fora (o Gestor não os tem)
+    for (let t = 0; lvl() < 4 && !allSongs.length && t < 8000; t += 200) await new Promise(r => setTimeout(r, 200));
+    if (!force && away()) { installCoach(); return; }
     const steps = tourSteps(); let i = 0, busy = false;
     // o tutorial é ele próprio uma janela (fica por cima das janelas que abre, como o Perfil)
     const ov = document.createElement('dialog'); ov.className = 'tour';

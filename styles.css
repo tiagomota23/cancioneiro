@@ -1022,6 +1022,8 @@ dialog.crop-dlg { width: min(96vw, 760px); }
 /* Back office do Gestor (v272–v273): as linhas são linhas de opção (secção «Linhas de opção»); aqui só o que é próprio */
 .admin .bo-row { width: 100%; height: auto; margin: 0 0 8px; min-height: var(--hit); cursor: pointer; white-space: normal; text-align: left; }
 .admin .bo-row > span:first-child { min-width: 0; }
+/* linhas e quadros brancos também em modo escuro (como as janelas): destaque claro, para o contraste (número, chevron) */
+.admin .bo-row, .admin .st-tile { --accent: var(--light-accent); }
 .admin button.bo-row:disabled { cursor: default; }
 .bo-n { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
 a.bo-tile { position: relative; text-decoration: none; color: inherit; }
