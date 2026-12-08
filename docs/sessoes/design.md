@@ -193,6 +193,8 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   `folha-nova` no perfil Maestro; `perfis` abre o Perfil pelo botão escondido; ecrãs `estatisticas` e `bo-*`.
   catalogue.mjs: `x-retirar-grupo` em #/bo/grupos (abre o primeiro item fechado).
 - Desvios v269–v283 todos corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido na v275).
+- v284 (posição do início da Gestão ao voltar; orçamento do styles.css 90 KB): sem mudança visual nem de CSS — a capa
+  do mapa fica em «versão 283»; a próxima versão com mudança visual atualiza-a.
 - Por propor ao Tiago: documentar no sistema de design os componentes novos da gestão (linha de gestão .bo-row, lista
   fechada .bo-item com medidor .bo-meter, pesquisa nas listas) — hoje só estão no CSS espelhado (bundle.css).
 
