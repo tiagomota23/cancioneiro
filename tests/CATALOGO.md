@@ -56,6 +56,7 @@ Catálogo atualizado até à **v268** (2026-12-07). Nada por correr: todos os te
 | FUN-98 | Back office do Gestor (v272–v281, ?demo; #/bo/grupos v280 — Maestro vai para a lista; botão voltar em todos menos #/, v279): #/ «Gestão» (sem voltar, ligações para pendentes, folhas, templates, estatísticas, gestão e #bo-perfil), #/bo/pendentes, #/bo/folhas, #/bo/templates, #/bo/fontes (v277), #/estatisticas e #/gestao abrem em view-admin, saem de «A carregar…» em ≤ 8 s e têm conteúdo (pedido depois da v274); Maestro e Coro continuam com a lista no #/ | ui | alta | V | ✓ (v277) |
 | FUN-99 | Fontes (v277, ?demo, Gestor): 7 cartões; esconder Songbook (confirma; Cancelar não esconde) → .bo-off e fora da gaveta do Maestro; mostrar repõe; Cancioneiro/Novos sem poder esconder; suspender/retomar sincronização do Coro; «Correr já» desativado com «corrida pedida»; pastas do Drive acrescentar (ligação, nome, organização) e retirar | ui | média | V | ✓ (v277) |
 | FUN-100 | Pesquisa nas listas da gestão (v282–v283, ?demo, Gestor): input[data-search] em #/gestao, #/bo/grupos, #/bo/fontes, #/bo/folhas filtra (outros [hidden]); sem resultados .bo-none «A pesquisar…» ao escrever e «Nada encontrado.» após ~800 ms; limpar repõe | ui | média | V | ✓ (v283) |
+| FUN-101 | Início da gestão guarda a posição (v284, ?demo, Gestor, 390×600): deslocar, abrir Estatísticas/Fontes/Utilizadores/Folhas e voltar (#admin-back e voltar do browser) → scrollY igual ±4 px | ui | baixa | V | por correr (v284) |
 | BUS-01 | Motor busca.js com o fixture (Node): erro de letras, variante ortográfica, início de palavra, letra com marks, lixo → nada; trechos ≤ 7 palavras; hits só slug/score/field/snip/marks; max; match corrige palavras ouvidas | static | alta | V | ✓ (v241) |
 | BUS-02 | busca.js com texto dos PDF (v233): palavra só no PDF → field «pdf» com trecho ≤ 7 palavras; letra ganha ao PDF quando está nos dois; match pelo PDF | static | média | V | ✓ (v241) |
 | FUN-03 | Cântico: título, letra, botões original ↔ tradução | ui | alta | V | ✓ |
@@ -199,7 +200,7 @@ Catálogo atualizado até à **v268** (2026-12-07). Nada por correr: todos os te
 
 | ID | O que se verifica | Como | Grav. | Freq. | Estado |
 |---|---|---|---|---|---|
-| DES-01 | Tamanho de app.js / styles.css / theme.css / index.html dentro do orçamento (app.js 350 KB desde 2026-11-22, decisão do Tiago; antes 300 KB; KB = 1000 bytes) | live | média | V | ✓ |
+| DES-01 | Tamanho de app.js / styles.css / theme.css / index.html dentro do orçamento (app.js 350 KB desde 2026-11-22, styles.css 90 KB desde 2026-12-08 — decisões do Tiago; KB = 1000 bytes) | live | média | V | ✓ |
 | DES-02 | Tempos de resposta (site, auth, função) — mediana de 3 | live | média | V | ✓ |
 | DES-03 | Arranque a frio da função conteudo < 5 s | live | média | S | ✓ |
 | ESC-01 | Chaves estrangeiras com índice (supabase/indices.sql, v156) | db | baixa | V | ✓ |

@@ -566,6 +566,26 @@ async function suites(full) {
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
+  await t('FUN-101', 'Início da gestão guarda a posição (v284, ?demo, Gestor, 390×600): deslocar o início, abrir Estatísticas, Fontes, Utilizadores e Folhas (ligação posta no ecrã sem o Playwright deslocar) e voltar com #admin-back e com o voltar do browser → scrollY igual (±4 px)', async () => {
+    const bad = [], ev = [];
+    await withApp({ perfil: 'gestor', viewport: { width: 390, height: 600 } }, async ({ page }) => {
+      await page.waitForSelector('#admin a.bo-row', { timeout: 10000 }).catch(() => {}); await sleep(800);
+      const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      if (max < 80) { bad.push(`o início não desloca (altura a mais ${max} px)`); return; }
+      for (const [href, back] of [['#/estatisticas', 'botão'], ['#/bo/fontes', 'browser'], ['#/gestao', 'botão'], ['#/bo/folhas', 'browser']]) {
+        if (!(await count(page, `#admin a.bo-row[href="${href}"]`))) { bad.push('sem ligação ' + href); continue; }
+        const y0 = await page.evaluate(h => { const a = document.querySelector(`#admin a.bo-row[href="${h}"]`), r = a.getBoundingClientRect(); const y = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollY + r.top - innerHeight / 2)); window.scrollTo(0, y); return window.scrollY; }, href);
+        await sleep(300);
+        await page.evaluate(h => document.querySelector(`#admin a.bo-row[href="${h}"]`).click(), href); await sleep(900);
+        if (back === 'botão') await page.click('#admin-back'); else await page.goBack();
+        await page.waitForSelector('#admin a.bo-row', { timeout: 8000 }).catch(() => {}); await sleep(900);
+        const y1 = await page.evaluate(() => window.scrollY);
+        ev.push(`${href} (${back}) ${y0}→${y1}`);
+        if (Math.abs(y1 - y0) > 4) bad.push(`${href} com voltar do ${back}: ${y0} → ${y1}`);
+      }
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'baixa' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
     const bad = [], H = '#/cantico/cantico_por_transcrever';
     await withApp({ perfil: 'coro', hash: H }, async ({ page }) => {
