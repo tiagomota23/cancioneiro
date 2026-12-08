@@ -75,7 +75,7 @@ const demoCols = () => {
 // grupo, título, endereço, perfil, tema, ação antes da imagem, página inteira?
 export const SCREENS = [
   { id: 'login', group: 'Entrada', title: 'Entrar com Google', q: 'semconta', wait: '#view-login:not([hidden])' },
-  { id: 'indice', group: 'Listas', title: 'Índice (Gestor)', full: true },
+  { id: 'indice', group: 'Listas', title: 'Índice (Maestro)', perfil: 'maestro', full: true },
   { id: 'indice-cancioneiro', group: 'Listas', title: 'Índice (perfil Cancioneiro)', perfil: 'cancioneiro', full: true },
   { id: 'pesquisa', group: 'Listas', title: 'Pesquisa', act: async p => { await p.fill('#search', 'grace'); await sleep(900); } },
   { id: 'categoria', group: 'Listas', title: 'Categoria — latim', hash: '#/lista/la' },
@@ -101,10 +101,14 @@ export const SCREENS = [
   { id: 'novo-cantico', group: 'Edição', title: 'Acrescentar um cântico', hash: '#/lista/livro-novos', act: async p => { await click(p, '#novo-cantico'); await sleep(600); } },
   { id: 'gestao', group: 'Gestão', title: 'Gestão de utilizadores', hash: '#/gestao', full: true },
   { id: 'partilhado', group: 'Partilha', title: 'Cântico partilhado (sem conta)', q: 'semconta', hash: '#/p/demo_salve_regina', wait: '#song h1', full: true },
-  { id: 'indice-escuro', group: 'Listas', title: 'Índice — modo escuro', scheme: 'dark' },
+  { id: 'indice-escuro', group: 'Listas', title: 'Índice — modo escuro', perfil: 'maestro', scheme: 'dark' },
   // sempre no fim da lista (o catálogo numera as peças pela ordem dos ecrãs)
   { id: 'cantico-librone', group: 'Cântico', title: 'Cântico do Librone dei canti (chip e ligação externa)', hash: '#/cantico/dell_aurora', full: true },
   { id: 'estatisticas', group: 'Gestão', title: 'Estatísticas de utilização', hash: '#/estatisticas', full: true },
+  { id: 'bo-inicio', group: 'Gestão', title: 'Gestão — início do Gestor', hash: '#/', full: true },
+  { id: 'bo-pendentes', group: 'Gestão', title: 'Pendentes', hash: '#/bo/pendentes', full: true },
+  { id: 'bo-folhas', group: 'Gestão', title: 'Folhas (gestão)', hash: '#/bo/folhas', full: true },
+  { id: 'bo-templates', group: 'Gestão', title: 'Templates de folha', hash: '#/bo/templates', full: true },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache
