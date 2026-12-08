@@ -203,6 +203,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (18 nov 2026, v254)
+**v270 (8 dez, revisão do design):** bloco .st-* com var(--radius-sm), números dos quadros em --fs-ui 700, cores
+--text/--text-soft (as da vista admin), sem entrelinha solta; dados de exemplo das estatísticas no ?demo com semente fixa.
 **v269 (8 dez, pedido do Tiago): estatísticas de utilização.** Tabela usage_events + funções log_usage (registar; utilizador
 autorizado, ≤50 por chamada, ≤3000/dia) e usage_stats(p_days) (só Gestor) em supabase/estatisticas.sql, aplicadas em
 produção com autorização do Tiago; limpeza pg_cron aos 400 dias. Na app: módulo T (track/error/flush/start) depois de
