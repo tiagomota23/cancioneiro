@@ -79,7 +79,7 @@ Os valores secretos nunca estão na cópia. Recriam-se nos consoles e guardam-se
 | **Microsoft (OneDrive)** | destino da cópia diária | registo de app (secção 4); depois `…/onedrive-auth?k=<chave>` | `MS_CLIENT_ID`, `MS_CLIENT_SECRET` |
 | **Resend** | emails aos Gestores | conta e chave API; remetente de teste `onboarding@resend.dev` (só entrega ao dono da conta) | `RESEND_API_KEY` |
 | **Groq** | transcrição do som (whisper-large-v3-turbo) | conta e chave API | `GROQ_API_KEY` |
-| **Fontes de conteúdo** (só leitura) | cancioneiro.marriaga.com (original), Librone dei canti, Coros & Companhia, pasta do Coro CLU no Drive | nada a refazer: são lidas pelas funções `sync-*`; o conteúdo já copiado está em `dados.json` e `armazenamento/` | — |
+| **Fontes de conteúdo** (só leitura) | cancioneiro.marriaga.com (original), Librone dei canti, Coros & Companhia, pasta do Coro CLU no Drive | nada a refazer: são lidas pelas funções `sync-*`. A lista das fontes, os jobs e as pastas do Drive do Coro (`config.roots`) estão na tabela `sources`, em `dados.json`. O conteúdo já copiado está em `dados.json` e `armazenamento/` | — |
 | **Claude Code** (claude.ai/code) | as sessões que mantêm o projeto | ambiente «Cancioneiro» e sessões, como em `ambiente/AMBIENTE.md` | `SUPABASE_ACCESS_TOKEN` (variável do ambiente) |
 
 Configuração do Auth do Supabase, em resumo: Site URL e única URL de redireccionamento `https://tiagomota23.github.io/cancioneiro/`.
