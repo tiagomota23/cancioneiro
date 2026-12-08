@@ -26,7 +26,7 @@ mesmo que o GitHub, o Supabase e as sessões tenham desaparecido. Só não tem o
 | `manifesto.json` | data, commit, contagens por tabela e sha256 de cada ficheiro |
 
 Ficam de fora, de propósito, as tabelas transitórias ou sensíveis: `access_log`, `access_requests`, `invites`, `drive_files`,
-`drive_state`, `health_log`, `job_requests`. Ou se refazem sozinhas, ou guardam tokens.
+`drive_state`, `health_log`, `job_requests` e `usage_events` (estatísticas de utilização). Ou se refazem sozinhas, ou guardam tokens ou dados pessoais transitórios.
 
 ## 2. Arranque a frio: uma sessão nova do Claude Code
 
