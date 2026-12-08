@@ -301,7 +301,7 @@ export function init(X) {
       server: [{ kind: 'song', n: 112, users: 11 }, { kind: 'file', n: 253, users: 3 }, { kind: 'search', n: 136, users: 6 }], server_daily: daily.map(x => ({ d: x.d, users: x.users })) };
   }
   async function showStats() {
-    show('view-admin'); $('admin-title').textContent = 'Estatísticas';
+    show('view-admin'); $('admin-title').textContent = 'Estatísticas'; $('admin-back').style.visibility = ''; // o início da gestão esconde-o
     const box = $('admin');
     if (lvl() < 4) { box.innerHTML = '<p class="note">Só o perfil Gestor vê as estatísticas de utilização.</p>'; return; }
     box.innerHTML = '<p class="note">A carregar…</p>';
