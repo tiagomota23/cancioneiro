@@ -8,7 +8,7 @@ export function init(X) {
   const day = x => x ? new Date(x).toLocaleDateString('pt-PT') : '—';
   const pl = (n, one, many) => `${num(n)} ${+n === 1 ? one : many}`;
   // cabeçalho do ecrã (vista branca da Gestão de utilizadores); o botão de voltar leva ao início da gestão
-  const view = title => { show('view-admin'); $('admin-title').textContent = title; $('admin-back').hidden = title === 'Gestão'; const box = $('admin'); box.innerHTML = '<p class="note">A carregar…</p>'; return box; };
+  const view = title => { show('view-admin'); $('admin-title').textContent = title; $('admin-back').style.visibility = title === 'Gestão' ? 'hidden' : ''; // escondido no início, mas a ocupar o lugar (título à mesma altura) const box = $('admin'); box.innerHTML = '<p class="note">A carregar…</p>'; return box; };
   const stillOn = h => location.hash === h || (h === '#/' && (location.hash === '' || location.hash === '#/'));
   // estatísticas (usage_stats) guardadas 2 min por período, para o início, as folhas e os utilizadores não pedirem de novo
   const statsCache = new Map();
