@@ -190,11 +190,13 @@ qualquer perfil — proteger as contas Google dos Gestores com verificação em 
 
 ### 8.1 O que fica guardado
 GitHub Action **Cópia de segurança diária** (`.github/workflows/copia-diaria.yml`, script `tools/backup/zip.mjs`), todos os dias
-às 03:17 UTC (o GitHub costuma atrasar várias horas) e a pedido. Faz um ZIP, `cancioneiro-AAAA-MM-DD.zip` (~0,5 GB), com tudo o
+às 03:17 UTC (o GitHub costuma atrasar várias horas) e a pedido. Faz um ZIP, `cancioneiro-AAAA-MM-DD.zip`, com tudo o
 que é preciso para relançar o projeto, e envia-o para o OneDrive pessoal do Tiago, pasta **Aplicações › Cancioneiro cópia**.
+Os ficheiros do bucket `coro` ficam num espelho nessa pasta (`armazenamento/coro/`), atualizado só com o que é novo ou mudou
+(etag e tamanho), para poupar o tráfego de saída do Supabase (quota do plano gratuito, dez 2026).
 Ficam 7 cópias diárias e mais 4 semanais; as outras vão para a reciclagem do OneDrive. O conteúdo do ZIP está descrito em
-`docs/RECONSTRUIR.md` (que vai no ZIP como `LEIA-ME.md`): código com todos os ramos, esquema e dados, todos os ficheiros do
-bucket `coro`, partituras externas, um `.txt` legível por cântico, ambiente de desenvolvimento e configuração dos serviços.
+`docs/RECONSTRUIR.md` (que vai no ZIP como `LEIA-ME.md`): código com todos os ramos, esquema e dados, a lista dos ficheiros
+do bucket `coro`, partituras externas, um `.txt` legível por cântico, ambiente de desenvolvimento e configuração dos serviços.
 Não guarda segredos (chaves e palavras-passe): recriam-se na reconstrução.
 
 Antes de enviar, a Action confirma que todos os ficheiros foram descarregados com o tamanho certo e testa o ZIP; depois do envio,
@@ -216,8 +218,8 @@ de uso único) e entrar com a conta Microsoft. O segredo da app Microsoft expira
 como em `docs/RECONSTRUIR.md`, secção 4.
 
 ### 8.4 Usar a cópia sem a app
-Descarregar o ZIP do OneDrive e descomprimir: `canticos/` tem a ficha e a letra de cada cântico em texto,
-`armazenamento/coro/` as gravações e partituras. A antiga cópia espelhada no Google Drive («Cancioneiro — cópia de segurança»,
+Descarregar o ZIP do OneDrive e descomprimir: `canticos/` tem a ficha e a letra de cada cântico em texto. As gravações e
+partituras estão no OneDrive, em `armazenamento/coro/`. A antiga cópia espelhada no Google Drive («Cancioneiro — cópia de segurança»,
 até 30 nov 2026) ficou como estava, congelada.
 
 ---

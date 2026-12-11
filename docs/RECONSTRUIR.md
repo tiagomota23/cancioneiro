@@ -2,8 +2,11 @@
 
 Este ficheiro é o `LEIA-ME.md` de cada cópia diária. Começar aqui.
 
-A cópia é um ZIP diário, `cancioneiro-AAAA-MM-DD.zip`, no OneDrive pessoal do Tiago, pasta **Aplicações › (app da cópia)**.
-Ficam 7 diárias e mais 4 semanais. Gera-o a GitHub Action «Cópia de segurança diária» (`.github/workflows/copia-diaria.yml`,
+A cópia está no OneDrive pessoal do Tiago, pasta **Aplicações › Cancioneiro cópia**, em duas partes:
+- um ZIP diário, `cancioneiro-AAAA-MM-DD.zip` (código, base de dados, documentação, serviços); ficam 7 diárias e mais 4 semanais;
+- a pasta `armazenamento/coro/`, espelho de todos os ficheiros do bucket `coro` (gravações, partituras, livros), atualizada
+  todos os dias só com o que mudou. Os ficheiros que saem do bucket passam para `armazenamento/removidos/`.
+  Desde 11 dez 2026 os ficheiros já não vão no ZIP, para não descarregar 0,5 GB do Supabase por dia; os ZIP anteriores ainda os têm. Gera-o a GitHub Action «Cópia de segurança diária» (`.github/workflows/copia-diaria.yml`,
 script `tools/backup/zip.mjs`). Tem tudo o que é preciso para pôr o Cancioneiro de pé numa sessão nova do Claude Code,
 mesmo que o GitHub, o Supabase e as sessões tenham desaparecido. Só não tem os valores dos segredos: esses recriam-se (secção 3).
 
@@ -16,8 +19,7 @@ mesmo que o GitHub, o Supabase e as sessões tenham desaparecido. Só não tem o
 | `codigo/cancioneiro.bundle` | repositório git completo, com todos os ramos e todo o histórico (app, funções, SQL, Actions, ferramentas, design, testes) |
 | `base-de-dados/esquema.sql` | estrutura completa: tabelas, funções, políticas, gatilhos, grants, pg_cron e o bucket `coro` |
 | `base-de-dados/dados.json` | todas as tabelas com conteúdo (letras originais e editadas, coleções, grupos, utilizadores autorizados, histórico) |
-| `armazenamento/coro/…` | todos os ficheiros do bucket `coro`, nos mesmos caminhos (gravações, partituras, livros e páginas) |
-| `armazenamento/objetos.json` | lista dos ficheiros (caminho, tamanho, tipo) |
+| `armazenamento/objetos.json` | lista dos ficheiros do bucket nesse dia (caminho, tamanho, tipo, etag). Os ficheiros estão no espelho `armazenamento/coro/` da pasta do OneDrive, fora do ZIP |
 | `externos/` | cópias das partituras que vivem em sites externos e `externos.json` com o que se conseguiu copiar |
 | `canticos/` | um `.txt` legível por cântico: ficha, letra com acordes e tradução (para ler sem app) |
 | `ambiente/` | `AMBIENTE.md` e `sessoes/*.md`: as sessões do Claude Code (webapp, design, testes, backup, ideas) e as suas instruções |
@@ -30,7 +32,8 @@ Ficam de fora, de propósito, as tabelas transitórias ou sensíveis: `access_lo
 
 ## 2. Arranque a frio: uma sessão nova do Claude Code
 
-1. Descarregue o ZIP mais recente do OneDrive e descomprima-o.
+1. Descarregue do OneDrive o ZIP mais recente e a pasta `armazenamento/` (o espelho dos ficheiros). Descomprima o ZIP e ponha
+   `armazenamento/coro/` dentro da pasta descomprimida, ao lado de `armazenamento/objetos.json`.
 2. No GitHub, crie um repositório vazio, ou use o existente se ainda existir. Abra uma sessão do Claude Code (claude.ai/code)
    com esse repositório e com a variável `SUPABASE_ACCESS_TOKEN` no ambiente: um token pessoal tirado em supabase.com →
    Account → Access Tokens.
