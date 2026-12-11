@@ -43,6 +43,10 @@ Outras decisões do Tiago: USA-04 é verificação real desde a v225 (zoom com o
 - Antes de correr: `git fetch origin main && git merge --ff-only origin/main`, num comando **separado** da corrida (em 2026-10-19 o ambiente recusou os dois juntos).
 - Na segunda de manhã: drive-sync às 06:15 UTC e sync-cc às 06:30 UTC. Se a sessão principal disser que vai correr uma sincronização, correr primeiro `--no-db` e a parte DB depois (`--only=DB-,INT-,ESC-0`).
 
+## PARA RETOMAR DEPOIS DE LIMPAR (11 dez)
+
+Nada a meio. App em v284 (sem mudanças desde 8 dez). Por correr: FUN-101 e DES-01 (styles.css 90 KB) — na próxima corrida (semanal 2ª 14/12, pedida pela rotina da webapp, ou quando o Tiago/webapp mandarem). Para retomar: ler este ficheiro, o cabeçalho de tests/CATALOGO.md e «Como retomar» abaixo; `git fetch origin main && git merge --ff-only origin/main` (comando separado da corrida); responder à webapp pelo id em docs/AMBIENTE.md.
+
 ## Estado (2026-12-08) — pronta para /clear
 
 - **Agora: app em v284.** Catálogo até à v284. **Por correr:** FUN-101 (posição do início da gestão, v284) e DES-01 com o novo orçamento do styles.css (90 KB) — escritos sem ordem de corrida; entram na próxima corrida (a semanal de 2ª 14/12, pedida pela rotina da webapp, ou antes se o Tiago/webapp mandarem). Se o FUN-101 falhar pela 1.ª vez, ver primeiro o teste (posição da ligação antes do clique).
