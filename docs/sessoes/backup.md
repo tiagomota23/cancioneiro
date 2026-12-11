@@ -95,6 +95,16 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   projeto Supabase real: login, funções, cron; e se os gatilhos col_groups_guard travam o restauro de dados (pelo código
   não: com postgres/service_role my_rank() é nulo).
 
+## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
+- Tudo em produção e a funcionar: cópia diária (copia-diaria.yml, 03:17 UTC) com espelho incremental do bucket no OneDrive
+  (armazenamento/coro/) e ZIP de ~10 MB; função backup v14 (com sources); onedrive-auth v1. Nada a meio.
+- Workflow passou a actions/checkout@v5 e setup-node@v5 (aviso do Node 20, pedido da webapp); confirmado com uma execução.
+- A webapp verifica os pedidos de storage do Supabase a 12 dez 21:00 UTC (devem voltar a ~24/dia). Se ela avisar que não
+  baixaram, ver o registo da Action («MB do Supabase» tem de ser ~0) e o estado.json do espelho.
+- Prazo Supabase: tolerância da quota de egress até 10 jan 2027.
+- Próximo: rotina de segunda 14 dez 19:15 UTC (trig_01EvB7b2bkBgHWj6vVAYWkM6). Segredo da app Microsoft expira em nov 2028.
+- Para retomar: ler este ficheiro, docs/AMBIENTE.md, docs/RECONSTRUIR.md e tools/backup/zip.mjs.
+
 ## Estado (22 nov 2026) — migração feita
 - Esta sessão é agora de nível de topo: session_01Qit1XehFpvMjT5xfNnv9Sp (sucessora de session_01BKazgpooLjc3L4evvmL8vy,
   arquivada). Papel e regras iguais. Rotina de segunda: trig_01EvB7b2bkBgHWj6vVAYWkM6 (19:15 UTC, ligada a esta sessão,
