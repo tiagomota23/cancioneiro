@@ -203,7 +203,16 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (8 dez):** tudo publicado até à v284 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (11 dez):** tudo publicado até à v284 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+11 dez — egress da Supabase: email de 10 dez (quota do plano gratuito excedida; tolerância até 10 jan 2027). Causa: a
+cópia diária descarregava os 1436 ficheiros (459 MB) do bucket coro todos os dias desde 5 dez (~1440 pedidos de storage/dia
+em usage.api-counts; antes ~24). A sessão backup tornou a cópia incremental (espelho no OneDrive; commit bf81992).
+Pendente: confirmar a 12 dez (check-in agendado 21:00 UTC, trig_01H2e2fD5khQHnfdWd57GYVR) que os pedidos de storage
+voltaram a ~24/dia e reportar ao Tiago. O endpoint logs.all da Management API foi removido (há analytics/endpoints/logs,
+mas sem edge_logs); para pedidos por dia usar analytics/endpoints/usage.api-counts?interval=7day.
+8 dez — «Converter gravações» falhou (apt do Ubuntu esgotou 10 min). Passou a usar ffmpeg estático do BtbN (GitHub),
+com apt como reserva; actions/checkout@v5 (Node 24). Testado: instalação 3 s. copia-diaria.yml ainda usa checkout@v4
+(da sessão backup).
 v284 (pedido do Tiago): ao fechar um ecrã da gestão, o início volta à posição onde estava (boHomeY em app.js,
 #admin[data-home=1]; reposta por home() em gestao.js). DES-01: o Tiago aprovou subir o orçamento do styles.css para
 90 KB (a sessão de testes muda o orçamento).
