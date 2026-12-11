@@ -12,7 +12,7 @@ GitHub Pages e o projeto Supabase hmfjbyiesghqhwhqgnem). A app em si pertence à
 língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe perguntes o que precisar mesmo dele.
 
 ## O que é teu
-- `tools/backup/zip.mjs`: a cópia diária. Faz um ZIP com tudo o que é preciso para relançar o projeto (conteúdo em
+- `tools/backup/zip.mjs`: a cópia diária. Espelho incremental do bucket em OneDrive armazenamento/coro/ e um ZIP com o resto do que é preciso para relançar o projeto (conteúdo em
   docs/RECONSTRUIR.md, que vai no ZIP como LEIA-ME.md) e envia-o para o OneDrive pessoal do Tiago, pasta Aplicações › Cancioneiro
   cópia (Graph, sessão de envio em pedaços de 10 MiB). Retenção: 7 diárias + a última de cada uma das 4 semanas anteriores.
   Verifica antes (todos os ficheiros com o tamanho certo, `unzip -t`) e depois (tamanho no OneDrive); se faltar algo, falha.
@@ -123,9 +123,13 @@ língua dele, em poucas linhas. Faz tudo o que puderes sozinho e só lhe pergunt
   função backup v13 (sem op google, só copia-diaria.yml), MANUAL §8, README, RECONSTRUIR §6, AMBIENTE.md e rotina de segunda
   atualizados. Pedido à sessão testes: INT-10 e SEG-08 passam a olhar para copia-diaria.yml.
 - 7 dez: agendamento diário a arrancar sozinho desde 3 dez (5 execuções «schedule», todas boas; 7 cópias no OneDrive).
-- 8 dez: tabela nova sources (webapp, v277): esquema e funções já cobertos; acrescentada à constante T da função backup e à ORDEM
-  de restaurar-dados.mjs (commit). FALTA publicar a função backup: a publicação foi bloqueada pelo modo automático; pedir
-  autorização ao Tiago e publicar, depois correr copia-diaria.yml e confirmar que dados.json traz sources.
+- 8 dez: tabela nova sources: na constante T e na ORDEM de restaurar-dados.mjs; função backup v14 publicada a 11 dez (autorizado pelo Tiago).
+- 11 dez (pedido do Tiago via webapp; email da Supabase de 10 dez: quota de egress do plano gratuito excedida, tolerância
+  até 10 jan 2027): zip.mjs passou a espelho incremental. Os ficheiros do bucket ficam em OneDrive › Aplicações › Cancioneiro
+  cópia › armazenamento/coro/ (estado em armazenamento/estado.json, confirmado a cada execução percorrendo as pastas; o que sai
+  do bucket vai para armazenamento/removidos/). Só se descarrega do Supabase o que é novo ou mudou (etag:tamanho). O ZIP
+  diário passou a ~10 MB. 1.ª execução (run 48740788498): espelho semeado a partir do ZIP de 10 dez, 0 MB do Supabase.
+  2.ª (48741739834): 0 por copiar, 97 s. Autorizado pelo Tiago (push + execução). Webapp avisada para acompanhar os pedidos de storage.
 - Próximo: rotina de segunda 14 dez 19:15 UTC. Se a cópia ainda não tiver arrancado, voltar a ver ~1 h depois (send_later).
 
 ## Estado anterior (18 nov 2026)
