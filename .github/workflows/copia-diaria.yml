@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - name: Repositório completo (todos os ramos)
         run: |
@@ -27,7 +27,7 @@ jobs:
           for b in $(git branch -r | grep -v HEAD | sed 's#origin/##'); do git branch -f "$b" "origin/$b" 2>/dev/null || true; done
           git bundle create "$RUNNER_TEMP/copia/codigo/cancioneiro.bundle" --all
           git bundle verify "$RUNNER_TEMP/copia/codigo/cancioneiro.bundle" >/dev/null
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Fazer o ZIP e enviar para o OneDrive
         env: { GITHUB_TOKEN: '${{ github.token }}' }
