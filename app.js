@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v295';
+  const APP_VERSION = '2026-12-12 v296';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1246,21 +1246,15 @@
       title.textContent = bk.label;
       // livros pela ordem das páginas; os outros por título
       const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro));
-      const NF = { todos: () => true, pendentes: s => s.approved === false,
-        canc: s => inCancioneiro(s), 'so-coro': s => s.approved !== false && !inCancioneiro(s) }; // «Aprovados» (v295) = aprovados ainda fora do Cancioneiro
-      const nf = bk.novos && NF[prefs.novosFiltro] ? prefs.novosFiltro : 'todos';
-      const list = pool.filter(bk.test).filter(bk.novos ? NF[nf] : () => true).sort(bk.book
+      const list = pool.filter(bk.test).sort(bk.book
         ? (a, b) => pageIn(a, bk.book) - pageIn(b, bk.book) || a.title.localeCompare(b.title, 'pt')
         : (a, b) => a.title.localeCompare(b.title, 'pt', { sensitivity: 'base' }));
       rows.innerHTML = list.map(s => bk.book ? songRow({ ...s, book_page: pageIn(s, bk.book) || null }) : songRow(s)).join('') +
         (bk.novos && lvl() >= 2 ? '<li class="col-add-sec"><button id="novo-cantico">+ Novo cântico</button></li>' : '');
       if (bk.novos) {
-        const pend = pool.filter(bk.test).filter(s => s.approved === false).length;
-        const opts = [['todos', 'Todos'], ['pendentes', 'Por aprovar'], ['so-coro', 'Aprovados'], ['canc', 'No Cancioneiro']]; // aprovados: nos Novos Cânticos e talvez no Cancioneiro
-        title.innerHTML = `${esc(bk.label)}${pend ? `<small class="col-meta">${pend} por aprovar${lvl() >= 3 ? ' — abra o cântico para aprovar ou recusar' : ''}</small>` : ''}` +
-          `<select class="novos-filtro" id="novos-filtro" aria-label="Mostrar">${opts.map(([v, l]) => `<option value="${v}"${v === nf ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-        $('novos-filtro').onchange = e => { prefs.novosFiltro = e.target.value; store.set('cancioneiro.prefs', prefs); showList('livro-novos'); };
-        if (!list.length) $('status').textContent = 'Nenhum cântico novo com este filtro.';
+        // v296: só os por aprovar (os aprovados passam para o livro «Novos Cânticos», em Livros)
+        if (list.length && lvl() >= 3) title.innerHTML = `${esc(bk.label)}<small class="col-meta">Abra o cântico para aprovar ou recusar</small>`;
+        if (!list.length) $('status').textContent = 'Nenhum cântico novo por aprovar.';
         if ($('novo-cantico')) $('novo-cantico').onclick = () => openNewSong();
       }
       return;
@@ -2228,14 +2222,14 @@
     // livro do Coro — o Maestro põe-no depois no Cancioneiro (botão do livro, no topo do cântico). Confirmar, com os parecidos
     if (ok) {
       const sim = sims.length ? `Atenção: parece-se com\n${sims.map(x => `• ${x.title}${x.author ? ' — ' + x.author : ''} (${x.why})`).join('\n')}\n\n` : '';
-      if (!(await appConfirm(`${sim}Aprovar «${s.title}»? Fica nos Novos Cânticos; pode depois pô-lo no Cancioneiro.`, sims.length ? 'Aprovar mesmo assim' : 'Aprovar', 'Aprovar cântico'))) return;
+      if (!(await appConfirm(`${sim}Aprovar «${s.title}»? Passa para o livro Novos Cânticos; pode depois pô-lo no Cancioneiro.`, sims.length ? 'Aprovar mesmo assim' : 'Aprovar', 'Aprovar cântico'))) return;
     }
     btn.disabled = true;
     try {
       await api(ok ? 'approvesong' : 'delsong', { slug: s.slug });
       toast(ok ? 'Cântico aprovado — nos Novos Cânticos' : 'Cântico apagado');
       await load();
-      location.hash = ok ? '#/cantico/' + encodeURIComponent(s.slug) : '#/lista/livro-novos';
+      location.hash = ok ? '#/cantico/' + encodeURIComponent(s.slug) : s.approved === false ? '#/lista/livro-novos' : '#/lista/livro-novos-ap';
       if (ok) route();
     } catch (e) { appAlert(e.message || 'Não foi possível.'); btn.disabled = false; }
   }
@@ -2595,7 +2589,7 @@
       { go: goHome, el: '#btn-mic', msg: 'Toque no microfone e deixe o telemóvel ouvir uns segundos de um cântico: a app descobre qual é.' },
       { go: goHome, el: '#btn-menu', msg: 'Este botão, à esquerda da pesquisa, abre as coleções. Vamos abri-las…' },
       { go: async () => { closeAllDialogs(); openDrawer(); await new Promise(r => setTimeout(r, 450)); }, el: '.drawer-panel',
-        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e os Novos Cânticos; depois os livros (Cancioneiro, Coro, Songbook, CANTI 2024, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, o Cancioneiro e as folhas preparadas para cada Missa.' },
+        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e os Novos por aprovar; depois os livros (Cancioneiro, Coro, Novos Cânticos, Songbook, CANTI 2024, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, o Cancioneiro e as folhas preparadas para cada Missa.' },
     ];
     if (song) {
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
@@ -2620,7 +2614,7 @@
       st.push({ go: openPerfil, el: '#perfis-list', msg: 'No Perfil pode usar um perfil mais simples (por exemplo, ver só o Cancioneiro).' });
       st.push({ go: async () => { await openPerfil(); const g = await waitFor('#perfis-groups h3'); if (g) g.scrollIntoView({ block: 'center' }); }, el: '#perfis-groups', msg: 'Os seus grupos: recebe as folhas dos grupos em que está. Sem nenhum grupo, não recebe folhas.' });
       st.push({ go: openPerfil, el: '#perfis-install', msg: 'Instalar a app no ecrã principal do telemóvel.' });
-      if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? ' Ao aprovar, fica nos Novos Cânticos; depois pode pô-lo no Cancioneiro.' : ' Um Maestro aprova-o e fica nos Novos Cânticos.') });
+      if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? ' Fica em «Novos por aprovar»; ao aprovar, passa para o livro Novos Cânticos e depois pode pô-lo no Cancioneiro.' : ' Fica em «Novos por aprovar»; aprovado por um Maestro, passa para o livro Novos Cânticos.') });
       if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: lvl() >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
       if (L >= 4) st.push({ go: openPerfil, el: '.perfil-opt[data-p="gestor"]', msg: '«Gestor» abre a gestão da app: pendentes, utilizadores, grupos, folhas, fontes e estatísticas. A app abre sempre nos cânticos.' });
       if (lvl() >= 4) st.push({ go: openPerfil, el: '.perfil-stats', msg: '«Estatísticas de utilização»: quem usa a app, que cânticos se veem, que funcionalidades e perfis se usam, descarregamentos, padrões e erros.' });
@@ -4309,12 +4303,14 @@
   // Gaveta: os livros (Preferidos, Cancioneiro e, do perfil Coro para cima, Coro, Songbook e CANTI 2024)
   const BOOKS_LIST = [
     { id: 'favoritos', label: 'Preferidos', icon: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6 6.7 19.5l1.1-5.9L3.4 9.5l6-.8z"/>', test: s => isFav(s.slug) },
-    // acrescentados na app (ficam aqui mesmo depois de passarem para o Cancioneiro)
-    { id: 'livro-novos', label: 'Novos Cânticos', coro: true, novos: true, icon: '<path d="M10.5 3.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5z"/><path d="M18.5 14.5c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/>', test: s => srcOf(s).includes('novos') },
+    // v296: acrescentados na app e ainda por aprovar (no topo, com «+ Novo cântico»)
+    { id: 'livro-novos', label: 'Novos por aprovar', coro: true, novos: true, icon: '<path d="M10.5 3.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5z"/><path d="M18.5 14.5c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/>', test: s => srcOf(s).includes('novos') && s.approved === false },
     // Maestro / Gestor: cânticos com rascunho de letra por rever (só aparece se houver)
     { id: 'livro-rascunhos', label: 'Rascunhos de letra', maestro: true, top: true, icon: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>', test: s => draftSlugs.has(s.slug) },
     { id: 'livro-cancioneiro', label: 'Cancioneiro', test: s => inCancioneiro(s) },
     { id: 'livro-coro', src: 'coro_clu', label: 'Coro', coro: true, test: s => srcOf(s).includes('coro_clu') },
+    // v296: acrescentados na app e já aprovados (ficam aqui mesmo depois de passarem para o Cancioneiro)
+    { id: 'livro-novos-ap', label: 'Novos Cânticos', coro: true, test: s => srcOf(s).includes('novos') && s.approved !== false },
     { id: 'livro-songbook', src: 'songbook', label: 'Songbook', coro: true, book: 'songbook', test: s => srcOf(s).includes('songbook') },
     { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', test: s => srcOf(s).includes('canti2024') },
     { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, test: s => srcOf(s).includes('coros_companhia') },

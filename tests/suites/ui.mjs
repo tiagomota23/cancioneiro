@@ -1259,7 +1259,7 @@ async function suites(full) {
     await page.click('#sn-del'); await sleep(400);
     if (!(await page.evaluate(() => document.querySelector('#app-dlg').open))) return 'apagar não pediu confirmação';
     await page.click('#app-dlg-ok'); await sleep(1200);
-    if (!/#\/lista\/livro-novos$/.test(await page.evaluate(() => location.hash))) return 'depois de apagar não foi para Novos Cânticos: ' + await page.evaluate(() => location.hash);
+    if (!/#\/lista\/livro-novos-ap$/.test(await page.evaluate(() => location.hash))) return 'depois de apagar não foi para o livro Novos Cânticos (v296): ' + await page.evaluate(() => location.hash);
     if (await page.evaluate(() => JSON.parse(localStorage.getItem('cancioneiro.demo.novos') || '[]').some(x => x.slug === 'novo_teste_aprovado'))) return 'o cântico não foi apagado';
     const other = await withApp({ perfil: 'maestro', hash: '#/cantico/amazing_grace' }, async ({ page: p2 }) => { await p2.waitForSelector('#btn-edit'); await p2.click('#btn-edit'); await sleep(500); return { pass: String(await vis(p2, '#sn-del')) }; });
     return other.pass === 'false' || '#sn-del visível num cântico que não é novo';
@@ -1522,13 +1522,23 @@ async function suites(full) {
       const b = await count(page, '#rows li a');
       return a > 0 && b > 0 || `latim ${a}, songbook ${b}`;
     }), { sev: 'média' });
-    await t('FUN-31b', 'Novos Cânticos: filtro Todos / Por aprovar / Aprovados / No Cancioneiro, por esta ordem (v178/v180, «Aprovados» v295)', () => withApp({ perfil: 'maestro', hash: '#/lista/livro-novos' }, async ({ page }) => {
-      await page.waitForSelector('#novos-filtro', { timeout: 8000 }).catch(() => {});
-      const o = await page.evaluate(() => [...document.querySelectorAll('#novos-filtro option')].map(x => x.value + '=' + x.textContent.trim()));
-      const want = ['todos=Todos', 'pendentes=Por aprovar', 'so-coro=Aprovados', 'canc=No Cancioneiro']; // ordem da v180
-      return JSON.stringify(o) === JSON.stringify(want) || 'opções: ' + o.join(' | ');
-    }), { sev: 'baixa' });
-    await t('FUN-32', 'Aprovar cântico novo (Maestro, v295): confirmação sem escolha de destino, a dizer que fica nos Novos Cânticos; Cancelar não aprova; aprovar não põe no Cancioneiro nem no livro do Coro', () => withApp({ perfil: 'maestro', hash: '#/cantico/novo_teste_pendente' }, async ({ page }) => {
+    const novoDemo = (slug, approved) => ({ slug, number: approved ? 9100 : 9101, title: 'Cântico novo de teste (' + (approved ? 'aprovado' : 'pendente') + ')', author: null, language: 'pt', lyrics: [{ type: 'verse', lines: ['Linha de teste'] }], translation: null, cancioneiro: false, approved, added_by: 'demo@localhost', sources: [{ source: 'novos' }], tags: [], files: [] });
+    await t('FUN-31b', 'Novos cânticos (v296): no topo «Novos por aprovar» só com os por aprovar (e «+ Novo cântico»); em Livros, logo a seguir ao Coro, «Novos Cânticos» só com os aprovados', () => withApp({ perfil: 'maestro', hash: '#/lista/livro-novos', storage: { 'cancioneiro.demo.novos': [novoDemo('novo_teste_aprovado', true), novoDemo('novo_teste_pendente', false)] } }, async ({ page }) => {
+      await page.waitForSelector('#novo-cantico', { timeout: 8000 }).catch(() => {});
+      const st = (await txt(page, '#rows')) || '';
+      if (/Novo aprovado|novo_teste_aprovado/i.test(await page.evaluate(() => [...document.querySelectorAll('#rows a')].map(a => a.getAttribute('href')).join(' ')))) return '«Novos por aprovar» mostra um aprovado';
+      if (!(await page.evaluate(() => [...document.querySelectorAll('#rows a')].some(a => /novo_teste_pendente/.test(a.getAttribute('href')))))) return '«Novos por aprovar» sem o pendente: ' + st.slice(0, 80);
+      await page.evaluate(() => { location.hash = '#/lista/livro-novos-ap'; }); await sleep(600);
+      const ap = await page.evaluate(() => [...document.querySelectorAll('#rows a')].map(a => a.getAttribute('href')).join(' '));
+      if (!/novo_teste_aprovado/.test(ap) || /novo_teste_pendente/.test(ap)) return 'livro Novos Cânticos: ' + ap;
+      await page.click('#btn-menu'); await sleep(400);
+      const az = await page.evaluate(() => [...document.querySelectorAll('#az > li')].map(x => x.classList.contains('cat-head') ? '#' + x.textContent.trim() : (x.querySelector('.t')?.textContent || '').trim()));
+      const lv = az.slice(az.indexOf('#Livros') + 1);
+      if (lv[0] !== 'Cancioneiro' || lv[1] !== 'Coro' || lv[2] !== 'Novos Cânticos') return 'Livros: ' + lv.slice(0, 4).join(' | ');
+      if (az[1] !== 'Novos por aprovar') return 'topo: ' + az.slice(0, 3).join(' | ');
+      return true;
+    }), { sev: 'média' });
+    await t('FUN-32', 'Aprovar cântico novo (Maestro, v295): confirmação sem escolha de destino, a dizer que fica nos Novos Cânticos; Cancelar não aprova; aprovar não põe no Cancioneiro nem no livro do Coro', () => withApp({ perfil: 'maestro', hash: '#/cantico/novo_teste_pendente', storage: { 'cancioneiro.demo.novos': [novoDemo('novo_teste_pendente', false)] } }, async ({ page }) => {
       const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('cancioneiro.demo.novos') || '[]').find(x => x.slug === 'novo_teste_pendente'));
       await page.waitForSelector('#song-approve');
       if (!(await page.evaluate(() => document.querySelector('#song-reject')?.matches('.edit-btn.danger-btn')))) return '#song-reject não tem .edit-btn.danger-btn';
@@ -1536,7 +1546,7 @@ async function suites(full) {
       const st = await page.evaluate(() => document.querySelector('#app-dlg').open ? { list: !document.querySelector('#app-dlg-list').hidden, msg: document.querySelector('#app-dlg-msg').textContent, ok: document.querySelector('#app-dlg-ok').textContent.trim() } : null);
       if (!st) return 'Aprovar não abriu a confirmação';
       if (st.list) return 'ainda pergunta o destino (lista)';
-      if (!/Novos Cânticos/.test(st.msg) || !/^Aprovar/.test(st.ok)) return 'confirmação: «' + st.msg + '» / «' + st.ok + '»';
+      if (!/livro Novos Cânticos/.test(st.msg) || !/^Aprovar/.test(st.ok)) return 'confirmação: «' + st.msg + '» / «' + st.ok + '»';
       await page.click('#app-dlg-cancel'); await sleep(500);
       if ((await stored()).approved !== false) return 'Cancelar aprovou';
       await page.click('#song-approve'); await sleep(400);
@@ -1614,17 +1624,17 @@ async function suites(full) {
     });
     return bad.length ? bad.slice(0, 10).join('; ') : { pass: seen.length + ' categorias: ' + [...new Set(seen.map(x => x.split('/')[0]))].join(', ') };
   });
-  await t('FUN-35', 'Menu ☰: Preferidos e Novos Cânticos no topo; «Livros» e «Folhas» (perfil Cancioneiro sem título «Livros»: Preferidos, Cancioneiro); secção vazia escondida (v165/v184)', async () => {
+  await t('FUN-35', 'Menu ☰: Preferidos e Novos por aprovar no topo (v296); «Livros» e «Folhas» (perfil Cancioneiro sem título «Livros»: Preferidos, Cancioneiro); secção vazia escondida (v165/v184)', async () => {
     const get = o => withApp(o, async ({ page }) => { await page.click('#btn-menu'); await sleep(400); return { pass: await page.evaluate(() => JSON.stringify({ h: [...document.querySelectorAll('#az li.cat-head')].map(x => x.textContent.trim()), first: [...document.querySelectorAll('#az > li')].slice(0, 3).map(x => (x.classList.contains('cat-head') ? '#' : '') + x.textContent.trim().replace(/\d+$/, '').trim()), all: document.querySelector('#az').textContent })) }; }).then(r => JSON.parse(r.pass || '{"h":[],"first":[],"all":""}'));
     const bad = [];
     const can = await get({ perfil: 'cancioneiro', cols: [] }), coro = await get({ perfil: 'coro', cols: [] }), mae = await get({ perfil: 'maestro', cols: [] }), coroCols = await get({ perfil: 'coro' });
     if ([can, coro, mae].some(x => x.h.includes('Os meus cânticos'))) bad.push('ainda há «Os meus cânticos»');
     if (!/^Preferidos/.test(can.first[0] || '')) bad.push('Cancioneiro: o topo não começa por Preferidos: ' + can.first.join(' | '));
-    if (!/^Preferidos/.test(coro.first[0] || '') || !/^Novos Cânticos/.test(coro.first[1] || '')) bad.push('Coro: topo ' + coro.first.join(' | '));
+    if (!/^Preferidos/.test(coro.first[0] || '') || !/^Novos por aprovar/.test(coro.first[1] || '')) bad.push('Coro: topo ' + coro.first.join(' | '));
     if (can.h.includes('Livros')) bad.push('Cancioneiro: tem o título «Livros» (v184: sem título)');
     if (!/^Cancioneiro/.test(can.first[1] || '')) bad.push('Cancioneiro: a 2.ª linha não é «Cancioneiro»: ' + can.first.join(' | '));
     if (!coro.h.includes('Livros')) bad.push('Coro: sem «Livros»');
-    if (/Songbook|CANTI|Coro CLU|Novos Cânticos/.test(can.all)) bad.push('Cancioneiro: mostra livros do Coro');
+    if (/Songbook|CANTI|Coro CLU|Novos Cânticos|Novos por aprovar/.test(can.all)) bad.push('Cancioneiro: mostra livros do Coro');
     if (can.h.includes('Folhas') || coro.h.includes('Folhas')) bad.push('«Folhas» aparece sem folhas para perfil < Maestro');
     if (!mae.h.includes('Folhas')) bad.push('Maestro sem folhas: falta «Folhas» (com + Nova folha)');
     if (!coroCols.h.includes('Folhas')) bad.push('Coro com folhas: falta «Folhas»');
