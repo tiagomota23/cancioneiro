@@ -111,7 +111,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v287';
+  const APP_VERSION = '2026-12-12 v288';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1304,9 +1304,11 @@
     // língua (v286): o seletor muda entre as versões cantadas do mesmo cântico (cada uma é um cântico, com o seu título) e
     // a «tradução» noutra língua que não o português (outra versão cantada, guardada com o cântico); a tradução para
     // português é um botão à parte, que mostra ou esconde a tradução da versão aberta
-    const fam = family(s), trSung = s.has_translation && trVersion(s.translation_language), trRead = s.has_translation && !trSung;
+    // v288: se já existe a versão cantada na língua da tradução (p. ex. em português), a tradução deixa de aparecer
+    const fam = family(s), trSung = s.has_translation && trVersion(s.translation_language),
+      trRead = s.has_translation && !trSung && !fam.some(v => v !== s && v.language === (s.translation_language || 'pt'));
     let mode = songView[slug] || 'orig';
-    if (mode === 'trad' && !s.has_translation) mode = 'orig';
+    if (mode === 'trad' && !trRead && !trSung) mode = 'orig';
     const langName = LANGS[s.language] || s.language;
     const trName = LANGS[s.translation_language] || 'Português';
     // opções do seletor: a língua de cada uma; se a língua se repetir, o título
@@ -2596,7 +2598,7 @@
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
       if (family(song).length > 1 || (song.has_translation && trVersion(song.translation_language)))
         st.push({ go: openSong, el: '#song .lang-switch:not(.tr-switch)', msg: 'Quando o cântico existe noutras línguas, cada versão aparece na lista com o seu título; aqui muda-se para outra língua.' });
-      if (song.has_translation && !trVersion(song.translation_language))
+      if (song.has_translation && !trVersion(song.translation_language) && !family(song).some(v => v !== song && v.language === (song.translation_language || 'pt')))
         st.push({ go: openSong, el: '#song .tr-switch', msg: '«Tradução» mostra ou esconde a tradução da letra para português.' });
       if (L >= 2) {
         if (song.has_chords) st.push({ go: openSong, el: '#btn-chords', msg: 'Mostra ou esconde os acordes por cima da letra.' });

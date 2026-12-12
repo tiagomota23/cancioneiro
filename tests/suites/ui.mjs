@@ -1195,6 +1195,21 @@ async function suites(full) {
     await page.click('#sn-text'); await page.keyboard.type('Uma linha'); await sleep(100);
     return (await vis(page, '.clr-btn')) || 'sem «×» na caixa da letra';
   }), { sev: 'média' });
+  await t('FUN-107', 'Tradução vs versão (v288): cântico com tradução para português e com versão cantada em português não mostra «Tradução»; sem essa versão, mostra', async () => {
+    const tr = [{ type: 'verse', lines: ['Tradução de exemplo'] }];
+    const songs = fixture.map(x => x.slug === 'frere_jacques' ? { ...x, translation: tr, translation_language: 'pt' } : x);
+    let r = true;
+    await withApp({ perfil: 'coro', hash: '#/cantico/frere_jacques', songs }, async ({ page }) => {
+      await page.waitForSelector('#song h1');
+      if (await page.$('#song .tr-switch')) r = 'mostra «Tradução» apesar da versão «Frei Martinho» em português';
+    });
+    if (r !== true) return r;
+    await withApp({ perfil: 'coro', hash: '#/cantico/frere_jacques', songs: songs.filter(x => x.slug !== 'frei_martinho') }, async ({ page }) => {
+      await page.waitForSelector('#song h1');
+      if (!(await page.$('#song .tr-switch'))) r = 'sem versão em português, falta «Tradução»';
+    });
+    return r;
+  }, { sev: 'média' });
   await t('FUN-13', 'Novo cântico (Coro): formulário, guardar, aparece em Novos Cânticos por aprovar', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     if (!(await page.evaluate(() => document.querySelector('#song-new').open))) return 'formulário não abriu';
