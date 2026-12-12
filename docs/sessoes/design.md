@@ -183,7 +183,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
-- **12 dez — v285–v293 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
+- **12 dez — v285–v294 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
   no canto superior direito da Gestão (#admin-perfil), voltar visível no início da Gestão, tutorial do Gestor novo, arranque
   sempre nos cânticos. v286: versões noutras línguas nas listas, seletor de língua com as versões, botão à parte «Tradução ·
   Português» (.tr-switch), #ver-promo retirado, erros do formulário em janela, componente novo .clr-btn («×» nas caixas).
@@ -197,7 +197,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   v292 (pedido do Tiago): .paste-pill «Colar» dentro da caixa do «Gerar de URL» (--chip-bg/--text, ~10:1; janelas sempre
   claras, igual no escuro). Sem desvios.
   v293 (pedido do Tiago): «×» passa a círculo cinzento como o «Colar» (--chip-bg/--text). Pedido à webapp: border-radius
-  50% → var(--pill) (mesmo aspeto); confirmar na próxima versão.
+  50% → var(--pill) (mesmo aspeto) — feito na v294, confirmado.
   Capturas a refazer na última versão antes de carregar (as do rascunho são da v286).
   Depois: passos 1–5 da sincronização, capa «versão N» (a última), resposta curta à webapp.
 - Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
