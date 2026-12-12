@@ -112,6 +112,8 @@ function parseSong(slug, body) {
       translation = []; let k = 0;
       for (const s of stanzas) { const n = s.lines.length; translation.push({ type: s.type, lines: tl.slice(k, k + n) }); k += n; }
     } else translation = align(tl, stanzas) || [{ type: 'verse', lines: tl }];
+    // remissões («Ver "E virá"») não são traduções: a versão já existe como cântico à parte
+    if (tl.join(' ').length < 80 && /^\s*\(?\s*(ver|vide|cf\.?|see|vedi)\s+["«“]/i.test(tl.join(' '))) translation = null;
   }
   const plain = stanzas.flatMap(s => s.lines.map(l => l.replace(/\[[^\]]*\]/g, ''))).join(' ');
   return {

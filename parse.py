@@ -118,6 +118,9 @@ for i, (slug, body) in enumerate(divs, 1):
                 n = len(s['lines']); translation.append({'type': s['type'], 'lines': tl[k:k+n]}); k += n
         else:
             translation = align(tl, stanzas) or [{'type': 'verse', 'lines': tl}]
+        # remissões («Ver "E virá"») não são traduções
+        if len(' '.join(tl)) < 80 and re.match(r'^\s*\(?\s*(ver|vide|cf\.?|see|vedi)\s+["«“]', ' '.join(tl), re.I):
+            translation = None
     plain = ' '.join(re.sub(r'\[[^\]]*\]', '', l) for s in stanzas for l in s['lines'])
     lang = OVERRIDE.get(slug) or lang_of(title + ' ' + plain)
     songs.append({
