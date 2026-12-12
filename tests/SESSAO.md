@@ -43,9 +43,11 @@ Outras decisões do Tiago: USA-04 é verificação real desde a v225 (zoom com o
 - Antes de correr: `git fetch origin main && git merge --ff-only origin/main`, num comando **separado** da corrida (em 2026-10-19 o ambiente recusou os dois juntos).
 - Na segunda de manhã: drive-sync às 06:15 UTC e sync-cc às 06:30 UTC. Se a sessão principal disser que vai correr uma sincronização, correr primeiro `--no-db` e a parte DB depois (`--only=DB-,INT-,ESC-0`).
 
-## PARA RETOMAR DEPOIS DE LIMPAR (11 dez)
+## PARA RETOMAR DEPOIS DE LIMPAR (12 dez)
 
-Nada a meio. App em v284 (sem mudanças desde 8 dez). Por correr: FUN-101 e DES-01 (styles.css 90 KB) — na próxima corrida (semanal 2ª 14/12, pedida pela rotina da webapp, ou quando o Tiago/webapp mandarem). Para retomar: ler este ficheiro, o cabeçalho de tests/CATALOGO.md e «Como retomar» abaixo; `git fetch origin main && git merge --ff-only origin/main` (comando separado da corrida); responder à webapp pelo id em docs/AMBIENTE.md.
+Nada a meio. App em v289. Corrida rápida v286 (12/12): 286 ok, 0 falhas, 1 não corrido (COM-02). v287–v289 por cima: FUN-03/03b/11/13/47/55/71/105/106/107, SEG-40, DES-01 — 14 ok. app.js 343 KB (orçamento 350 KB, perto do limite). Próxima: semanal 2ª 14/12 (pedida pela rotina da webapp). Para retomar: ler este ficheiro, o cabeçalho de tests/CATALOGO.md e «Como retomar» abaixo.
+
+- **12 dez (v285–v289):** testes novos FUN-102 (#admin-perfil), FUN-103 (voltar do início da gestão → Maestro), FUN-104 (arranque fora do ?demo: Gestor abre como Maestro). A webapp escreveu FUN-105/106/107 e reescreveu FUN-03/03b/47/48/49, SEG-40 (tradução pt em details.tr-sec no fim da letra, v289). FUN-101 e DES-01 (90 KB) passaram. Aprendido: quando sai versão nova a meio de uma corrida, a webapp aceita que a corrida continue e depois corre-se só o que mudou (`--only=`).
 
 ## Estado (2026-12-08) — pronta para /clear
 
@@ -72,7 +74,7 @@ Nada a meio. App em v284 (sem mudanças desde 8 dez). Por correr: FUN-101 e DES-
 ### Histórico curto (o detalhe está nos commits e nos relatórios)
 
 - v229–v230: FUN-71 (tutorial em 3 ecrãs). v231–v241: pesquisa nova (busca.js, BUS-01/02, SEG-38/39/51, FUN-73..82), texto dos PDF (SEG-46/47, INT-23), revisão de recortes (SEG-48/49, INT-24), versão do catálogo (SEG-50, INT-25, EST-06; achado alta corrigido na v239). v242–v254: visor/recortes (FUN-83..86), rascunhos (SEG-52/53, INT-26, FUN-87/90), CANTI/librone (INT-27/28, SEG-54/55, FUN-88/89).
-- IDs: SEG-40..44 são de UI (XSS, cópia, demo, CSP); os SEG novos de db/live/static começam em SEG-46. Próximos livres: FUN-105, SEG-60, INT-32, BUS-03, EST-07.
+- IDs: SEG-40..44 são de UI (XSS, cópia, demo, CSP); os SEG novos de db/live/static começam em SEG-46. Próximos livres: FUN-108, SEG-60, INT-32, BUS-03, EST-07.
 - Achados enviados à webapp e corrigidos: tutorial fora do ecrã (v230), match com trechos de partitura ao Cancioneiro (v234), lista guardada desatualizada (v239), lotes de letras repetidos (v241), cropset sem «pendente» e páginas do proposto (conteudo v39), folhas de revisão só pelo título (conteudo v43), «Rever recorte» sem recorte (v254).
 
 ### Como retomar
