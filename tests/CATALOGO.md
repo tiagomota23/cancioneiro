@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v284** (2026-12-08). Por correr: FUN-101 e DES-01 (orçamento do styles.css 90 KB); o resto passou na corrida rápida v283 (8/12). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v285** (2026-12-12). Corrida rápida v285 em 12/12 (resultado nas linhas). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -57,6 +57,9 @@ Catálogo atualizado até à **v284** (2026-12-08). Por correr: FUN-101 e DES-01
 | FUN-99 | Fontes (v277, ?demo, Gestor): 7 cartões; esconder Songbook (confirma; Cancelar não esconde) → .bo-off e fora da gaveta do Maestro; mostrar repõe; Cancioneiro/Novos sem poder esconder; suspender/retomar sincronização do Coro; «Correr já» desativado com «corrida pedida»; pastas do Drive acrescentar (ligação, nome, organização) e retirar | ui | média | V | ✓ (v277) |
 | FUN-100 | Pesquisa nas listas da gestão (v282–v283, ?demo, Gestor): input[data-search] em #/gestao, #/bo/grupos, #/bo/fontes, #/bo/folhas filtra (outros [hidden]); sem resultados .bo-none «A pesquisar…» ao escrever e «Nada encontrado.» após ~800 ms; limpar repõe | ui | média | V | ✓ (v283) |
 | FUN-101 | Início da gestão guarda a posição (v284, ?demo, Gestor, 390×600): deslocar, abrir Estatísticas/Fontes/Utilizadores/Folhas e voltar (#admin-back e voltar do browser) → scrollY igual ±4 px | ui | baixa | V | por correr (v284) |
+| FUN-102 | Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, símbolo e aria-label do perfil ativo (Gestor em #/ e #/bo/fontes; Maestro em #/gestao); toque abre #perfis; escolher Maestro → lista | ui | média | V | ✓ (v285) |
+| FUN-103 | Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ («Ver cânticos») → lista como Maestro (perfil guardado ativo = maestro, #/ mantém-se); Perfil → Gestor volta à gestão; em #/bo/fontes o voltar («Voltar») leva ao início da gestão, ainda Gestor | ui | alta | V | ✓ (v285) |
+| FUN-104 | Arranque fora do ?demo (v285, modo real simulado, conta Gestor): perfil guardado ativo = gestor → abre na lista como Maestro e o Perfil oferece Gestor; ativo = coro → abre como Coro | ui | alta | V | ✓ (v285) |
 | BUS-01 | Motor busca.js com o fixture (Node): erro de letras, variante ortográfica, início de palavra, letra com marks, lixo → nada; trechos ≤ 7 palavras; hits só slug/score/field/snip/marks; max; match corrige palavras ouvidas | static | alta | V | ✓ (v241) |
 | BUS-02 | busca.js com texto dos PDF (v233): palavra só no PDF → field «pdf» com trecho ≤ 7 palavras; letra ganha ao PDF quando está nos dois; match pelo PDF | static | média | V | ✓ (v241) |
 | FUN-03 | Cântico: título, letra, botões original ↔ tradução | ui | alta | V | ✓ |
