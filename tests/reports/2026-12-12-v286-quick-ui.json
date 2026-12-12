@@ -2,13 +2,25 @@
  "version": "286",
  "level": "quick",
  "date": "2026-12-12",
- "secs": 211,
+ "secs": 253,
  "reruns": [
   {
    "at": "2026-12-12T10:47",
    "only": "FUN-102,FUN-13",
    "ids": [
     "FUN-102",
+    "FUN-13",
+    "FUN-13b",
+    "FUN-13c"
+   ]
+  },
+  {
+   "at": "2026-12-12T10:52",
+   "only": "FUN-103,FUN-102,FUN-13,FUN-02",
+   "ids": [
+    "FUN-02",
+    "FUN-102",
+    "FUN-103",
     "FUN-13",
     "FUN-13b",
     "FUN-13c"
@@ -23,7 +35,8 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 7526
+   "ms": 7578,
+   "rerun": true
   },
   {
    "id": "FUN-03",
@@ -104,7 +117,8 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5678
+   "ms": 5523,
+   "rerun": true
   },
   {
    "id": "FUN-13",
@@ -113,7 +127,8 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 6999
+   "ms": 6993,
+   "rerun": true
   },
   {
    "id": "FUN-13b",
@@ -122,7 +137,8 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "alta",
-   "ms": 5866
+   "ms": 5828,
+   "rerun": true
   },
   {
    "id": "FUN-13c",
@@ -131,7 +147,17 @@
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 10164
+   "ms": 10123,
+   "rerun": true
+  },
+  {
+   "id": "FUN-103",
+   "title": "Novo cântico (v286): «Gerar de URL» traz na caixa o endereço copiado (área de transferência); «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5323
   }
  ]
 }

@@ -1091,6 +1091,26 @@ async function suites(full) {
     await page.click('#app-dlg-ok'); await sleep(300);
     return (await page.evaluate(() => document.querySelector('#song-new').open)) || 'o formulário fechou com o erro';
   }), { sev: 'média' });
+  await t('FUN-103', 'Novo cântico (v286): «Gerar de URL» traz na caixa o endereço copiado (área de transferência); «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+    await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
+    await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => 'Vejam isto: https://exemplo.pt/letras/autor/titulo/ ' } }); });
+    await page.click('#sn-url-go'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
+    const v = await page.inputValue('#app-dlg-input').catch(() => '');
+    if (v !== 'https://exemplo.pt/letras/autor/titulo/') return 'caixa do endereço: «' + v + '»';
+    await page.click('#app-dlg-cancel').catch(() => page.keyboard.press('Escape')); await sleep(300);
+    await page.click('#sn-title'); await sleep(100);
+    if (await vis(page, '.clr-btn')) return '«×» numa caixa vazia';
+    await page.keyboard.type('Título de teste'); await sleep(100);
+    if (!(await vis(page, '.clr-btn'))) return 'sem «×» com texto';
+    const box = await page.evaluate(() => { const b = document.querySelector('.clr-btn').getBoundingClientRect(), i = document.querySelector('#sn-title').getBoundingClientRect(); return b.right <= i.right + 1 && b.left >= i.left && b.top >= i.top - 1 && b.bottom <= i.bottom + 1; });
+    if (!box) return '«×» fora da caixa';
+    await page.click('.clr-btn'); await sleep(200);
+    const st = await page.evaluate(() => ({ v: document.querySelector('#sn-title').value, f: document.activeElement?.id }));
+    if (st.v) return 'não apagou: «' + st.v + '»';
+    if (st.f !== 'sn-title') return 'a caixa perdeu o foco: ' + st.f;
+    await page.click('#sn-text'); await page.keyboard.type('Uma linha'); await sleep(100);
+    return (await vis(page, '.clr-btn')) || 'sem «×» na caixa da letra';
+  }), { sev: 'média' });
   await t('FUN-13', 'Novo cântico (Coro): formulário, guardar, aparece em Novos Cânticos por aprovar', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     if (!(await page.evaluate(() => document.querySelector('#song-new').open))) return 'formulário não abriu';

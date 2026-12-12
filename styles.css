@@ -1065,3 +1065,10 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log summary .chev { transition: transform .15s; }
 .bo-log[open] summary .chev { transform: rotate(90deg); }
 .bo-log tr.bo-err td { color: var(--danger); }
+
+/* «×» para apagar tudo no fim da caixa de texto em uso (v286; app.js: clr-btn) */
+.clr-btn { position: absolute; z-index: 2; width: 32px; height: 32px; padding: 0; margin: 0; border: 0; border-radius: var(--pill); background: none; display: grid; place-items: center; color: var(--text-faint); }
+.clr-btn::after { content: ""; position: absolute; inset: -6px; }
+.clr-btn svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; }
+input.clr-on, textarea.clr-on { padding-right: 36px !important; }
+.clr-btn[hidden] { display: none; }

@@ -2146,7 +2146,11 @@
     snGate();
   };
   $('sn-url-go').onclick = async () => {
-    const u = (await appPrompt('Gerar de URL', '', 'Endereço (URL) de uma página com a letra do cântico'))?.trim(); if (!u) return;
+    // endereço copiado antes (v286): já vem na caixa; o iPhone pode pedir para confirmar «Colar»
+    let clip = '';
+    try { clip = ((await Promise.race([navigator.clipboard.readText(), new Promise(r => setTimeout(() => r(''), 1500))])) || '').trim(); } catch (e) {}
+    clip = (clip.match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]; // também quando a partilha traz texto antes do endereço
+    const u = (await appPrompt('Gerar de URL', clip, 'Endereço (URL) de uma página com a letra do cântico'))?.trim(); if (!u) return;
     const b = $('sn-url-go'); b.disabled = true; $('sn-msg').textContent = 'A ler a página…';
     try { const d = await api('scrape', { url: u }); fill(d); $('sn-msg').textContent = 'Gerado a partir da página: confira o título, o autor, a categoria e a letra antes de guardar.'; }
     catch (e) {
@@ -4455,5 +4459,30 @@
   // Zoom com dois dedos em toda a app (acessibilidade). Só no visor de partituras o gesto é da app (o zoom das
   // partituras), por isso aí o iPhone não amplia a página
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => { if (!$('pdfview').hidden) e.preventDefault(); }, { passive: false });
+
+  // «×» para apagar tudo, no fim de cada caixa de texto (v286, pedido do Tiago): aparece com a caixa em uso e com texto.
+  // Um só botão, posto ao lado da caixa em uso (posição absoluta no mesmo bloco), sem mudar o HTML das caixas.
+  // A pesquisa tem o seu próprio (#search-clear).
+  const clr = document.createElement('button');
+  clr.type = 'button'; clr.className = 'clr-btn'; clr.hidden = true; clr.setAttribute('aria-label', 'Apagar o texto'); clr.tabIndex = -1;
+  clr.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const clrOk = el => el && !el.readOnly && !el.disabled && el.id !== 'search' && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|url|email|search|tel|)$/.test(el.getAttribute('type') || '')));
+  let clrEl = null;
+  const clrPlace = () => {
+    const el = clrEl;
+    if (!el || document.activeElement !== el || !el.value || !el.offsetParent) { clr.hidden = true; return; }
+    if (clr.previousElementSibling !== el) el.after(clr);
+    el.classList.add('clr-on');
+    clr.hidden = false;
+    const ta = el.tagName === 'TEXTAREA', s = clr.offsetWidth || 32;
+    clr.style.left = el.offsetLeft + el.offsetWidth - s - 2 + 'px';
+    clr.style.top = el.offsetTop + (ta ? 4 : (el.offsetHeight - s) / 2) + 'px';
+  };
+  document.addEventListener('focusin', e => { if (clrOk(e.target)) { clrEl = e.target; clrPlace(); } else if (e.target !== clr) clr.hidden = true; });
+  document.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement !== clrEl) clr.hidden = true; }, 0));
+  document.addEventListener('input', e => { if (e.target === clrEl) clrPlace(); });
+  addEventListener('resize', clrPlace);
+  clr.addEventListener('pointerdown', e => e.preventDefault()); // a caixa não perde o foco (o teclado fica aberto)
+  clr.onclick = () => { const el = clrEl; if (!el) return; el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.focus(); clrPlace(); };
 
 })();
