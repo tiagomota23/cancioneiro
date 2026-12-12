@@ -183,7 +183,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
-- **12 dez — v285–v296 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
+- **12 dez — v285–v297 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
   no canto superior direito da Gestão (#admin-perfil), voltar visível no início da Gestão, tutorial do Gestor novo, arranque
   sempre nos cânticos. v286: versões noutras línguas nas listas, seletor de língua com as versões, botão à parte «Tradução ·
   Português» (.tr-switch), #ver-promo retirado, erros do formulário em janela, componente novo .clr-btn («×» nas caixas).
@@ -200,6 +200,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   50% → var(--pill) (mesmo aspeto) — feito na v294, confirmado.
   v295: aprovar cântico novo deixa-o só em Novos Cânticos; filtro «Só no Coro» → «Aprovados»; tutorial. Sem CSS novo.
   v296: gaveta com «Novos por aprovar» no topo e livro «Novos Cânticos» (aprovados) a seguir ao Coro; filtro removido. Sem CSS novo.
+  v297: códigos HTML colados passam a letras; sem mudança visível.
   Capturas a refazer na última versão antes de carregar (as do rascunho são da v286).
   Depois: passos 1–5 da sincronização, capa «versão N» (a última), resposta curta à webapp.
 - Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
