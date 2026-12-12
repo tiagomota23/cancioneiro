@@ -209,7 +209,14 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   rascunho. sync-songs v10 e parse.py ignoram remissões «Ver "…"». Sincronização corrida: sem alterações.
 - Sugestão do mapa (sem urgência): uma só regra para `.bo-log summary` e `.tr-sec > summary`. app.js 343 KB / 350.
 
-**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v289 (main = perfis-tmp = ramo de trabalho), conteudo v51,
+- v290: uma só regra para os summaries de `.bo-log` e `.tr-sec`. v291–v292: «Gerar de URL» com «Colar» oval
+  (`.paste-pill`) dentro da caixa vazia. v293–v294: «×» (`.clr-btn`) em círculo cinzento (`--chip-bg`, `--pill`).
+- v295–v296: aprovar um cântico novo não o põe no Cancioneiro nem no Coro; topo «Novos por aprovar» (livro-novos, só
+  pendentes); livro «Novos Cânticos» (livro-novos-ap) em Livros a seguir ao Coro. Milagre tirado do livro do Coro.
+- v297–v298: códigos HTML (&Eacute; … e sem «;») passam a caracteres ao colar (app) e ao gerar/gravar (conteudo v53).
+  «Um Raio de Luz Ardente» corrigido na base de dados. FUN-31b/32 só correm em --full.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v298 (main = perfis-tmp = ramo de trabalho), conteudo v53,
 sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
