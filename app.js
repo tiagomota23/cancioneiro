@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v298';
+  const APP_VERSION = '2026-12-12 v299';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -333,11 +333,13 @@
   })();
   const pending = new Map();
   // pedida como Maestro (m): traz o rascunho, se houver; guardada antes disso, um Maestro pede-a de novo
-  const hasLyrics = slug => lyr.has(slug) && !(lyr.get(slug).nc && lvl() >= 2) && !(lvl() >= 3 && !lyr.get(slug).m);
+  // v299: a cópia guardada da letra vale enquanto o cântico não mudar na base de dados (updated_at / edited_at da lista)
+  const lyrStamp = slug => { const s = bySlug.get(slug); return s ? (s.updated_at || '') + '|' + (s.edited_at || '') : ''; };
+  const hasLyrics = slug => lyr.has(slug) && !(lyr.get(slug).nc && lvl() >= 2) && !(lvl() >= 3 && !lyr.get(slug).m) && (DEMO || lyr.get(slug).u === lyrStamp(slug));
   function getLyrics(slug) {
     if (hasLyrics(slug)) { const v = lyr.get(slug); lyr.delete(slug); lyr.set(slug, v); return Promise.resolve(v); } // mais recente no fim
     if (!pending.has(slug)) pending.set(slug, api('song', { slug }).then(d => {
-      const v = { lyrics: d.lyrics || [], translation: d.translation || null, edited: !!d.edited, nc: lvl() < 2, m: lvl() >= 3, draft: d.draft || null };
+      const v = { lyrics: d.lyrics || [], translation: d.translation || null, edited: !!d.edited, nc: lvl() < 2, m: lvl() >= 3, draft: d.draft || null, u: lyrStamp(slug) };
       lyr.set(slug, v); saveLyrCache();
       return v;
     }).finally(() => pending.delete(slug)));
@@ -447,7 +449,7 @@
       demoFull = new Map(full.map(s => [s.slug, s]));
       return full.map(({ lyrics, translation, lyrics_edit, ...x }) => ({ ...x, has_translation: !!translation, is_edited: !!lyrics_edit }));
     }
-    const cols = 'slug,number,book_page,title,author,language,translation_language,version_of,has_chords,has_translation,pdf_url,rights,is_edited,edited_by,edited_at,cancioneiro,promoted_by,promoted_at,approved,added_by,added_at,parecidos,' +
+    const cols = 'slug,number,book_page,title,author,language,translation_language,version_of,has_chords,has_translation,pdf_url,rights,is_edited,edited_by,edited_at,updated_at,cancioneiro,promoted_by,promoted_at,approved,added_by,added_at,parecidos,' +
       'sources:song_sources(source,ref),tags:song_tags(grp,tag),files:song_files(kind,label,path,mime,sort)';
     const all = [];
     for (let from = 0; ; from += 1000) {
@@ -3500,7 +3502,7 @@
     want.forEach(sl => batching.add(sl));
     try {
       const d = await api('songs', { slugs: want });
-      for (const [sl, x] of Object.entries(d.songs || {})) if (!hasLyrics(sl)) lyr.set(sl, { lyrics: x.lyrics || [], translation: x.translation || null, edited: !!x.edited, nc: lvl() < 2, m: lvl() >= 3, draft: x.draft || null });
+      for (const [sl, x] of Object.entries(d.songs || {})) if (!hasLyrics(sl)) lyr.set(sl, { lyrics: x.lyrics || [], translation: x.translation || null, edited: !!x.edited, nc: lvl() < 2, m: lvl() >= 3, draft: x.draft || null, u: lyrStamp(sl) });
       saveLyrCache();
       return d;
     } finally { want.forEach(sl => batching.delete(sl)); }
