@@ -259,14 +259,22 @@ async function publicHost(x) {
 }
 // letras acentuadas com nome (&Eacute; &ccedil; &atilde; …): letra + sinal combinado (NFC), respeitando maiúsculas
 const MARK = { acute: '́', grave: '̀', circ: '̂', tilde: '̃', uml: '̈', cedil: '̧', ring: '̊' };
-const NAMED = { szlig: 'ß', aelig: 'æ', AElig: 'Æ', oslash: 'ø', Oslash: 'Ø', laquo: '«', raquo: '»', ordm: 'º', ordf: 'ª', iexcl: '¡', iquest: '¿',
-  middot: '·', deg: '°', bull: '•', sbquo: '‚', bdquo: '„', euro: '€', shy: '' };
-const decodeEnt = t => t.replace(/&([A-Za-z])(acute|grave|circ|tilde|uml|cedil|ring);/g, (m, l, k) => (l + MARK[k]).normalize('NFC'))
-  .replace(/&([A-Za-z]+);/g, (m, k) => NAMED[k] ?? m).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|ldquo|rdquo|hellip|ndash|mdash);/gi, (m, e) => {
-  const k = e.toLowerCase(); const map = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…', ndash: '–', mdash: '—' };
-  if (k[0] === '#') { const n = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return n ? String.fromCodePoint(n) : m; }
-  return map[k] ?? m;
-});
+MARK.caron = '̌';
+// os outros símbolos com nome (HTML: latim-1, tipografia, moeda, matemática simples); o resto fica como está
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '',
+  szlig: 'ß', aelig: 'æ', AElig: 'Æ', oslash: 'ø', Oslash: 'Ø', oelig: 'œ', OElig: 'Œ', eth: 'ð', ETH: 'Ð', thorn: 'þ', THORN: 'Þ',
+  laquo: '«', raquo: '»', lsaquo: '‹', rsaquo: '›', lsquo: '‘', rsquo: '’', sbquo: '‚', ldquo: '“', rdquo: '”', bdquo: '„',
+  ndash: '–', mdash: '—', hellip: '…', bull: '•', middot: '·', prime: '′', Prime: '″', dagger: '†', Dagger: '‡', permil: '‰',
+  ordm: 'º', ordf: 'ª', deg: '°', iexcl: '¡', iquest: '¿', sect: '§', para: '¶', brvbar: '¦', uml: '¨', acute: '´', cedil: '¸', macr: '¯',
+  euro: '€', cent: '¢', pound: '£', yen: '¥', curren: '¤', reg: '®', trade: '™', ['co' + 'py']: '©',
+  times: '×', divide: '÷', plusmn: '±', minus: '−', sup1: '¹', sup2: '²', sup3: '³', frac14: '¼', frac12: '½', frac34: '¾', micro: 'µ', not: '¬',
+  larr: '←', rarr: '→', uarr: '↑', darr: '↓', harr: '↔', hearts: '♥', spades: '♠', clubs: '♣', diams: '♦', loz: '◊', infin: '∞' };
+// com «;» (e, como os browsers, as letras acentuadas e os básicos também sem ele: «&Eacute», «&amp»)
+const decodeEnt = t => String(t)
+  .replace(/&([A-Za-z])(acute|grave|circ|tilde|uml|cedil|ring|caron);?/g, (m, l, k) => (l + MARK[k]).normalize('NFC'))
+  .replace(/&(#x[0-9a-f]+|#\d+);?/gi, (m, e) => { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; })
+  .replace(/&([A-Za-z][A-Za-z0-9]*);/g, (m, k) => NAMED[k] ?? NAMED[k.toLowerCase()] ?? m)
+  .replace(/&(amp|lt|gt|quot|nbsp)(?![A-Za-z0-9;])/gi, (m, k) => NAMED[k.toLowerCase()]);
 // texto de um bloco HTML: as quebras do código-fonte não contam (só <br> e fins de parágrafo), para não aparecerem
 // linhas em branco entre todas as linhas (v286)
 const htmlText = h => decodeEnt(h.replace(/\s*\n\s*/g, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n\n').replace(/<[^>]+>/g, '')).replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
