@@ -183,13 +183,15 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
-- **12 dez — v285 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** Mudanças: botão do perfil
-  no canto superior direito de todos os ecrãs da Gestão (#admin-perfil), voltar visível no início da Gestão, tutorial do
-  Gestor novo (6 passos), arranque sempre nos cânticos. CSS: 1 linha nova, só tokens; sem tokens novos. Capturas e catálogo
-  da v285 corridos (base v284 no rascunho, `b284`, perde-se num contentor novo — refazer com worktree no commit 8f9d497).
-  Mudam de facto: bo-inicio, bo-pendentes, bo-folhas, bo-templates, bo-fontes, bo-grupos, estatisticas, perfis, tutorial,
-  gestao; no catálogo v070–v074, v138, v178, v184 (confirmar); o resto é só data/relógio. Depois: passos 1–5 da sincronização,
-  capa «versão 285», resposta curta à webapp.
+- **12 dez — v285 e v286 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
+  no canto superior direito da Gestão (#admin-perfil), voltar visível no início da Gestão, tutorial do Gestor novo, arranque
+  sempre nos cânticos. v286: versões noutras línguas nas listas, seletor de língua com as versões, botão à parte «Tradução ·
+  Português» (.tr-switch), #ver-promo retirado, erros do formulário em janela, componente novo .clr-btn («×» nas caixas).
+  Sem tokens novos. Capturas e catálogo da v286 corridos (base v284 no rascunho `b284`; contentor novo → worktree no commit
+  8f9d497). Mudam ~16 ecrãs e 28 peças do catálogo por hash (numeração do catálogo mudou: v212–v214 novas; parte é só relógio).
+  Por decidir pelo Tiago: documentar .clr-btn e .tr-switch no sistema de design (componente novo = README).
+  Pedido à webapp: .clr-btn width/height 32px → var(--h-btn-sm).
+  Depois: passos 1–5 da sincronização, capa «versão 286», resposta curta à webapp.
 - Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
   (capa fica «versão 283»). Rotinas diárias 9–11 dez sem alterações (tokens iguais, sem comentários, sem CSS novo).
 - Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v283).

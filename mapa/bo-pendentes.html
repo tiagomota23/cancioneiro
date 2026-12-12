@@ -1241,9 +1241,16 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log summary .chev { transition: transform .15s; }
 .bo-log[open] summary .chev { transform: rotate(90deg); }
 .bo-log tr.bo-err td { color: var(--danger); }
+
+/* «×» para apagar tudo no fim da caixa de texto em uso (v286; app.js: clr-btn) */
+.clr-btn { position: absolute; z-index: 2; width: 32px; height: 32px; padding: 0; margin: 0; border: 0; border-radius: var(--pill); background: none; display: grid; place-items: center; color: var(--text-faint); }
+.clr-btn::after { content: ""; position: absolute; inset: -6px; }
+.clr-btn svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; }
+input.clr-on, textarea.clr-on { padding-right: 36px !important; }
+.clr-btn[hidden] { display: none; }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v285</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v286</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1314,7 +1321,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       <div class="spacer"></div>
       <button class="icon-btn perfil-btn" id="admin-perfil" aria-label="Perfil: Gestor" title="Perfil: Gestor"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle></svg></button>
     </header>
-    <div id="admin" class="admin" data-home=""><h2>Pedidos de acesso (1)</h2><p class="small">Autorizar (com perfil e grupos) ou recusar em «Utilizadores».</p><ul class="rows bo-list"><li><a href="#/gestao"><span class="t">Pessoa Nova<span class="a">novo@exemplo.pt · 12/12/2026</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Cânticos novos por aprovar (1)</h2><ul class="adm-list"><li data-slug="novo_por_aprovar"><div class="adm-who"><b><a href="#/cantico/novo_por_aprovar">Cântico acrescentado (por aprovar)</a></b><small>Exemplo · acrescentado por coro</small></div><div class="adm-act"><button class="bo-ok">Aprovar</button><button class="adm-del bo-no">Recusar</button></div></li></ul><h2>Rascunhos de letra por rever (1)</h2><p class="small">Abra o cântico para rever e publicar ou descartar o rascunho.</p><ul class="rows bo-list"><li><a href="#/cantico/cantico_por_transcrever"><span class="t">Cântico por transcrever</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Recortes dos livros por rever (1)</h2><p class="small">Abra o cântico e use «Rever recorte».</p><ul class="rows bo-list"><li><a href="#/cantico/amazing_grace"><span class="t">Amazing Grace<span class="a">1 recorte(s)</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Folhas por publicar (1)</h2><p class="small">Abra a folha e use «Publicar» (escolhe os grupos).</p><ul class="rows bo-list"><li><a href="#/lista/colecao-demo3"><span class="t">Missa do Natal<span class="a">Coro · até 19/12/2026 10:39</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul></div>
+    <div id="admin" class="admin" data-home=""><h2>Pedidos de acesso (1)</h2><p class="small">Autorizar (com perfil e grupos) ou recusar em «Utilizadores».</p><ul class="rows bo-list"><li><a href="#/gestao"><span class="t">Pessoa Nova<span class="a">novo@exemplo.pt · 12/12/2026</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Cânticos novos por aprovar (1)</h2><ul class="adm-list"><li data-slug="novo_por_aprovar"><div class="adm-who"><b><a href="#/cantico/novo_por_aprovar">Cântico acrescentado (por aprovar)</a></b><small>Exemplo · acrescentado por coro</small></div><div class="adm-act"><button class="bo-ok">Aprovar</button><button class="adm-del bo-no">Recusar</button></div></li></ul><h2>Rascunhos de letra por rever (1)</h2><p class="small">Abra o cântico para rever e publicar ou descartar o rascunho.</p><ul class="rows bo-list"><li><a href="#/cantico/cantico_por_transcrever"><span class="t">Cântico por transcrever</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Recortes dos livros por rever (1)</h2><p class="small">Abra o cântico e use «Rever recorte».</p><ul class="rows bo-list"><li><a href="#/cantico/amazing_grace"><span class="t">Amazing Grace<span class="a">1 recorte(s)</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Folhas por publicar (1)</h2><p class="small">Abra a folha e use «Publicar» (escolhe os grupos).</p><ul class="rows bo-list"><li><a href="#/lista/colecao-demo3"><span class="t">Missa do Natal<span class="a">Coro · até 19/12/2026 10:57</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul></div>
   </section>
 
   <!-- Livros (gaveta lateral): Preferidos, Cancioneiro, Coro, Songbook, CANTI 2024 -->
@@ -1381,10 +1388,10 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
     <p class="maestro-only">Como <b>Maestro</b>: no fim de cada cântico pode <b>Editar letra</b> (a letra original fica guardada e pode ser reposta) e <b>Promover ao Cancioneiro</b> um cântico do Coro ou dos livros (ou retirá-lo, se foi promovido). Em <b>Gestão de utilizadores</b> (no menu do perfil) pode mudar perfis entre Cancioneiro, Coro e Maestro.</p>
     <p class="gestor-only">Como <b>Gestor</b>: em <b>Gestão de utilizadores</b> acrescenta ou retira pessoas, muda perfis e decide os pedidos de acesso, que também chegam por email.</p>
     <label class="src-row coro-only">Mostrar cânticos de:
-      <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
+      <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (24)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-12 v285</p>
+    <p class="small" id="info-count">30 cânticos · versão 2026-12-12 v286</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
