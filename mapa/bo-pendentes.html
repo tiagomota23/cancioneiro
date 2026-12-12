@@ -596,6 +596,7 @@ dialog.editor { width: min(94vw, 640px); max-width: none; }
 svg.perfil-ic { --ic-bg: var(--brand); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn svg.perfil-ic circle { fill: none; stroke: currentColor; }
 .perfil-btn svg.perfil-ic { width: var(--icon); height: var(--icon); }
+#admin-perfil svg.perfil-ic { --ic-bg: var(--surface); color: var(--accent); } /* o mesmo símbolo no canto superior direito da Gestão (v285) */
 body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
@@ -1242,7 +1243,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log tr.bo-err td { color: var(--danger); }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v283</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v285</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1311,8 +1312,9 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       </button>
       <h1 class="admin-title" id="admin-title">Pendentes</h1>
       <div class="spacer"></div>
+      <button class="icon-btn perfil-btn" id="admin-perfil" aria-label="Perfil: Gestor" title="Perfil: Gestor"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle></svg></button>
     </header>
-    <div id="admin" class="admin"><h2>Pedidos de acesso (1)</h2><p class="small">Autorizar (com perfil e grupos) ou recusar em «Utilizadores».</p><ul class="rows bo-list"><li><a href="#/gestao"><span class="t">Pessoa Nova<span class="a">novo@exemplo.pt · 08/12/2026</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Cânticos novos por aprovar (1)</h2><ul class="adm-list"><li data-slug="novo_por_aprovar"><div class="adm-who"><b><a href="#/cantico/novo_por_aprovar">Cântico acrescentado (por aprovar)</a></b><small>Exemplo · acrescentado por coro</small></div><div class="adm-act"><button class="bo-ok">Aprovar</button><button class="adm-del bo-no">Recusar</button></div></li></ul><h2>Rascunhos de letra por rever (1)</h2><p class="small">Abra o cântico para rever e publicar ou descartar o rascunho.</p><ul class="rows bo-list"><li><a href="#/cantico/cantico_por_transcrever"><span class="t">Cântico por transcrever</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Recortes dos livros por rever (1)</h2><p class="small">Abra o cântico e use «Rever recorte».</p><ul class="rows bo-list"><li><a href="#/cantico/amazing_grace"><span class="t">Amazing Grace<span class="a">1 recorte(s)</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Folhas por publicar (1)</h2><p class="small">Abra a folha e use «Publicar» (escolhe os grupos).</p><ul class="rows bo-list"><li><a href="#/lista/colecao-demo3"><span class="t">Missa do Natal<span class="a">Coro · até 15/12/2026 18:53</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul></div>
+    <div id="admin" class="admin" data-home=""><h2>Pedidos de acesso (1)</h2><p class="small">Autorizar (com perfil e grupos) ou recusar em «Utilizadores».</p><ul class="rows bo-list"><li><a href="#/gestao"><span class="t">Pessoa Nova<span class="a">novo@exemplo.pt · 12/12/2026</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Cânticos novos por aprovar (1)</h2><ul class="adm-list"><li data-slug="novo_por_aprovar"><div class="adm-who"><b><a href="#/cantico/novo_por_aprovar">Cântico acrescentado (por aprovar)</a></b><small>Exemplo · acrescentado por coro</small></div><div class="adm-act"><button class="bo-ok">Aprovar</button><button class="adm-del bo-no">Recusar</button></div></li></ul><h2>Rascunhos de letra por rever (1)</h2><p class="small">Abra o cântico para rever e publicar ou descartar o rascunho.</p><ul class="rows bo-list"><li><a href="#/cantico/cantico_por_transcrever"><span class="t">Cântico por transcrever</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Recortes dos livros por rever (1)</h2><p class="small">Abra o cântico e use «Rever recorte».</p><ul class="rows bo-list"><li><a href="#/cantico/amazing_grace"><span class="t">Amazing Grace<span class="a">1 recorte(s)</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul><h2>Folhas por publicar (1)</h2><p class="small">Abra a folha e use «Publicar» (escolhe os grupos).</p><ul class="rows bo-list"><li><a href="#/lista/colecao-demo3"><span class="t">Missa do Natal<span class="a">Coro · até 19/12/2026 10:39</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></li></ul></div>
   </section>
 
   <!-- Livros (gaveta lateral): Preferidos, Cancioneiro, Coro, Songbook, CANTI 2024 -->
@@ -1382,7 +1384,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-08 v283</p>
+    <p class="small" id="info-count">28 cânticos · versão 2026-12-12 v285</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
