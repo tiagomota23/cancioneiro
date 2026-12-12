@@ -168,11 +168,11 @@ async function suites(full) {
   // ===================== Funcionalidade =====================
   dim('Funcionalidade — interface', 'alta');
   for (const perfil of ['gestor', 'maestro', 'coro', 'cancioneiro']) {
-    await t(`FUN-01.${perfil}`, perfil === 'gestor' ? 'Arranque no perfil gestor (v272): abre a gestão (view-admin «Gestão», sem botão voltar, com linhas .bo-row) e sem erros JS' : `Arranque no perfil ${perfil}: índice com cânticos e sem erros JS`, () => withApp({ perfil }, async ({ page, loadMs }) => {
+    await t(`FUN-01.${perfil}`, perfil === 'gestor' ? 'Arranque no perfil gestor (v272): abre a gestão (view-admin «Gestão», com botão voltar para os cânticos (v285), com linhas .bo-row) e sem erros JS' : `Arranque no perfil ${perfil}: índice com cânticos e sem erros JS`, () => withApp({ perfil }, async ({ page, loadMs }) => {
       if (perfil === 'gestor') { // v272: o início do Gestor é a gestão da app
         await page.waitForSelector('#admin .bo-row', { timeout: 10000 }).catch(() => {});
         const g = await page.evaluate(() => ({ view: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim(), back: (b => !!b && !b.hidden && getComputedStyle(b).visibility !== 'hidden')(document.querySelector('#admin-back')), rows: document.querySelectorAll('#admin .bo-row').length, loading: /A carregar/.test(document.querySelector('#admin')?.textContent || '') }));
-        return g.view && g.title === 'Gestão' && !g.back && g.rows > 3 && !g.loading ? { pass: `gestão com ${g.rows} linhas, ${loadMs} ms` } : 'início do Gestor: ' + JSON.stringify(g);
+        return g.view && g.title === 'Gestão' && g.back && g.rows > 3 && !g.loading ? { pass: `gestão com ${g.rows} linhas, ${loadMs} ms` } : 'início do Gestor: ' + JSON.stringify(g);
       }
       await page.waitForSelector('#rows li a', { timeout: 8000 });
       const n = await count(page, '#rows li');
@@ -486,9 +486,8 @@ async function suites(full) {
       else if (st.loading) bad.push(`${hash}: ficou em «A carregar…»`);
       else if (st.len <= 40 || !st.kids) bad.push(`${hash}: sem conteúdo (${st.len} caracteres, ${st.kids} itens)`);
       if (title && st.title !== title) bad.push(`${hash}: título «${st.title}» (esperado «${title}»)`);
-      if (hash !== '#/' && !st.back) bad.push(`${hash}: sem botão voltar (v279)`);
+      if (!st.back) bad.push(`${hash}: sem botão voltar (v279/v285)`);
       if (hash === '#/') {
-        if (st.back) bad.push('#/: com botão voltar');
         const links = await page.evaluate(() => [...document.querySelectorAll('#admin a.bo-row')].map(a => a.getAttribute('href')));
         for (const h of ['#/bo/pendentes', '#/bo/folhas', '#/bo/templates', '#/bo/fontes', '#/estatisticas', '#/gestao']) if (!links.includes(h)) bad.push('#/ sem ligação ' + h);
         if (!(await count(page, '#bo-perfil'))) bad.push('#/ sem #bo-perfil «Ver cânticos»');

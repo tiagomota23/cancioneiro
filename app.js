@@ -110,7 +110,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-08 v284';
+  const APP_VERSION = '2026-12-12 v285';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2890,7 +2890,8 @@
       askNewGroups(email).then(ids => { if (ids !== null) call('user', { email, role, name }, 'Utilizador acrescentado', ids); });
     };
   }
-  $('admin-back').onclick = () => { if (location.hash === '#/' || location.hash === '') return; location.hash = '#/'; };
+  // no início da gestão (Gestor) o voltar leva aos cânticos: muda para o perfil Maestro (volta-se pelo menu do perfil; v285)
+  $('admin-back').onclick = () => { if (location.hash === '#/' || location.hash === '') { if (lvl() >= 4) setPerfil('maestro', true); return; } location.hash = '#/'; };
   $('edit-cancel').onclick = () => $('editor').close();
 
   // ---------- Ficheiros do Coro (gravações e partituras no Storage privado "coro") ----------
