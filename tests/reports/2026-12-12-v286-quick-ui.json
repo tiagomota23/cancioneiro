@@ -1,0 +1,89 @@
+{
+ "version": "286",
+ "level": "quick",
+ "date": "2026-12-12",
+ "secs": 182,
+ "results": [
+  {
+   "id": "FUN-02",
+   "title": "Pesquisa por título, autor e letra; limpar repõe o índice",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 7526
+  },
+  {
+   "id": "FUN-03",
+   "title": "Cântico: título, letra e botão «Tradução · Português» à parte do seletor de língua (v286): mostra e esconde a tradução",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 4525
+  },
+  {
+   "id": "FUN-03b",
+   "title": "Versão noutra língua (translation_language ≠ pt): fica no seletor de língua só com a língua («Espanhol») e nota «Versão em espanhol»; tradução pt num botão à parte «Tradução · Português» (v192, v286)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 4703
+  },
+  {
+   "id": "FUN-47",
+   "title": "Versões do mesmo cântico (v286): cada uma nas listas e na pesquisa com o seu título; na página de cada uma, seletor de língua com as outras (data-go) e a própria escolhida; mudar abre a outra no lugar; perfil Cancioneiro só vê versões a que tem acesso",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 11531
+  },
+  {
+   "id": "FUN-48",
+   "title": "Versões e Cancioneiro: perfil Cancioneiro só vê versões do Cancioneiro (frere_jacques: Francês | Português; frei_martinho: Francês | Português com Português escolhido) (v196, v286)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 7281
+  },
+  {
+   "id": "FUN-49",
+   "title": "Ficheiros de cada versão ficam na própria versão (v286): frere_jacques sem a.pdf; are_you_sleeping com «Partitura» que abre o visor",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 4661
+  },
+  {
+   "id": "FUN-25",
+   "title": "Tutorial: aparece na 1.ª vez e «Saltar» fecha-o sem voltar a aparecer",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 8371
+  },
+  {
+   "id": "FUN-71",
+   "title": "Tutorial completo em cada perfil (v228; v230 a 390×844, 375×667 e 360×640, caixa sempre no ecrã; v272: o do Gestor é sobre a gestão — Pendentes, Gerir, Ver cânticos — e tem de abrir sozinho na 1.ª vez como os outros): com a lista de cânticos lenta (2,5 s) e grupos, percorre todos os passos até «Terminar»; cada passo com elemento fica destacado (.tour-hole visível, sem .center); passos do cântico presentes; Coro+ com temas e gravações; Maestro+ com «Editar cântico» e «Nova folha»",
+   "status": "pass",
+   "detail": "cancioneiro 390×844 12 passos · coro 390×844 17 passos (+partituras) · maestro 390×844 20 passos (+partituras) · gestor 390×844 6 passos (gestão) · cancioneiro 375×667 12 passos · coro 375×667 17 passos (+partituras) · maestro 375×667 20 passos (+partituras) · gestor 375×667 6 passos (gestão) · cancioneiro 360×640 12 passos · coro 360×640 17 passos (+partituras) · maestro 360×640 20 passos (+partituras) · gestor 360×640 6 passos (gestão)",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 124358
+  },
+  {
+   "id": "SEG-40",
+   "title": "XSS: títulos, autores, letras, rótulos e etiquetas com HTML não executam (lista, pesquisa, cântico, folha, partilha)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Segurança — interface",
+   "sev": "crítica",
+   "ms": 8938
+  }
+ ]
+}

@@ -30,8 +30,9 @@
   // Com o filtro "Cancioneiro" (ou no perfil Cancioneiro) os cânticos aparecem como eram antes (sem gravações, etiquetas nem partituras extra)
   const extrasOn = () => lvl() >= 2 && prefs.src !== 'original';
   const inCancioneiro = s => s.cancioneiro ?? srcOf(s).includes('original');
-  // versão que fica dentro do principal (fora das listas): só se o principal se vê neste perfil; senão aparece sozinha
-  const folded = s => !!s._versionOf && (lvl() >= 2 || inCancioneiro(s._versionOf));
+  // versões do mesmo cântico noutras línguas (version_of): cada uma é um cântico na lista, com o seu título (v286);
+  // família = o principal e as suas versões, as que este perfil vê (para o seletor de língua)
+  const family = s => { const p = s._versionOf || s; return [p, ...(p._versions || [])].filter(x => bySlug.has(x.slug)); };
   // As letras não vêm com a lista: cada cântico é pedido ao servidor quando se abre (função "conteudo", com limites
   // por pessoa contra cópias em massa). Guardam-se só os cânticos já abertos, para os voltar a mostrar sem rede.
   const lyr = new Map(); // slug -> { lyrics, translation, edited }
@@ -110,7 +111,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v285';
+  const APP_VERSION = '2026-12-12 v286';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -488,19 +489,15 @@
       Object.defineProperty(s, '_versions', { value: [], writable: true, configurable: true, enumerable: false });
       Object.defineProperty(s, '_versionOf', { value: null, writable: true, configurable: true, enumerable: false });
     }
-    // versões do mesmo cântico (version_of): saem das listas; o principal herda as fontes, as etiquetas e os ficheiros
-    // (para os livros e as categorias) e os títulos (para a pesquisa); mostram-se no seletor de língua do principal
+    // versões do mesmo cântico (version_of): desde a v286 cada uma aparece nas listas e na pesquisa com o seu título, fontes,
+    // etiquetas e ficheiros; ficam só ligadas ao principal para o seletor de língua. A cópia guardada de versões anteriores
+    // pode trazer ficheiros herdados (_v): saem aqui
     const map = new Map(allSongs.map(s => [s.slug, s]));
+    for (const s of allSongs) if ((s.files || []).some(f => f._v)) s.files = s.files.filter(f => !f._v);
     for (const v of allSongs) {
       const p = v.version_of && map.get(v.version_of);
       if (!p || p.version_of) continue;
       v._versionOf = p; p._versions.push(v);
-      p.sources = [...(p.sources || []), ...(v.sources || []).filter(x => x.source !== 'original' && !(p.sources || []).some(y => y.source === x.source))];
-      // sem repetir (a cópia guardada pode já trazer o que foi herdado)
-      p.tags = [...(p.tags || []), ...(v.tags || []).filter(x => !(p.tags || []).some(y => y.grp === x.grp && y.tag === x.tag))];
-      // ficheiros herdados ficam marcados com a versão (_v): na página do cântico só aparecem com essa versão escolhida
-      p.files = [...(p.files || []), ...(v.files || []).filter(x => !(p.files || []).some(y => y.path === x.path)).map(x => ({ ...x, _v: v.slug }))];
-      p._t += ' ' + v._t;
     }
     // categorias (etiquetas) para a pesquisa; e as palavras são recalculadas
     for (const s of allSongs) {
@@ -514,7 +511,7 @@
     // "Cancioneiro" = cânticos do site original e os promovidos por um Maestro
     const has = (s, k) => k === 'original' ? inCancioneiro(s) : srcOf(s).includes(k);
     const f = lvl() < 2 ? 'original' : prefs.src || 'todas';
-    const ok = allSongs.filter(s => s.approved !== false && !folded(s)); // por aprovar: só em "Novos Cânticos"; versões: no principal
+    const ok = allSongs.filter(s => s.approved !== false); // por aprovar: só em "Novos Cânticos"
     songs = f === 'todas' ? ok : ok.filter(s => has(s, f));
     demoIx = null;
     const extra = lvl() < 2 ? colExtra() : new Set();
@@ -524,7 +521,7 @@
     if (sel) {
       sel.innerHTML = `<option value="todas">Tudo (${allSongs.length})</option>` +
         Object.entries(SOURCES).filter(([k]) => present.has(k))
-          .map(([k, v]) => `<option value="${k}">${esc(v)} (${allSongs.filter(s => !folded(s) && has(s, k)).length})</option>`).join('');
+          .map(([k, v]) => `<option value="${k}">${esc(v)} (${allSongs.filter(s => has(s, k)).length})</option>`).join('');
       sel.value = present.has(f) ? f : 'todas';
     }
     $('info-count').textContent = `${songs.length} cânticos${f !== 'todas' ? ' (' + (SOURCES[f] || f) + ')' : ''} · versão ${APP_VERSION}`;
@@ -639,7 +636,7 @@
         else if (allHit(words, w.g)) score += 12;
       }
       // letra (e o resto que só o servidor tem): resultados do servidor, com o trecho encontrado
-      const h = hits && (hits.get(s.slug) || s._versions.map(v => hits.get(v.slug)).find(Boolean));
+      const h = hits && hits.get(s.slug);
       if (h) {
         if (h.field === 'lyrics' || h.field === 'pdf' || !h.field) {
           score += Math.round(10 + 20 * Math.min(h.score, 1.5));
@@ -1244,7 +1241,7 @@
       title.hidden = false;
       title.textContent = bk.label;
       // livros pela ordem das páginas; os outros por título
-      const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro)).filter(s => !folded(s)); // versões: no principal
+      const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro));
       const NF = { todos: () => true, pendentes: s => s.approved === false,
         canc: s => inCancioneiro(s), 'so-coro': s => s.approved !== false && !inCancioneiro(s) }; // os aprovados vão todos para o Coro; «Só no Coro» = aprovados fora do Cancioneiro
       const nf = bk.novos && NF[prefs.novosFiltro] ? prefs.novosFiltro : 'todos';
@@ -1296,8 +1293,6 @@
   function showSong(slug) {
     const s = bySlug.get(slug);
     if (!s) { if (songs.length) location.hash = '#/'; return; }
-    // endereço de uma versão: abre o principal com essa versão escolhida
-    if (s._versionOf && bySlug.has(s._versionOf.slug)) { songView[s._versionOf.slug] = 'v:' + slug; location.replace('#/cantico/' + encodeURIComponent(s._versionOf.slug)); return; }
     show('view-song');
     const data = hasLyrics(slug) ? lyr.get(slug) : null;
     let wait = '';
@@ -1306,26 +1301,23 @@
       getLyrics(slug).then(() => { if (lastSongSlug === slug && !$('view-song').hidden) { const y = window.scrollY; showSong(slug); window.scrollTo(0, y); } })
         .catch(e => { const w = $('song').querySelector('.lyr-wait'); if (w) w.textContent = e instanceof Limit ? e.message : 'Não foi possível carregar a letra. Verifique a ligação à internet.'; });
     }
-    // versões (outras línguas ou outros livros) que este perfil pode ver
-    const vers = (s._versions || []).filter(v => bySlug.has(v.slug));
+    // língua (v286): o seletor muda entre as versões cantadas do mesmo cântico (cada uma é um cântico, com o seu título) e
+    // a «tradução» noutra língua que não o português (outra versão cantada, guardada com o cântico); a tradução para
+    // português é um botão à parte, que mostra ou esconde a tradução da versão aberta
+    const fam = family(s), trSung = s.has_translation && trVersion(s.translation_language), trRead = s.has_translation && !trSung;
     let mode = songView[slug] || 'orig';
-    if (mode === 'trad' && !s.has_translation || mode.startsWith('v:') && !vers.some(v => 'v:' + v.slug === mode)) mode = 'orig';
-    const ver = mode.startsWith('v:') ? bySlug.get(mode.slice(2)) : null;
+    if (mode === 'trad' && !s.has_translation) mode = 'orig';
     const langName = LANGS[s.language] || s.language;
     const trName = LANGS[s.translation_language] || 'Português';
-    // nome de cada versão: a língua; se repetir outra opção, o título
-    const used = [s.language, ...(s.has_translation ? [s.translation_language || 'pt'] : [])];
-    const verLabel = v => used.includes(v.language) || vers.filter(o => o.language === v.language).length > 1 ? v.title : (LANGS[v.language] || v.language);
-    const sw = s.has_translation || vers.length
-      ? `<div class="lang-switch" role="group" aria-label="Idioma">
-           <button data-mode="orig" class="${mode === 'orig' ? 'on' : ''}">${esc(langName)}</button>
-           ${s.has_translation ? `<button data-mode="trad" class="${mode === 'trad' ? 'on' : ''}">${trVersion(s.translation_language) ? esc(trName) : 'Tradução · ' + esc(trName)}</button>` : ''}
-           ${vers.map(v => `<button data-mode="v:${esc(v.slug)}" class="${mode === 'v:' + v.slug ? 'on' : ''}">${esc(verLabel(v))}</button>`).join('')}
-         </div>`
+    // opções do seletor: a língua de cada uma; se a língua se repetir, o título
+    const opts = [...fam.map(v => ({ slug: v.slug, lang: v.language, title: v.title, on: v === s && !(mode === 'trad' && trSung) })),
+      ...(trSung ? [{ slug, trad: true, lang: s.translation_language, title: trName, on: mode === 'trad' }] : [])];
+    const optLabel = o => o.trad ? trName : opts.filter(x => x.lang === o.lang).length > 1 ? o.title : (LANGS[o.lang] || o.lang);
+    const langSw = opts.length > 1
+      ? `<div class="lang-switch" role="group" aria-label="Língua">${opts.map(o => `<button ${o.trad ? 'data-mode="trad"' : o.slug === slug ? 'data-mode="orig"' : `data-go="${esc(o.slug)}"`} class="${o.on ? 'on' : ''}"${o.on ? ' aria-current="true"' : ''}>${esc(optLabel(o))}</button>`).join('')}</div>`
       : `<span class="lang-chip">${esc(langName)}</span>`;
-    // letra da versão escolhida (carregada à parte, como a de qualquer cântico)
-    const vdata = ver && hasLyrics(ver.slug) ? lyr.get(ver.slug) : null;
-    if (ver && !vdata) getLyrics(ver.slug).then(() => { if (lastSongSlug === slug && !$('view-song').hidden && songView[slug] === mode) { const y = window.scrollY; showSong(slug); window.scrollTo(0, y); } }).catch(() => {});
+    const trSw = trRead ? `<div class="lang-switch tr-switch"><button data-mode="${mode === 'trad' ? 'orig' : 'trad'}" class="${mode === 'trad' ? 'on' : ''}" aria-pressed="${mode === 'trad'}">Tradução · ${esc(trName)}</button></div>` : '';
+    const sw = langSw + trSw;
     // aberto a partir de uma folha: sem as edições do cântico original (letra, ficheiros, aprovar, versões; fazem-se fora
     // da folha), com a letra desta folha se houver, e sem acordes / partituras se a folha os desligou para este cântico
     const fcol = songCol && cols.find(x => x.id === songCol), fedit = fcol && colEdited(fcol, slug) && mode === 'orig' ? fcol : null;
@@ -1333,8 +1325,7 @@
     const fdata = fedit ? colLyrCached(fedit, slug) : null;
     if (fedit && !fdata) getColLyrics(fedit, slug).then(() => { if (lastSongSlug === slug && songCol === fedit.id && !$('view-song').hidden) { const y = window.scrollY; showSong(slug); window.scrollTo(0, y); } }).catch(() => {});
     const scores = fNoSc ? [] : scoresOf(s);
-    // partituras e gravações da língua escolhida: as do principal, ou as da versão (mantém os índices para os endereços)
-    const shown = f => ver ? f._v === ver.slug : !f._v;
+    const shown = f => !f._v; // (cópias antigas com ficheiros herdados das versões)
     // letra digitalizada em mais do que um livro (Songbook e CANTI): um só botão, que mostra as duas juntas
     const scans = scores.filter(sc => shown(sc) && isBookScan(sc));
     const pdf = scores.map((sc, i) => {
@@ -1360,10 +1351,9 @@
     // o perfil Cancioneiro não vê acordes
     const plain = st => lvl() < 2 || fNoCh ? (st || []).map(x => ({ ...x, lines: x.lines.map(stripChords) })) : st;
     const lyrics = plain((fedit ? fdata && fdata.lyrics : data && data.lyrics) || []);
-    const body = plain((ver ? vdata && vdata.lyrics : mode === 'trad' ? data && data.translation : lyrics) || []);
+    const body = plain((mode === 'trad' ? data && data.translation : lyrics) || []);
     const fnote = fcol ? `<p class="note col-ver">Na folha «${esc(fcol.title)}»${fedit ? ' · letra desta folha' + (fdata ? '' : ' · a carregar…') : ''}</p>` : '';
-    const note = fnote + (ver ? `<p class="note">Versão${ver.language !== s.language ? ' em ' + esc((LANGS[ver.language] || ver.language).toLowerCase()) : ''}: «${esc(ver.title)}»${ver.author ? ' — ' + esc(ver.author) : ''}${vdata ? '' : ' · a carregar…'}</p>`
-      : mode === 'trad' ? `<p class="note">${trVersion(s.translation_language) ? 'Versão em ' + esc(trName.toLowerCase()) : 'Tradução'}</p>` : '');
+    const note = fnote + (mode === 'trad' ? `<p class="note">${trSung ? 'Versão em ' + esc(trName.toLowerCase()) : 'Tradução'}</p>` : '');
     const edited = !!s.is_edited;
     const rights = extrasOn() && s.rights ? `<p class="rights">${esc(s.rights)}</p>` : '';
     // editar e promover: perfil Maestro ou superior (escondido na vista "Cancioneiro", que mostra os cânticos como eram)
@@ -1395,8 +1385,6 @@
       ? `<p class="edit-bar">${canEdit && edited ? `<span>Letra editada${s.edited_by ? ' por ' + esc(s.edited_by.split('@')[0]) : ''}${s.edited_at ? ' em ' + new Date(s.edited_at).toLocaleDateString('pt-PT') : ''}</span><button class="revert-link" id="btn-revert">Repor original</button>` : ''}${canEdit ? '<button class="edit-btn" id="btn-edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>Editar cântico</button>' : ''}${fileBtns ? `<span class="file-btns">${fileBtns}</span>` : ''}</p>`
       : '';
     // Maestro / Gestor: pôr no Cancioneiro (ou tirar) a versão escolhida; as do site original ficam sempre
-    const verBtn = ver && !fcol && lvl() >= 3 && extrasOn() && !(inCancioneiro(ver) && srcOf(ver).includes('original'))
-      ? `<p class="edit-bar"><button class="edit-btn" id="ver-promo">${inCancioneiro(ver) ? 'Retirar esta versão do Cancioneiro' : 'Acrescentar esta versão ao Cancioneiro'}</button></p>` : '';
     $('song').innerHTML = `
       ${s.approved === false ? '<small class="pend pend-top">Por aprovar</small>' : ''}<h1>${esc(s.title)}</h1>
       ${s.author ? `<p class="author">${esc(s.author)}</p>` : ''}
@@ -1409,7 +1397,6 @@
       ${pendHtml}
       ${cropHtml}
       ${editBar}
-      ${verBtn}
       ${upHtml}
       ${recHtml}
       ${outHtml}
@@ -1440,18 +1427,14 @@
     // Partilhar: copiar a letra (não no perfil Cancioneiro) ou o endereço do cântico; ninguém pode selecionar o texto
     $('btn-share').onclick = () => shareSong(s, data ? body : null);
     if ($('btn-revert')) $('btn-revert').onclick = () => revertLyrics(slug, $('btn-revert'));
-    if ($('ver-promo')) $('ver-promo').onclick = async () => {
-      const on = !inCancioneiro(ver);
-      if (on && !(await appConfirm(`Acrescentar «${ver.title}» ao Cancioneiro? Quem tem o perfil Cancioneiro passa a ver esta versão.`, 'Acrescentar'))) return;
-      await promote(ver.slug, on); // retirar pede confirmação
-      const y = window.scrollY; showSong(slug); window.scrollTo(0, y);
-    };
     const fb = $('btn-fav');
     fb.dataset.slug = slug;
     fb.onclick = () => lvl() >= 3 ? openSongCollections(slug) : toggleFav(slug);
     refreshFavUI();
     $('btn-chords').classList.toggle('on', prefs.chords);
     $('song').querySelectorAll('.lang-switch button').forEach(b => b.onclick = () => {
+      // outra versão: abre-a no lugar desta (voltar atrás regressa à lista de onde se veio)
+      if (b.dataset.go) { location.replace('#/cantico/' + encodeURIComponent(b.dataset.go)); return; }
       songView[slug] = b.dataset.mode;
       const y = window.scrollY;
       showSong(slug);
@@ -1688,10 +1671,14 @@
     if (session && bySlug.has(d.slug)) { location.replace('#/cantico/' + encodeURIComponent(d.slug)); return; }
     sharedView(false);
     const tr = !!(d.translation && d.translation.length), mode = tr ? sharedMode : 'orig';
-    const sw = tr ? `<div class="lang-switch" role="group" aria-label="Idioma">
+    // como na página do cântico (v286): outra versão cantada no seletor de língua; a tradução para português num botão à parte
+    const sung = tr && trVersion(d.translation_language), trN = LANGS[d.translation_language] || 'Português';
+    const chip = d.language ? `<span class="lang-chip">${esc(LANGS[d.language] || d.language)}</span>` : '';
+    const sw = sung ? `<div class="lang-switch" role="group" aria-label="Língua">
         <button data-mode="orig" class="${mode === 'orig' ? 'on' : ''}">${esc(LANGS[d.language] || d.language || 'Original')}</button>
-        <button data-mode="trad" class="${mode === 'trad' ? 'on' : ''}">${trVersion(d.translation_language) ? '' : 'Tradução · '}${esc(LANGS[d.translation_language] || 'Português')}</button></div>`
-      : (d.language ? `<span class="lang-chip">${esc(LANGS[d.language] || d.language)}</span>` : '');
+        <button data-mode="trad" class="${mode === 'trad' ? 'on' : ''}">${esc(trN)}</button></div>`
+      : tr ? chip + `<div class="lang-switch tr-switch"><button data-mode="${mode === 'trad' ? 'orig' : 'trad'}" class="${mode === 'trad' ? 'on' : ''}" aria-pressed="${mode === 'trad'}">Tradução · ${esc(trN)}</button></div>`
+      : chip;
     const body = (mode === 'trad' ? d.translation : d.lyrics) || [];
     $('song').innerHTML = `<h1>${esc(d.title)}</h1>${d.author ? `<p class="author">${esc(d.author)}</p>` : ''}
       <div class="meta">${sw}</div>${mode === 'trad' ? '<p class="note">Tradução</p>' : ''}
@@ -2590,8 +2577,10 @@
     ];
     if (song) {
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
-      if (song.has_translation || (song._versions || []).some(v => bySlug.has(v.slug)))
-        st.push({ go: openSong, el: '#song .lang-switch', msg: 'Quando o cântico tem tradução ou versões noutras línguas, escolha aqui a língua.' });
+      if (family(song).length > 1 || (song.has_translation && trVersion(song.translation_language)))
+        st.push({ go: openSong, el: '#song .lang-switch:not(.tr-switch)', msg: 'Quando o cântico existe noutras línguas, cada versão aparece na lista com o seu título; aqui muda-se para outra língua.' });
+      if (song.has_translation && !trVersion(song.translation_language))
+        st.push({ go: openSong, el: '#song .tr-switch', msg: '«Tradução» mostra ou esconde a tradução da letra para português.' });
       if (L >= 2) {
         if (song.has_chords) st.push({ go: openSong, el: '#btn-chords', msg: 'Mostra ou esconde os acordes por cima da letra.' });
         if (scoresOf(song).length) st.push({ go: openSong, el: '#song a.pdf', msg: 'As partituras (e as páginas dos livros) abrem aqui, por baixo do título; dentro, amplie com dois dedos.' });
@@ -4093,7 +4082,7 @@
     const secName = () => (secs.find(x => x.id === curSec()) || {}).title;
     $('sa-title').textContent = secId && secName() ? 'Acrescentar a «' + secName() + '»' : 'Acrescentar cântico';
     $('sa-q').value = ''; $('sa-list').innerHTML = ''; $('sa-msg').textContent = 'Escreva parte do título, do autor ou o número.';
-    const pool = allSongs.filter(s => s.approved !== false && !folded(s) && (lvl() >= 2 || inCancioneiro(s)));
+    const pool = allSongs.filter(s => s.approved !== false && (lvl() >= 2 || inCancioneiro(s)));
     // secção com o nome de um momento da Missa (ex.: template «Missa»): mostra logo os cânticos desse momento
     // pré-seleção pelo nome da secção: o momento do Coro e o do livro Coros & Companhia (o do Coro primeiro).
     // «Cordeiro de Deus» também encontra «Cordeiro de Deus / Paz»
@@ -4313,7 +4302,7 @@
   const pageIn = (s, book) => { const f = (s.files || []).find(f => f.path.startsWith(`livros/${book}.pdf`)); return f ? +(f.path.match(/[#&]p=(\d+)/) || [])[1] || 0 : 0; };
   function renderBooks() {
     const row = b => {
-      const n = allSongs.filter(s => !folded(s) && (lvl() >= 2 || inCancioneiro(s)) && b.test(s)).length;
+      const n = allSongs.filter(s => (lvl() >= 2 || inCancioneiro(s)) && b.test(s)).length;
       return `<li><a href="#/lista/${b.id}">${b.icon ? `<svg class="book-ic" viewBox="0 0 24 24">${b.icon}</svg>` : `<svg class="book-ic outline" viewBox="0 0 24 24">${ICON_BOOK}</svg>`}<span class="t">${esc(b.label)}</span><span class="n">${n}</span>${chev}</a></li>`;
     };
     // no topo, sem título: Preferidos e Novos Cânticos; depois as secções Livros e Folhas (uma secção vazia não aparece)

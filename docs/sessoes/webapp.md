@@ -203,7 +203,13 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v285 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v286 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v286 (pedido do Tiago, 12 dez): versões do mesmo cântico (version_of) deixam de ficar escondidas no principal — cada uma
+aparece nas listas e na pesquisa com o seu título, fontes, etiquetas e ficheiros (sem herança; ficheiros _v da cópia
+antiga são limpos ao carregar). Na página de cada versão, o seletor de língua (.lang-switch, data-go) muda para as outras
+(location.replace); a própria fica escolhida. A tradução para português passou a botão à parte (.tr-switch, aria-pressed);
+uma «tradução» noutra língua (trVersion) continua no seletor de língua. #ver-promo retirado (cada versão tem o seu
+Promover). Mesma divisão na página partilhada. FUN-03/03b/47/48/49 reescritos.
 v285 (pedido do Tiago, 12 dez): a app abre sempre numa vista de cânticos — quem estava no Gestor abre como Maestro
 (`startAs` em loadPerfil; no ?demo vale o perfil do endereço, para os testes); entra-se na Gestão escolhendo Gestor no
 Perfil. Na Gestão: a seta do início (#admin-back) leva aos cânticos (perfil Maestro) e o símbolo do perfil
