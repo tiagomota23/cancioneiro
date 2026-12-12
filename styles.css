@@ -1074,6 +1074,12 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .clr-btn svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; }
 input.clr-on, textarea.clr-on { padding-right: 36px !important; }
 .clr-btn[hidden] { display: none; }
+/* «Colar» dentro da caixa (v292): oval cinzento no lugar do «×», só com a caixa vazia */
+.paste-pill { position: absolute; z-index: 2; height: var(--h-btn-sm); padding: 0 12px; margin: 0; border: 0; border-radius: var(--pill);
+  background: var(--chip-bg); color: var(--text); font: 600 var(--fs-small)/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.paste-pill::after { content: ""; position: absolute; inset: -6px 0; }
+.paste-pill[hidden] { display: none; }
+input.paste-on { padding-right: 84px !important; }
 
 /* Tradução (v289): secção recolhida no fim da letra */
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }

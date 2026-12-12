@@ -1175,14 +1175,24 @@ async function suites(full) {
     await page.click('#app-dlg-ok'); await sleep(300);
     return (await page.evaluate(() => document.querySelector('#song-new').open)) || 'o formulário fechou com o erro';
   }), { sev: 'média' });
-  await t('FUN-106', 'Novo cântico (v291): «Gerar de URL» abre com o endereço copiado já na caixa (sem botão «Colar»); endereços com mais de 80 caracteres não são cortados; «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+  await t('FUN-106', 'Novo cântico (v292): «Gerar de URL» com «Colar» oval dentro da caixa vazia (no lugar do «×»), que põe o endereço copiado na caixa e some; some também ao escrever; endereços com mais de 80 caracteres não são cortados; «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => 'Vejam isto: https://exemplo.pt/letras/autor/titulo/ ' } }); });
     await page.click('#sn-url-go'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
     await sleep(300);
-    if (await vis(page, '#app-dlg-extra')) return 'botão extra na janela: «' + (await page.textContent('#app-dlg-extra')).trim() + '»';
+    if (await vis(page, '#app-dlg-extra')) return 'botão extra no rodapé: «' + (await page.textContent('#app-dlg-extra')).trim() + '»';
+    const inBox = await page.evaluate(() => { const p = document.querySelector('#app-dlg-paste'), i = document.querySelector('#app-dlg-input'); if (!p || p.hidden) return null;
+      const a = p.getBoundingClientRect(), b = i.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right + 1 && a.top >= b.top && a.bottom <= b.bottom + 1 && b.right - a.right < 20; });
+    if (inBox === null) return 'sem «Colar» na caixa vazia';
+    if (!inBox) return '«Colar» fora da caixa (ou longe do fim)';
+    await page.type('#app-dlg-input', 'h'); await sleep(100);
+    if (await vis(page, '#app-dlg-paste')) return '«Colar» não some ao escrever';
+    await page.fill('#app-dlg-input', ''); await sleep(100);
+    if (!(await vis(page, '#app-dlg-paste'))) return '«Colar» não volta com a caixa vazia';
+    await page.click('#app-dlg-paste'); await sleep(300);
+    if (await vis(page, '#app-dlg-paste')) return '«Colar» não some depois de colar';
     const v = await page.inputValue('#app-dlg-input').catch(() => '');
-    if (v !== 'https://exemplo.pt/letras/autor/titulo/') return 'caixa do endereço ao abrir: «' + v + '»';
+    if (v !== 'https://exemplo.pt/letras/autor/titulo/') return 'caixa do endereço depois de «Colar»: «' + v + '»';
     const long = 'https://exemplo.pt/' + 'x'.repeat(150);
     await page.fill('#app-dlg-input', long);
     if ((await page.inputValue('#app-dlg-input')).length !== long.length) return 'endereço comprido cortado na caixa';
