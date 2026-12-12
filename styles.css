@@ -425,7 +425,7 @@ body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
 .perfil-opt:focus, .perfil-opt:focus-visible, .perfis h2:focus { outline: none; box-shadow: none; }
-.perfil-admin .chev, .bo-n .chev, .bo-tile .chev, .bo-log summary .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
+.perfil-admin .chev, .bo-n .chev, .bo-tile .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
 .promo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: -.6em 0 1.2em; font-size: var(--fs-small); color: var(--ink-soft); }
 
 /* Gestão de utilizadores */
@@ -1060,10 +1060,12 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .admin .bo-h3 { margin: 16px 0 4px; font-family: var(--sans); line-height: 1.3; color: var(--text); }
 .bo-run-items { margin: 0 0 8px; padding-left: 18px; color: var(--text-soft); }
 .bo-src-act { margin: 8px 0; }
-.bo-log summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent); cursor: pointer; list-style: none; }
-.bo-log summary::-webkit-details-marker { display: none; }
-.bo-log summary .chev { transition: transform .15s; }
-.bo-log[open] summary .chev { transform: rotate(90deg); }
+/* Secção recolhida com ligação (registo das corridas na gestão, tradução no fim da letra): uma só regra */
+.bo-log > summary, .tr-sec > summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent);
+  font: 600 var(--fs-small)/1.2 var(--sans); cursor: pointer; list-style: none; }
+.bo-log > summary::-webkit-details-marker, .tr-sec > summary::-webkit-details-marker { display: none; }
+.bo-log > summary .chev, .tr-sec > summary .chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; fill: none; stroke: currentColor; stroke-width: var(--stroke); transition: transform .15s; }
+.bo-log[open] > summary .chev, .tr-sec[open] > summary .chev { transform: rotate(90deg); }
 .bo-log tr.bo-err td { color: var(--danger); }
 
 /* «×» para apagar tudo no fim da caixa de texto em uso (v286; app.js: clr-btn) */
@@ -1075,7 +1077,3 @@ input.clr-on, textarea.clr-on { padding-right: 36px !important; }
 
 /* Tradução (v289): secção recolhida no fim da letra */
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
-.tr-sec > summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent); font: 600 var(--fs-small)/1.2 var(--sans); cursor: pointer; list-style: none; }
-.tr-sec > summary::-webkit-details-marker { display: none; }
-.tr-sec > summary .chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; fill: none; stroke: currentColor; stroke-width: var(--stroke); transition: transform .15s; }
-.tr-sec[open] > summary .chev { transform: rotate(90deg); }
