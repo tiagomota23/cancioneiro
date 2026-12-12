@@ -64,3 +64,10 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
 ## Pendentes
 - Primeira rotina semanal (segunda 14 dez): primeira comparação útil será a da semana seguinte (21 dez), com 7 dias completos
   de usage_events. Até lá, comparar com access_log.
+
+## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
+- Nada a meio. Última leitura (11 dez, 08h30 UTC): usage_events com 18 eventos, 2 pessoas, 0 erros, versão mais recente v284.
+  Em 3 dias só 2 pessoas registaram eventos, contra 11 ativas/mês no access_log: verificar na rotina de 14 dez se
+  o registo chega às outras pessoas (versão nova instalada?) e, se continuar baixo, avisar a webapp.
+- Ao retomar: git pull; ler este ficheiro, supabase/estatisticas.sql e docs/AMBIENTE.md; avisar a webapp do novo session id.
+- A rotina semanal é criada/atualizada pela webapp (ids em docs/AMBIENTE.md).

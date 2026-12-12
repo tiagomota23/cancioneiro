@@ -182,6 +182,16 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
+## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
+- Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
+  (capa fica «versão 283»). Rotinas diárias 9–11 dez sem alterações (tokens iguais, sem comentários, sem CSS novo).
+- Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v283).
+- Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
+  (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
+  por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
+- Único pendente (decisão do Tiago): documentar no sistema de design os componentes da gestão (.bo-row, .bo-item com
+  .bo-meter, pesquisa nas listas .bo-search).
+
 ## Estado atual (8 dez 2026, v283)
 - 8 dez: sincronização v269–v283 feita com autorização direta do Tiago. Carregadas 83 imagens (ecrãs da Gestão, Estatísticas,
   índice/pesquisa/menu/nova folha no perfil Maestro, Perfil e tutorial do Gestor; peças do catálogo). Reutilizadas por hash

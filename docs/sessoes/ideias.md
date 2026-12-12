@@ -43,3 +43,7 @@ Só quando o Tiago o pedir nesta conversa, para ideias que ele escolher pelo nú
 - Mensagem: «ideias → webapp: o Tiago escolheu implementar a(s) ideia(s) N…», com o texto de cada ideia e as notas.
 - Atualizar o estado para «passada à webapp (data)» e fazer commit e push. Quando a webapp disser que está feita,
   marcar «feita (versão)».
+
+## Estado
+**PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026):** ainda sem ideias guardadas (`IDEIAS.md` vazio). Nada a meio, nada
+passado à webapp. Uma sessão nova só precisa de ler este brief e `docs/ideias/IDEIAS.md`.
