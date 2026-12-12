@@ -216,7 +216,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - v297–v298: códigos HTML (&Eacute; … e sem «;») passam a caracteres ao colar (app) e ao gerar/gravar (conteudo v53).
   «Um Raio de Luz Ardente» corrigido na base de dados. FUN-31b/32 só correm em --full.
 
-**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v298 (main = perfis-tmp = ramo de trabalho), conteudo v53,
+- v299–v300: cópia da letra no telemóvel com carimbo updated_at|edited_at (renova quando o cântico muda);
+  `supabase/letras-cache.sql` aplicado (grant select updated_at). A lista carrega sem ele se a licença faltar.
+  Gaveta: «Novos por aprovar» → «Adicionar cânticos».
+
+**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v300 (main = perfis-tmp = ramo de trabalho), conteudo v53,
 sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
