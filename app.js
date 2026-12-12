@@ -111,7 +111,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v286';
+  const APP_VERSION = '2026-12-12 v287';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2146,11 +2146,12 @@
     snGate();
   };
   $('sn-url-go').onclick = async () => {
-    // endereço copiado antes (v286): já vem na caixa; o iPhone pode pedir para confirmar «Colar»
+    // endereço copiado (v286): «Colar» dentro da janela (no iPhone o sistema pede confirmação junto ao botão); onde o
+    // browser já deu licença (Chrome, Android) vem logo na caixa
+    const urlOf = t => (String(t || '').match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]; // também com texto antes do endereço
     let clip = '';
-    try { clip = ((await Promise.race([navigator.clipboard.readText(), new Promise(r => setTimeout(() => r(''), 1500))])) || '').trim(); } catch (e) {}
-    clip = (clip.match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]; // também quando a partilha traz texto antes do endereço
-    const u = (await appPrompt('Gerar de URL', clip, 'Endereço (URL) de uma página com a letra do cântico'))?.trim(); if (!u) return;
+    try { if ((await navigator.permissions.query({ name: 'clipboard-read' })).state === 'granted') clip = urlOf(await navigator.clipboard.readText()); } catch (e) {}
+    const u = (await appDialog({ title: 'Gerar de URL', msg: 'Endereço (URL) de uma página com a letra do cântico', input: clip, maxLength: 2000, paste: urlOf }))?.trim?.(); if (!u) return;
     const b = $('sn-url-go'); b.disabled = true; $('sn-msg').textContent = 'A ler a página…';
     try { const d = await api('scrape', { url: u }); fill(d); $('sn-msg').textContent = 'Gerado a partir da página: confira o título, o autor, a categoria e a letra antes de guardar.'; }
     catch (e) {
@@ -2366,13 +2367,13 @@
   $('edit-reset').onclick = () => revertLyrics(editSlug, $('edit-reset'));
 
   // ---------- Janelas da app (em vez de alert/confirm/prompt do sistema, para manter o aspeto) ----------
-  function appDialog({ title = '', msg = '', html = '', input = null, list = null, ok = 'OK', okHtml = '', cancel = 'Cancelar', extra = '', optional = false }) {
+  function appDialog({ title = '', msg = '', html = '', input = null, list = null, ok = 'OK', okHtml = '', cancel = 'Cancelar', extra = '', optional = false, maxLength = 80, paste = null }) {
     return new Promise(resolve => {
       const d = $('app-dlg');
       $('app-dlg-title').textContent = title; $('app-dlg-title').hidden = !title;
       if (html) $('app-dlg-msg').innerHTML = html; else $('app-dlg-msg').textContent = msg; // html: só texto da própria app
       $('app-dlg-msg').hidden = !msg && !html;
-      const inp = $('app-dlg-input'); inp.hidden = input === null; inp.value = input ?? '';
+      const inp = $('app-dlg-input'); inp.hidden = input === null; inp.maxLength = maxLength; inp.value = input ?? '';
       d.classList.toggle('top-dlg', input !== null); // com caixa de texto: fica no topo (o teclado não a faz saltar)
       const lst = $('app-dlg-list'); lst.hidden = !list;
       lst.innerHTML = (list || []).map((o, i) => `<button class="tpl-apply" data-i="${i}"${o.disabled ? ' disabled' : ''}><b>${esc(o.label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('');
@@ -2389,6 +2390,13 @@
       $('app-dlg-cancel').onclick = () => done(input !== null || list ? null : false);
       lst.querySelectorAll('button:not([disabled])').forEach(b => b.onclick = () => done(list[+b.dataset.i].value));
       $('app-dlg-extra').onclick = () => done({ extra: true, value: inp.value });
+      // «Colar» (v286): lê a área de transferência com um toque dentro da janela (no iPhone, o «Colar» do sistema aparece
+      // junto ao botão); paste(texto) devolve o que pôr na caixa (ou '' se não servir)
+      if (paste) {
+        $('app-dlg-extra').textContent = 'Colar'; $('app-dlg-extra').hidden = !(navigator.clipboard && navigator.clipboard.readText);
+        $('app-dlg-extra').onclick = async () => { const note = t => { $('app-dlg-msg').textContent = t; $('app-dlg-msg').hidden = false; }; // (um aviso por baixo da janela não se via)
+          try { const v = paste(await navigator.clipboard.readText()); if (v) { inp.value = v; gate(); } else note('Não há um endereço copiado.'); } catch (e) { note('Não foi possível colar. Toque na caixa e use «Colar».'); } inp.focus(); };
+      }
       inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('app-dlg-ok').disabled) done(inp.value); } };
       d.oncancel = e => { e.preventDefault(); done(input !== null || list ? null : false); };
       d.showModal();

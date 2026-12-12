@@ -203,7 +203,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v286 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v287 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
+por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
+deu licença (permissions clipboard-read granted). appDialog maxLength (a caixa cortava endereços com mais de 80
+caracteres; URL até 2000). .clr-btn com --h-btn-sm (achado do mapa). FUN-106 atualizado.
 v286 (pedido do Tiago, 12 dez): versões do mesmo cântico (version_of) deixam de ficar escondidas no principal — cada uma
 aparece nas listas e na pesquisa com o seu título, fontes, etiquetas e ficheiros (sem herança; ficheiros _v da cópia
 antiga são limpos ao carregar). Na página de cada versão, o seletor de língua (.lang-switch, data-go) muda para as outras

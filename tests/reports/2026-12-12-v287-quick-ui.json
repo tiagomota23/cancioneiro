@@ -1,0 +1,71 @@
+{
+ "version": "287",
+ "level": "quick",
+ "date": "2026-12-12",
+ "secs": 47,
+ "results": [
+  {
+   "id": "FUN-11",
+   "title": "Nova folha: público segmentado, «Criar» abre logo a edição; a folha aparece na gaveta (v164)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 7010
+  },
+  {
+   "id": "FUN-105",
+   "title": "Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5506
+  },
+  {
+   "id": "FUN-106",
+   "title": "Novo cântico (v286): «Gerar de URL» com botão «Colar» dentro da janela que põe na caixa o endereço copiado; endereços com mais de 80 caracteres não são cortados; «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5632
+  },
+  {
+   "id": "FUN-13",
+   "title": "Novo cântico (Coro): formulário, guardar, aparece em Novos Cânticos por aprovar",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 6973
+  },
+  {
+   "id": "FUN-13b",
+   "title": "Novo cântico de um Maestro também fica por aprovar (v165)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 5818
+  },
+  {
+   "id": "FUN-13c",
+   "title": "Apagar cântico novo aprovado: só em «Editar cântico» (#sn-del, com confirmação) e volta a Novos Cânticos; sem #song-reject na página; #sn-del escondido em cânticos que não são novos (v166)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 10110
+  },
+  {
+   "id": "FUN-55",
+   "title": "PDF da folha usa a versão da folha (v204): estrofe retirada em «Editar nesta folha» não aparece no PDF; as outras aparecem (texto extraído com vendor/pdfjs)",
+   "status": "pass",
+   "detail": "840 caracteres extraídos",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5425
+  }
+ ]
+}
