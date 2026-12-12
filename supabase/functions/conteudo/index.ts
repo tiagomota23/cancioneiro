@@ -257,7 +257,12 @@ async function publicHost(x) {
   if (ips.some(privateIp)) throw new Error('Esse endereço não é permitido.');
   return x;
 }
-const decodeEnt = t => t.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|ldquo|rdquo|hellip|ndash|mdash);/gi, (m, e) => {
+// letras acentuadas com nome (&Eacute; &ccedil; &atilde; …): letra + sinal combinado (NFC), respeitando maiúsculas
+const MARK = { acute: '́', grave: '̀', circ: '̂', tilde: '̃', uml: '̈', cedil: '̧', ring: '̊' };
+const NAMED = { szlig: 'ß', aelig: 'æ', AElig: 'Æ', oslash: 'ø', Oslash: 'Ø', laquo: '«', raquo: '»', ordm: 'º', ordf: 'ª', iexcl: '¡', iquest: '¿',
+  middot: '·', deg: '°', bull: '•', sbquo: '‚', bdquo: '„', euro: '€', shy: '' };
+const decodeEnt = t => t.replace(/&([A-Za-z])(acute|grave|circ|tilde|uml|cedil|ring);/g, (m, l, k) => (l + MARK[k]).normalize('NFC'))
+  .replace(/&([A-Za-z]+);/g, (m, k) => NAMED[k] ?? m).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|ldquo|rdquo|hellip|ndash|mdash);/gi, (m, e) => {
   const k = e.toLowerCase(); const map = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…', ndash: '–', mdash: '—' };
   if (k[0] === '#') { const n = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return n ? String.fromCodePoint(n) : m; }
   return map[k] ?? m;
