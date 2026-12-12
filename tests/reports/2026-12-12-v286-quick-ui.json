@@ -2,7 +2,7 @@
  "version": "286",
  "level": "quick",
  "date": "2026-12-12",
- "secs": 253,
+ "secs": 297,
  "reruns": [
   {
    "at": "2026-12-12T10:47",
@@ -24,6 +24,17 @@
     "FUN-13",
     "FUN-13b",
     "FUN-13c"
+   ]
+  },
+  {
+   "at": "2026-12-12T10:54",
+   "only": "FUN-102,FUN-103,FUN-104,FUN-105,FUN-106",
+   "ids": [
+    "FUN-102",
+    "FUN-103",
+    "FUN-104",
+    "FUN-105",
+    "FUN-106"
    ]
   }
  ],
@@ -112,12 +123,12 @@
   },
   {
    "id": "FUN-102",
-   "title": "Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)",
+   "title": "Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, com o símbolo e o aria-label do perfil ativo (Gestor no #/ e #/bo/fontes; Maestro em #/gestao); tocar abre #perfis com as opções; escolher Maestro sai da gestão para a lista",
    "status": "pass",
-   "detail": "",
+   "detail": "#/: {\"exists\":true,\"shown\":true,\"right\":8,\"top\":4,\"label\":\"Perfil: Gestor\",\"same\":true,\"admin\":true} · #/bo/fontes: {\"exists\":true,\"shown\":true,\"right\":8,\"top\":4,\"label\":\"Perfil: Gestor\",\"same\":true,\"admin\":true} · perfis {\"open\":true,\"opts\":[\"cancioneiro\",\"coro\",\"maestro\",\"gestor\"],\"on\":\"gestor\"} · Maestro {\"list\":22,\"admin\":false,\"maestro\":true} · Maestro #/gestao: {\"exists\":true,\"shown\":true,\"right\":8,\"top\":4,\"label\":\"Perfil: Maestro\",\"same\":true,\"admin\":true}",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5523,
+   "ms": 12726,
    "rerun": true
   },
   {
@@ -152,12 +163,40 @@
   },
   {
    "id": "FUN-103",
+   "title": "Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ com aria-label «Ver cânticos» → lista de cânticos no perfil Maestro (body.perfil-maestro, perfil guardado ativo = maestro, #/ continua); voltar à gestão pelo Perfil → Gestor; dentro (#/bo/fontes) o voltar diz «Voltar» e leva ao início da gestão sem mudar de perfil",
+   "status": "pass",
+   "detail": "#/ voltar {\"shown\":true,\"label\":\"Ver cânticos\"} · depois {\"list\":22,\"admin\":false,\"maestro\":true,\"act\":\"maestro\",\"hash\":\"#/\"} · #/bo/fontes → {\"admin\":true,\"title\":\"Gestão\",\"gestor\":true}",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 7928,
+   "rerun": true
+  },
+  {
+   "id": "FUN-104",
+   "title": "Arranque fora do ?demo (v285, modo real simulado, conta Gestor): com o perfil guardado ativo = gestor, a app abre na lista de cânticos como Maestro (sem view-admin) e o Perfil oferece Gestor; com ativo = coro abre como Coro (só o Gestor passa a Maestro)",
+   "status": "pass",
+   "detail": "ativo gestor: {\"list\":22,\"admin\":false,\"perfil\":\"perfil-maestro\"} · ativo coro: {\"list\":22,\"admin\":false,\"perfil\":\"perfil-coro\"}",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 11780
+  },
+  {
+   "id": "FUN-105",
+   "title": "Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5518
+  },
+  {
+   "id": "FUN-106",
    "title": "Novo cântico (v286): «Gerar de URL» traz na caixa o endereço copiado (área de transferência); «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»",
    "status": "pass",
    "detail": "",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 5323
+   "ms": 5282
   }
  ]
 }

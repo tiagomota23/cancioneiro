@@ -596,6 +596,7 @@ dialog.editor { width: min(94vw, 640px); max-width: none; }
 svg.perfil-ic { --ic-bg: var(--brand); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn svg.perfil-ic circle { fill: none; stroke: currentColor; }
 .perfil-btn svg.perfil-ic { width: var(--icon); height: var(--icon); }
+#admin-perfil svg.perfil-ic { --ic-bg: var(--surface); color: var(--accent); } /* o mesmo símbolo no canto superior direito da Gestão (v285) */
 body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
@@ -1242,7 +1243,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log tr.bo-err td { color: var(--danger); }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v283</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v285</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1311,8 +1312,9 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       </button>
       <h1 class="admin-title" id="admin-title">Templates</h1>
       <div class="spacer"></div>
+      <button class="icon-btn perfil-btn" id="admin-perfil" aria-label="Perfil: Gestor" title="Perfil: Gestor"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle></svg></button>
     </header>
-    <div id="admin" class="admin"><p class="small">As secções que uma folha nova recebe quando se escolhe o template («+ Nova folha»).</p>
+    <div id="admin" class="admin" data-home=""><p class="small">As secções que uma folha nova recebe quando se escolhe o template («+ Nova folha»).</p>
       <ul class="adm-list"><li data-id="demo-missa"><div class="adm-who"><b>Missa</b><small>Entrada · Ofertório · Comunhão · Ação de Graças · Nossa Senhora</small></div><div class="adm-act"><button class="grp-ren bo-edit">Editar</button></div></li></ul>
       <p><button type="button" class="col-pick-new" id="bo-tpl-new">+ Novo template</button></p></div>
   </section>
@@ -1384,7 +1386,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-08 v283</p>
+    <p class="small" id="info-count">28 cânticos · versão 2026-12-12 v285</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>

@@ -585,6 +585,84 @@ async function suites(full) {
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'baixa' });
+  await t('FUN-102', 'Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, com o símbolo e o aria-label do perfil ativo (Gestor no #/ e #/bo/fontes; Maestro em #/gestao); tocar abre #perfis com as opções; escolher Maestro sai da gestão para a lista', async () => {
+    const bad = [], ev = [];
+    const probe = page => page.evaluate(() => { const b = document.querySelector('#admin-perfil'), r = b && b.getBoundingClientRect(); return { exists: !!b, shown: !!b && !b.hidden && getComputedStyle(b).display !== 'none' && r.width > 0, right: r ? Math.round(innerWidth - r.right) : null, top: r ? Math.round(r.top) : null, label: b?.getAttribute('aria-label'), same: !!b && b.querySelector('svg')?.innerHTML === document.querySelector('#btn-perfil svg')?.innerHTML, admin: !document.querySelector('#view-admin')?.hidden }; });
+    await withApp({ perfil: 'gestor' }, async ({ page }) => {
+      await page.waitForSelector('#admin a.bo-row', { timeout: 10000 }).catch(() => {}); await sleep(500);
+      for (const h of ['#/', '#/bo/fontes']) {
+        if (h !== '#/') { await page.evaluate(x => { location.hash = x; }, h); await sleep(1200); }
+        const p = await probe(page); ev.push(`${h}: ${JSON.stringify(p)}`);
+        if (!p.exists || !p.shown) { bad.push(`${h}: sem #admin-perfil visível`); continue; }
+        if (p.right > 64 || p.top > 80) bad.push(`${h}: #admin-perfil fora do canto superior direito (${p.right} px da direita, topo ${p.top})`);
+        if (p.label !== 'Perfil: Gestor') bad.push(`${h}: aria-label «${p.label}»`);
+        if (!p.same) bad.push(`${h}: símbolo diferente do #btn-perfil`);
+      }
+      await page.evaluate(() => { location.hash = '#/'; }); await sleep(1000);
+      await page.click('#admin-perfil'); await sleep(600);
+      const d = await page.evaluate(() => ({ open: !!document.querySelector('#perfis')?.open, opts: [...document.querySelectorAll('#perfis .perfil-opt')].map(b => b.dataset.p), on: document.querySelector('#perfis .perfil-opt.on')?.dataset.p }));
+      ev.push('perfis ' + JSON.stringify(d));
+      if (!d.open) { bad.push('#admin-perfil não abriu #perfis'); return; }
+      if (d.on !== 'gestor' || !d.opts.includes('maestro')) bad.push('#perfis sem Gestor ativo ou sem Maestro: ' + JSON.stringify(d));
+      await page.click('#perfis .perfil-opt[data-p="maestro"]'); await page.waitForSelector('#rows li a', { timeout: 8000 }).catch(() => {}); await sleep(500);
+      const m = await page.evaluate(() => ({ list: !document.querySelector('#view-list')?.hidden && document.querySelectorAll('#rows li a').length, admin: !document.querySelector('#view-admin')?.hidden, maestro: document.body.classList.contains('perfil-maestro') }));
+      ev.push('Maestro ' + JSON.stringify(m));
+      if (!m.list || m.admin || !m.maestro) bad.push('escolher Maestro não abriu a lista: ' + JSON.stringify(m));
+    });
+    await withApp({ perfil: 'maestro', hash: '#/gestao' }, async ({ page }) => {
+      await sleep(1500); const p = await probe(page); ev.push('Maestro #/gestao: ' + JSON.stringify(p));
+      if (!p.admin) bad.push('Maestro em #/gestao sem view-admin');
+      else if (!p.shown || p.label !== 'Perfil: Maestro' || !p.same) bad.push('Maestro em #/gestao: #admin-perfil ' + JSON.stringify(p));
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
+  await t('FUN-103', 'Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ com aria-label «Ver cânticos» → lista de cânticos no perfil Maestro (body.perfil-maestro, perfil guardado ativo = maestro, #/ continua); voltar à gestão pelo Perfil → Gestor; dentro (#/bo/fontes) o voltar diz «Voltar» e leva ao início da gestão sem mudar de perfil', async () => {
+    const bad = [], ev = [];
+    await withApp({ perfil: 'gestor' }, async ({ page }) => {
+      await page.waitForSelector('#admin a.bo-row', { timeout: 10000 }).catch(() => {}); await sleep(500);
+      const b = await page.evaluate(() => { const e = document.querySelector('#admin-back'); return { shown: !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden', label: e?.getAttribute('aria-label') }; });
+      ev.push('#/ voltar ' + JSON.stringify(b));
+      if (!b.shown) { bad.push('#/ sem #admin-back visível'); return; }
+      if (b.label !== 'Ver cânticos') bad.push(`#/ voltar com aria-label «${b.label}»`);
+      await page.click('#admin-back'); await page.waitForSelector('#rows li a', { timeout: 8000 }).catch(() => {}); await sleep(600);
+      const m = await page.evaluate(() => { let act = null; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('cancioneiro.perfil.')) try { act = JSON.parse(localStorage.getItem(k)).active; } catch {} } return { list: !document.querySelector('#view-list')?.hidden && document.querySelectorAll('#rows li a').length, admin: !document.querySelector('#view-admin')?.hidden, maestro: document.body.classList.contains('perfil-maestro'), act, hash: location.hash }; });
+      ev.push('depois ' + JSON.stringify(m));
+      if (!m.list || m.admin) bad.push('voltar não abriu a lista: ' + JSON.stringify(m));
+      if (!m.maestro) bad.push('voltar não mudou para o perfil Maestro');
+      if (m.act !== 'maestro') bad.push(`perfil guardado ativo = ${m.act}`);
+      if (!['', '#/'].includes(m.hash)) bad.push('hash mudou para ' + m.hash);
+      await page.click('#btn-perfil'); await sleep(600);
+      if (!(await count(page, '#perfis .perfil-opt[data-p="gestor"]'))) { bad.push('#perfis sem a opção Gestor depois de voltar'); return; }
+      await page.click('#perfis .perfil-opt[data-p="gestor"]'); await page.waitForSelector('#admin a.bo-row', { timeout: 8000 }).catch(() => {}); await sleep(600);
+      const g = await page.evaluate(() => ({ admin: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim() }));
+      if (!g.admin || g.title !== 'Gestão') bad.push('escolher Gestor não voltou à gestão: ' + JSON.stringify(g));
+      await page.evaluate(() => { location.hash = '#/bo/fontes'; }); await sleep(1200);
+      const lb = await page.evaluate(() => document.querySelector('#admin-back')?.getAttribute('aria-label'));
+      if (lb !== 'Voltar') bad.push(`#/bo/fontes: voltar com aria-label «${lb}»`);
+      await page.click('#admin-back'); await page.waitForSelector('#admin a.bo-row', { timeout: 8000 }).catch(() => {}); await sleep(600);
+      const i = await page.evaluate(() => ({ admin: !document.querySelector('#view-admin')?.hidden, title: document.querySelector('#admin-title')?.textContent.trim(), gestor: document.body.classList.contains('perfil-gestor') }));
+      ev.push('#/bo/fontes → ' + JSON.stringify(i));
+      if (!i.admin || i.title !== 'Gestão' || !i.gestor) bad.push('voltar de #/bo/fontes: ' + JSON.stringify(i));
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'alta' });
+  await t('FUN-104', 'Arranque fora do ?demo (v285, modo real simulado, conta Gestor): com o perfil guardado ativo = gestor, a app abre na lista de cânticos como Maestro (sem view-admin) e o Perfil oferece Gestor; com ativo = coro abre como Coro (só o Gestor passa a Maestro)', async () => {
+    const bad = [], ev = [], K = 'cancioneiro.perfil.11111111-1111-4111-8111-111111111111';
+    for (const [active, want] of [['gestor', 'maestro'], ['coro', 'coro']]) {
+      await withApp({ real: { role: 'gestor' }, storage: { [K]: { max: 'gestor', active } }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+        await sleep(2500); // depois da resposta do my_role (o perfil é confirmado no servidor)
+        const s = await page.evaluate(() => ({ list: !document.querySelector('#view-list')?.hidden && document.querySelectorAll('#rows li a').length, admin: !document.querySelector('#view-admin')?.hidden, perfil: [...document.body.classList].find(c => c.startsWith('perfil-')) }));
+        ev.push(`ativo ${active}: ${JSON.stringify(s)}`);
+        if (!s.list || s.admin) bad.push(`ativo ${active}: não abriu na lista (${JSON.stringify(s)})`);
+        if (s.perfil !== 'perfil-' + want) bad.push(`ativo ${active}: abriu como ${s.perfil} (esperado ${want})`);
+        if (active === 'gestor') {
+          await page.click('#btn-perfil'); await sleep(600);
+          if (!(await count(page, '#perfis .perfil-opt[data-p="gestor"]'))) bad.push('Perfil sem a opção Gestor');
+        }
+      });
+    }
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'alta' });
   await t('FUN-87', 'Rascunhos de letra (v248, ?demo): Coro sem .draft-bar no cantico_por_transcrever e sem «Rascunhos de letra» na gaveta; Maestro com a entrada (e o cântico na lista), .draft-bar com .draft-text; «Rever e publicar» abre #editor com o rascunho, #edit-reset escondido e aviso em #edit-msg; Guardar tira a caixa e mostra a letra; noutra abertura «Descartar» (dois toques) tira a caixa e a letra continua «por transcrever»', async () => {
     const bad = [], H = '#/cantico/cantico_por_transcrever';
     await withApp({ perfil: 'coro', hash: H }, async ({ page }) => {
@@ -1080,7 +1158,7 @@ async function suites(full) {
     await page.click('#col-mode'); await sleep(500);
     return !(await page.evaluate(() => !!document.querySelector('#col-ed select[id*="tpl"], #col-ed #col-tpl-sel'))) || 'a edição tem escolha de template';
   }), { sev: 'média' });
-  await t('FUN-102', 'Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+  await t('FUN-105', 'Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     if (!(await page.evaluate(() => document.querySelector('#song-new').open))) return 'formulário não abriu';
     await page.click('#sn-url-go'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
@@ -1091,7 +1169,7 @@ async function suites(full) {
     await page.click('#app-dlg-ok'); await sleep(300);
     return (await page.evaluate(() => document.querySelector('#song-new').open)) || 'o formulário fechou com o erro';
   }), { sev: 'média' });
-  await t('FUN-103', 'Novo cântico (v286): «Gerar de URL» traz na caixa o endereço copiado (área de transferência); «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+  await t('FUN-106', 'Novo cântico (v286): «Gerar de URL» traz na caixa o endereço copiado (área de transferência); «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => 'Vejam isto: https://exemplo.pt/letras/autor/titulo/ ' } }); });
     await page.click('#sn-url-go'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});

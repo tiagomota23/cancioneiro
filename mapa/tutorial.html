@@ -596,6 +596,7 @@ dialog.editor { width: min(94vw, 640px); max-width: none; }
 svg.perfil-ic { --ic-bg: var(--brand); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn svg.perfil-ic circle { fill: none; stroke: currentColor; }
 .perfil-btn svg.perfil-ic { width: var(--icon); height: var(--icon); }
+#admin-perfil svg.perfil-ic { --ic-bg: var(--surface); color: var(--accent); } /* o mesmo símbolo no canto superior direito da Gestão (v285) */
 body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
@@ -1242,7 +1243,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log tr.bo-err td { color: var(--danger); }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v283</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v285</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1306,13 +1307,14 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
   <!-- Gestão de utilizadores (perfil Gestor) -->
   <section id="view-admin" class="view white">
     <header class="songbar">
-      <button class="icon-btn" id="admin-back" aria-label="Voltar" style="visibility: hidden;">
+      <button class="icon-btn" id="admin-back" aria-label="Ver cânticos">
         <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
       </button>
       <h1 class="admin-title" id="admin-title">Gestão</h1>
       <div class="spacer"></div>
+      <button class="icon-btn perfil-btn" id="admin-perfil" aria-label="Perfil: Gestor" title="Perfil: Gestor"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle></svg></button>
     </header>
-    <div id="admin" class="admin"><h2>Pendentes</h2><a class="bo-row" href="#/gestao"><span>Pedidos de acesso</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Cânticos novos por aprovar</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Rascunhos de letra por rever</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Recortes dos livros por rever</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Folhas por publicar</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
+    <div id="admin" class="admin" data-home="1"><h2>Pendentes</h2><a class="bo-row" href="#/gestao"><span>Pedidos de acesso</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Cânticos novos por aprovar</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Rascunhos de letra por rever</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Recortes dos livros por rever</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a><a class="bo-row" href="#/bo/pendentes"><span>Folhas por publicar</span><span class="bo-n">1<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
       <h2>Gerir</h2>
       <a class="bo-row" href="#/gestao"><span>Utilizadores<small>pedidos, perfis, acessos, grupos de cada pessoa</small></span><span class="bo-n"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
       <a class="bo-row" href="#/bo/grupos"><span>Grupos<small>acrescentar, mudar nome, retirar</small></span><span class="bo-n">5<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
@@ -1394,7 +1396,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-08 v283</p>
+    <p class="small" id="info-count">28 cânticos · versão 2026-12-12 v285</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
@@ -1543,4 +1545,4 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
   
 
 
-<dialog class="tour center" open=""><div class="tour-hole" style="display: none;"></div><div class="tour-box" aria-live="polite"><p class="tour-msg">Bem-vindo ao Cancioneiro! Como Gestor, o início é a gestão da app.</p><div class="tour-nav"><span class="tour-n">1 / 5</span><button type="button" class="tour-skip">Saltar</button><button type="button" class="tour-next">Seguinte</button></div></div></dialog></body></html>
+<dialog class="tour center" open=""><div class="tour-hole" style="display: none;"></div><div class="tour-box" aria-live="polite"><p class="tour-msg">Esta é a gestão da app. A app abre sempre nos cânticos; chega-se aqui escolhendo o perfil Gestor no Perfil.</p><div class="tour-nav"><span class="tour-n">1 / 6</span><button type="button" class="tour-skip">Saltar</button><button type="button" class="tour-next">Seguinte</button></div></div></dialog></body></html>

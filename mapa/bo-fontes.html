@@ -596,6 +596,7 @@ dialog.editor { width: min(94vw, 640px); max-width: none; }
 svg.perfil-ic { --ic-bg: var(--brand); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn svg.perfil-ic circle { fill: none; stroke: currentColor; }
 .perfil-btn svg.perfil-ic { width: var(--icon); height: var(--icon); }
+#admin-perfil svg.perfil-ic { --ic-bg: var(--surface); color: var(--accent); } /* o mesmo símbolo no canto superior direito da Gestão (v285) */
 body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
@@ -1242,7 +1243,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log tr.bo-err td { color: var(--danger); }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v283</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v285</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1311,8 +1312,9 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       </button>
       <h1 class="admin-title" id="admin-title">Fontes</h1>
       <div class="spacer"></div>
+      <button class="icon-btn perfil-btn" id="admin-perfil" aria-label="Perfil: Gestor" title="Perfil: Gestor"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle></svg></button>
     </header>
-    <div id="admin" class="admin"><div class="aud-switch st-period" role="group" aria-label="Período das vistas"><button type="button" data-days="7" class="" aria-pressed="false">7 dias</button><button type="button" data-days="30" class="on" aria-pressed="true">30 dias</button><button type="button" data-days="90" class="" aria-pressed="false">90 dias</button></div>
+    <div id="admin" class="admin" data-home=""><div class="aud-switch st-period" role="group" aria-label="Período das vistas"><button type="button" data-days="7" class="" aria-pressed="false">7 dias</button><button type="button" data-days="30" class="on" aria-pressed="true">30 dias</button><button type="button" data-days="90" class="" aria-pressed="false">90 dias</button></div>
       <p class="small">De onde vêm os cânticos. Esconder uma fonte tira da app os cânticos que só vêm dela (para todos); suspender para a sincronização semanal. Uma fonte de tipo novo (outro site ou livro) é feita no código. O medidor à direita: vistas no período. Toque numa fonte para ver e mudar.</p>
       <label class="bo-search"><input type="search" data-search="fontes" placeholder="Procurar fonte" value="" autocomplete="off" enterkeyhint="search" aria-label="Procurar fonte" style=""></label><p class="small bo-none" data-none="fontes" hidden="">Nada encontrado.</p><div class="bo-fold"><div class="bo-src-w" data-id="original"><details class="bo-item bo-src" data-fold="fontes" data-key="original">
     <summary><span class="bo-sum-t"><b>Cancioneiro</b><small>Site · 24 cânticos</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><small>40 vistas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body">
@@ -1320,7 +1322,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
         <div class="st-tiles">
           <div class="st-tile"><b>24</b><span>Cânticos</span><small>14 só desta fonte</small></div>
           <div class="st-tile"><b>40</b><span>Vistas (30 dias)</span><small>18 cânticos · 7 pessoas</small></div>
-          <div class="st-tile"><b>07/12/2026</b><span>Última corrida</span><small>Sem novidades</small></div>
+          <div class="st-tile"><b>11/12/2026</b><span>Última corrida</span><small>Sem novidades</small></div>
         </div>
         <p class="small">Sincronização: segunda às 05:00 · próxima 14/12/2026 05:00</p>
         
@@ -1328,14 +1330,14 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
         <button type="button" class="switch-row pdf-opt" role="switch" aria-checked="false" data-k="suspended"><span class="pdf-pick-lbl">Sincronização suspensa</span><span class="switch"></span></button>
         <div class="adm-act bo-src-act"><button type="button" class="grp-ren bo-run">Correr já</button></div>
         
-        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>07/12/2026 12:53</td><td class="st-msg">Sem novidades</td></tr><tr><td>30/11/2026 12:53</td><td class="st-msg">1 novos</td></tr></tbody></table></div></details>
+        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>11/12/2026 04:39</td><td class="st-msg">Sem novidades</td></tr><tr><td>04/12/2026 04:39</td><td class="st-msg">1 novos</td></tr></tbody></table></div></details>
         </div></details></div><div class="bo-src-w" data-id="coro_clu"><details class="bo-item bo-src" data-fold="fontes" data-key="coro_clu">
     <summary><span class="bo-sum-t"><b>Coro</b><small>Google Drive · 5 cânticos</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><small>34 vistas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body">
         <p class="small">Google Drive</p>
         <div class="st-tiles">
           <div class="st-tile"><b>5</b><span>Cânticos</span><small>3 só desta fonte</small></div>
           <div class="st-tile"><b>34</b><span>Vistas (30 dias)</span><small>15 cânticos · 6 pessoas</small></div>
-          <div class="st-tile"><b>07/12/2026</b><span>Última corrida</span><small>2 importados · 1 por tratar</small></div>
+          <div class="st-tile"><b>11/12/2026</b><span>Última corrida</span><small>2 importados · 1 por tratar</small></div>
         </div>
         <p class="small">Sincronização: segunda às 06:15 · próxima 14/12/2026 06:15</p>
         <ul class="small bo-run-items"><li>importados: Veni Veni Emmanuel — contralto.mp3</li><li>importados: Veni Veni Emmanuel — tenor.mp3</li><li>por tratar: missa/Avé Maria/Avé Maria.pdf (pasta sem cântico associado)</li></ul>
@@ -1345,7 +1347,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
         <h3 class="bo-h3">Pastas do Drive</h3><p class="small">Pastas que a sincronização percorre. A conta ligada ao Drive do Coro tem de as conseguir ler.</p>
         <ul class="adm-list bo-roots"><li data-i="0"><div class="adm-who"><b>missa</b><small>cada subpasta é um cântico · <a href="https://drive.google.com/drive/folders/1Rd37zBWre5iv03lr89E9b-kxhqUX6o58" target="_blank" rel="noopener">abrir no Drive</a></small></div><div class="adm-act"><button type="button" class="adm-del bo-root-del">Retirar</button></div></li><li data-i="1"><div class="adm-who"><b>gestos</b><small>cada subpasta é um cântico · <a href="https://drive.google.com/drive/folders/1GCfBC-xv0LiuZZnkJobyoQihp33p2Ozy" target="_blank" rel="noopener">abrir no Drive</a></small></div><div class="adm-act"><button type="button" class="adm-del bo-root-del">Retirar</button></div></li><li data-i="2"><div class="adm-who"><b>cancioneiros</b><small>ficheiros soltos (sem cântico por subpasta) · <a href="https://drive.google.com/drive/folders/1K9sQfKoop2nLsCOVy8HOLAbuf-Px0ZH6" target="_blank" rel="noopener">abrir no Drive</a></small></div><div class="adm-act"><button type="button" class="adm-del bo-root-del">Retirar</button></div></li></ul>
         <p><button type="button" class="col-pick-new bo-root-add">+ Acrescentar pasta</button></p>
-        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>07/12/2026 12:53</td><td class="st-msg">2 importados · 1 por tratar</td></tr><tr><td>30/11/2026 12:53</td><td class="st-msg">Sem novidades</td></tr></tbody></table></div></details>
+        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>11/12/2026 04:39</td><td class="st-msg">2 importados · 1 por tratar</td></tr><tr><td>04/12/2026 04:39</td><td class="st-msg">Sem novidades</td></tr></tbody></table></div></details>
         </div></details></div><div class="bo-src-w" data-id="songbook"><details class="bo-item bo-src" data-fold="fontes" data-key="songbook">
     <summary><span class="bo-sum-t"><b>Songbook</b><small>Livro importado · 3 cânticos</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><small>28 vistas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body">
         <p class="small">Livro importado</p>
@@ -1382,7 +1384,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
         <div class="st-tiles">
           <div class="st-tile"><b>1</b><span>Cânticos</span><small>1 só desta fonte</small></div>
           <div class="st-tile"><b>16</b><span>Vistas (30 dias)</span><small>6 cânticos · 3 pessoas</small></div>
-          <div class="st-tile"><b>07/12/2026</b><span>Última corrida</span><small>Sem novidades</small></div>
+          <div class="st-tile"><b>11/12/2026</b><span>Última corrida</span><small>Sem novidades</small></div>
         </div>
         <p class="small">Sincronização: segunda às 06:30 · próxima 14/12/2026 06:30</p>
         
@@ -1390,14 +1392,14 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
         <button type="button" class="switch-row pdf-opt" role="switch" aria-checked="false" data-k="suspended"><span class="pdf-pick-lbl">Sincronização suspensa</span><span class="switch"></span></button>
         <div class="adm-act bo-src-act"><button type="button" class="grp-ren bo-run">Correr já</button></div>
         
-        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>07/12/2026 12:53</td><td class="st-msg">Sem novidades</td></tr></tbody></table></div></details>
+        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>11/12/2026 04:39</td><td class="st-msg">Sem novidades</td></tr></tbody></table></div></details>
         </div></details></div><div class="bo-src-w" data-id="librone"><details class="bo-item bo-src" data-fold="fontes" data-key="librone">
     <summary><span class="bo-sum-t"><b>Librone dei canti</b><small>Site · 1 cântico</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span><small>10 vistas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body">
         <p class="small">Site · <a href="https://www.libronedeicanti.it" target="_blank" rel="noopener">libronedeicanti.it</a></p>
         <div class="st-tiles">
           <div class="st-tile"><b>1</b><span>Cânticos</span><small>1 só desta fonte</small></div>
           <div class="st-tile"><b>10</b><span>Vistas (30 dias)</span><small>3 cânticos · 2 pessoas</small></div>
-          <div class="st-tile"><b>07/12/2026</b><span>Última corrida</span><small>1 cânticos novos</small></div>
+          <div class="st-tile"><b>11/12/2026</b><span>Última corrida</span><small>1 cânticos novos</small></div>
         </div>
         <p class="small">Sincronização: segunda às 06:45 · próxima 14/12/2026 06:45</p>
         <ul class="small bo-run-items"><li>cânticos novos: Notte di Natale</li></ul>
@@ -1405,7 +1407,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
         <button type="button" class="switch-row pdf-opt" role="switch" aria-checked="false" data-k="suspended"><span class="pdf-pick-lbl">Sincronização suspensa</span><span class="switch"></span></button>
         <div class="adm-act bo-src-act"><button type="button" class="grp-ren bo-run">Correr já</button></div>
         
-        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>07/12/2026 12:53</td><td class="st-msg">1 cânticos novos</td></tr><tr class="bo-err"><td>30/11/2026 12:53</td><td class="st-msg">Erro: sync-librone: HTTP 502</td></tr></tbody></table></div></details>
+        <details class="bo-log"><summary>Registo das últimas corridas<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="st-scroll"><table class="st-table"><thead><tr><th>Data</th><th>Resultado</th></tr></thead><tbody><tr><td>11/12/2026 04:39</td><td class="st-msg">1 cânticos novos</td></tr><tr class="bo-err"><td>04/12/2026 04:39</td><td class="st-msg">Erro: sync-librone: HTTP 502</td></tr></tbody></table></div></details>
         </div></details></div><div class="bo-src-w" data-id="novos"><details class="bo-item bo-src" data-fold="fontes" data-key="novos">
     <summary><span class="bo-sum-t"><b>Novos Cânticos</b><small>Acrescentados na app · 1 cântico</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span><small>4 vistas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body">
         <p class="small">Acrescentados na app</p>
@@ -1491,7 +1493,7 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-08 v283</p>
+    <p class="small" id="info-count">28 cânticos · versão 2026-12-12 v285</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
