@@ -1175,15 +1175,14 @@ async function suites(full) {
     await page.click('#app-dlg-ok'); await sleep(300);
     return (await page.evaluate(() => document.querySelector('#song-new').open)) || 'o formulário fechou com o erro';
   }), { sev: 'média' });
-  await t('FUN-106', 'Novo cântico (v286): «Gerar de URL» com botão «Colar» dentro da janela que põe na caixa o endereço copiado; endereços com mais de 80 caracteres não são cortados; «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+  await t('FUN-106', 'Novo cântico (v291): «Gerar de URL» abre com o endereço copiado já na caixa (sem botão «Colar»); endereços com mais de 80 caracteres não são cortados; «×» no fim da caixa em uso apaga o texto e a caixa continua em uso; sem texto, sem «×»', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => 'Vejam isto: https://exemplo.pt/letras/autor/titulo/ ' } }); });
     await page.click('#sn-url-go'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
-    // «Colar» dentro da janela (o iPhone só deixa ler a área de transferência com um toque, e mostra o «Colar» do sistema junto)
-    if ((await page.textContent('#app-dlg-extra').catch(() => '')).trim() !== 'Colar' || !(await vis(page, '#app-dlg-extra'))) return 'sem botão «Colar» na janela';
-    await page.click('#app-dlg-extra'); await sleep(300);
+    await sleep(300);
+    if (await vis(page, '#app-dlg-extra')) return 'botão extra na janela: «' + (await page.textContent('#app-dlg-extra')).trim() + '»';
     const v = await page.inputValue('#app-dlg-input').catch(() => '');
-    if (v !== 'https://exemplo.pt/letras/autor/titulo/') return 'caixa do endereço depois de «Colar»: «' + v + '»';
+    if (v !== 'https://exemplo.pt/letras/autor/titulo/') return 'caixa do endereço ao abrir: «' + v + '»';
     const long = 'https://exemplo.pt/' + 'x'.repeat(150);
     await page.fill('#app-dlg-input', long);
     if ((await page.inputValue('#app-dlg-input')).length !== long.length) return 'endereço comprido cortado na caixa';

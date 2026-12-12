@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v290';
+  const APP_VERSION = '2026-12-12 v291';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2154,12 +2154,11 @@
     snGate();
   };
   $('sn-url-go').onclick = async () => {
-    // endereço copiado (v286): «Colar» dentro da janela (no iPhone o sistema pede confirmação junto ao botão); onde o
-    // browser já deu licença (Chrome, Android) vem logo na caixa
+    // endereço copiado (v291): lê-se logo no toque (tem de ser no próprio toque; no iPhone o sistema mostra o seu «Colar»)
+    // e, se for um endereço, vem já na caixa; sem botão «Colar» na janela
     const urlOf = t => (String(t || '').match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]; // também com texto antes do endereço
-    let clip = '';
-    try { if ((await navigator.permissions.query({ name: 'clipboard-read' })).state === 'granted') clip = urlOf(await navigator.clipboard.readText()); } catch (e) {}
-    const u = (await appDialog({ title: 'Gerar de URL', msg: 'Endereço (URL) de uma página com a letra do cântico', input: clip, maxLength: 2000, paste: urlOf }))?.trim?.(); if (!u) return;
+    let clip; try { clip = navigator.clipboard.readText().then(urlOf, () => ''); } catch (e) { clip = null; }
+    const u = (await appDialog({ title: 'Gerar de URL', msg: 'Endereço (URL) de uma página com a letra do cântico', input: '', maxLength: 2000, fill: clip }))?.trim?.(); if (!u) return;
     const b = $('sn-url-go'); b.disabled = true; $('sn-msg').textContent = 'A ler a página…';
     try { const d = await api('scrape', { url: u }); fill(d); $('sn-msg').textContent = 'Gerado a partir da página: confira o título, o autor, a categoria e a letra antes de guardar.'; }
     catch (e) {
@@ -2375,7 +2374,7 @@
   $('edit-reset').onclick = () => revertLyrics(editSlug, $('edit-reset'));
 
   // ---------- Janelas da app (em vez de alert/confirm/prompt do sistema, para manter o aspeto) ----------
-  function appDialog({ title = '', msg = '', html = '', input = null, list = null, ok = 'OK', okHtml = '', cancel = 'Cancelar', extra = '', optional = false, maxLength = 80, paste = null }) {
+  function appDialog({ title = '', msg = '', html = '', input = null, list = null, ok = 'OK', okHtml = '', cancel = 'Cancelar', extra = '', optional = false, maxLength = 80, fill = null }) {
     return new Promise(resolve => {
       const d = $('app-dlg');
       $('app-dlg-title').textContent = title; $('app-dlg-title').hidden = !title;
@@ -2398,13 +2397,8 @@
       $('app-dlg-cancel').onclick = () => done(input !== null || list ? null : false);
       lst.querySelectorAll('button:not([disabled])').forEach(b => b.onclick = () => done(list[+b.dataset.i].value));
       $('app-dlg-extra').onclick = () => done({ extra: true, value: inp.value });
-      // «Colar» (v286): lê a área de transferência com um toque dentro da janela (no iPhone, o «Colar» do sistema aparece
-      // junto ao botão); paste(texto) devolve o que pôr na caixa (ou '' se não servir)
-      if (paste) {
-        $('app-dlg-extra').textContent = 'Colar'; $('app-dlg-extra').hidden = !(navigator.clipboard && navigator.clipboard.readText);
-        $('app-dlg-extra').onclick = async () => { const note = t => { $('app-dlg-msg').textContent = t; $('app-dlg-msg').hidden = false; }; // (um aviso por baixo da janela não se via)
-          try { const v = paste(await navigator.clipboard.readText()); if (v) { inp.value = v; gate(); } else note('Não há um endereço copiado.'); } catch (e) { note('Não foi possível colar. Toque na caixa e use «Colar».'); } inp.focus(); };
-      }
+      // fill: promessa com o texto a pôr na caixa quando chegar (só se ainda estiver vazia)
+      if (fill) fill.then(v => { if (v && !inp.value && d.open) { inp.value = v; gate(); inp.select(); } });
       inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('app-dlg-ok').disabled) done(inp.value); } };
       d.oncancel = e => { e.preventDefault(); done(input !== null || list ? null : false); };
       d.showModal();
