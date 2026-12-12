@@ -203,7 +203,14 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v287 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+- v288: a tradução para português deixa de aparecer quando a família tem versão cantada nessa língua (FUN-107).
+- v289: tradução para português em `details.tr-sec` recolhido no fim da letra (também na partilha); `.tr-switch` removido.
+- Dados (12 dez): 11 traduções falsas limpas (E verrà «Ver "E virá"» + 10 legendas de acordes do Librone); cópia em
+  rascunho. sync-songs v10 e parse.py ignoram remissões «Ver "…"». Sincronização corrida: sem alterações.
+- Sugestão do mapa (sem urgência): uma só regra para `.bo-log summary` e `.tr-sec > summary`. app.js 343 KB / 350.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v289 (main = perfis-tmp = ramo de trabalho), conteudo v51,
+sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
 deu licença (permissions clipboard-read granted). appDialog maxLength (a caixa cortava endereços com mais de 80
