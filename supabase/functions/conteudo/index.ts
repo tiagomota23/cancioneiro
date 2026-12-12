@@ -262,7 +262,9 @@ const decodeEnt = t => t.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rs
   if (k[0] === '#') { const n = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return n ? String.fromCodePoint(n) : m; }
   return map[k] ?? m;
 });
-const htmlText = h => decodeEnt(h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n\n').replace(/<[^>]+>/g, '')).replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+// texto de um bloco HTML: as quebras do código-fonte não contam (só <br> e fins de parágrafo), para não aparecerem
+// linhas em branco entre todas as linhas (v286)
+const htmlText = h => decodeEnt(h.replace(/\s*\n\s*/g, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n\n').replace(/<[^>]+>/g, '')).replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 async function scrape(raw) {
   let url = await publicHost(publicUrl(raw.trim())), r;
   for (let i = 0; ; i++) {
@@ -276,34 +278,76 @@ async function scrape(raw) {
   const reader = r.body.getReader(); const parts = []; let n = 0;
   while (n < 1.5e6) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; }
   reader.cancel().catch(() => {});
-  const html = new TextDecoder().decode(new Uint8Array(parts.flatMap(p => [...p]))).replace(/<(script|style|noscript|svg|nav|header|footer|aside|form)\b[\s\S]*?<\/\1>/gi, ' ');
-  const meta = k => (html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)`, 'i')) || [])[1];
-  let title = decodeEnt(meta('og:title') || (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]?.replace(/<[^>]+>/g, '') || (html.match(/<title>([^<]*)/i) || [])[1] || '').trim();
-  let author = decodeEnt(meta('music:musician') || meta('author') || '').trim();
+  return parsePage(new TextDecoder().decode(new Uint8Array(parts.flatMap(p => [...p]))), url);
+}
+// título, autor e letra de uma página (função pura, para se poder testar sem rede; v286: título e autor de mais sítios)
+function parsePage(raw, url) {
+  // título e autor: antes de tirar o cabeçalho (o <h1> e os dados estruturados vivem muitas vezes lá);
+  // <meta> com os atributos por qualquer ordem
+  const meta = k => decodeEnt((raw.match(new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${k}["'][^>]*content=["']([^"']*)`, 'i')) ||
+    raw.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${k}["']`, 'i')) || [])[1] || '').trim();
+  const tagText = re => decodeEnt(((raw.match(re) || [])[1] || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  // dados estruturados (schema.org MusicComposition / MusicRecording / CreativeWork): nome, artista, letrista, letra
+  const ld = { title: '', author: '', text: '' };
+  const pick = v => !v ? '' : typeof v === 'string' ? v : Array.isArray(v) ? v.map(pick).filter(Boolean).join(', ') : (v.name || v.text || '');
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    const t = [].concat(o['@type'] || []).join(' ');
+    if (/Music(Composition|Recording)|CreativeWork/.test(t)) {
+      if (!ld.title && o.name) ld.title = pick(o.name);
+      if (!ld.author) ld.author = pick(o.byArtist) || pick(o.lyricist) || pick(o.composer) || pick(o.author);
+      if (!ld.text && o.lyrics) ld.text = pick(o.lyrics);
+    }
+    for (const k of ['@graph', 'recordingOf', 'mainEntity', 'itemListElement']) if (o[k]) walk(o[k]);
+  };
+  for (const m of raw.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { walk(JSON.parse(m[1])); } catch (e) {} }
+  // o "autor" ou partes do título que são o próprio site não servem
+  const key = x => norm(x).replace(/[^a-z0-9]/g, '');
+  const host = key(url.hostname.replace(/^www\./, '').split('.')[0]), siteName = key(meta('og:site_name'));
+  const isSite = x => { const k = key(x); return !k || k.includes(host) || (!!siteName && k.includes(siteName)) || /\.(com|org|net|it|pt|br|es|fr)\b/i.test(x); };
+  let title = ld.title || meta('og:title') || meta('twitter:title') || tagText(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || tagText(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  let author = ld.author || meta('music:musician') || meta('byArtist') || meta('author');
+  if (author && isSite(author)) author = '';
+  // «Título – Autor», «Autor – Título Lyrics», «Título | Site»: a parte com «letra / lyrics / testo» é o título
+  const MARK = /\b(letra|letras|lyrics|testo|paroles|songtext|cifra|cifras|accordi|chords)\b/gi;
+  if (!ld.title) {
+    const tparts = title.split(/\s[-–—|:·]\s|\s?[|·]\s?/).map(x => x.trim()).filter(x => x && x.replace(MARK, '').replace(/\b(e|and|y|et|de|di)\b/gi, '').trim() && !isSite(x));
+    if (tparts.length) {
+      const ti = Math.max(0, tparts.findIndex(x => new RegExp(MARK.source, 'i').test(x)));
+      title = tparts[ti].replace(MARK, '').replace(/\s+(e|and|y|et|de|di|do|da)\s*$/i, '').replace(/^\s*(de|di|do|da)\s+/i, '').replace(/\s+/g, ' ').trim();
+      const rest = tparts.filter((x, k) => k !== ti);
+      if (!author && rest.length) author = rest[ti === 0 ? 0 : rest.length - 1].replace(MARK, '').trim();
+    }
+  }
+  // último recurso: o endereço (ex.: …/madredeus/milagre/ → autor «Madredeus», título «Milagre»)
+  const GEN = /^(letras?|lyrics?|musicas?|cancoes|canzoni|testi|songs?|cifras?|artist[ai]?s?|index|amp|[a-z]{2})$/;
+  const segs = url.pathname.split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } })
+    .map(x => x.replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_+]+/g, ' ').replace(/\b\d{3,}\b/g, '').trim()).filter(x => x && !GEN.test(key(x)));
+  const cap = x => x.replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  if (!title && segs.length) title = cap(segs[segs.length - 1]);
+  if (!author && segs.length >= 2 && key(segs[segs.length - 1]) === key(title)) author = cap(segs[segs.length - 2]);
+  if (key(author) === key(title)) author = '';
   // letra: dados estruturados ou o bloco com mais quebras de linha (preferindo classes como lyrics / letra / testo / paroles)
-  let text = '';
-  for (const m of html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { const j = JSON.stringify(JSON.parse(m[1])); const t = (j.match(/"lyrics":\{[^}]*"text":"((?:[^"\\]|\\.)*)"/) || [])[1]; if (t) text = JSON.parse('"' + t + '"'); } catch (e) {} }
+  const html = raw.replace(/<(script|style|noscript|svg|nav|header|footer|aside|form)\b[\s\S]*?<\/\1>/gi, ' ');
+  let text = ld.text;
   if (!text) {
     let best = null;
     const re = /<(pre|div|p|section|article|span|td)\b([^>]*)>/gi; let m;
     while ((m = re.exec(html))) {
       const start = m.index + m[0].length, end = html.indexOf('</' + m[1], start); if (end < 0) continue;
       const inner = html.slice(start, end); if (inner.length > 20000) continue;
-      const brs = (inner.match(/<br\s*\/?>|\n/gi) || []).length + (m[1] === 'pre' ? 5 : 0);
+      const brs = (inner.match(/<br\s*\/?>|<\/p>|\n/gi) || []).length + (m[1] === 'pre' ? 5 : 0);
       const score = brs * (/(lyric|letra|testo|paroles|songtext|song-text|cifra|letter|tekst)/i.test(m[2]) ? 3 : 1);
-      if (brs >= 4 && (!best || score > best.score)) best = { score, inner };
+      if (brs >= 4 && (!best || score > best.score)) best = { score, inner, pre: m[1] === 'pre' };
     }
-    if (best) text = htmlText(best.inner);
+    if (best) text = best.pre ? decodeEnt(best.inner.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')) : htmlText(best.inner);
   }
-  text = text.replace(/\r/g, '').trim();
+  text = text.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').trim();
+  // uma linha em branco entre todas as linhas (um parágrafo por verso): tirá-las
+  const ls = text.split('\n');
+  if (ls.length > 6 && ls.every((l, k) => (k % 2 === 1) === !l.trim())) text = ls.filter(l => l.trim()).join('\n');
   if (text.split('\n').filter(l => l.trim()).length < 3) throw new Error('Não foi possível encontrar a letra nessa página. Pode copiá-la e colá-la no formulário.');
-  // o "autor" de algumas páginas é o próprio site: não serve
-  const host = url.hostname.replace(/^www\./, '').split('.')[0];
-  if (/\.(com|org|net|it|pt|es|fr)\b/i.test(author) || norm(author).replace(/[^a-z]/g, '').includes(norm(host).replace(/[^a-z]/g, ''))) author = '';
-  // «Título – Autor», «Título — Testo e accordi», «Título | Site» nos títulos das páginas
-  const WORDS = /\b(letra|letras|lyrics|testo|testi|accordi|chords|cifra|cifras|paroles|songtext|e|and|y|et)\b/ig;
-  const tparts = title.split(/\s[-–—|]\s/).map(x => x.trim()).filter(x => x && x.replace(WORDS, '').trim() && !norm(x).includes(norm(host)));
-  if (tparts.length) { title = tparts[0]; if (!author && tparts.length > 1) author = tparts[tparts.length - 1].replace(WORDS, '').trim(); }
   return { title: title.slice(0, 120), author: author.slice(0, 120), text: text.slice(0, 20000), url: url.href };
 }
 // apagar um ficheiro do Storage (a API só apaga com a lista de caminhos)
