@@ -2564,14 +2564,15 @@
       || pool.find(s => s.has_translation) || pool[0];
   }
   function tourSteps() {
-    // perfil Gestor em uso: o início é a gestão da app (v272); a volta mostra-a e lembra que os cânticos estão no perfil Maestro
+    // perfil Gestor em uso: o início é a gestão da app (v272); a app abre sempre nos cânticos (v285) e entra-se aqui pelo Perfil
     if (lvl() >= 4) {
       const goBo = async () => { await goHome(); await waitFor('.bo-row'); };
       return [
-        { go: goBo, msg: 'Bem-vindo ao Cancioneiro! Como Gestor, o início é a gestão da app.' },
+        { go: goBo, msg: 'Esta é a gestão da app. A app abre sempre nos cânticos; chega-se aqui escolhendo o perfil Gestor no Perfil.' },
         { go: goBo, el: '#admin h2', msg: '«Pendentes»: o que espera por uma decisão — pedidos de acesso, cânticos novos, rascunhos de letra, recortes dos livros e folhas por publicar. Cada linha abre a lista.' },
         { go: async () => { await goBo(); const r = await waitFor('a.bo-row[href="#/gestao"]'); if (r) r.scrollIntoView({ block: 'center' }); }, el: 'a.bo-row[href="#/gestao"]', msg: '«Gerir»: utilizadores, grupos, folhas (publicar, prazos, apagar e as estatísticas de cada uma), templates de folha, fontes (sincronização, esconder uma fonte, correr já, pastas do Drive) e estatísticas de utilização. As definições chegam numa próxima versão.' },
-        { go: async () => { await goBo(); const r = await waitFor('#bo-perfil'); if (r) r.scrollIntoView({ block: 'center' }); }, el: '#bo-perfil', msg: 'Para ver e procurar cânticos, mude aqui para o perfil Maestro (ou outro); o tutorial desse perfil mostra o resto da app. Volta à gestão escolhendo de novo o perfil Gestor.' },
+        { go: goBo, el: '#admin-back', msg: 'A seta volta aos cânticos (perfil Maestro); o tutorial desse perfil mostra o resto da app.' },
+        { go: goBo, el: '#admin-perfil', msg: 'O símbolo no canto superior direito abre o Perfil: escolher outro perfil ou voltar à gestão com o perfil Gestor.' },
         { go: goBo, msg: 'Pronto! Pode rever este tutorial no Perfil → «i» → «Ver o tutorial».' },
       ];
     }
@@ -2609,8 +2610,9 @@
       st.push({ go: async () => { await openPerfil(); const g = await waitFor('#perfis-groups h3'); if (g) g.scrollIntoView({ block: 'center' }); }, el: '#perfis-groups', msg: 'Os seus grupos: recebe as folhas dos grupos em que está. Sem nenhum grupo, não recebe folhas.' });
       st.push({ go: openPerfil, el: '#perfis-install', msg: 'Instalar a app no ecrã principal do telemóvel.' });
       if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? '' : ' Um Maestro aprova-o.') });
-      if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: L >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
-      if (L >= 4) st.push({ go: openPerfil, el: '.perfil-stats', msg: '«Estatísticas de utilização»: quem usa a app, que cânticos se veem, que funcionalidades e perfis se usam, descarregamentos, padrões e erros.' });
+      if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: lvl() >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
+      if (L >= 4) st.push({ go: openPerfil, el: '.perfil-opt[data-p="gestor"]', msg: '«Gestor» abre a gestão da app: pendentes, utilizadores, grupos, folhas, fontes e estatísticas. A app abre sempre nos cânticos.' });
+      if (lvl() >= 4) st.push({ go: openPerfil, el: '.perfil-stats', msg: '«Estatísticas de utilização»: quem usa a app, que cânticos se veem, que funcionalidades e perfis se usam, descarregamentos, padrões e erros.' });
       st.push({ go: openPerfil, el: '#perfil-info', msg: 'O «i» tem a ajuda, partilhar a app (com convite para um perfil) e «Ver o tutorial», para rever esta volta.' });
     }
     if (L >= 3) st.push({ go: async () => { closeAllDialogs(); openDrawer(); await waitFor('.col-new'); }, el: '.col-new', msg: 'Nas coleções, «+ Nova folha» cria a folha de uma Missa: escolhe um template ao criá-la (ex.: Missa) e abre logo a edição, com «+ Adicionar cântico» em cada secção (✎ num cântico muda a letra só nessa folha). A folha fica por publicar (só Maestros e Gestores a veem) até «Publicar», onde escolhe os grupos que a recebem; depois pode partilhá-la e gerar o PDF. Os cânticos novos esperam aqui pela sua aprovação, em «Novos Cânticos».' });

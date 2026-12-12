@@ -1,0 +1,89 @@
+{
+ "version": "285",
+ "level": "quick",
+ "date": "2026-12-12",
+ "secs": 221,
+ "results": [
+  {
+   "id": "FUN-01.gestor",
+   "title": "Arranque no perfil gestor (v272): abre a gestão (view-admin «Gestão», com botão voltar para os cânticos (v285), com linhas .bo-row) e sem erros JS",
+   "status": "pass",
+   "detail": "gestão com 13 linhas, 2652 ms",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 4053
+  },
+  {
+   "id": "FUN-01.maestro",
+   "title": "Arranque no perfil maestro: índice com cânticos e sem erros JS",
+   "status": "pass",
+   "detail": "30 linhas, 2398 ms",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 3658
+  },
+  {
+   "id": "FUN-01.coro",
+   "title": "Arranque no perfil coro: índice com cânticos e sem erros JS",
+   "status": "pass",
+   "detail": "30 linhas, 2418 ms",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 3674
+  },
+  {
+   "id": "FUN-01.cancioneiro",
+   "title": "Arranque no perfil cancioneiro: índice com cânticos e sem erros JS",
+   "status": "pass",
+   "detail": "8 linhas, 2385 ms",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 3638
+  },
+  {
+   "id": "FUN-98",
+   "title": "Back office do Gestor (v272–v281, ?demo): cada ecrã da gestão (#/ «Gestão», #/bo/pendentes, #/bo/folhas, #/bo/templates, #/bo/fontes, #/bo/grupos (v280, Maestro vai para a lista), #/estatisticas, #/gestao) abre em view-admin, sai de «A carregar…» em ≤ 8 s e tem conteúdo (pedido da webapp depois da v274, que ficava presa); #/ sem botão voltar e com ligações para pendentes, folhas, templates, estatísticas e #bo-perfil; nos outros perfis #/ continua a ser a lista",
+   "status": "pass",
+   "detail": "#/: «Gestão» 20 itens · #/bo/pendentes: «Pendentes» 10 itens · #/bo/folhas: «Folhas» 4 itens · #/bo/templates: «Templates» 1 itens · #/bo/fontes: «Fontes» 29 itens · #/bo/grupos: «Grupos» 6 itens · #/estatisticas: «Estatísticas» 64 itens · #/gestao: «Utilizadores» 6 itens",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 41254
+  },
+  {
+   "id": "FUN-101",
+   "title": "Início da gestão guarda a posição (v284, ?demo, Gestor, 390×600): deslocar o início, abrir Estatísticas, Fontes, Utilizadores e Folhas (ligação posta no ecrã sem o Playwright deslocar) e voltar com #admin-back e com o voltar do browser → scrollY igual (±4 px)",
+   "status": "pass",
+   "detail": "#/estatisticas (botão) 537→537 · #/bo/fontes (browser) 446→446 · #/gestao (botão) 0→0 · #/bo/folhas (browser) 281→281",
+   "dim": "Funcionalidade — interface",
+   "sev": "baixa",
+   "ms": 13086
+  },
+  {
+   "id": "FUN-25",
+   "title": "Tutorial: aparece na 1.ª vez e «Saltar» fecha-o sem voltar a aparecer",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 8353
+  },
+  {
+   "id": "FUN-36",
+   "title": "Tutorial (Maestro): o passo que aponta para «+ Nova folha» encontra o elemento",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 17736
+  },
+  {
+   "id": "FUN-71",
+   "title": "Tutorial completo em cada perfil (v228; v230 a 390×844, 375×667 e 360×640, caixa sempre no ecrã; v272: o do Gestor é sobre a gestão — Pendentes, Gerir, Ver cânticos — e tem de abrir sozinho na 1.ª vez como os outros): com a lista de cânticos lenta (2,5 s) e grupos, percorre todos os passos até «Terminar»; cada passo com elemento fica destacado (.tour-hole visível, sem .center); passos do cântico presentes; Coro+ com temas e gravações; Maestro+ com «Editar cântico» e «Nova folha»",
+   "status": "pass",
+   "detail": "cancioneiro 390×844 12 passos (+língua) · coro 390×844 17 passos (+língua) (+partituras) · maestro 390×844 20 passos (+língua) (+partituras) · gestor 390×844 6 passos (gestão) · cancioneiro 375×667 12 passos (+língua) · coro 375×667 17 passos (+língua) (+partituras) · maestro 375×667 20 passos (+língua) (+partituras) · gestor 375×667 6 passos (gestão) · cancioneiro 360×640 12 passos (+língua) · coro 360×640 17 passos (+língua) (+partituras) · maestro 360×640 20 passos (+língua) (+partituras) · gestor 360×640 6 passos (gestão)",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 124490
+  }
+ ]
+}

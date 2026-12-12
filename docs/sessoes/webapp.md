@@ -203,7 +203,12 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   pedido e ficam guardados no telemóvel até expirarem.
 
 ## Estado e pendentes (8 dez 2026, v276)
-**PARA RETOMAR DEPOIS DE LIMPAR (11 dez):** tudo publicado até à v284 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v285 (main = perfis-tmp = ramo de trabalho). Nada a meio.
+v285 (pedido do Tiago, 12 dez): a app abre sempre numa vista de cânticos — quem estava no Gestor abre como Maestro
+(`startAs` em loadPerfil; no ?demo vale o perfil do endereço, para os testes); entra-se na Gestão escolhendo Gestor no
+Perfil. Na Gestão: a seta do início (#admin-back) leva aos cânticos (perfil Maestro) e o símbolo do perfil
+(#admin-perfil) está no canto superior direito de todos os ecrãs. Tutorial revisto (Gestor e Maestro com conta de
+Gestor). Testes FUN-01/25/36/71/98/101 ok.
 11 dez — egress da Supabase: email de 10 dez (quota do plano gratuito excedida; tolerância até 10 jan 2027). Causa: a
 cópia diária descarregava os 1436 ficheiros (459 MB) do bucket coro todos os dias desde 5 dez (~1440 pedidos de storage/dia
 em usage.api-counts; antes ~24). A sessão backup tornou a cópia incremental (espelho no OneDrive; commit bf81992).
