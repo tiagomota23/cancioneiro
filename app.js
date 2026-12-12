@@ -2459,6 +2459,7 @@
     $('btn-perfil').setAttribute('aria-label', 'Perfil: ' + p.label);
     $('btn-perfil').title = 'Perfil: ' + p.label;
     if (solo) { $('btn-perfil').setAttribute('aria-label', 'Informação'); $('btn-perfil').title = 'Informação'; }
+    $('admin-perfil').querySelector('svg').innerHTML = p.icon; $('admin-perfil').title = 'Perfil: ' + p.label; $('admin-perfil').setAttribute('aria-label', 'Perfil: ' + p.label); $('admin-perfil').hidden = solo;
     for (const x of PERFIS) document.body.classList.toggle('perfil-' + x.id, x === p);
     for (const x of PERFIS) document.documentElement.classList.toggle('perfil-' + x.id, x === p); // cores do perfil (theme.css): no <html> para --accent e afins as apanharem
     document.body.classList.toggle('lvl-1', lvl() < 2);
@@ -2470,9 +2471,11 @@
     lyricCache.clear(); lyricFailed.clear();
     if (allSongs.length) applySource();
   }
+  let picked = false; // a pessoa já escolheu um perfil nesta abertura (a resposta lenta do servidor não a tira de lá)
   function setPerfil(id, save) {
     if (!rankOf(id) || rankOf(id) > rankOf(maxRole)) id = maxRole;
     const changed = id !== perfil;
+    if (save) picked = true;
     if (changed && save) T.track('perfil.switch', null, { from: perfil, to: id });
     perfil = id;
     store.set(perfilKey(), { max: maxRole, active: perfil });
@@ -2489,9 +2492,12 @@
     try { const { data, error } = await sb.rpc('can_listen'); if (error) return; applyListen(data === true); store.set(listenKey(), data === true); } catch (e) {}
   }
   // perfil da pessoa: guardado no telemóvel para abrir logo, e confirmado no servidor
+  // a app abre sempre numa vista de cânticos (Cancioneiro, Coro ou Maestro): quem estava no Gestor abre como Maestro e
+  // entra na Gestão pelo símbolo do perfil (v285, pedido do Tiago). No ?demo, o perfil pedido no endereço vale (testes).
+  const startAs = id => id === 'gestor' && !DEMO ? 'maestro' : id;
   async function loadPerfil() {
     const c = store.get(perfilKey(), null);
-    if (c && c.max) { maxRole = c.max; setPerfil(c.active); }
+    if (c && c.max) { maxRole = c.max; setPerfil(startAs(c.active)); }
     let role = null;
     if (DEMO) role = new URLSearchParams(location.search).get('perfil') || 'gestor';
     else {
@@ -2503,7 +2509,7 @@
     if (roleChanged) setTimeout(recheckList, 0); // perfil da conta mudou: a lista também muda
     await loadListen(); // antes do tutorial da 1.ª abertura, que mostra o passo do microfone só a quem o tem
     const meta = !DEMO && session && session.user.user_metadata || {};
-    setPerfil((c && c.active) || meta.cancioneiro_perfil || maxRole);
+    setPerfil(picked ? perfil : startAs((c && c.active) || meta.cancioneiro_perfil || maxRole)); // escolhido entretanto: fica
     T.start(); // abertura da app (estatísticas), já com o perfil certo
   }
   function openPerfis() {
@@ -2518,6 +2524,7 @@
     $('perfis').showModal();
   }
   $('btn-perfil').onclick = () => { if (rankOf(maxRole) <= 1) { $('info').showModal(); $('info').scrollTop = 0; } else openPerfis(); };
+  $('admin-perfil').onclick = () => $('btn-perfil').click();
 
   // ninguém pode selecionar nem copiar o texto da letra (o botão de copiar, do perfil Coro para cima, continua a funcionar)
   const inSong = e => e.target && e.target.closest && e.target.closest('#song');
