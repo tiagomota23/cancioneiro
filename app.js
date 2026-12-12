@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v299';
+  const APP_VERSION = '2026-12-12 v300';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -449,7 +449,7 @@
       demoFull = new Map(full.map(s => [s.slug, s]));
       return full.map(({ lyrics, translation, lyrics_edit, ...x }) => ({ ...x, has_translation: !!translation, is_edited: !!lyrics_edit }));
     }
-    const cols = 'slug,number,book_page,title,author,language,translation_language,version_of,has_chords,has_translation,pdf_url,rights,is_edited,edited_by,edited_at,updated_at,cancioneiro,promoted_by,promoted_at,approved,added_by,added_at,parecidos,' +
+    let cols = 'slug,number,book_page,title,author,language,translation_language,version_of,has_chords,has_translation,pdf_url,rights,is_edited,edited_by,edited_at,updated_at,cancioneiro,promoted_by,promoted_at,approved,added_by,added_at,parecidos,' +
       'sources:song_sources(source,ref),tags:song_tags(grp,tag),files:song_files(kind,label,path,mime,sort)';
     const all = [];
     for (let from = 0; ; from += 1000) {
@@ -458,6 +458,8 @@
       });
       let r = await get();
       if (r.status === 401) { token = await accessToken(true); r = await get(); }
+      // sem licença para ler updated_at (supabase/letras-cache.sql por aplicar): lista sem ele (a cópia da letra não se renova)
+      if (!r.ok && cols.includes(',updated_at')) { cols = cols.replace(',updated_at', ''); r = await get(); }
       if (!r.ok) throw new Error(`Supabase ${r.status}`);
       const page = await r.json();
       all.push(...page);
@@ -2591,7 +2593,7 @@
       { go: goHome, el: '#btn-mic', msg: 'Toque no microfone e deixe o telemóvel ouvir uns segundos de um cântico: a app descobre qual é.' },
       { go: goHome, el: '#btn-menu', msg: 'Este botão, à esquerda da pesquisa, abre as coleções. Vamos abri-las…' },
       { go: async () => { closeAllDialogs(); openDrawer(); await new Promise(r => setTimeout(r, 450)); }, el: '.drawer-panel',
-        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e os Novos por aprovar; depois os livros (Cancioneiro, Coro, Novos Cânticos, Songbook, CANTI 2024, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, o Cancioneiro e as folhas preparadas para cada Missa.' },
+        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Cancioneiro, Coro, Novos Cânticos, Songbook, CANTI 2024, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, o Cancioneiro e as folhas preparadas para cada Missa.' },
     ];
     if (song) {
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
@@ -2616,7 +2618,7 @@
       st.push({ go: openPerfil, el: '#perfis-list', msg: 'No Perfil pode usar um perfil mais simples (por exemplo, ver só o Cancioneiro).' });
       st.push({ go: async () => { await openPerfil(); const g = await waitFor('#perfis-groups h3'); if (g) g.scrollIntoView({ block: 'center' }); }, el: '#perfis-groups', msg: 'Os seus grupos: recebe as folhas dos grupos em que está. Sem nenhum grupo, não recebe folhas.' });
       st.push({ go: openPerfil, el: '#perfis-install', msg: 'Instalar a app no ecrã principal do telemóvel.' });
-      if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? ' Fica em «Novos por aprovar»; ao aprovar, passa para o livro Novos Cânticos e depois pode pô-lo no Cancioneiro.' : ' Fica em «Novos por aprovar»; aprovado por um Maestro, passa para o livro Novos Cânticos.') });
+      if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? ' Fica em «Adicionar cânticos»; ao aprovar, passa para o livro Novos Cânticos e depois pode pô-lo no Cancioneiro.' : ' Fica em «Adicionar cânticos»; aprovado por um Maestro, passa para o livro Novos Cânticos.') });
       if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: lvl() >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
       if (L >= 4) st.push({ go: openPerfil, el: '.perfil-opt[data-p="gestor"]', msg: '«Gestor» abre a gestão da app: pendentes, utilizadores, grupos, folhas, fontes e estatísticas. A app abre sempre nos cânticos.' });
       if (lvl() >= 4) st.push({ go: openPerfil, el: '.perfil-stats', msg: '«Estatísticas de utilização»: quem usa a app, que cânticos se veem, que funcionalidades e perfis se usam, descarregamentos, padrões e erros.' });
@@ -4306,7 +4308,7 @@
   const BOOKS_LIST = [
     { id: 'favoritos', label: 'Preferidos', icon: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6 6.7 19.5l1.1-5.9L3.4 9.5l6-.8z"/>', test: s => isFav(s.slug) },
     // v296: acrescentados na app e ainda por aprovar (no topo, com «+ Novo cântico»)
-    { id: 'livro-novos', label: 'Novos por aprovar', coro: true, novos: true, icon: '<path d="M10.5 3.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5z"/><path d="M18.5 14.5c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/>', test: s => srcOf(s).includes('novos') && s.approved === false },
+    { id: 'livro-novos', label: 'Adicionar cânticos', coro: true, novos: true, icon: '<path d="M10.5 3.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5z"/><path d="M18.5 14.5c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/>', test: s => srcOf(s).includes('novos') && s.approved === false },
     // Maestro / Gestor: cânticos com rascunho de letra por rever (só aparece se houver)
     { id: 'livro-rascunhos', label: 'Rascunhos de letra', maestro: true, top: true, icon: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>', test: s => draftSlugs.has(s.slug) },
     { id: 'livro-cancioneiro', label: 'Cancioneiro', test: s => inCancioneiro(s) },

@@ -64,6 +64,7 @@ Catálogo atualizado até à **v289** (2026-12-12). Corrida rápida v286 (12/12)
 | FUN-106 | Novo cântico: «Gerar de URL» com «Colar» oval dentro da caixa vazia (some ao colar e ao escrever; põe o endereço copiado); endereços compridos inteiros; «×» no fim da caixa em uso apaga o texto e mantém o foco; sem texto, sem «×» (v286, v292) | ui | média | V | ✓ (v292) |
 | FUN-107 | Tradução vs versão: com versão cantada em português, a tradução para português deixa de aparecer; sem ela, aparece (v288) | ui | média | V | ✓ (v288) |
 | FUN-108 | Texto colado: códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa (o servidor também converte ao gravar) (v297) | ui | média | V | ✓ (v297) |
+| FUN-109 | Cópia da letra no telemóvel: com data de alteração diferente volta a pedir a letra; sem licença para updated_at a lista carrega na mesma (v299) | ui | alta | V | ✓ (v300) |
 | BUS-01 | Motor busca.js com o fixture (Node): erro de letras, variante ortográfica, início de palavra, letra com marks, lixo → nada; trechos ≤ 7 palavras; hits só slug/score/field/snip/marks; max; match corrige palavras ouvidas | static | alta | V | ✓ (v241) |
 | BUS-02 | busca.js com texto dos PDF (v233): palavra só no PDF → field «pdf» com trecho ≤ 7 palavras; letra ganha ao PDF quando está nos dois; match pelo PDF | static | média | V | ✓ (v241) |
 | FUN-03 | Cântico: título, letra; tradução pt em secção recolhida no fim da letra (details.tr-sec «Tradução em português»), abre e fecha (v286, secção v289) | ui | alta | V | ✓ (v286) |
@@ -127,7 +128,7 @@ Catálogo atualizado até à **v289** (2026-12-12). Corrida rápida v286 (12/12)
 | FUN-29 | Rotas desconhecidas, cânticos inexistentes e endereços mal codificados não partem a app | ui | média | S | ✓ |
 | FUN-30 | Ligação direta a um cântico sobrevive a recarregar | ui | alta | S | ✓ |
 | FUN-31 | Categorias e livros (latim, Songbook, Novos) | ui | média | S | ✓ |
-| FUN-31b | Novos cânticos: no topo «Novos por aprovar» só com os por aprovar; em Livros, a seguir ao Coro, «Novos Cânticos» só com os aprovados (v296) | ui | média | V | ✓ (v296) |
+| FUN-31b | Novos cânticos: no topo «Adicionar cânticos» só com os por aprovar; em Livros, a seguir ao Coro, «Novos Cânticos» só com os aprovados (v296) | ui | média | V | ✓ (v296) |
 | FUN-32 | Aprovar cântico novo (v295): confirmação sem escolha de destino («fica nos Novos Cânticos»); Cancelar não aprova; aprovar não põe no Cancioneiro nem no livro do Coro; «Recusar» .danger-btn (v177) | ui | média | V | ✓ (v295) |
 | FUN-33 | Página inicial: títulos de secção só acima de categorias com cânticos; Cancioneiro sem título acima de «Todos os cânticos»; «Momentos da Missa»; nomes curtos nunca vazios (v151–v155) | ui | média | V | ✓ |
 | FUN-45 | Secção Cancioneiro (Coro+): categorias só com cânticos do Cancioneiro (v189) | ui | média | V | ✓ |

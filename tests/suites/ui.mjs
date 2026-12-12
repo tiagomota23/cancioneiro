@@ -57,6 +57,7 @@ function mockSupabase(mode, songs, calls) {
       const tb = p.slice(9);
       const custom = mode.rest && mode.rest(tb, req);
       if (custom) return json(custom.body, custom.status || 200);
+      if (tb === 'songs' && mode.noUpdatedAt && /updated_at/.test(decodeURIComponent(u.search))) return json({ code: '42501', message: 'permission denied for table songs' }, 401); // v299: sem licença para updated_at
       if (tb === 'songs') return json(songs.map(({ lyrics, translation, lyrics_edit, ...x }) => ({ ...x, has_translation: !!translation, is_edited: !!lyrics_edit })), 200, { 'content-range': `0-${songs.length - 1}/${songs.length}` });
       if (req.method() === 'GET') return json([]);
       return json('', 201);
@@ -1225,7 +1226,23 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-108', 'Texto colado (v297): códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa da letra e do título', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+  await t('FUN-109', 'Cópia da letra no telemóvel (v299, modo real simulado): com data de alteração diferente volta a pedir a letra; sem licença para updated_at a lista carrega na mesma', async () => {
+    const K = 'cancioneiro.letras.v4.11111111-1111-4111-8111-111111111111';
+    const old = [['salve_regina', { lyrics: [{ type: 'verse', lines: ['COPIA VELHA'] }], translation: null, edited: false, nc: false, m: false, draft: null, u: 'antiga|' }]];
+    let r = true;
+    await withApp({ real: { role: 'coro' }, hash: '#/cantico/salve_regina', storage: { [K]: old }, wait: '#song h1', timeout: 20000 }, async ({ page, calls }) => {
+      await sleep(1500);
+      const t = await txt(page, '#song');
+      if (/COPIA VELHA/.test(t)) r = 'mostra a cópia velha da letra';
+      else if (!calls.some(c => /^song:salve_regina/.test(c))) r = 'não voltou a pedir a letra';
+    });
+    if (r !== true) return r;
+    await withApp({ real: { role: 'coro', noUpdatedAt: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+      if (!(await count(page, '#rows li a'))) r = 'sem licença para updated_at, a lista não carregou';
+    });
+    return r;
+  }, { sev: 'alta' });
+  await t('FUN-108','Texto colado (v297): códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa da letra e do título', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     const paste = (sel, v) => page.evaluate(([sel, v]) => { const el = document.querySelector(sel); el.focus(); el.value = v; el.dispatchEvent(new Event('paste', { bubbles: true })); }, [sel, v]);
     await paste('#sn-text', '&Eacute;s um raio de luz\nCora&ccedil;&atilde;o &amp; alma &#233;\n&Eacutes &laquo;R&B&raquo; &euro;5 &frac12; &hellip;'); await paste('#sn-title', 'Um Raio de Luz &Aacute;rdente');
@@ -1532,7 +1549,7 @@ async function suites(full) {
       return a > 0 && b > 0 || `latim ${a}, songbook ${b}`;
     }), { sev: 'média' });
     const novoDemo = (slug, approved) => ({ slug, number: approved ? 9100 : 9101, title: 'Cântico novo de teste (' + (approved ? 'aprovado' : 'pendente') + ')', author: null, language: 'pt', lyrics: [{ type: 'verse', lines: ['Linha de teste'] }], translation: null, cancioneiro: false, approved, added_by: 'demo@localhost', sources: [{ source: 'novos' }], tags: [], files: [] });
-    await t('FUN-31b', 'Novos cânticos (v296): no topo «Novos por aprovar» só com os por aprovar (e «+ Novo cântico»); em Livros, logo a seguir ao Coro, «Novos Cânticos» só com os aprovados', () => withApp({ perfil: 'maestro', hash: '#/lista/livro-novos', storage: { 'cancioneiro.demo.novos': [novoDemo('novo_teste_aprovado', true), novoDemo('novo_teste_pendente', false)] } }, async ({ page }) => {
+    await t('FUN-31b', 'Novos cânticos (v296, nome v300): no topo «Adicionar cânticos» só com os por aprovar (e «+ Novo cântico»); em Livros, logo a seguir ao Coro, «Novos Cânticos» só com os aprovados', () => withApp({ perfil: 'maestro', hash: '#/lista/livro-novos', storage: { 'cancioneiro.demo.novos': [novoDemo('novo_teste_aprovado', true), novoDemo('novo_teste_pendente', false)] } }, async ({ page }) => {
       await page.waitForSelector('#novo-cantico', { timeout: 8000 }).catch(() => {});
       const st = (await txt(page, '#rows')) || '';
       if (/Novo aprovado|novo_teste_aprovado/i.test(await page.evaluate(() => [...document.querySelectorAll('#rows a')].map(a => a.getAttribute('href')).join(' ')))) return '«Novos por aprovar» mostra um aprovado';
@@ -1544,7 +1561,7 @@ async function suites(full) {
       const az = await page.evaluate(() => [...document.querySelectorAll('#az > li')].map(x => x.classList.contains('cat-head') ? '#' + x.textContent.trim() : (x.querySelector('.t')?.textContent || '').trim()));
       const lv = az.slice(az.indexOf('#Livros') + 1);
       if (lv[0] !== 'Cancioneiro' || lv[1] !== 'Coro' || lv[2] !== 'Novos Cânticos') return 'Livros: ' + lv.slice(0, 4).join(' | ');
-      if (az[1] !== 'Novos por aprovar') return 'topo: ' + az.slice(0, 3).join(' | ');
+      if (az[1] !== 'Adicionar cânticos') return 'topo: ' + az.slice(0, 3).join(' | ');
       return true;
     }), { sev: 'média' });
     await t('FUN-32', 'Aprovar cântico novo (Maestro, v295): confirmação sem escolha de destino, a dizer que fica nos Novos Cânticos; Cancelar não aprova; aprovar não põe no Cancioneiro nem no livro do Coro', () => withApp({ perfil: 'maestro', hash: '#/cantico/novo_teste_pendente', storage: { 'cancioneiro.demo.novos': [novoDemo('novo_teste_pendente', false)] } }, async ({ page }) => {
@@ -1633,17 +1650,17 @@ async function suites(full) {
     });
     return bad.length ? bad.slice(0, 10).join('; ') : { pass: seen.length + ' categorias: ' + [...new Set(seen.map(x => x.split('/')[0]))].join(', ') };
   });
-  await t('FUN-35', 'Menu ☰: Preferidos e Novos por aprovar no topo (v296); «Livros» e «Folhas» (perfil Cancioneiro sem título «Livros»: Preferidos, Cancioneiro); secção vazia escondida (v165/v184)', async () => {
+  await t('FUN-35', 'Menu ☰: Preferidos e Adicionar cânticos no topo (v300); «Livros» e «Folhas» (perfil Cancioneiro sem título «Livros»: Preferidos, Cancioneiro); secção vazia escondida (v165/v184)', async () => {
     const get = o => withApp(o, async ({ page }) => { await page.click('#btn-menu'); await sleep(400); return { pass: await page.evaluate(() => JSON.stringify({ h: [...document.querySelectorAll('#az li.cat-head')].map(x => x.textContent.trim()), first: [...document.querySelectorAll('#az > li')].slice(0, 3).map(x => (x.classList.contains('cat-head') ? '#' : '') + x.textContent.trim().replace(/\d+$/, '').trim()), all: document.querySelector('#az').textContent })) }; }).then(r => JSON.parse(r.pass || '{"h":[],"first":[],"all":""}'));
     const bad = [];
     const can = await get({ perfil: 'cancioneiro', cols: [] }), coro = await get({ perfil: 'coro', cols: [] }), mae = await get({ perfil: 'maestro', cols: [] }), coroCols = await get({ perfil: 'coro' });
     if ([can, coro, mae].some(x => x.h.includes('Os meus cânticos'))) bad.push('ainda há «Os meus cânticos»');
     if (!/^Preferidos/.test(can.first[0] || '')) bad.push('Cancioneiro: o topo não começa por Preferidos: ' + can.first.join(' | '));
-    if (!/^Preferidos/.test(coro.first[0] || '') || !/^Novos por aprovar/.test(coro.first[1] || '')) bad.push('Coro: topo ' + coro.first.join(' | '));
+    if (!/^Preferidos/.test(coro.first[0] || '') || !/^Adicionar cânticos/.test(coro.first[1] || '')) bad.push('Coro: topo ' + coro.first.join(' | '));
     if (can.h.includes('Livros')) bad.push('Cancioneiro: tem o título «Livros» (v184: sem título)');
     if (!/^Cancioneiro/.test(can.first[1] || '')) bad.push('Cancioneiro: a 2.ª linha não é «Cancioneiro»: ' + can.first.join(' | '));
     if (!coro.h.includes('Livros')) bad.push('Coro: sem «Livros»');
-    if (/Songbook|CANTI|Coro CLU|Novos Cânticos|Novos por aprovar/.test(can.all)) bad.push('Cancioneiro: mostra livros do Coro');
+    if (/Songbook|CANTI|Coro CLU|Novos Cânticos|Adicionar cânticos/.test(can.all)) bad.push('Cancioneiro: mostra livros do Coro');
     if (can.h.includes('Folhas') || coro.h.includes('Folhas')) bad.push('«Folhas» aparece sem folhas para perfil < Maestro');
     if (!mae.h.includes('Folhas')) bad.push('Maestro sem folhas: falta «Folhas» (com + Nova folha)');
     if (!coroCols.h.includes('Folhas')) bad.push('Coro com folhas: falta «Folhas»');
