@@ -1241,9 +1241,16 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .bo-log summary .chev { transition: transform .15s; }
 .bo-log[open] summary .chev { transform: rotate(90deg); }
 .bo-log tr.bo-err td { color: var(--danger); }
+
+/* «×» para apagar tudo no fim da caixa de texto em uso (v286; app.js: clr-btn) */
+.clr-btn { position: absolute; z-index: 2; width: 32px; height: 32px; padding: 0; margin: 0; border: 0; border-radius: var(--pill); background: none; display: grid; place-items: center; color: var(--text-faint); }
+.clr-btn::after { content: ""; position: absolute; inset: -6px; }
+.clr-btn svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; }
+input.clr-on, textarea.clr-on { padding-right: 36px !important; }
+.clr-btn[hidden] { display: none; }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v285</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v286</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1317,15 +1324,15 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
     <div id="admin" class="admin" data-home=""><p class="small">Todas as folhas, também as por publicar e as expiradas (apagadas um mês depois de expirar). Estatísticas dos últimos 90 dias.</p>
       <p class="small">O medidor à direita: aberturas nos últimos 90 dias. Toque numa folha para ver e mudar.</p>
       <label class="bo-search"><input type="search" data-search="folhas" placeholder="Procurar folha" value="" autocomplete="off" enterkeyhint="search" aria-label="Procurar folha" style=""></label><p class="small bo-none" data-none="folhas" hidden="">Nada encontrado.</p><ul class="adm-list bo-fold"><li data-id="demo1" class=""><details class="bo-item " data-fold="folhas" data-key="demo1">
-    <summary><span class="bo-sum-t"><b>Missa de domingo</b><small>Coro · publicada · até 19/12/2026 10:39</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><small>12 aberturas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body"><div class="adm-who"><span><a href="#/lista/colecao-demo1">Abrir a folha</a></span>
+    <summary><span class="bo-sum-t"><b>Missa de domingo</b><small>Coro · publicada · até 19/12/2026 10:57</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><small>12 aberturas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body"><div class="adm-who"><span><a href="#/lista/colecao-demo1">Abrir a folha</a></span>
           <small>4 cânticos · grupos: Todos</small>
           <small>12 aberturas por 6 pessoas · 3 PDF · 0 partilhas · último uso 12/12/2026</small></div>
           <div class="adm-act"><button class="grp-ren bo-edit">Editar</button><button class="adm-del bo-del">Apagar</button></div></div></details></li><li data-id="demo2" class=""><details class="bo-item " data-fold="folhas" data-key="demo2">
-    <summary><span class="bo-sum-t"><b>Encontro de jovens</b><small>Cancioneiro · publicada · até 19/12/2026 10:39</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><small>9 aberturas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body"><div class="adm-who"><span><a href="#/lista/colecao-demo2">Abrir a folha</a></span>
+    <summary><span class="bo-sum-t"><b>Encontro de jovens</b><small>Cancioneiro · publicada · até 19/12/2026 10:57</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><small>9 aberturas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body"><div class="adm-who"><span><a href="#/lista/colecao-demo2">Abrir a folha</a></span>
           <small>2 cânticos · grupos: Todos</small>
           <small>9 aberturas por 5 pessoas · 2 PDF · 1 partilha · último uso 11/12/2026</small></div>
           <div class="adm-act"><button class="grp-ren bo-edit">Editar</button><button class="adm-del bo-del">Apagar</button></div></div></details></li><li data-id="demo3" class=""><details class="bo-item " data-fold="folhas" data-key="demo3">
-    <summary><span class="bo-sum-t"><b>Missa do Natal</b><small>Coro · por publicar · até 19/12/2026 10:39</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span><small>6 aberturas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body"><div class="adm-who"><span><a href="#/lista/colecao-demo3">Abrir a folha</a></span>
+    <summary><span class="bo-sum-t"><b>Missa do Natal</b><small>Coro · por publicar · até 19/12/2026 10:57</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span><small>6 aberturas</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></summary><div class="bo-body"><div class="adm-who"><span><a href="#/lista/colecao-demo3">Abrir a folha</a></span>
           <small>1 cântico · grupos: Todos</small>
           <small>6 aberturas por 4 pessoas · 1 PDF · 2 partilhas · último uso 10/12/2026</small></div>
           <div class="adm-act"><button class="grp-ren bo-edit">Editar</button><button class="adm-del bo-del">Apagar</button></div></div></details></li></ul></div>
@@ -1395,10 +1402,10 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
     <p class="maestro-only">Como <b>Maestro</b>: no fim de cada cântico pode <b>Editar letra</b> (a letra original fica guardada e pode ser reposta) e <b>Promover ao Cancioneiro</b> um cântico do Coro ou dos livros (ou retirá-lo, se foi promovido). Em <b>Gestão de utilizadores</b> (no menu do perfil) pode mudar perfis entre Cancioneiro, Coro e Maestro.</p>
     <p class="gestor-only">Como <b>Gestor</b>: em <b>Gestão de utilizadores</b> acrescenta ou retira pessoas, muda perfis e decide os pedidos de acesso, que também chegam por email.</p>
     <label class="src-row coro-only">Mostrar cânticos de:
-      <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (23)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
+      <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (24)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">28 cânticos · versão 2026-12-12 v285</p>
+    <p class="small" id="info-count">30 cânticos · versão 2026-12-12 v286</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
