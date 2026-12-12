@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v292';
+  const APP_VERSION = '2026-12-12 v293';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -4494,8 +4494,8 @@
     el.classList.add('clr-on');
     clr.hidden = false;
     const ta = el.tagName === 'TEXTAREA', s = clr.offsetWidth || 32;
-    clr.style.left = el.offsetLeft + el.offsetWidth - s - 2 + 'px';
-    clr.style.top = el.offsetTop + (ta ? 4 : (el.offsetHeight - s) / 2) + 'px';
+    clr.style.left = el.offsetLeft + el.offsetWidth - s - 6 + 'px'; // mesmo recuo do «Colar»
+    clr.style.top = el.offsetTop + (ta ? 6 : (el.offsetHeight - s) / 2) + 'px';
   };
   document.addEventListener('focusin', e => { if (clrOk(e.target)) { clrEl = e.target; clrPlace(); } else if (e.target !== clr) clr.hidden = true; });
   document.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement !== clrEl) clr.hidden = true; }, 0));
