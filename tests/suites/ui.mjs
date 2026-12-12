@@ -960,22 +960,27 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-03', 'Cântico: título, letra e ligação «Ver tradução em português» à parte do seletor de língua (v286): mostra e esconde a tradução', () => withApp({ perfil: 'coro', hash: '#/cantico/salve_regina' }, async ({ page }) => {
+  await t('FUN-03', 'Cântico: título, letra e tradução para português numa secção recolhida no fim da letra (v289), fora do seletor de língua: abre e fecha', () => withApp({ perfil: 'coro', hash: '#/cantico/salve_regina' }, async ({ page }) => {
     await page.waitForSelector('#song h1');
     if (!/Salve Regina/.test(await txt(page, '#song h1'))) return 'título errado';
     if (!/misericordiae/i.test(await txt(page, '#song'))) return 'letra original não aparece';
-    const b = page.locator('#song .tr-switch button');
-    if (!(await b.count())) return 'sem botão de tradução (.tr-switch)';
-    if (await count(page, '#song .lang-switch:not(.tr-switch) button')) return 'a tradução aparece no seletor de língua';
-    await b.click(); await sleep(400);
-    if (!/misericórdia/i.test(await txt(page, '#song'))) return 'tradução não aparece';
-    if ((await b.getAttribute('aria-pressed')) !== 'true') return 'botão sem aria-pressed=true';
-    await page.locator('#song .tr-switch button').click(); await sleep(400);
-    return /misericordiae/i.test(await txt(page, '#song')) || 'segundo toque não voltou ao original';
+    if (await count(page, '#song .lang-switch button')) return 'a tradução aparece no seletor de língua';
+    const st = await page.evaluate(() => { const d = document.querySelector('#song details.tr-sec'), k = [...document.querySelectorAll('#song > *')];
+      return d && { open: d.open, sum: d.querySelector('summary').textContent.trim(), last: k.indexOf(d) > k.findIndex(e => e.classList.contains('stanza') || e.matches('.lyrics, .verse')) }; });
+    if (!st) return 'sem secção de tradução (details.tr-sec)';
+    if (st.open) return 'a secção começa aberta';
+    if (st.sum !== 'Tradução em português') return 'título da secção: «' + st.sum + '»';
+    if (!st.last) return 'a secção não está depois da letra';
+    await page.click('#song .tr-sec summary'); await sleep(300);
+    if (!(await page.evaluate(() => document.querySelector('#song .tr-sec').open))) return 'não abriu';
+    if (!/misericórdia/i.test(await txt(page, '#song .tr-sec'))) return 'tradução não aparece na secção';
+    if (!/misericordiae/i.test(await txt(page, '#song'))) return 'a letra original desapareceu';
+    await page.click('#song .tr-sec summary'); await sleep(300);
+    return !(await page.evaluate(() => document.querySelector('#song .tr-sec').open)) || 'segundo toque não fechou';
   }));
-  await t('FUN-03b', 'Versão noutra língua (translation_language ≠ pt): fica no seletor de língua só com a língua («Espanhol») e nota «Versão em espanhol»; tradução pt num botão à parte «Tradução · Português» (v192, v286)', () => withApp({ perfil: 'coro', hash: '#/cantico/versao_es', songs: [...fixture, { ...fixture.find(x => x.slug === 'de_colores'), slug: 'versao_es', number: 9200, title: 'Cântico com versão espanhola', language: 'en', translation: [{ type: 'verse', lines: ['Versión de ejemplo'] }], translation_language: 'es' }] }, async ({ page }) => {
+  await t('FUN-03b', 'Versão noutra língua (translation_language ≠ pt): fica no seletor de língua só com a língua («Espanhol») e nota «Versão em espanhol»; tradução pt na secção recolhida «Tradução em português» no fim da letra (v192, v286, v289)', () => withApp({ perfil: 'coro', hash: '#/cantico/versao_es', songs: [...fixture, { ...fixture.find(x => x.slug === 'de_colores'), slug: 'versao_es', number: 9200, title: 'Cântico com versão espanhola', language: 'en', translation: [{ type: 'verse', lines: ['Versión de ejemplo'] }], translation_language: 'es' }] }, async ({ page }) => {
     await page.waitForSelector('#song .lang-switch button');
-    if (await count(page, '#song .tr-switch')) return 'versão espanhola como botão de tradução';
+    if (await count(page, '#song .tr-sec')) return 'versão espanhola como secção de tradução';
     const b = page.locator('#song .lang-switch button[data-mode="trad"]');
     const label = (await b.textContent()).trim();
     if (/Tradução/.test(label) || !/^Espanhol$/i.test(label)) return 'botão: «' + label + '»';
@@ -983,8 +988,9 @@ async function suites(full) {
     const note = (await txt(page, '#song .note')).trim();
     if (!/^Versão em espanhol$/i.test(note)) return 'nota: «' + note + '»';
     await page.evaluate(() => { location.hash = '#/cantico/salve_regina'; }); await sleep(600);
-    const pt = (await page.locator('#song .tr-switch button').textContent()).trim();
-    return /^Ver tradução em português$/.test(pt) || 'tradução pt: «' + pt + '»';
+    await page.waitForSelector('#song .tr-sec summary').catch(() => {});
+    const pt = ((await page.locator('#song .tr-sec summary').textContent().catch(() => '')) || '').trim();
+    return /^Tradução em português$/.test(pt) || 'tradução pt: «' + pt + '»';
   }), { sev: 'média' });
   await t('FUN-47', 'Versões do mesmo cântico (v286): cada uma nas listas e na pesquisa com o seu título; na página de cada uma, seletor de língua com as outras (data-go) e a própria escolhida; mudar abre a outra no lugar; perfil Cancioneiro só vê versões a que tem acesso', async () => {
     const bad = [];
@@ -1201,12 +1207,12 @@ async function suites(full) {
     let r = true;
     await withApp({ perfil: 'coro', hash: '#/cantico/frere_jacques', songs }, async ({ page }) => {
       await page.waitForSelector('#song h1');
-      if (await page.$('#song .tr-switch')) r = 'mostra «Tradução» apesar da versão «Frei Martinho» em português';
+      if (await page.$('#song .tr-sec')) r = 'mostra «Tradução» apesar da versão «Frei Martinho» em português';
     });
     if (r !== true) return r;
     await withApp({ perfil: 'coro', hash: '#/cantico/frere_jacques', songs: songs.filter(x => x.slug !== 'frei_martinho') }, async ({ page }) => {
       await page.waitForSelector('#song h1');
-      if (!(await page.$('#song .tr-switch'))) r = 'sem versão em português, falta «Tradução»';
+      if (!(await page.$('#song .tr-sec'))) r = 'sem versão em português, falta «Tradução»';
     });
     return r;
   }, { sev: 'média' });
@@ -2859,7 +2865,7 @@ async function suites(full) {
     await page.fill('#search', 'img'); await sleep(900);
     await page.fill('#search', 'Ave'); await sleep(1200);
     await page.evaluate(() => { location.hash = '#/cantico/salve_regina'; }); await sleep(400);
-    const sw = page.locator('#song .tr-switch button'); if (await sw.count()) { await sw.first().click(); await sleep(300); }
+    const sw = page.locator('#song .tr-sec summary'); if (await sw.count()) { await sw.first().click(); await sleep(300); }
     await page.hover('#song').catch(() => {});
     const x = await page.evaluate(() => window.__xss || 0);
     const injected = await page.evaluate(() => document.querySelectorAll('#song img[src="x"], #rows img[src="x"], svg[onload]').length);

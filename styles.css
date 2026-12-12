@@ -1073,8 +1073,9 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 input.clr-on, textarea.clr-on { padding-right: 36px !important; }
 .clr-btn[hidden] { display: none; }
 
-/* Tradução (v288): ligação de texto por baixo do seletor de língua, não botão */
-.tr-switch { display: block; margin-top: 4px; }
-.tr-link { position: relative; min-height: var(--h-btn-sm); padding: 0; border: 0; background: none; color: var(--accent);
-  font: 600 var(--fs-small)/1.2 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.tr-link::after { content: ""; position: absolute; inset: -6px -4px; }
+/* Tradução (v289): secção recolhida no fim da letra */
+.tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
+.tr-sec > summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent); font: 600 var(--fs-small)/1.2 var(--sans); cursor: pointer; list-style: none; }
+.tr-sec > summary::-webkit-details-marker { display: none; }
+.tr-sec > summary .chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; fill: none; stroke: currentColor; stroke-width: var(--stroke); transition: transform .15s; }
+.tr-sec[open] > summary .chev { transform: rotate(90deg); }

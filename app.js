@@ -38,8 +38,10 @@
   const lyr = new Map(); // slug -> { lyrics, translation, edited }
   // «tradução» noutra língua que não o português = outra versão cantada do mesmo cântico (ex.: Os crocodilos / Dos cocodrilos)
   const trVersion = l => !!l && l !== 'pt';
-  // v288: tradução para ler como ligação (não botão): «Ver tradução em português» / «Ver original»
-  const trLink = (mode, name) => `<div class="tr-switch"><button class="tr-link" data-mode="${mode === 'trad' ? 'orig' : 'trad'}" aria-pressed="${mode === 'trad'}">${mode === 'trad' ? 'Ver original' : 'Ver tradução em ' + esc(String(name).toLowerCase())}</button></div>`;
+  // v289: a tradução para ler fica numa secção recolhida no fim da letra (abre / fecha; lembra o estado por cântico)
+  const trOpen = new Set();
+  const trSec = (key, name, html) => `<details class="tr-sec" data-k="${esc(key)}"${trOpen.has(key) ? ' open' : ''}><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Tradução em ${esc(String(name).toLowerCase())}</summary>${html}</details>`;
+  const bindTrSec = () => $('song').querySelectorAll('details.tr-sec').forEach(d => d.ontoggle = () => { d.open ? trOpen.add(d.dataset.k) : trOpen.delete(d.dataset.k); });
   const lyricsOf = s => (lyr.get(s.slug) || {}).lyrics || [];
   const hasTag = (s, grp, tag) => extrasOn() && (s.tags || []).some(t => t.grp === grp && t.tag === tag);
   const filesOf = (s, kind) => (extrasOn() ? s.files || [] : []).filter(f => f.kind === kind).sort((a, b) => a.sort - b.sort || a.label.localeCompare(b.label, 'pt', { numeric: true }));
@@ -113,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v288';
+  const APP_VERSION = '2026-12-12 v289';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1310,7 +1312,7 @@
     const fam = family(s), trSung = s.has_translation && trVersion(s.translation_language),
       trRead = s.has_translation && !trSung && !fam.some(v => v !== s && v.language === (s.translation_language || 'pt'));
     let mode = songView[slug] || 'orig';
-    if (mode === 'trad' && !trRead && !trSung) mode = 'orig';
+    if (mode === 'trad' && !trSung) mode = 'orig';
     const langName = LANGS[s.language] || s.language;
     const trName = LANGS[s.translation_language] || 'Português';
     // opções do seletor: a língua de cada uma; se a língua se repetir, o título
@@ -1320,8 +1322,7 @@
     const langSw = opts.length > 1
       ? `<div class="lang-switch" role="group" aria-label="Língua">${opts.map(o => `<button ${o.trad ? 'data-mode="trad"' : o.slug === slug ? 'data-mode="orig"' : `data-go="${esc(o.slug)}"`} class="${o.on ? 'on' : ''}"${o.on ? ' aria-current="true"' : ''}>${esc(optLabel(o))}</button>`).join('')}</div>`
       : `<span class="lang-chip">${esc(langName)}</span>`;
-    const trSw = trRead ? trLink(mode, trName) : '';
-    const sw = langSw + trSw;
+    const sw = langSw;
     // aberto a partir de uma folha: sem as edições do cântico original (letra, ficheiros, aprovar, versões; fazem-se fora
     // da folha), com a letra desta folha se houver, e sem acordes / partituras se a folha os desligou para este cântico
     const fcol = songCol && cols.find(x => x.id === songCol), fedit = fcol && colEdited(fcol, slug) && mode === 'orig' ? fcol : null;
@@ -1397,6 +1398,7 @@
       ${note}
       ${wait}
       ${bookNote(body, s, scores) || renderStanzas(body)}
+      ${trRead && data && (data.translation || []).length ? trSec(slug, trName, renderStanzas(plain(data.translation))) : ''}
       ${draftHtml}
       ${pendHtml}
       ${cropHtml}
@@ -1436,7 +1438,8 @@
     fb.onclick = () => lvl() >= 3 ? openSongCollections(slug) : toggleFav(slug);
     refreshFavUI();
     $('btn-chords').classList.toggle('on', prefs.chords);
-    $('song').querySelectorAll('.lang-switch button, .tr-switch button').forEach(b => b.onclick = () => {
+    bindTrSec();
+    $('song').querySelectorAll('.lang-switch button').forEach(b => b.onclick = () => {
       // outra versão: abre-a no lugar desta (voltar atrás regressa à lista de onde se veio)
       if (b.dataset.go) { location.replace('#/cantico/' + encodeURIComponent(b.dataset.go)); return; }
       songView[slug] = b.dataset.mode;
@@ -1674,21 +1677,22 @@
     // quem tem conta e vê o cântico abre a página normal do cântico (do perfil Coro para cima: completa)
     if (session && bySlug.has(d.slug)) { location.replace('#/cantico/' + encodeURIComponent(d.slug)); return; }
     sharedView(false);
-    const tr = !!(d.translation && d.translation.length), mode = tr ? sharedMode : 'orig';
+    const tr = !!(d.translation && d.translation.length), mode = tr && trVersion(d.translation_language) ? sharedMode : 'orig';
     // como na página do cântico (v286): outra versão cantada no seletor de língua; a tradução para português num botão à parte
     const sung = tr && trVersion(d.translation_language), trN = LANGS[d.translation_language] || 'Português';
     const chip = d.language ? `<span class="lang-chip">${esc(LANGS[d.language] || d.language)}</span>` : '';
     const sw = sung ? `<div class="lang-switch" role="group" aria-label="Língua">
         <button data-mode="orig" class="${mode === 'orig' ? 'on' : ''}">${esc(LANGS[d.language] || d.language || 'Original')}</button>
         <button data-mode="trad" class="${mode === 'trad' ? 'on' : ''}">${esc(trN)}</button></div>`
-      : tr ? chip + trLink(mode, trN)
       : chip;
     const body = (mode === 'trad' ? d.translation : d.lyrics) || [];
     $('song').innerHTML = `<h1>${esc(d.title)}</h1>${d.author ? `<p class="author">${esc(d.author)}</p>` : ''}
       <div class="meta">${sw}</div>${mode === 'trad' ? '<p class="note">Tradução</p>' : ''}
       ${body.length ? renderStanzas(body) : '<p class="note">Letra não disponível.</p>'}
+      ${tr && !sung ? trSec('sh:' + (slug || token), trN, renderStanzas(d.translation)) : ''}
       ${slug ? '' : sharedFoot(d.expires_at)}`;
-    $('song').querySelectorAll('.lang-switch button, .tr-switch button').forEach(b => b.onclick = () => { sharedMode = b.dataset.mode; const y = window.scrollY; showShared(token, slug); window.scrollTo(0, y); });
+    bindTrSec();
+    $('song').querySelectorAll('.lang-switch button').forEach(b => b.onclick = () => { sharedMode = b.dataset.mode; const y = window.scrollY; showShared(token, slug); window.scrollTo(0, y); });
     bindSharedLogin();
   }
   async function showSharedCollection(token, d) {
@@ -2601,7 +2605,7 @@
       if (family(song).length > 1 || (song.has_translation && trVersion(song.translation_language)))
         st.push({ go: openSong, el: '#song .lang-switch:not(.tr-switch)', msg: 'Quando o cântico existe noutras línguas, cada versão aparece na lista com o seu título; aqui muda-se para outra língua.' });
       if (song.has_translation && !trVersion(song.translation_language) && !family(song).some(v => v !== song && v.language === (song.translation_language || 'pt')))
-        st.push({ go: openSong, el: '#song .tr-switch', msg: '«Ver tradução em português» mostra a tradução da letra; «Ver original» volta à letra original.' });
+        st.push({ go: async () => { await openSong(); const d = document.querySelector('#song .tr-sec'); if (d) d.scrollIntoView({ block: 'center' }); }, el: '#song .tr-sec', msg: 'No fim da letra, «Tradução em português» abre (ou fecha) a tradução.' });
       if (L >= 2) {
         if (song.has_chords) st.push({ go: openSong, el: '#btn-chords', msg: 'Mostra ou esconde os acordes por cima da letra.' });
         if (scoresOf(song).length) st.push({ go: openSong, el: '#song a.pdf', msg: 'As partituras (e as páginas dos livros) abrem aqui, por baixo do título; dentro, amplie com dois dedos.' });
