@@ -61,8 +61,8 @@ export default async function (level) {
         if (m) parse(m[1], m[2]); else pairs.push([table, p.replace(/^\w+:/, '')]);
       }
     };
-    const cols = js.match(/const cols = '([^']*)'\s*\+\s*'([^']*)'/);
-    if (!cols) return 'não encontrei const cols em fetchSongs (app.js)';
+    const cols = js.match(/(?:const|let) cols = '([^']*)'\s*\+\s*'([^']*)'/); // v299: let (a lista repete sem updated_at se faltar a licença)
+    if (!cols) return 'não encontrei const/let cols em fetchSongs (app.js)';
     parse('songs', cols[1] + cols[2]);
     for (const m of js.matchAll(/from\('(\w+)'\)\.select\('([^']*)'/g)) parse(m[1], m[2]);
     const uniq = [...new Set(pairs.map(x => x.join('.')))].map(x => x.split('.'));
