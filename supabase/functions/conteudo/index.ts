@@ -306,8 +306,13 @@ function parsePage(raw, url) {
   const key = x => norm(x).replace(/[^a-z0-9]/g, '');
   const host = key(url.hostname.replace(/^www\./, '').split('.')[0]), siteName = key(meta('og:site_name'));
   const isSite = x => { const k = key(x); return !k || k.includes(host) || (!!siteName && k.includes(siteName)) || /\.(com|org|net|it|pt|br|es|fr)\b/i.test(x); };
-  let title = ld.title || meta('og:title') || meta('twitter:title') || tagText(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || tagText(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  let author = ld.author || meta('music:musician') || meta('byArtist') || meta('author');
+  let title = ld.title || meta('og:title') || meta('twitter:title') || tagText(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || tagText(/<title[^>]*>([\s\S]*?)<\/title>/i) ||
+    tagText(/<h2[^>]*>([\s\S]*?)<\/h2>/i) || tagText(/<h3[^>]*>([\s\S]*?)<\/h3>/i);
+  // «Intérprete: X», «Letra: Y», «Música: Z» no texto da página (o intérprete primeiro; depois quem escreveu a letra)
+  const label = re => { const m = raw.match(new RegExp(`(?:^|[>\\n])\\s*(?:<[^>]+>\\s*)*(?:${re})\\s*:\\s*((?:<[^>]+>|[^<\\n])*?)(?=<br|<\\/(?:p|div|li|td|strong|b)>|\\n|$)`, 'i')); return m ? decodeEnt(m[1].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim() : ''; };
+  let author = ld.author || meta('music:musician') || meta('byArtist') || label('Int[ée]rprete|Interpreta[çc][ãa]o|Artista|Artist|Cantor|Banda|Performer|Interprete') ||
+    meta('author') || label('Autor|Autores|Author|Letra|Lyrics|Words|Testo|Paroles|Texto') || label('M[úu]sica|Music|Musica');
+  if (author.length > 80) author = '';
   if (author && isSite(author)) author = '';
   // «Título – Autor», «Autor – Título Lyrics», «Título | Site»: a parte com «letra / lyrics / testo» é o título
   const MARK = /\b(letra|letras|lyrics|testo|paroles|songtext|cifra|cifras|accordi|chords)\b/gi;
@@ -321,7 +326,7 @@ function parsePage(raw, url) {
     }
   }
   // último recurso: o endereço (ex.: …/madredeus/milagre/ → autor «Madredeus», título «Milagre»)
-  const GEN = /^(letras?|lyrics?|musicas?|cancoes|canzoni|testi|songs?|cifras?|artist[ai]?s?|index|amp|[a-z]{2})$/;
+  const GEN = /^(letras?|lyrics?|musicas?|cancoes|canzoni|testi|songs?|cifras?|artist[ai]?s?|index|amp|html?|php|pages?|[a-z]{1,3}|.*\d.*)$/;
   const segs = url.pathname.split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } })
     .map(x => x.replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_+]+/g, ' ').replace(/\b\d{3,}\b/g, '').trim()).filter(x => x && !GEN.test(key(x)));
   const cap = x => x.replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
@@ -333,7 +338,7 @@ function parsePage(raw, url) {
   let text = ld.text;
   if (!text) {
     let best = null;
-    const re = /<(pre|div|p|section|article|span|td)\b([^>]*)>/gi; let m;
+    const re = /<(pre|div|p|section|article|span|td|blockquote)\b([^>]*)>/gi; let m;
     while ((m = re.exec(html))) {
       const start = m.index + m[0].length, end = html.indexOf('</' + m[1], start); if (end < 0) continue;
       const inner = html.slice(start, end); if (inner.length > 20000) continue;
