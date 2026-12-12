@@ -1522,38 +1522,30 @@ async function suites(full) {
       const b = await count(page, '#rows li a');
       return a > 0 && b > 0 || `latim ${a}, songbook ${b}`;
     }), { sev: 'média' });
-    await t('FUN-31b', 'Novos Cânticos: filtro Todos / Por aprovar / Só no Coro / No Cancioneiro, por esta ordem (v178/v180)', () => withApp({ perfil: 'maestro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+    await t('FUN-31b', 'Novos Cânticos: filtro Todos / Por aprovar / Aprovados / No Cancioneiro, por esta ordem (v178/v180, «Aprovados» v295)', () => withApp({ perfil: 'maestro', hash: '#/lista/livro-novos' }, async ({ page }) => {
       await page.waitForSelector('#novos-filtro', { timeout: 8000 }).catch(() => {});
       const o = await page.evaluate(() => [...document.querySelectorAll('#novos-filtro option')].map(x => x.value + '=' + x.textContent.trim()));
-      const want = ['todos=Todos', 'pendentes=Por aprovar', 'so-coro=Só no Coro', 'canc=No Cancioneiro']; // ordem da v180
+      const want = ['todos=Todos', 'pendentes=Por aprovar', 'so-coro=Aprovados', 'canc=No Cancioneiro']; // ordem da v180
       return JSON.stringify(o) === JSON.stringify(want) || 'opções: ' + o.join(' | ');
     }), { sev: 'baixa' });
-    await t('FUN-32', 'Aprovar cântico novo (Maestro): «Aprovar para…» (Cancioneiro / Coro); Cancelar não aprova; aprovar põe sempre no Coro e, para o Cancioneiro, também promove (v172)', () => withApp({ perfil: 'maestro', hash: '#/cantico/novo_teste_pendente', storage: { 'cancioneiro.demo.novos': [{ slug: 'novo_teste_pendente', number: 9101, title: 'Cântico novo de teste (pendente)', author: null, language: 'pt', lyrics: [{ type: 'verse', lines: ['Linha de teste'] }], translation: null, cancioneiro: false, approved: false, added_by: 'outra@example.invalid', sources: [{ source: 'novos' }], tags: [], files: [] }] } }, async ({ page }) => {
+    await t('FUN-32', 'Aprovar cântico novo (Maestro, v295): confirmação sem escolha de destino, a dizer que fica nos Novos Cânticos; Cancelar não aprova; aprovar não põe no Cancioneiro nem no livro do Coro', () => withApp({ perfil: 'maestro', hash: '#/cantico/novo_teste_pendente' }, async ({ page }) => {
       const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('cancioneiro.demo.novos') || '[]').find(x => x.slug === 'novo_teste_pendente'));
       await page.waitForSelector('#song-approve');
-      // v177: «Recusar» é um botão vermelho cheio
       if (!(await page.evaluate(() => document.querySelector('#song-reject')?.matches('.edit-btn.danger-btn')))) return '#song-reject não tem .edit-btn.danger-btn';
       await page.click('#song-approve'); await sleep(400);
-      const opts = await page.evaluate(() => document.querySelector('#app-dlg').open ? [...document.querySelectorAll('#app-dlg-list button')].map(b => b.textContent.trim()) : null);
-      if (!opts) return 'Aprovar não abriu a escolha';
-      if (opts.length < 2 || !/^Cancioneiro/.test(opts[0]) || !/^Coro/.test(opts[1])) return 'opções (1.ª Cancioneiro, 2.ª Coro): ' + opts.join(' | ');
+      const st = await page.evaluate(() => document.querySelector('#app-dlg').open ? { list: !document.querySelector('#app-dlg-list').hidden, msg: document.querySelector('#app-dlg-msg').textContent, ok: document.querySelector('#app-dlg-ok').textContent.trim() } : null);
+      if (!st) return 'Aprovar não abriu a confirmação';
+      if (st.list) return 'ainda pergunta o destino (lista)';
+      if (!/Novos Cânticos/.test(st.msg) || !/^Aprovar/.test(st.ok)) return 'confirmação: «' + st.msg + '» / «' + st.ok + '»';
       await page.click('#app-dlg-cancel'); await sleep(500);
       if ((await stored()).approved !== false) return 'Cancelar aprovou';
       await page.click('#song-approve'); await sleep(400);
-      // v181: depois da escolha há uma confirmação («Aprovar» ou «Aprovar mesmo assim»); Cancelar não aprova
-      await page.locator('#app-dlg-list button').nth(0).click(); await sleep(500);
-      const conf = await page.evaluate(() => document.querySelector('#app-dlg').open ? document.querySelector('#app-dlg-ok').textContent.trim() : '');
-      if (!/^Aprovar/.test(conf)) return 'sem confirmação «Aprovar» depois de escolher (v181): «' + conf + '»';
-      await page.click('#app-dlg-cancel'); await sleep(500);
-      if ((await stored()).approved !== false) return 'Cancelar na confirmação aprovou';
-      await page.click('#song-approve'); await sleep(400);
-      await page.locator('#app-dlg-list button').nth(0).click(); await sleep(500); // 1.ª linha = Cancioneiro (o subtítulo menciona o Coro)
-      await page.click('#app-dlg-ok'); await sleep(1200); // v172: aprovar põe sempre no Coro; Cancioneiro também promove
+      await page.click('#app-dlg-ok'); await sleep(1200);
       const s = await stored();
       if (s.approved !== true) return 'não ficou aprovado';
-      if (!(s.sources || []).some(x => x.source === 'coro_clu')) return 'aprovado para o Cancioneiro mas não ficou no Coro (v172: aprovar põe sempre no Coro)';
-      // desde v165 o livro já não aparece como texto na página do cântico (está em #col-pick): verifica-se o estado guardado
-      if (s.cancioneiro !== true) return 'aprovado para o Cancioneiro mas não ficou no Cancioneiro (cancioneiro=' + s.cancioneiro + ')';
+      if (s.cancioneiro === true) return 'foi para o Cancioneiro';
+      if ((s.sources || []).some(x => x.source === 'coro_clu')) return 'foi para o livro do Coro';
+      if (!(s.sources || []).some(x => x.source === 'novos')) return 'saiu dos Novos Cânticos';
       return (await count(page, '#song-approve')) ? 'o botão Aprovar continua na página' : true;
     }), { sev: 'média' });
   }

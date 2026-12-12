@@ -126,8 +126,8 @@ Catálogo atualizado até à **v289** (2026-12-12). Corrida rápida v286 (12/12)
 | FUN-29 | Rotas desconhecidas, cânticos inexistentes e endereços mal codificados não partem a app | ui | média | S | ✓ |
 | FUN-30 | Ligação direta a um cântico sobrevive a recarregar | ui | alta | S | ✓ |
 | FUN-31 | Categorias e livros (latim, Songbook, Novos) | ui | média | S | ✓ |
-| FUN-31b | Filtro de Novos Cânticos: Todos / Por aprovar / Só no Coro / No Cancioneiro, por esta ordem (v178/v180) | ui | baixa | S | ✓ |
-| FUN-32 | Aprovar cântico novo: «Aprovar para…»; Cancelar não aprova; aprovar põe sempre no Coro e, se Cancioneiro, também promove (v172); «Recusar» .danger-btn (v177); confirmação «Aprovar…» depois da escolha, Cancelar não aprova (v181) | ui | média | S | ✓ |
+| FUN-31b | Filtro de Novos Cânticos: Todos / Por aprovar / Aprovados / No Cancioneiro, por esta ordem (v178/v180, «Aprovados» v295) | ui | baixa | S | ✓ (v295) |
+| FUN-32 | Aprovar cântico novo (v295): confirmação sem escolha de destino («fica nos Novos Cânticos»); Cancelar não aprova; aprovar não põe no Cancioneiro nem no livro do Coro; «Recusar» .danger-btn (v177) | ui | média | V | ✓ (v295) |
 | FUN-33 | Página inicial: títulos de secção só acima de categorias com cânticos; Cancioneiro sem título acima de «Todos os cânticos»; «Momentos da Missa»; nomes curtos nunca vazios (v151–v155) | ui | média | V | ✓ |
 | FUN-45 | Secção Cancioneiro (Coro+): categorias só com cânticos do Cancioneiro (v189) | ui | média | V | ✓ |
 | FUN-46 | «Todos os cânticos» (Coro+) no fim da página inicial com tema-*; ausente no perfil Cancioneiro, no menu ☰ e no seletor de categoria (v190; 7 categorias com Gestos, v191) | ui | média | V | ✓ |

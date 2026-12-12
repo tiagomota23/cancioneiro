@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v294';
+  const APP_VERSION = '2026-12-12 v295';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1247,7 +1247,7 @@
       // livros pela ordem das páginas; os outros por título
       const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro));
       const NF = { todos: () => true, pendentes: s => s.approved === false,
-        canc: s => inCancioneiro(s), 'so-coro': s => s.approved !== false && !inCancioneiro(s) }; // os aprovados vão todos para o Coro; «Só no Coro» = aprovados fora do Cancioneiro
+        canc: s => inCancioneiro(s), 'so-coro': s => s.approved !== false && !inCancioneiro(s) }; // «Aprovados» (v295) = aprovados ainda fora do Cancioneiro
       const nf = bk.novos && NF[prefs.novosFiltro] ? prefs.novosFiltro : 'todos';
       const list = pool.filter(bk.test).filter(bk.novos ? NF[nf] : () => true).sort(bk.book
         ? (a, b) => pageIn(a, bk.book) - pageIn(b, bk.book) || a.title.localeCompare(b.title, 'pt')
@@ -1256,7 +1256,7 @@
         (bk.novos && lvl() >= 2 ? '<li class="col-add-sec"><button id="novo-cantico">+ Novo cântico</button></li>' : '');
       if (bk.novos) {
         const pend = pool.filter(bk.test).filter(s => s.approved === false).length;
-        const opts = [['todos', 'Todos'], ['pendentes', 'Por aprovar'], ['so-coro', 'Só no Coro'], ['canc', 'No Cancioneiro']]; // aprovados: no Coro e talvez no Cancioneiro
+        const opts = [['todos', 'Todos'], ['pendentes', 'Por aprovar'], ['so-coro', 'Aprovados'], ['canc', 'No Cancioneiro']]; // aprovados: nos Novos Cânticos e talvez no Cancioneiro
         title.innerHTML = `${esc(bk.label)}${pend ? `<small class="col-meta">${pend} por aprovar${lvl() >= 3 ? ' — abra o cântico para aprovar ou recusar' : ''}</small>` : ''}` +
           `<select class="novos-filtro" id="novos-filtro" aria-label="Mostrar">${opts.map(([v, l]) => `<option value="${v}"${v === nf ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
         $('novos-filtro').onchange = e => { prefs.novosFiltro = e.target.value; store.set('cancioneiro.prefs', prefs); showList('livro-novos'); };
@@ -2224,22 +2224,16 @@
   };
   async function decideSong(s, ok, btn) {
     const sims = Array.isArray(s.parecidos) ? s.parecidos : [];
-    // aprovar: para o Cancioneiro (todos os perfis) ou para o livro do Coro; depois confirmar (com os parecidos, se houver)
-    const dest = ok ? await appChoose('Aprovar para…', [
-      { value: 'cancioneiro', label: 'Cancioneiro', sub: 'Todos os perfis veem o cântico (fica também no livro do Coro)' },
-      { value: 'coro', label: 'Coro', sub: 'Só no livro do Coro (perfis Coro, Maestro e Gestor)' }]) : null;
-    if (ok && !dest) return;
+    // aprovar (v295): fica no livro Novos Cânticos (perfis Coro, Maestro e Gestor); não vai para o Cancioneiro nem para o
+    // livro do Coro — o Maestro põe-no depois no Cancioneiro (botão do livro, no topo do cântico). Confirmar, com os parecidos
     if (ok) {
-      const where = dest === 'coro' ? 'para o livro do Coro' : 'para o Cancioneiro (todos os perfis o veem)';
       const sim = sims.length ? `Atenção: parece-se com\n${sims.map(x => `• ${x.title}${x.author ? ' — ' + x.author : ''} (${x.why})`).join('\n')}\n\n` : '';
-      if (!(await appConfirm(`${sim}Aprovar «${s.title}» ${where}?`, sims.length ? 'Aprovar mesmo assim' : 'Aprovar', 'Aprovar cântico'))) return;
+      if (!(await appConfirm(`${sim}Aprovar «${s.title}»? Fica nos Novos Cânticos; pode depois pô-lo no Cancioneiro.`, sims.length ? 'Aprovar mesmo assim' : 'Aprovar', 'Aprovar cântico'))) return;
     }
     btn.disabled = true;
     try {
       await api(ok ? 'approvesong' : 'delsong', { slug: s.slug });
-      if (dest) await api('coro', { slug: s.slug, on: true }); // todos os aprovados vão para o livro do Coro
-      if (dest === 'cancioneiro') await api('promote', { slug: s.slug, on: true });
-      toast(!ok ? 'Cântico apagado' : dest === 'coro' ? 'Cântico aprovado — no livro do Coro' : 'Cântico aprovado — no Cancioneiro');
+      toast(ok ? 'Cântico aprovado — nos Novos Cânticos' : 'Cântico apagado');
       await load();
       location.hash = ok ? '#/cantico/' + encodeURIComponent(s.slug) : '#/lista/livro-novos';
       if (ok) route();
@@ -2626,7 +2620,7 @@
       st.push({ go: openPerfil, el: '#perfis-list', msg: 'No Perfil pode usar um perfil mais simples (por exemplo, ver só o Cancioneiro).' });
       st.push({ go: async () => { await openPerfil(); const g = await waitFor('#perfis-groups h3'); if (g) g.scrollIntoView({ block: 'center' }); }, el: '#perfis-groups', msg: 'Os seus grupos: recebe as folhas dos grupos em que está. Sem nenhum grupo, não recebe folhas.' });
       st.push({ go: openPerfil, el: '#perfis-install', msg: 'Instalar a app no ecrã principal do telemóvel.' });
-      if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? '' : ' Um Maestro aprova-o.') });
+      if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? ' Ao aprovar, fica nos Novos Cânticos; depois pode pô-lo no Cancioneiro.' : ' Um Maestro aprova-o e fica nos Novos Cânticos.') });
       if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: lvl() >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
       if (L >= 4) st.push({ go: openPerfil, el: '.perfil-opt[data-p="gestor"]', msg: '«Gestor» abre a gestão da app: pendentes, utilizadores, grupos, folhas, fontes e estatísticas. A app abre sempre nos cânticos.' });
       if (lvl() >= 4) st.push({ go: openPerfil, el: '.perfil-stats', msg: '«Estatísticas de utilização»: quem usa a app, que cânticos se veem, que funcionalidades e perfis se usam, descarregamentos, padrões e erros.' });
