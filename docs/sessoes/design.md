@@ -183,16 +183,17 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
-- **12 dez — v285–v288 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
+- **12 dez — v285–v289 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
   no canto superior direito da Gestão (#admin-perfil), voltar visível no início da Gestão, tutorial do Gestor novo, arranque
   sempre nos cânticos. v286: versões noutras línguas nas listas, seletor de língua com as versões, botão à parte «Tradução ·
   Português» (.tr-switch), #ver-promo retirado, erros do formulário em janela, componente novo .clr-btn («×» nas caixas).
   Sem tokens novos. Capturas e catálogo da v286 corridos (base v284 no rascunho `b284`; contentor novo → worktree no commit
   8f9d497). Mudam ~16 ecrãs e 28 peças do catálogo por hash (numeração do catálogo mudou: v212–v214 novas; parte é só relógio).
-  Por decidir pelo Tiago: documentar .clr-btn (e a ligação .tr-link, se ficar) no sistema de design (componente novo = README).
+  Por decidir pelo Tiago: documentar .clr-btn e a secção recolhida (.tr-sec / .bo-log) no sistema de design (componente novo = README).
   v287: botão «Colar» (ghost) na janela «Gerar de URL»; .clr-btn já com var(--h-btn-sm) (confirmado). CSS sem desvios.
-  v288: tradução passa a ligação de texto (.tr-switch > .tr-link) em vez de botão pílula. Desvio pedido à webapp: .tr-link
-  alinhar com .revert-link (peso 400, sem underline-offset) — variante = erro. Confirmar na próxima versão.
+  v288→v289: a tradução para português é agora uma secção recolhida no fim da letra (details.tr-sec, padrão de .bo-log);
+  .tr-switch/.tr-link deixaram de existir (pedido da v288 caiu). Sugerido à webapp, sem urgência: uma só regra para os
+  summaries de .bo-log e .tr-sec.
   Capturas a refazer na última versão antes de carregar (as do rascunho são da v286).
   Depois: passos 1–5 da sincronização, capa «versão N» (a última), resposta curta à webapp.
 - Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
