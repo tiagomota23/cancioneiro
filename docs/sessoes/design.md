@@ -190,7 +190,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   Sem tokens novos. Capturas e catálogo da v286 corridos (base v284 no rascunho `b284`; contentor novo → worktree no commit
   8f9d497). Mudam ~16 ecrãs e 28 peças do catálogo por hash (numeração do catálogo mudou: v212–v214 novas; parte é só relógio).
   Por decidir pelo Tiago: documentar .clr-btn e .tr-switch no sistema de design (componente novo = README).
-  Pedido à webapp: .clr-btn width/height 32px → var(--h-btn-sm) — aceite (25e1d63), segue na próxima versão; confirmar.
+  Pedido à webapp: .clr-btn width/height 32px → var(--h-btn-sm) — aceite (efb3622), segue na próxima versão; confirmar.
   Depois: passos 1–5 da sincronização, capa «versão 286», resposta curta à webapp.
 - Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
   (capa fica «versão 283»). Rotinas diárias 9–11 dez sem alterações (tokens iguais, sem comentários, sem CSS novo).
