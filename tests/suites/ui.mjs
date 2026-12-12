@@ -1080,6 +1080,17 @@ async function suites(full) {
     await page.click('#col-mode'); await sleep(500);
     return !(await page.evaluate(() => !!document.querySelector('#col-ed select[id*="tpl"], #col-ed #col-tpl-sel'))) || 'a edição tem escolha de template';
   }), { sev: 'média' });
+  await t('FUN-102', 'Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+    await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
+    if (!(await page.evaluate(() => document.querySelector('#song-new').open))) return 'formulário não abriu';
+    await page.click('#sn-url-go'); await page.waitForSelector('#app-dlg[open] #app-dlg-input', { timeout: 3000 }).catch(() => {});
+    await page.fill('#app-dlg-input', 'https://exemplo.pt/letra'); await page.click('#app-dlg-ok'); await sleep(800);
+    const d = await page.evaluate(() => ({ open: document.querySelector('#app-dlg').open, txt: document.querySelector('#app-dlg').textContent.replace(/\s+/g, ' ').trim(), msg: document.querySelector('#sn-msg').textContent.trim(), form: document.querySelector('#song-new').open }));
+    if (!d.open) return 'sem janela de erro (linha: «' + d.msg + '»)';
+    if (!/Não foi possível gerar/.test(d.txt)) return 'janela sem o título: «' + d.txt.slice(0, 80) + '»';
+    await page.click('#app-dlg-ok'); await sleep(300);
+    return (await page.evaluate(() => document.querySelector('#song-new').open)) || 'o formulário fechou com o erro';
+  }), { sev: 'média' });
   await t('FUN-13', 'Novo cântico (Coro): formulário, guardar, aparece em Novos Cânticos por aprovar', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     if (!(await page.evaluate(() => document.querySelector('#song-new').open))) return 'formulário não abriu';

@@ -2097,7 +2097,7 @@
       $('song-new').close(); toast('Cântico guardado');
       await load();
       if (lastSongSlug === s.slug) { const y = window.scrollY; showSong(s.slug); window.scrollTo(0, y); }
-    } catch (e) { $('sn-msg').textContent = e instanceof Limit ? e.message : (e.message || 'Não foi possível guardar.'); }
+    } catch (e) { $('sn-msg').textContent = ''; appAlert(e instanceof Limit ? e.message : (e.message || 'Não foi possível guardar.'), 'Não foi possível guardar'); }
     finally { b.disabled = false; }
   }
   // categorias: todas as da página inicial (língua, Coro, momentos, Songbook, CANTI e as próprias), menos as automáticas
@@ -2149,7 +2149,12 @@
     const u = (await appPrompt('Gerar de URL', '', 'Endereço (URL) de uma página com a letra do cântico'))?.trim(); if (!u) return;
     const b = $('sn-url-go'); b.disabled = true; $('sn-msg').textContent = 'A ler a página…';
     try { const d = await api('scrape', { url: u }); fill(d); $('sn-msg').textContent = 'Gerado a partir da página: confira o título, o autor, a categoria e a letra antes de guardar.'; }
-    catch (e) { $('sn-msg').textContent = e.message || 'Não foi possível ler essa página.'; }
+    catch (e) {
+      // erro numa janela (v286, pedido do Tiago): a linha por baixo do formulário passava despercebida
+      $('sn-msg').textContent = '';
+      const http = (String(e.message || '').match(/HTTP (\d{3})/) || [])[1];
+      appAlert(e instanceof Limit ? e.message : http ? `O site não deixou ler a página (erro ${http}). Abra a página, copie a letra e cole-a no campo «Letra».` : (e.message || 'Não foi possível ler essa página.'), 'Não foi possível gerar');
+    }
     finally { b.disabled = false; }
   };
   $('sn-pdf').onclick = async () => {
@@ -2174,7 +2179,7 @@
       const ti = lines.findIndex(l => /\p{L}{3}/u.test(l) && l.length <= 80);
       if (lines.length) { fill({ title: ti >= 0 ? lines[ti] : '', text: text.split('\n').slice(text.split('\n').indexOf(lines[Math.max(ti, 0)]) + (ti >= 0 ? 1 : 0)).join('\n').replace(/^\n+/, '') }); $('sn-msg').textContent = 'Texto do PDF copiado para o formulário: confira-o. O PDF fica junto ao cântico.'; }
       else $('sn-msg').textContent = 'O PDF não tem texto (é uma imagem): escreva a letra ou guarde só com o PDF.';
-    } catch (e) { $('sn-msg').textContent = 'Não foi possível ler o PDF; ele fica na mesma junto ao cântico.'; }
+    } catch (e) { $('sn-msg').textContent = ''; appAlert('Não foi possível ler o texto do PDF; ele fica na mesma junto ao cântico.', 'PDF'); }
   };
   $('sn-cancel').onclick = () => $('song-new').close();
   $('sn-save').onclick = async () => {
@@ -2201,7 +2206,7 @@
       toast(d.approved ? 'Cântico acrescentado' : 'Cântico acrescentado — fica à espera de aprovação');
       await load();
       location.hash = '#/cantico/' + encodeURIComponent(d.slug);
-    } catch (e) { $('sn-msg').textContent = e instanceof Limit ? e.message : (e.message || 'Não foi possível guardar.'); }
+    } catch (e) { $('sn-msg').textContent = ''; appAlert(e instanceof Limit ? e.message : (e.message || 'Não foi possível guardar.'), 'Não foi possível guardar'); }
     finally { b.disabled = false; }
   };
   async function decideSong(s, ok, btn) {

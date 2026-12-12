@@ -2,7 +2,19 @@
  "version": "286",
  "level": "quick",
  "date": "2026-12-12",
- "secs": 182,
+ "secs": 211,
+ "reruns": [
+  {
+   "at": "2026-12-12T10:47",
+   "only": "FUN-102,FUN-13",
+   "ids": [
+    "FUN-102",
+    "FUN-13",
+    "FUN-13b",
+    "FUN-13c"
+   ]
+  }
+ ],
  "results": [
   {
    "id": "FUN-02",
@@ -84,6 +96,42 @@
    "dim": "Segurança — interface",
    "sev": "crítica",
    "ms": 8938
+  },
+  {
+   "id": "FUN-102",
+   "title": "Novo cântico: erro ao gerar de uma página aparece numa janela (#app-dlg com título «Não foi possível gerar»), não só na linha #sn-msg (v286)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5678
+  },
+  {
+   "id": "FUN-13",
+   "title": "Novo cântico (Coro): formulário, guardar, aparece em Novos Cânticos por aprovar",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 6999
+  },
+  {
+   "id": "FUN-13b",
+   "title": "Novo cântico de um Maestro também fica por aprovar (v165)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 5866
+  },
+  {
+   "id": "FUN-13c",
+   "title": "Apagar cântico novo aprovado: só em «Editar cântico» (#sn-del, com confirmação) e volta a Novos Cânticos; sem #song-reject na página; #sn-del escondido em cânticos que não são novos (v166)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 10164
   }
  ]
 }

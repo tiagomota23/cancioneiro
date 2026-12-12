@@ -209,7 +209,7 @@ aparece nas listas e na pesquisa com o seu título, fontes, etiquetas e ficheiro
 antiga são limpos ao carregar). Na página de cada versão, o seletor de língua (.lang-switch, data-go) muda para as outras
 (location.replace); a própria fica escolhida. A tradução para português passou a botão à parte (.tr-switch, aria-pressed);
 uma «tradução» noutra língua (trVersion) continua no seletor de língua. #ver-promo retirado (cada versão tem o seu
-Promover). Mesma divisão na página partilhada. FUN-03/03b/47/48/49 reescritos.
+Promover). Mesma divisão na página partilhada. FUN-03/03b/47/48/49 reescritos. Erros do formulário de cântico novo (gerar de página, PDF, guardar) passam a janela (appAlert); 403 explica que se deve colar a letra (FUN-102).
 v285 (pedido do Tiago, 12 dez): a app abre sempre numa vista de cânticos — quem estava no Gestor abre como Maestro
 (`startAs` em loadPerfil; no ?demo vale o perfil do endereço, para os testes); entra-se na Gestão escolhendo Gestor no
 Perfil. Na Gestão: a seta do início (#admin-back) leva aos cânticos (perfil Maestro) e o símbolo do perfil
