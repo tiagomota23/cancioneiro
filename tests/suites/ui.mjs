@@ -960,7 +960,7 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-03', 'Cântico: título, letra e botão «Tradução · Português» à parte do seletor de língua (v286): mostra e esconde a tradução', () => withApp({ perfil: 'coro', hash: '#/cantico/salve_regina' }, async ({ page }) => {
+  await t('FUN-03', 'Cântico: título, letra e ligação «Ver tradução em português» à parte do seletor de língua (v286): mostra e esconde a tradução', () => withApp({ perfil: 'coro', hash: '#/cantico/salve_regina' }, async ({ page }) => {
     await page.waitForSelector('#song h1');
     if (!/Salve Regina/.test(await txt(page, '#song h1'))) return 'título errado';
     if (!/misericordiae/i.test(await txt(page, '#song'))) return 'letra original não aparece';
@@ -984,7 +984,7 @@ async function suites(full) {
     if (!/^Versão em espanhol$/i.test(note)) return 'nota: «' + note + '»';
     await page.evaluate(() => { location.hash = '#/cantico/salve_regina'; }); await sleep(600);
     const pt = (await page.locator('#song .tr-switch button').textContent()).trim();
-    return /^Tradução · Português$/.test(pt) || 'tradução pt: «' + pt + '»';
+    return /^Ver tradução em português$/.test(pt) || 'tradução pt: «' + pt + '»';
   }), { sev: 'média' });
   await t('FUN-47', 'Versões do mesmo cântico (v286): cada uma nas listas e na pesquisa com o seu título; na página de cada uma, seletor de língua com as outras (data-go) e a própria escolhida; mudar abre a outra no lugar; perfil Cancioneiro só vê versões a que tem acesso', async () => {
     const bad = [];
