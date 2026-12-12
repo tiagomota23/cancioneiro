@@ -45,7 +45,7 @@ Outras decisões do Tiago: USA-04 é verificação real desde a v225 (zoom com o
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (12 dez)
 
-Nada a meio. App em v289. Corrida rápida v286 (12/12): 286 ok, 0 falhas, 1 não corrido (COM-02). v287–v289 por cima: FUN-03/03b/11/13/47/55/71/105/106/107, SEG-40, DES-01 — 14 ok. app.js 343 KB (orçamento 350 KB, perto do limite). Próxima: semanal 2ª 14/12 (pedida pela rotina da webapp). Para retomar: ler este ficheiro, o cabeçalho de tests/CATALOGO.md e «Como retomar» abaixo.
+Nada a meio. App em v290 (só CSS e gestao.js; a webapp correu FUN-03/98/99, DES-01, USA-18: ok). Corrida rápida v286 (12/12): 286 ok, 0 falhas, 1 não corrido (COM-02). v287–v289 por cima: FUN-03/03b/11/13/47/55/71/105/106/107, SEG-40, DES-01 — 14 ok. app.js 343 KB (orçamento 350 KB, perto do limite). Próxima: semanal 2ª 14/12 (pedida pela rotina da webapp). Para retomar: ler este ficheiro, o cabeçalho de tests/CATALOGO.md e «Como retomar» abaixo.
 
 - **12 dez (v285–v289):** testes novos FUN-102 (#admin-perfil), FUN-103 (voltar do início da gestão → Maestro), FUN-104 (arranque fora do ?demo: Gestor abre como Maestro). A webapp escreveu FUN-105/106/107 e reescreveu FUN-03/03b/47/48/49, SEG-40 (tradução pt em details.tr-sec no fim da letra, v289). FUN-101 e DES-01 (90 KB) passaram. Aprendido: quando sai versão nova a meio de uma corrida, a webapp aceita que a corrida continue e depois corre-se só o que mudou (`--only=`).
 
