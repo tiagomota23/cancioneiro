@@ -96,12 +96,12 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
    `design/artefactos/mapa/blobs/*.json` para uma pasta `bNNN`): é a base da comparação e de onde se repõem as imagens não
    carregadas (repor os ficheiros em `out/` para que imagens e ids batam certo). Mudam sempre, só por data ou relógio, e não se
    carregam: `folha-adicionar`, `gestao` («Última entrada», validade), `folha`, `folha-edicao`, `partilhado`, `gravacao`, e no
-   catálogo v079, v083, v093, v094, v095, v096, v131, v146, v149, v159, v160 (numeração da v237); `login` às vezes também (repetir a captura) (ver a caixa de diferenças: altura ≤ 24 px = relógio).
+   no catálogo as peças com datas (a numeração muda quando entram peças novas: comparar com a peça antiga mais parecida); `login` às vezes também (repetir a captura) (ver a caixa de diferenças: altura ≤ 24 px = relógio).
    O catálogo tem peças repetidas (o mesmo PNG com dois números, p. ex. v001 = v005): o `blobs.json` novo faz-se por hash
    (vNNN novo → id do PNG antigo com o mesmo sha256; senão, o id carregado). `catalogue.mjs` apaga `out/catalogo/blobs.json`:
    escreve-o de novo antes de `catalogue-board.mjs`. Os ids carregados vêm no resultado do Artifact (`→ "/_blob/<id>"`).
 2. Atualiza os mapas `design/artefactos/mapa/blobs/ecras.json` (ecrã → id) e `catalogo.json` (vNNN → id; também em
-   `tools/screens/out/catalogo/blobs.json`), troca os ids nos quadros dos grupos e no Fluxo (`python3 tools/screens/fluxo.py`),
+   `tools/screens/out/catalogo/blobs.json`), troca os ids nos quadros dos grupos e no Fluxo (`python3 tools/screens/fluxo.py > design/artefactos/mapa/project/Fluxo.dc.html`),
    ajusta alturas de imagens que mudaram (índice e cântico com tradução são de página inteira). Os quadros dos grupos são à
    mão: `node tools/screens/religar-blobs.mjs <bNNN>/ecras.json design/artefactos/mapa/blobs/ecras.json` troca os ids; a altura
    da imagem e do quadro (`height` no estilo e em `$preview`) acerta-se com sed, e `canvas.json` com os `y` por baixo (120 px).
@@ -181,53 +181,36 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   em `tools/screens/` servem de modelo para os próximos.
 - 1 dez 2026 (Tiago): interruptor «meio ligado» (`.switch-row.part`, aria-checked="mixed") é estado oficial; está no
   cartão Interruptor do sistema de design (gerado por `design-system.mjs`).
+- 12 dez 2026 (Tiago): A app abre sempre nos cânticos; a Gestão abre-se escolhendo Gestor no Perfil (v285).
+- 12 dez 2026 (Tiago): Tradução para português: secção recolhida no fim da letra, uma só regra com o registo das corridas (v289–v290).
+- 12 dez 2026 (Tiago): «×» que apaga o texto e «Colar» dentro das caixas: cinzentos (--chip-bg/--text), raio --pill (v292–v294).
+- 12 dez 2026 (Tiago): Cânticos novos aprovados ficam no livro Novos Cânticos; a entrada do menu é «Adicionar cânticos» (v295–v300).
 
-## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
-- **12 dez — v285–v300 por sincronizar (à espera do OK do Tiago para carregar imagens e publicar).** v285: botão do perfil
-  no canto superior direito da Gestão (#admin-perfil), voltar visível no início da Gestão, tutorial do Gestor novo, arranque
-  sempre nos cânticos. v286: versões noutras línguas nas listas, seletor de língua com as versões, botão à parte «Tradução ·
-  Português» (.tr-switch), #ver-promo retirado, erros do formulário em janela, componente novo .clr-btn («×» nas caixas).
-  Sem tokens novos. Capturas e catálogo da v286 corridos (base v284 no rascunho `b284`; contentor novo → worktree no commit
-  8f9d497). Mudam ~16 ecrãs e 28 peças do catálogo por hash (numeração do catálogo mudou: v212–v214 novas; parte é só relógio).
-  Por decidir pelo Tiago: documentar .clr-btn, .paste-pill («Colar» dentro da caixa, v292) e a secção recolhida (.tr-sec / .bo-log) no sistema de design (componente novo = README).
-  v287: botão «Colar» (ghost) na janela «Gerar de URL» (retirado na v291, sem CSS novo); .clr-btn já com var(--h-btn-sm) (confirmado). CSS sem desvios.
-  v288→v289: a tradução para português é agora uma secção recolhida no fim da letra (details.tr-sec, padrão de .bo-log);
-  .tr-switch/.tr-link deixaram de existir (pedido da v288 caiu). v290 (pedido do Tiago): uma só regra para .bo-log > summary
-  e .tr-sec > summary (seta à esquerda, 600 --fs-small, --accent). Verificado, sem desvios.
-  v292 (pedido do Tiago): .paste-pill «Colar» dentro da caixa do «Gerar de URL» (--chip-bg/--text, ~10:1; janelas sempre
-  claras, igual no escuro). Sem desvios.
-  v293 (pedido do Tiago): «×» passa a círculo cinzento como o «Colar» (--chip-bg/--text). Pedido à webapp: border-radius
-  50% → var(--pill) (mesmo aspeto) — feito na v294, confirmado.
-  v295: aprovar cântico novo deixa-o só em Novos Cânticos; filtro «Só no Coro» → «Aprovados»; tutorial. Sem CSS novo.
-  v296: gaveta com «Novos por aprovar» no topo e livro «Novos Cânticos» (aprovados) a seguir ao Coro; filtro removido. Sem CSS novo.
-  v297: códigos HTML colados passam a letras; sem mudança visível. v298–v299: só lógica.
-  v300: na gaveta «Novos por aprovar» → «Adicionar cânticos». Sem CSS novo.
-  Capturas a refazer na última versão antes de carregar (as do rascunho são da v286).
-  Depois: passos 1–5 da sincronização, capa «versão N» (a última), resposta curta à webapp.
-- Nada a meio. Mapa (artefacto v110) e sistema de design (v62) sincronizados com a app v283; a v284 não muda o aspeto
-  (capa fica «versão 283»). Rotinas diárias 9–11 dez sem alterações (tokens iguais, sem comentários, sem CSS novo).
-- Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v283).
+## PARA RETOMAR DEPOIS DE LIMPAR (12 dez 2026)
+- Nada a meio. Mapa (artefacto v112) e sistema de design (v63) sincronizados com a app v300. Espelhos em
+  design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v300).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
-- Único pendente (decisão do Tiago): documentar no sistema de design os componentes da gestão (.bo-row, .bo-item com
-  .bo-meter, pesquisa nas listas .bo-search).
+- Nenhum pendente com o Tiago nem com a webapp.
 
-## Estado atual (8 dez 2026, v283)
-- 8 dez: sincronização v269–v283 feita com autorização direta do Tiago. Carregadas 83 imagens (ecrãs da Gestão, Estatísticas,
-  índice/pesquisa/menu/nova folha no perfil Maestro, Perfil e tutorial do Gestor; peças do catálogo). Reutilizadas por hash
-  ou por diferença só de data/relógio as restantes. Mapa versões 109–110, sistema de design versões 61–62. Nada pendente.
-- Mapa: quadro novo «Gestão (Gestor)» (Gestao.dc.html: início, pendentes, utilizadores, grupos, folhas, templates, fontes,
-  estatísticas); «Edição e gestão» passou a «Edição»; o catálogo de controlos passava os 8000px → quadro novo
-  «Catálogo — linhas de lista» (CatalogoListas.dc.html; PARTS em catalogue-board.mjs). Fluxo: cartão `bo-inicio`.
-- Capturas (harness.mjs): o início do Gestor é a Gestão desde a v272 → `indice`, `indice-escuro`, `pesquisa`, `gaveta`,
-  `folha-nova` no perfil Maestro; `perfis` abre o Perfil pelo botão escondido; ecrãs `estatisticas` e `bo-*`.
-  catalogue.mjs: `x-retirar-grupo` em #/bo/grupos (abre o primeiro item fechado).
-- Desvios v269–v283 todos corrigidos pela webapp (v274 partia a Gestão — detetado nas capturas, corrigido na v275).
-- v284 (posição do início da Gestão ao voltar; orçamento do styles.css 90 KB): sem mudança visual nem de CSS — a capa
-  do mapa fica em «versão 283»; a próxima versão com mudança visual atualiza-a.
-- Por propor ao Tiago: documentar no sistema de design os componentes novos da gestão (linha de gestão .bo-row, lista
-  fechada .bo-item com medidor .bo-meter, pesquisa nas listas) — hoje só estão no CSS espelhado (bundle.css).
+## Estado atual (12 dez 2026, v300)
+- 12 dez: sincronização v284–v300 feita com autorização direta do Tiago («Sim, sincroniza o mapa e documenta os
+  componentes»). Carregadas 57 imagens (23 ecrãs, 34 peças do catálogo; v069 = mesmo PNG que `tutorial`). Só data/relógio
+  e reaproveitadas: `folha`, `folha-edicao`, `folha-adicionar`, `login` (ruído de 3/255) e as peças do catálogo a ≤ 24 px
+  de uma peça já carregada (também v099 = folhas com datas, v127 = rótulo igual). A numeração do catálogo mudou (peças novas
+  a meio): a lista fixa de «peças de relógio» deixou de servir; comparar cada peça nova com a peça antiga mais parecida
+  (mesmo tamanho, menor altura de diferença) e reaproveitar o id quando a diferença é só de data.
+- Mapa: capa «versão 300 · 12 dez 2026»; Cântico com a tradução recolhida (imagem 2288 px → quadro 1410, Edição e Gestão
+  50 px mais abaixo); legendas novas (tutorial 6 passos, «Adicionar cânticos», Gestão aberta pelo Perfil, índice igual
+  para todos); coluna do catálogo reempilhada (Catálogo 6483, Listas 3338, Caixas 6528, Texto 4537). Fluxo: «Adicionar
+  cânticos», «Perfil › Gestor». `fluxo.py` escreve para o ecrã: `python3 tools/screens/fluxo.py > design/artefactos/mapa/project/Fluxo.dc.html`.
+- Sistema de design: cartões novos «Dentro das caixas» (.clr-btn, .paste-pill), «Secção recolhida» (.tr-sec, .bo-log) e
+  «Listas da gestão» (.bo-search, .bo-item, .bo-meter); Segmentado sem a tradução; botão do perfil na Gestão em Botões de
+  símbolo; .bo-row nas Linhas de opção.
+- Geradores: `standard-board.mjs` e `design-system.mjs` leem a versão de `APP_VERSION` (antes apanhavam o primeiro «vNNN»
+  do app.js, que passou a ser um comentário).
+- Desvios v285–v300 todos corrigidos pela webapp (.clr-btn com --h-btn-sm e --pill; .tr-link caiu com a v289).
 
 ## Como falar com o Tiago
 Respostas curtas (2–3 linhas), sem jargão; mostrar opções como maquetas no mapa (quadro «Opções — …») e marcar a escolhida.

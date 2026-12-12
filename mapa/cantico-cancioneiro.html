@@ -601,7 +601,7 @@ body.lvl-1 .coro-only { display: none; }
 .perfis { width: min(420px, calc(100vw - 32px)); }
 .perfis-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
 .perfil-opt:focus, .perfil-opt:focus-visible, .perfis h2:focus { outline: none; box-shadow: none; }
-.perfil-admin .chev, .bo-n .chev, .bo-tile .chev, .bo-log summary .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
+.perfil-admin .chev, .bo-n .chev, .bo-tile .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); }
 .promo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: -.6em 0 1.2em; font-size: var(--fs-small); color: var(--ink-soft); }
 
 /* Gestão de utilizadores */
@@ -1236,21 +1236,32 @@ a.bo-tile { position: relative; text-decoration: none; color: inherit; }
 .admin .bo-h3 { margin: 16px 0 4px; font-family: var(--sans); line-height: 1.3; color: var(--text); }
 .bo-run-items { margin: 0 0 8px; padding-left: 18px; color: var(--text-soft); }
 .bo-src-act { margin: 8px 0; }
-.bo-log summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent); cursor: pointer; list-style: none; }
-.bo-log summary::-webkit-details-marker { display: none; }
-.bo-log summary .chev { transition: transform .15s; }
-.bo-log[open] summary .chev { transform: rotate(90deg); }
+/* Secção recolhida com ligação (registo das corridas na gestão, tradução no fim da letra): uma só regra */
+.bo-log > summary, .tr-sec > summary { display: flex; align-items: center; gap: 6px; min-height: var(--hit); color: var(--accent);
+  font: 600 var(--fs-small)/1.2 var(--sans); cursor: pointer; list-style: none; }
+.bo-log > summary::-webkit-details-marker, .tr-sec > summary::-webkit-details-marker { display: none; }
+.bo-log > summary .chev, .tr-sec > summary .chev { width: var(--icon-sm); height: var(--icon-sm); flex: none; fill: none; stroke: currentColor; stroke-width: var(--stroke); transition: transform .15s; }
+.bo-log[open] > summary .chev, .tr-sec[open] > summary .chev { transform: rotate(90deg); }
 .bo-log tr.bo-err td { color: var(--danger); }
 
 /* «×» para apagar tudo no fim da caixa de texto em uso (v286; app.js: clr-btn) */
-.clr-btn { position: absolute; z-index: 2; width: 32px; height: 32px; padding: 0; margin: 0; border: 0; border-radius: var(--pill); background: none; display: grid; place-items: center; color: var(--text-faint); }
+.clr-btn { position: absolute; z-index: 2; width: var(--h-btn-sm); height: var(--h-btn-sm); padding: 0; margin: 0; border: 0; border-radius: var(--pill); background: var(--chip-bg); display: grid; place-items: center; color: var(--text); } /* v293: círculo cinzento, como o «Colar» */
 .clr-btn::after { content: ""; position: absolute; inset: -6px; }
 .clr-btn svg { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; }
-input.clr-on, textarea.clr-on { padding-right: 36px !important; }
+input.clr-on, textarea.clr-on { padding-right: 44px !important; }
 .clr-btn[hidden] { display: none; }
+/* «Colar» dentro da caixa (v292): oval cinzento no lugar do «×», só com a caixa vazia */
+.paste-pill { position: absolute; z-index: 2; height: var(--h-btn-sm); padding: 0 12px; margin: 0; border: 0; border-radius: var(--pill);
+  background: var(--chip-bg); color: var(--text); font: 600 var(--fs-small)/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.paste-pill::after { content: ""; position: absolute; inset: -6px 0; }
+.paste-pill[hidden] { display: none; }
+input.paste-on { padding-right: 84px !important; }
+
+/* Tradução (v289): secção recolhida no fim da letra */
+.tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="can-listen solo perfil-cancioneiro lvl-1 lvl-lt3 lvl-lt4">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v286</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v300</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1312,10 +1323,11 @@ input.clr-on, textarea.clr-on { padding-right: 36px !important; }
       <h1>Salve Regina</h1>
       <p class="author">Antífona mariana</p>
       
-      <div class="meta"><span class="lang-chip">Latim</span><div class="lang-switch tr-switch"><button data-mode="trad" class="" aria-pressed="false">Tradução · Português</button></div></div>
+      <div class="meta"><span class="lang-chip">Latim</span></div>
       
       
       <div class="stanza verse"><div class="line">Salve, Regina, mater misericordiae,</div><div class="line">vita, dulcedo et spes nostra, salve.</div></div><div class="stanza verse"><div class="line">Ad te clamamus, exsules filii Hevae.</div><div class="line">Ad te suspiramus, gementes et flentes</div><div class="line">in hac lacrimarum valle.</div></div><div class="stanza verse"><div class="line">Eia ergo, advocata nostra,</div><div class="line">illos tuos misericordes oculos ad nos converte.</div></div><div class="stanza verse"><div class="line">Et Iesum, benedictum fructum ventris tui,</div><div class="line">nobis post hoc exsilium ostende.</div><div class="line">O clemens, o pia, o dulcis Virgo Maria.</div></div>
+      <details class="tr-sec" data-k="salve_regina"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>Tradução em português</summary><div class="stanza verse"><div class="line">Salve, Rainha, mãe de misericórdia,</div><div class="line">vida, doçura e esperança nossa, salve.</div></div><div class="stanza verse"><div class="line">A vós bradamos, os degredados filhos de Eva.</div><div class="line">A vós suspiramos, gemendo e chorando</div><div class="line">neste vale de lágrimas.</div></div><div class="stanza verse"><div class="line">Eia, pois, advogada nossa,</div><div class="line">esses vossos olhos misericordiosos a nós volvei.</div></div><div class="stanza verse"><div class="line">E depois deste desterro mostrai-nos Jesus,</div><div class="line">bendito fruto do vosso ventre.</div><div class="line">Ó clemente, ó piedosa, ó doce sempre Virgem Maria.</div></div></details>
       
       
       
@@ -1407,7 +1419,7 @@ input.clr-on, textarea.clr-on { padding-right: 36px !important; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (24)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">24 cânticos (Cancioneiro) · versão 2026-12-12 v286</p>
+    <p class="small" id="info-count">24 cânticos (Cancioneiro) · versão 2026-12-12 v300</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
@@ -1480,7 +1492,7 @@ input.clr-on, textarea.clr-on { padding-right: 36px !important; }
   <dialog id="app-dlg" class="col-dlg app-dlg">
     <h2 id="app-dlg-title" tabindex="-1" autofocus=""></h2>
     <p id="app-dlg-msg" class="app-dlg-msg"></p>
-    <input id="app-dlg-input" maxlength="80" autocomplete="off" hidden="" style="">
+    <input id="app-dlg-input" maxlength="80" autocomplete="off" hidden="" style=""><button type="button" id="app-dlg-paste" class="paste-pill" hidden="">Colar</button>
     <div id="app-dlg-list" class="col-pick-list" hidden=""></div>
     <div class="edit-actions"><span><button type="button" id="app-dlg-extra" class="ghost" hidden=""></button></span><button type="button" id="app-dlg-cancel" class="ghost">Cancelar</button><button type="button" id="app-dlg-ok">OK</button></div>
   </dialog>

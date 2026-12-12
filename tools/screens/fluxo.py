@@ -12,7 +12,7 @@ def CX(c): return L(c)+CW//2
 COL='#7d8f87'
 cards=[
 (1,4,'login','Entrar com Google','ou «Entrar no Cancioneiro»',''),
-(1,5,'indice','Índice','página inicial (no Gestor: Gestão)',''),
+(1,5,'indice','Índice','página inicial (todos os perfis)',''),
 (1,6,'tutorial','Tutorial','na 1.ª entrada; depois em Informação',''),
 (2,2,'gaveta','Menu ☰','livros e folhas',''),
 (2,6,'perfis','Perfil','símbolo no canto superior direito',''),
@@ -20,12 +20,12 @@ cards=[
 (2,9,'categoria','Categoria','tocar numa categoria',''),
 (3,0,'preferidos','Preferidos','Menu › Preferidos',''),
 (3,1,'livro','Livro','Menu › um livro',''),
-(3,2,'novos','Novos Cânticos','Menu › Novos Cânticos',''),
+(3,2,'novos','Adicionar cânticos','Menu › Adicionar cânticos',''),
 (3,3,'folha','Folha','Menu › uma folha',''),
 (3,4,'folha-nova','Nova folha','Menu › + Nova folha',''),
 (3,5,'info','Informação','Perfil › i (ajuda e versão)',''),
 (3,6,'novo-cantico','Novo cântico','Perfil › Acrescentar um cântico',''),
-(3,7,'bo-inicio','Gestão','início do Gestor (quadro «Gestão»)',''),
+(3,7,'bo-inicio','Gestão','Perfil › Gestor (quadro «Gestão»)',''),
 (4,3,'partilhado','Cântico partilhado','abre sem conta, só letra e tradução',''),
 (4,4,'cantico-traducao','Cântico','aberto de qualquer lista','hub'),
 (5,2,'cantico-acordes','Com acordes','botão de acordes',''),

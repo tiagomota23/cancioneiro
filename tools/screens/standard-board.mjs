@@ -16,7 +16,7 @@ const root = theme.slice(theme.indexOf(':root'), theme.indexOf('}', theme.indexO
 const T = {}; // --nome → { v, nota }
 for (const m of root.matchAll(/(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*([^*]*?)\s*\*\/)?/g)) T[m[1]] = { v: m[2].trim(), nota: (m[3] || '').trim() };
 const v = k => { if (!T[k]) throw new Error(`theme.css sem ${k}`); return T[k].v; };
-const version = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/v(\d{3})\b/) || [])[1];
+const version = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/APP_VERSION = '[^']* v(\d{3})'/) || [])[1];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const W = 2400;
