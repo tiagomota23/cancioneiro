@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v296';
+  const APP_VERSION = '2026-12-12 v297';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -4491,6 +4491,11 @@
   document.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement !== clrEl) clr.hidden = true; }, 0));
   document.addEventListener('input', e => { if (e.target === clrEl) clrPlace(); });
   addEventListener('resize', clrPlace);
+  // texto colado (v297): códigos HTML (&Eacute; &amp; &#233; …) passam logo a letras; ao gravar, o servidor faz o mesmo
+  const entBox = document.createElement('textarea'); // descodifica só o código (num textarea, nada é interpretado como HTML)
+  const deEnt = v => v.replace(/&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, m => { entBox.innerHTML = m; return entBox.value; });
+  document.addEventListener('paste', e => { const el = e.target; if (!clrOk(el)) return;
+    setTimeout(() => { const v = deEnt(el.value); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } }, 0); });
   clr.addEventListener('pointerdown', e => e.preventDefault()); // a caixa não perde o foco (o teclado fica aberto)
   clr.onclick = () => { const el = clrEl; if (!el) return; el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.focus(); clrPlace(); };
 

@@ -1225,6 +1225,15 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
+  await t('FUN-108', 'Texto colado (v297): códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa da letra e do título', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
+    await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
+    const paste = (sel, v) => page.evaluate(([sel, v]) => { const el = document.querySelector(sel); el.focus(); el.value = v; el.dispatchEvent(new Event('paste', { bubbles: true })); }, [sel, v]);
+    await paste('#sn-text', '&Eacute;s um raio de luz\nCora&ccedil;&atilde;o &amp; alma &#233;'); await paste('#sn-title', 'Um Raio de Luz &Aacute;rdente');
+    await sleep(200);
+    const v = await page.evaluate(() => [document.querySelector('#sn-text').value, document.querySelector('#sn-title').value]);
+    if (v[0] !== 'És um raio de luz\nCoração & alma é') return 'letra: «' + v[0] + '»';
+    return v[1] === 'Um Raio de Luz Árdente' || 'título: «' + v[1] + '»';
+  }), { sev: 'média' });
   await t('FUN-13', 'Novo cântico (Coro): formulário, guardar, aparece em Novos Cânticos por aprovar', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     if (!(await page.evaluate(() => document.querySelector('#song-new').open))) return 'formulário não abriu';

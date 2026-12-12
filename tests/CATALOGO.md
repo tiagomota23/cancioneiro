@@ -63,6 +63,7 @@ Catálogo atualizado até à **v289** (2026-12-12). Corrida rápida v286 (12/12)
 | FUN-105 | Novo cântico: erro ao gerar de uma página numa janela (#app-dlg «Não foi possível gerar»), o formulário continua aberto (v286) | ui | média | V | ✓ (v286) |
 | FUN-106 | Novo cântico: «Gerar de URL» com «Colar» oval dentro da caixa vazia (some ao colar e ao escrever; põe o endereço copiado); endereços compridos inteiros; «×» no fim da caixa em uso apaga o texto e mantém o foco; sem texto, sem «×» (v286, v292) | ui | média | V | ✓ (v292) |
 | FUN-107 | Tradução vs versão: com versão cantada em português, a tradução para português deixa de aparecer; sem ela, aparece (v288) | ui | média | V | ✓ (v288) |
+| FUN-108 | Texto colado: códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa (o servidor também converte ao gravar) (v297) | ui | média | V | ✓ (v297) |
 | BUS-01 | Motor busca.js com o fixture (Node): erro de letras, variante ortográfica, início de palavra, letra com marks, lixo → nada; trechos ≤ 7 palavras; hits só slug/score/field/snip/marks; max; match corrige palavras ouvidas | static | alta | V | ✓ (v241) |
 | BUS-02 | busca.js com texto dos PDF (v233): palavra só no PDF → field «pdf» com trecho ≤ 7 palavras; letra ganha ao PDF quando está nos dois; match pelo PDF | static | média | V | ✓ (v241) |
 | FUN-03 | Cântico: título, letra; tradução pt em secção recolhida no fim da letra (details.tr-sec «Tradução em português»), abre e fecha (v286, secção v289) | ui | alta | V | ✓ (v286) |

@@ -477,6 +477,11 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json().catch(() => ({}));
     const op = b.op;
+    // texto importado (colado, gerado de páginas ou PDF): códigos HTML (&Eacute; &amp; &#233; …) passam a letras ao gravar
+    if (['addsong', 'editsong', 'save', 'collyrics', 'draft'].includes(op)) {
+      for (const k of ['title', 'author']) if (typeof b[k] === 'string') b[k] = decodeEnt(b[k]);
+      if (Array.isArray(b.lyrics)) b.lyrics = b.lyrics.map(st => st && Array.isArray(st.lines) ? { ...st, lines: st.lines.map(l => typeof l === 'string' ? decodeEnt(l) : l) } : st);
+    }
     if (op === 'shared') { // endereço partilhado: sem conta, só letra e tradução (como no perfil Cancioneiro), durante 24 h
       const token = String(b.token || '');
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return out({ error: 'endereço inválido' }, 400);
