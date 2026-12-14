@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v289** (2026-12-12). Corrida rápida v286 (12/12): 286 ok; testes mudados na v287–v289 corridos na v289: ok. Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -342,7 +342,7 @@ Catálogo atualizado até à **v289** (2026-12-12). Corrida rápida v286 (12/12)
 | INT-02 | pdf_url internas → objeto no armazenamento | db | alta | V | ✓ |
 | INT-03 | Objetos órfãos no armazenamento | db | baixa | V | ✓ |
 | INT-04 | Número único, título, letra (ou partitura), fonte | db | alta | V | ✓ |
-| INT-13 | Cânticos novos aprovados todos no Coro (coro_clu) (v174) | db | média | V | ✓ |
+| INT-13 | ~~Cânticos novos aprovados todos no Coro (coro_clu) (v174)~~ — **retirado** a 14/12: desde a v295 aprovar não põe no Coro (falhou na semanal v300 com milagre_madredeus, aprovado depois da v295) | db | — | — | retirado |
 | INT-14 | «Todos os cânticos»: zero cânticos sem categoria (consulta de docs/sessoes/webapp.md; aviso, não falha) (v190) | db | baixa | V | ✓ (v254; conta Librone dei canti e Coros & Companhia) |
 | INT-15 | Etiquetas «Tema» só com os 7 nomes das categorias (sem «Infantis e de gestos») (v191) | db | baixa | V | ✓ |
 | INT-16 | os_crocodilos (só original, sem tradução) e dos_cocodrilos como versão es/songbook fora do Cancioneiro, com página do Songbook (v196) | db | baixa | V | ✓ |

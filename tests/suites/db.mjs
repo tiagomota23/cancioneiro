@@ -453,10 +453,7 @@ export default async function (level) {
     const bad = Object.entries(r).filter(([k, v]) => k !== 'n' && v);
     return bad.length ? { fail: bad.map(([k, v]) => `${k}: ${v}`).join(', '), evidence: JSON.stringify(r) } : { pass: r.n + ' cânticos' };
   });
-  await t('INT-13', 'Cânticos novos aprovados estão todos no Coro (song_sources coro_clu) (v174)', async () => {
-    const r = await sql(`select s.slug from public.songs s where s.approved and exists (select 1 from public.song_sources x where x.song_slug=s.slug and x.source='novos') and not exists (select 1 from public.song_sources x where x.song_slug=s.slug and x.source='coro_clu')`);
-    return r.length ? `${r.length} sem coro_clu: ${r.map(x => x.slug).slice(0, 5).join(', ')}` : true;
-  }, { sev: 'média' });
+  // INT-13 retirado (2026-12-14): desde a v295 aprovar um cântico novo já não o põe no Coro (coro_clu), por desenho
   await t('INT-14', '«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)', async () => {
     const r = await sql(`select s.slug from public.songs s
       where s.approved is not false and s.language <> 'la' and s.version_of is null
