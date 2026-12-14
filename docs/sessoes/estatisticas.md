@@ -61,13 +61,23 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
 - 8 dez 2026, 19h UTC: usage_events já regista (webapp: desde v277+; primeiro evento 8 dez 10:56 UTC). Até agora 16 eventos,
   2 pessoas (versão mais recente vista: v283). Sem resposta pendente da webapp.
 
-## Pendentes
-- Primeira rotina semanal (segunda 14 dez): primeira comparação útil será a da semana seguinte (21 dez), com 7 dias completos
-  de usage_events. Até lá, comparar com access_log.
+- 14 dez 2026, rotina semanal (7 dias até 14 dez 10:41 UTC):
+  usage_events — 162 eventos, 9 pessoas, 32 sessões, 4 dias com eventos (pico 12 dez: 116 eventos, 6 pessoas).
+  Por evento: search 45, song.view 36, app.open 31, api.error 20, stats.open 11, folha.share 3, pdf.download 3,
+  perfil.switch 3, folha.open 2, folha.pdf 2, listen.start/result 2, audio.play 1, score.open 1.
+  Perfis em uso (eventos/pessoas): maestro 77/3, cancioneiro 50/5, gestor 21/1, coro 14/2.
+  Versões: v277 a v300; v300 em 2 pessoas. Pesquisas sem resultados: 1 termo (3 vezes, 2 pessoas; o cântico foi
+  acrescentado no mesmo dia). Erros: 20 api.error HTTP 546 (match 11, search 6, song 3), 5 pessoas → webapp.
+  access_log — 7 dias: 194 pedidos, 10 pessoas, 4 dias; semana anterior: 96, 3 pessoas, 5 dias; 30 dias: 770, 11 pessoas.
+  Por tipo (7d / semana anterior): file 59/53, search 51/15, song 42/22, transcribe 14/0, save 13/6, match 13/0, share 2/0.
+  Pessoas: 5 novas face aos 30 dias anteriores; 1 sem atividade desde meados de novembro.
 
-## PARA RETOMAR DEPOIS DE LIMPAR (11 dez 2026)
-- Nada a meio. Última leitura (11 dez, 08h30 UTC): usage_events com 18 eventos, 2 pessoas, 0 erros, versão mais recente v284.
-  Em 3 dias só 2 pessoas registaram eventos, contra 11 ativas/mês no access_log: verificar na rotina de 14 dez se
-  o registo chega às outras pessoas (versão nova instalada?) e, se continuar baixo, avisar a webapp.
+## Pendentes
+- 21 dez: primeira comparação semana-a-semana completa em usage_events (base: números de 14 dez acima).
+- Resposta da webapp ao HTTP 546 (enviado 14 dez); confirmar na rotina de 21 dez se o erro desapareceu.
+
+## PARA RETOMAR DEPOIS DE LIMPAR (14 dez 2026)
+- Nada a meio. Rotina de 14 dez feita e registada em «Estado». O registo de eventos já chega a 9 pessoas (resolvido o
+  alerta de 11 dez).
 - Ao retomar: git pull; ler este ficheiro, supabase/estatisticas.sql e docs/AMBIENTE.md; avisar a webapp do novo session id.
 - A rotina semanal é criada/atualizada pela webapp (ids em docs/AMBIENTE.md).

@@ -18,7 +18,7 @@ const sha = process.argv[2] || '';
 
 // ---------- tokens ----------
 const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/tokens.json'), 'utf8'));
-const version = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/\bv(\d{3})\b/) || [])[1];
+const version = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/APP_VERSION = '[^']* v(\d{3})'/) || [])[1];
 tokens.meta = { ...(tokens.meta || {}), source: 'github', repo: 'tiagomota23/cancioneiro', ref: `main${sha ? '@' + sha : ''}`, paths: { tokens: ['design/tokens.json'], css: ['theme.css (gerado)', 'styles.css'] }, synced: new Date().toISOString().slice(0, 10), app: version ? 'v' + version : undefined };
 w('tokens.json', JSON.stringify(tokens, null, 1) + '\n');
 const fs_ = Object.fromEntries(tokens.type.groups.flatMap(g => g.styles).map(s => [s.name, s.fontSize]));
@@ -75,7 +75,8 @@ const C = {
     readme: `Botões só com símbolo: área de toque de \`--hit\` (44 px), pílula, símbolo de \`--icon\` com traço \`--stroke\`.
 
 - Ativos na cor \`--accent\`; inativos (fechar, limpar) em \`--text-faint\`.
-- O «×» de fechar é sempre o símbolo desenhado (M6 6l12 12M18 6L6 18), nunca um carácter. Classes: \`.dlg-x\`, \`.search .clear\`.
+- O «×» de fechar é sempre o símbolo desenhado (M6 6l12 12M18 6L6 18), nunca um carácter. Classes: \`.dlg-x\`, \`.search .clear\`. O «×» que apaga o texto dentro das outras caixas é outro elemento (ver Dentro das caixas).
+- Na barra de topo da Gestão, o botão do perfil (\`#admin-perfil\`, \`.icon-btn.perfil-btn\`) fica no canto direito: símbolo do perfil atual em \`--accent\` sobre \`--surface\`; abre o menu de perfis.
 - O «i» de informação (\`.perfil-i\`) é Marcellus 24 px 700 itálico na cor de destaque — o mesmo na barra de topo e na janela Perfil.
 - Sobre a cor da marca o símbolo é \`--on-brand\` (botões do leitor \`.mini-btn\`).
 - Estrela na barra do cântico (todos os perfis): contorno, ou cheia de \`--star\` quando o cântico está nos Preferidos; tocar abre «Coleções e folhas».`,
@@ -112,11 +113,11 @@ const C = {
 
 - Altura \`--h-btn-sm\`, anel interior de 1 px \`--accent\`, pontas em pílula, \`--fs-small\` 700 sem maiúsculas; toque ≥ 44 px.
 - Escolhido: cheio de \`--accent\` (texto \`--paper\` nas páginas dos cânticos, \`--on-accent\` no ecrã de ouvir).
-- No cântico, o seletor de língua pode ter um botão por versão do mesmo cântico noutra língua (ex.: Francês | Inglês | Português); se não couber, desliza na horizontal, sem barra.
+- No cântico, o seletor de língua tem um botão por versão do mesmo cântico noutra língua (ex.: Francês | Inglês | Latim; tocar abre essa versão); se não couber, desliza na horizontal, sem barra. A tradução para português não está no seletor: é a Secção recolhida no fim da letra (v289).
 - Classes: \`.lang-switch\`, \`.listen-langs\`, \`.aud-switch\`.
 
 **Partitura** (\`.scores .pdf\`): não é etiqueta nem segmentado — é uma ligação com o símbolo de página (\`--icon-sm\`), \`--fs-ui\`, \`--accent\`, altura mínima \`--hit\`.`,
-    html: `<div class="ds row"><span class="lang-switch"><button class="on">Latim</button><button>Tradução · Português</button></span><div class="scores"><a class="pdf" href="#"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:var(--icon-sm);height:var(--icon-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke)"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>Songbook, pág. 12</a></div></div>` },
+    html: `<div class="ds row"><span class="lang-switch"><button class="on">Latim</button><button>Inglês</button></span><div class="scores"><a class="pdf" href="#"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:var(--icon-sm);height:var(--icon-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke)"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>Songbook, pág. 12</a></div></div>` },
   Campos: { group: 'Formulários', h: 250, title: 'Campos',
     readme: `Campos de texto e de escolha: altura \`--h-field\`, raio \`--radius\`, contorno \`--border\`, \`--fs-field\` 400 (16 px evita o zoom do iPhone).
 
@@ -132,7 +133,7 @@ const C = {
 
 - Título \`--fs-ui\` 700 em maiúsculas com \`--ls-row\`; subtítulo \`--fs-small\` em \`--text-soft\`.
 - Escolhida (\`.perfil-opt.on\`): cheia de \`--accent\`, texto \`--on-accent\`.
-- Classes: \`.perfil-opt\`, \`.tpl-apply\`, \`.col-pick\`, \`.perfil-admin\`, \`.tpl-edit\`.
+- Classes: \`.perfil-opt\`, \`.tpl-apply\`, \`.col-pick\`, \`.perfil-admin\`, \`.tpl-edit\`, \`.admin .bo-row\` (linhas do início da Gestão: nome à esquerda, número \`.bo-n\` e seta à direita em \`--accent\`; brancas também em modo escuro, com o \`--accent\` claro).
 - «Coleções e folhas» (\`#col-pick\`): rótulos \`.pick-head\` e linhas \`.col-pick\` que ligam e desligam — com o cântico: cheias de \`--accent\` com ✓ (\`.pick-ok\`, \`--icon\`); Cancioneiro original: cheia e inativa. Cada linha tem à esquerda o símbolo do menu (\`.pick-ic\`, \`--icon\`, \`--accent\`; \`--on-accent\` quando cheia): estrela cheia (Preferidos), livro (Cancioneiro), folha (folha com lápis se por publicar).
 - «+ novo» (\`.col-pick-new\`): tracejado \`--border-dash\`, \`--fs-small\` 700 maiúsculas \`--ls-chip\` em \`--accent\` — o mesmo texto nas listas verdes («+ Nova folha», «+ Novo cântico»).`,
     html: `<div class="ds"><dialog open><div class="col"><button class="tpl-apply"><b>Copiar letra</b><small>Título e letra, sem acordes</small></button><button class="perfil-opt"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:var(--stroke)"><circle cx="12" cy="12" r="9"/></svg><span><b>Coro</b><small>Todos os cânticos e livros, com acordes</small></span></button><button class="perfil-opt on"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:var(--stroke)"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg><span><b>Gestor</b><small>Gerir os utilizadores e os seus perfis</small></span></button><button class="col-pick-new">+ Nova folha</button></div></dialog></div>` },
@@ -146,6 +147,29 @@ const C = {
 - Rótulos dos campos: \`--fs-caps\` 700 maiúsculas \`--ls-caps\`.
 - Antetítulo (\`.list-title .list-kicker\`): o nome da secção por cima do título de uma categoria (ex.: «CANCIONEIRO» / «EM LATIM») — rótulo \`--fs-caps\` 700, \`--ls-caps\`, \`--on-brand\` opaco, 4 px acima do título; fica pequeno por estar por cima de um título serif.`,
     html: `<div class="ds col"><dialog open><h2>Nova folha</h2><p class="small">Um mês depois de expirar, a folha é apagada.</p></dialog><div class="brand-bg"><h2 class="list-title" style="margin:0"><small class="list-kicker">Cancioneiro</small>Em latim</h2></div></div>` },
+  DentroCaixas: { group: 'Formulários', h: 190, title: 'Dentro das caixas',
+    readme: `Botões dentro de uma caixa de texto, encostados à direita (recuo de 6 px; nas caixas de várias linhas, 6 px do topo). Cinzentos e calmos: \`--chip-bg\` com texto \`--text\` (cerca de 10:1), raio \`--pill\`, altura \`--h-btn-sm\`, área de toque alargada pelo \`::after\` (≈ 44 px). Iguais no modo escuro: as janelas são sempre claras.
+
+- **Apagar o texto** (\`.clr-btn\`, v286–v294, pedido do Tiago) — círculo de \`--h-btn-sm\` com o «×» desenhado em \`--icon-sm\`, traço \`--stroke\`. Aparece só na caixa em uso e com texto; um só botão para toda a app, posto pelo JavaScript ao lado da caixa em uso; a caixa ganha \`.clr-on\` (espaço de 44 px à direita para o texto não passar por baixo). Não aparece na pesquisa, que tem o seu \`.search .clear\` (Botões de símbolo).
+- **Colar** (\`.paste-pill\`, v292) — pílula com a palavra, espaço 0 12 px, \`--fs-small\` 600, sem maiúsculas; só com a caixa vazia (hoje na janela «Gerar de URL») e no lugar do «×»; some ao tocar ou ao escrever. A caixa ganha \`.paste-on\` (espaço de 84 px).
+- Nunca os dois ao mesmo tempo: vazia → Colar; com texto → «×».`,
+    html: `<div class="ds"><dialog open style="width:440px"><div class="col"><label class="col-field" style="position:relative;display:block"><input class="clr-on" value="https://exemplo.pt/cantico"><button class="clr-btn" aria-label="Apagar o texto" style="right:6px;top:6px">${x}</button></label><label class="col-field" style="position:relative;display:block"><input class="paste-on" placeholder="Endereço"><button class="paste-pill" style="right:6px;top:6px">Colar</button></label></div></dialog></div>` },
+  SeccaoRecolhida: { group: 'Listas', h: 200, title: 'Secção recolhida',
+    readme: `Uma parte secundária que fica fechada até se tocar (\`<details>\`). Uma só regra para todas (v290, pedido do Tiago).
+
+- Linha de abrir (\`summary\`): seta \`.chev\` à esquerda (\`--icon-sm\`, traço \`--stroke\`; roda 90° quando aberta), texto \`--fs-small\` 600 em \`--accent\`, sem maiúsculas, altura mínima \`--hit\`, 6 px entre seta e texto.
+- **Tradução** (\`.tr-sec\`, v289): no fim da letra, depois das estrofes, «Tradução em português»; traço de 1 px \`--line\` por cima e 28 px de espaço; fechada por omissão (fica como o utilizador a deixou enquanto a página está aberta). Não aparece quando já há uma versão cantada nessa língua.
+- **Registo das corridas** (\`.bo-log\`, Gestão › Fontes).
+- Para listas de itens que abrem, ver Listas da gestão (\`.bo-item\`): aí a seta fica à direita.`,
+    html: `<div class="ds"><dialog open style="width:440px"><p style="margin:0 0 4px;font-size:var(--fs-ui)">… última estrofe do cântico.</p><details class="tr-sec"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Tradução em português</summary><p style="font-size:var(--fs-ui)">Texto da tradução.</p></details><details class="bo-log"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Registo das últimas corridas</summary></details></dialog></div>` },
+  ListasGestao: { group: 'Listas', h: 330, title: 'Listas da gestão',
+    readme: `Listas dos ecrãs da Gestão (perfil Gestor): Utilizadores, Grupos, Folhas, Templates, Fontes.
+
+- **Pesquisa** (\`.bo-search\`, v282) — um campo (ver Campos) a toda a largura por cima da lista; filtra pelo nome, estado e chave (ex.: email). Sem resultados: «Nada encontrado.» em \`--fs-small\`.
+- **Item fechado** (\`.bo-item\`, v281) — uma linha por item, separador \`--line\`, altura mínima \`--hit\`: nome \`--fs-ui\` 700 em \`--text\` (desativado: \`--text-soft\`), por baixo o estado em \`--fs-small\` \`--text-soft\`; à direita a atividade e a seta \`.chev\` em \`--accent\` (roda 90° aberta). Tocar abre as opções por baixo (\`.bo-body\`); o que está aberto fica aberto ao voltar.
+- **Medidor de atividade** (\`.bo-meter\`) — 4 barras retas de 4 px (5, 8, 11, 14 px de altura), relativas ao item mais ativo da lista: ligadas \`--accent\`, desligadas \`--border\`; por baixo o número em \`--fs-small\` \`--text-soft\`.
+- As linhas do início da Gestão (\`.bo-row\`) são Linhas de opção.`,
+    html: `<div class="ds"><dialog open style="width:440px"><div class="admin"><label class="bo-search"><input type="search" placeholder="Procurar utilizador"></label><ul class="adm-list bo-fold" style="list-style:none;margin:0;padding:0">${[['Ana Exemplo', 'Coro · ativo', 4, '42 aberturas', 1], ['Pessoa Nova', 'Cancioneiro · desativado', 1, '3 aberturas', 0]].map(([n, s, m, a, o]) => `<li><details class="bo-item${o ? '' : ' bo-off'}"><summary><span class="bo-sum-t"><b>${n}</b><small>${s}</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i${i <= m ? ' class="on"' : ''}></i>`).join('')}</span><small>${a}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary></details></li>`).join('')}</ul></div></dialog></div>` },
   Listas: { group: 'Listas', h: 220, title: 'Linhas das listas',
     readme: `Linhas das listas.
 

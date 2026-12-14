@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-08T12:00:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v283)",
-  "note": "CSS da app espelhado até à v283: estatísticas, gestão do Gestor (linhas de gestão, listas fechadas com medidor, Fontes, Grupos), «.admin button» restrito aos botões de ação. Sem tokens novos."
+  "at": "2026-12-12T17:00:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v300)",
+  "note": "CSS da app espelhado até à v300. Componentes novos documentados: Dentro das caixas («×» que apaga o texto e «Colar»), Secção recolhida (tradução no fim da letra, registo das corridas) e Listas da gestão (pesquisa, item fechado, medidor). Segmentado sem a tradução; botão do perfil na Gestão; .bo-row nas Linhas de opção. Sem tokens novos."
  }
 }
