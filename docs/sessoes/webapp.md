@@ -225,8 +225,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   App: um match de cada vez (fica só a transcrição mais recente); 546 em pedidos de leitura repete uma vez (api.retry).
   FUN-78 (match lento) e FUN-110 novos.
 
-**PARA RETOMAR DEPOIS DE LIMPAR (14 dez):** tudo publicado até à v301 (main = perfis-tmp = ramo de trabalho), conteudo v53
-(v54 com a recarga partilhada — falta publicar se não estiver), sync-songs v10. Nada a meio.
+**PARA RETOMAR DEPOIS DE LIMPAR (14 dez):** tudo publicado até à v301 (main = perfis-tmp = ramo de trabalho), conteudo v54
+(recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
 deu licença (permissions clipboard-read granted). appDialog maxLength (a caixa cortava endereços com mais de 80
