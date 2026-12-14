@@ -74,7 +74,9 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
 
 ## Pendentes
 - 21 dez: primeira comparação semana-a-semana completa em usage_events (base: números de 14 dez acima).
-- Resposta da webapp ao HTTP 546 (enviado 14 dez); confirmar na rotina de 21 dez se o erro desapareceu.
+- HTTP 546: webapp tratou (14 dez; função conteudo v54 + app v301: um match de cada vez; leituras com 546 repetem uma vez
+  após 0,8 s e registam «api.retry», meta.status=546). Na rotina de 21 dez: api.error com status 546 deve cair;
+  api.retry sem api.error a seguir = a repetição resolveu.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (14 dez 2026)
 - Nada a meio. Rotina de 14 dez feita e registada em «Estado». O registo de eventos já chega a 9 pessoas (resolvido o
