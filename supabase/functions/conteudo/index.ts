@@ -124,9 +124,14 @@ async function alert(user, kind, n) {
 // ---------- letras em memória (recarregadas quando há alterações) ----------
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'`´]/g, "'");
 const stripChords = l => l.replace(/\[[^\]]*\]/g, '');
-let cache = null, cacheStamp = '', checkedAt = 0;
-async function songs() {
-  if (cache && Date.now() - checkedAt < 30e3) return cache;
+let cache = null, cacheStamp = '', checkedAt = 0, loading = null;
+// pedidos em simultâneo (ex.: a identificação pelo som, a cada 2 s, ou várias pessoas numa sala) partilham a mesma
+// verificação/recarga: recarregar em paralelo multiplicava a memória e o CPU e a função caía (HTTP 546, WORKER_LIMIT)
+function songs() {
+  if (cache && Date.now() - checkedAt < 30e3) return Promise.resolve(cache);
+  return loading || (loading = loadSongs().finally(() => { loading = null; }));
+}
+async function loadSongs() {
   const [a] = await rest('songs?select=updated_at&order=updated_at.desc.nullslast&limit=1');
   const [b] = await rest('songs?select=edited_at&order=edited_at.desc.nullslast&limit=1');
   const [c] = await rest('songs?select=number&order=number.desc&limit=1');

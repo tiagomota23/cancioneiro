@@ -220,8 +220,13 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   `supabase/letras-cache.sql` aplicado (grant select updated_at). A lista carrega sem ele se a licença faltar.
   Gaveta: «Novos por aprovar» → «Adicionar cânticos».
 
-**PARA RETOMAR DEPOIS DE LIMPAR (12 dez):** tudo publicado até à v300 (main = perfis-tmp = ramo de trabalho), conteudo v53,
-sync-songs v10. Nada a meio.
+- v301 (14 dez, erros 546 WORKER_LIMIT reportados pelas estatísticas): arranque a frio do conteudo medido em ~1,4 s de CPU
+  e ~50 MB por recarga; pedidos simultâneos recarregavam cada um. Servidor: songs() partilha uma só recarga (loading).
+  App: um match de cada vez (fica só a transcrição mais recente); 546 em pedidos de leitura repete uma vez (api.retry).
+  FUN-78 (match lento) e FUN-110 novos.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (14 dez):** tudo publicado até à v301 (main = perfis-tmp = ramo de trabalho), conteudo v53
+(v54 com a recarga partilhada — falta publicar se não estiver), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
 deu licença (permissions clipboard-read granted). appDialog maxLength (a caixa cortava endereços com mais de 80

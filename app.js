@@ -115,7 +115,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-12 v300';
+  const APP_VERSION = '2026-12-14 v301';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -284,6 +284,7 @@
   function loadLyrCache() { lyr.clear(); for (const [k, v] of store.get(lyrKey(), [])) lyr.set(k, v); }
   function saveLyrCache() { store.set(lyrKey(), [...lyr.entries()].slice(-LYR_MAX)); }
   class Limit extends Error {}
+  const API_READ = new Set(['song', 'songs', 'search', 'match', 'shared', 'files', 'similar']);
   async function api(op, body) {
     if (DEMO) return demoApi(op, body);
     const call = async renew => fetch(CFG.SUPABASE_URL + '/functions/v1/conteudo', {
@@ -292,6 +293,8 @@
     });
     let r = await call(false);
     if (r.status === 401) r = await call(true);
+    // 546 (WORKER_LIMIT): a função caiu ao arrancar; pedidos só de leitura tentam mais uma vez, um pouco depois
+    if (r.status === 546 && API_READ.has(op)) { T.track('api.retry', op, { status: 546 }); await new Promise(ok => setTimeout(ok, 800)); r = await call(false); }
     const d = await r.json().catch(() => ({}));
     if (r.status === 429) { T.track('limit', op); throw new Limit(d.message || 'Atingiu o limite de uso por agora. Tente de novo mais tarde.'); }
     if (!r.ok) { if (r.status >= 500 || r.status === 0) T.track('api.error', op, { msg: op + ': ' + String(d.error || 'HTTP ' + r.status).slice(0, 150), status: r.status }); throw new Error(d.error || ('HTTP ' + r.status)); }
@@ -869,6 +872,7 @@
     // Criar e retomar o áudio ainda dentro do toque (o iPhone exige-o)
     const ctx = new AC();
     ctx.resume().catch(() => {});
+    pendingT = null;
     rec = { id: Date.now(), ctx, chunks: [], started: performance.now(), stream: null, lastSent: 0, queue: langQueue(), qi: 0, lang: undefined, best: null, done: 0 };
     const me = rec;
     listenMsg('A pedir o microfone…');
@@ -960,8 +964,15 @@
     let res = [];
     // texto igual ao anterior: a correspondência é a mesma
     if (rec && rec.prev && rec.prev.text === t) res = rec.prev.res;
-    else try { res = await matchRemote(t); if (rec) rec.prev = { text: t, res }; }
-    catch (e) { if (e instanceof Limit) { listenMsg(e.message); stopRecording(); return; } }
+    else {
+      // uma correspondência de cada vez: se ainda há uma a caminho, fica só a transcrição mais recente para depois
+      if (matching) { pendingT = [raw, language]; return; }
+      matching = true;
+      try { res = await matchRemote(t); if (rec) rec.prev = { text: t, res }; }
+      catch (e) { if (e instanceof Limit) { matching = false; pendingT = null; listenMsg(e.message); stopRecording(); return; } }
+      matching = false;
+      if (pendingT) { const p = pendingT; pendingT = null; if (cleanText(p[0] || '') !== t) { onTranscript(...p); return; } }
+    }
     if (!rec) { if (!heard || (res[0] && res[0].score >= (lastMatch.score || 0))) { heard = t; lastMatch = { text: t, res, score: res[0] ? res[0].score : 0 }; } return; }
     const words = tok(t).length;
     const top = res[0], second = res[1];
@@ -994,6 +1005,7 @@
     finishListening();
   }
   let lastMatch = { text: '', res: [], score: 0 };
+  let matching = false, pendingT = null; // correspondência a caminho; transcrição que chegou entretanto
   async function finishListening() {
     let res = lastMatch.text === heard ? lastMatch.res : null;
     if (!res) { try { res = await matchRemote(heard); } catch (e) { res = []; } }

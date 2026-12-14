@@ -69,7 +69,7 @@ function mockSupabase(mode, songs, calls) {
       if (b.op === 'songs' && mode.songsDelay) await sleep(mode.songsDelay); // lote lento (v241: outro lote em curso)
       if (b.op === 'songs' && !mode.conteudo?.('songs', b)) { const res = {}; for (const sl of b.slugs || []) { const s = songs.find(x => x.slug === sl); if (s) res[sl] = { lyrics: s.lyrics, translation: s.translation || null, edited: false }; } return json({ songs: res, refused: [] }); }
       if (b.op === 'search' && mode.searchDelay) await sleep(mode.searchDelay); // servidor lento só na pesquisa (v235)
-      const custom = mode.conteudo && mode.conteudo(b.op, b);
+      const custom = await (mode.conteudo && mode.conteudo(b.op, b)); // pode ser assíncrono (v301: match lento)
       if (custom) return json(custom.body, custom.status || 200);
       const s = songs.find(x => x.slug === b.slug);
       if (b.op === 'song') return s ? json({ slug: s.slug, lyrics: s.lyrics, translation: s.translation, edited: false }) : json({ error: 'não encontrado' }, 404);
@@ -276,11 +276,11 @@ async function suites(full) {
     const bad = [];
     try {
       const T = ['amazing grace', 'amazing grace', 'amazing grace how sweet the sound that saved a wretch like me'];
-      const run = async (texts, matchFor) => {
+      const run = async (texts, matchFor, conteudo) => {
         const st = { t0: 0, times: [], inflight: 0, overlap: 0 };
         const mode = { role: 'coro', canListen: true,
           transcribe: async () => { st.inflight++; if (st.inflight > 1) st.overlap++; st.times.push((Date.now() - st.t0) / 1000); await sleep(400); st.inflight--; return { text: texts[Math.min(st.times.length - 1, texts.length - 1)] }; },
-          conteudo: (op, b) => op === 'match' ? { body: { matches: matchFor(b.text) } } : null };
+          conteudo: conteudo || ((op, b) => op === 'match' ? { body: { matches: matchFor(b.text) } } : null) };
         const app = await open({ engine: fb, real: mode, permissions: ['microphone'], wait: '#rows li a', timeout: 20000 });
         try {
           await app.page.waitForSelector('#btn-mic', { state: 'visible', timeout: 8000 });
@@ -320,6 +320,21 @@ async function suites(full) {
           if (last > 16) bad.push(`sem correspondência: pedido aos ${last.toFixed(1)} s (máximo 15 s)`);
           if (st.times.length < 4 || st.times.length > 8) bad.push(`sem correspondência: ${st.times.length} pedidos (esperado 4–8 em 15 s)`);
           if (st.overlap) bad.push(`sem correspondência: ${st.overlap} pedidos em simultâneo`);
+        } finally { await app.close(); }
+      }
+      // 3) v301: match lento (5 s) e o texto a mudar a cada transcrição: nunca dois match em simultâneo, e o último texto é o pedido
+      {
+        const mst = { inflight: 0, overlap: 0, texts: [] };
+        const texts = Array.from({ length: 8 }, (_, i) => 'texto sem correspondencia ' + 'mais '.repeat(i));
+        const slow = async (op, b) => { if (op !== 'match') return null; mst.inflight++; if (mst.inflight > 1) mst.overlap++; mst.texts.push(b.text); await sleep(5000); mst.inflight--; return { body: { matches: [] } }; };
+        const { st, app } = await run(texts, null, slow);
+        const { page } = app;
+        try {
+          for (let i = 0; i < 230 && !(await page.evaluate(() => document.querySelector('#listen').hidden)); i++) await sleep(100);
+          await sleep(3000);
+          if (mst.overlap) bad.push(`match lento: ${mst.overlap} pedidos de match em simultâneo`);
+          if (mst.texts.length < 2) bad.push(`match lento: só ${mst.texts.length} pedidos de match`);
+          if (mst.texts.length >= st.times.length) bad.push(`match lento: ${mst.texts.length} match para ${st.times.length} transcrições (esperado menos)`);
         } finally { await app.close(); }
       }
     } finally { await fb.close(); }
@@ -1242,6 +1257,17 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'alta' });
+  await t('FUN-110', 'Função a cair ao arrancar (v301, modo real simulado, HTTP 546 WORKER_LIMIT): a letra é pedida mais uma vez e aparece', async () => {
+    let n = 0, r = true;
+    const conteudo = (op) => op === 'song' && ++n === 1 ? { status: 546, body: { code: 'WORKER_LIMIT', message: 'Worker failed to boot' } } : null;
+    await withApp({ real: { role: 'coro', conteudo }, hash: '#/cantico/salve_regina', wait: '#song h1', timeout: 20000 }, async ({ page, calls }) => {
+      await sleep(2500);
+      const k = calls.filter(c => /^song:salve_regina/.test(c)).length;
+      if (k !== 2) r = `${k} pedidos da letra (esperado 2: o que caiu e a repetição)`;
+      else if (!(await count(page, '#song .stanza'))) r = 'a letra não apareceu depois da repetição';
+    });
+    return r;
+  }, { sev: 'média' });
   await t('FUN-108','Texto colado (v297): códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa da letra e do título', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     const paste = (sel, v) => page.evaluate(([sel, v]) => { const el = document.querySelector(sel); el.focus(); el.value = v; el.dispatchEvent(new Event('paste', { bubbles: true })); }, [sel, v]);
