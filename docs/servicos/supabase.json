@@ -11,7 +11,7 @@
   {
    "slug": "backup",
    "verify_jwt": false,
-   "versao": 13
+   "versao": 14
   },
   {
    "slug": "cc-transcribe",
@@ -21,7 +21,7 @@
   {
    "slug": "conteudo",
    "verify_jwt": false,
-   "versao": 49
+   "versao": 54
   },
   {
    "slug": "drive-auth",
@@ -31,7 +31,7 @@
   {
    "slug": "drive-sync",
    "verify_jwt": false,
-   "versao": 12
+   "versao": 13
   },
   {
    "slug": "gravacoes",
@@ -66,7 +66,7 @@
   {
    "slug": "sync-songs",
    "verify_jwt": true,
-   "versao": 9
+   "versao": 10
   },
   {
    "slug": "transcribe",
