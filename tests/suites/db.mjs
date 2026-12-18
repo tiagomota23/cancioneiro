@@ -654,6 +654,28 @@ export default async function (level) {
     const info = `${r.n}/${r.partituras} partituras com texto extraído (${r.sem_texto} sem texto legível); última ${r.ultima || '—'}`;
     return bad.length ? { fail: bad.join('; ') + ' — ' + info } : { pass: info };
   }, { sev: 'baixa', where: 'supabase/texto-pdf.sql, supabase/functions/pdf-texto/index.ts' });
+  await t('INT-32', 'Livro Cancioneiro EJNS (18/12, sessão EJNS): cada song_files livros/ejns.pdf# tem o formato do cropset, &s= do próprio cântico, recortes com frações válidas (0 ≤ x1 < x2 ≤ 1, idem y) e páginas que existem no Storage (livros/ejns/pNNN.pdf); cada um tem song_sources ejns e etiqueta «Cancioneiro EJNS»; nenhum cântico só do EJNS no Cancioneiro; livros/ejns.pdf e a linha ejns em sources existem', async () => {
+    const [r] = await sql(`with f as (select id, song_slug, kind, regexp_match(path, '^livros/ejns\\.pdf#p=([0-9]+)&c=([0-9.:,|]+)&s=([a-z0-9_]+)$') m from public.song_files where path like 'livros/ejns.pdf#%'),
+      seg as (select f.id, regexp_match(x, '^([0-9]+):([0-9.]+),([0-9.]+),([0-9.]+),([0-9.]+)$') g from f, regexp_split_to_table(f.m[2], '[|]') x where f.m is not null),
+      pg as (select m[1] p from f where m is not null union select g[1] from seg where g is not null)
+      select (select count(*) from f)::int n,
+        (select count(*) from f where m is null)::int formato,
+        (select count(*) from f where m is not null and m[3] <> song_slug)::int slug_errado,
+        (select count(*) from f where kind <> 'score')::int tipo,
+        (select count(*) from seg where g is null or not (g[2]::numeric >= 0 and g[2]::numeric < g[4]::numeric and g[4]::numeric <= 1 and g[3]::numeric >= 0 and g[3]::numeric < g[5]::numeric and g[5]::numeric <= 1))::int fracoes,
+        (select count(*) from pg where not exists (select 1 from storage.objects o where o.bucket_id = 'coro' and o.name = 'livros/ejns/p' || lpad(pg.p, 3, '0') || '.pdf'))::int pagina_falta,
+        (select count(*) from f where not exists (select 1 from public.song_sources x where x.song_slug = f.song_slug and x.source = 'ejns'))::int sem_fonte,
+        (select count(*) from f where not exists (select 1 from public.song_tags t where t.song_slug = f.song_slug and t.grp = 'Cancioneiro EJNS'))::int sem_etiqueta,
+        (select count(*) from public.songs s where s.cancioneiro and exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source = 'ejns') and not exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source <> 'ejns'))::int so_ejns_no_cancioneiro,
+        (select count(*) from public.songs s where exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source = 'ejns') and not exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source <> 'ejns'))::int so_ejns,
+        (select count(*) from public.song_sources where source = 'ejns')::int fontes,
+        (select count(*) from public.sources where id = 'ejns')::int linha,
+        (select count(*) from storage.objects where bucket_id = 'coro' and name = 'livros/ejns.pdf')::int pdf`);
+    const ev = `${r.n} ficheiros, ${r.fontes} fontes, ${r.so_ejns} só do EJNS`;
+    const bad = ['formato', 'slug_errado', 'tipo', 'fracoes', 'pagina_falta', 'sem_fonte', 'sem_etiqueta', 'so_ejns_no_cancioneiro'].filter(k => r[k]).map(k => `${k} ${r[k]}`);
+    if (!r.n) bad.push('nenhum song_files do EJNS'); if (!r.linha) bad.push('sem a linha ejns em sources'); if (!r.pdf) bad.push('sem livros/ejns.pdf no Storage');
+    return bad.length ? { fail: bad.join('; '), evidence: ev } : { pass: ev };
+  }, { sev: 'média', where: 'song_files/song_sources/song_tags do livro EJNS (supabase/ejns.sql, docs/sessoes/ejns.md)' });
   await t('INT-24', 'Revisão de recortes (v237): cada crop_review aponta para um song_files de livro (livros/songbook.pdf ou canti2024.pdf) do mesmo cântico; proposed/previous do mesmo livro e com &s= do cântico; feitas com decided_by e decided_at; pendentes (informativo)', async () => {
     const [r] = await sql(`select count(*)::int n,
       count(*) filter (where status = 'pendente')::int pendentes,
