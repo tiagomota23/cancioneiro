@@ -363,6 +363,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | INT-29 | Data do evento (v256, em rollback, Maestro): collections.event_date é date e aceita null; save_collection meta.event_date grava; "" e null limpam; sem a chave mantém | db | média | V | ✓ (v256) |
 | INT-30 | Retirar recorte (v266): crop_reviews.song_file_id → song_files ON DELETE CASCADE; pendentes e folhas de revisão por publicar (informativo; os testes não decidem revisões) | db | média | V | ✓ (v266) |
 | INT-31 | log_usage (v269, rollback, Coro com sub de teste): ev inválido rejeitado, ≤ 50 por chamada, meta > 1000 → null, at em [agora − 2 dias, agora], email/perfil gravados; email sem acesso → 0; corpo objeto → 0 | db | média | V | ✓ (v269) |
+| INT-32 | Livro Cancioneiro EJNS (18/12): song_files livros/ejns.pdf# com formato do cropset, &s= do cântico, kind score, frações válidas, páginas no Storage (livros/ejns/pNNN.pdf); song_sources ejns e etiqueta «Cancioneiro EJNS» em todos; nenhum só do EJNS no Cancioneiro; livros/ejns.pdf e sources.ejns existem | db | média | V | por correr (SQL verificado: 263 ficheiros, 170 só do EJNS, 0 problemas) |
 | INT-05 | Cânticos do original todos no Cancioneiro | db | alta | V | ✓ |
 | INT-06 | Folhas sem posições repetidas | db | baixa | V | ✓ |
 | INT-07 | Limpezas automáticas (partilhas, coleções, convites, pedidos) | db | média | V | ✓ |
