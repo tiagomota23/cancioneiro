@@ -65,6 +65,10 @@ Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
 - 18 dez: acordes em expoente (Maj7, 4, dim, 6#4, #-) perdidos na 1.ª linha de acordes (ficavam na linha do autor)
   repostos em 19 cânticos (só onde a letra era a gravada pela sessão e sem edição). A extração junta agora os
   expoentes ao acorde à esquerda antes de agrupar as linhas.
+- 18 dez: revisão visual dos 263 recortes (4 agentes em paralelo, páginas com os retângulos desenhados) + verificação
+  pelo texto: 12 corrigidos em produção — 009 e 047 em largura total (eram duas metades), 026, 030, 085, 091, 092,
+  093, 108 com margem alargada ao texto real, 121 e 143 com o diagrama do acorde, hino até 0,93. Atenção em livros
+  novos: cânticos em largura total e texto encostado ao meio da página.
 - Falta: a webapp publicar a versão com o app.js do livro; avisar os testes que os dados entraram; rever à mão
   recortes/letras que pareçam mal (revisão de recortes da app, edição de letra).
 - Antes (proposta) passo 4: dados
