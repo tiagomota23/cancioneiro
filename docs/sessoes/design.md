@@ -185,17 +185,14 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 12 dez 2026 (Tiago): Tradução para português: secção recolhida no fim da letra, uma só regra com o registo das corridas (v289–v290).
 - 12 dez 2026 (Tiago): «×» que apaga o texto e «Colar» dentro das caixas: cinzentos (--chip-bg/--text), raio --pill (v292–v294).
 - 12 dez 2026 (Tiago): Cânticos novos aprovados ficam no livro Novos Cânticos; a entrada do menu é «Adicionar cânticos» (v295–v300).
-- 18 dez 2026 (Tiago): sincronizar só o mapa com a v303; o sistema de design fica para depois.
+- 18 dez 2026 (Tiago): mapa sincronizado com a v303; cartão «Instalar a app» no sistema de design.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (18 dez 2026)
-- Nada a meio. Mapa (artefacto v113) sincronizado com a app v303; sistema de design (v63) ainda na v300 (o Tiago pediu
-  só o mapa). Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v303).
+- Nada a meio. Mapa (artefacto v113) e sistema de design (v65) sincronizados com a app v303. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v303).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
 - Na próxima versão com mudança visual (v304?): trocar a imagem `login-outra-app` (.login-inapp .inst-note passou a --on-brand em main, 18 dez).
-- Pendente com o Tiago: sistema de design sem os componentes da v303 (.inst-steps, .inst-qr, .inst-lead/.inst-note,
-  .login-inapp) — propor cartão «Instalar» quando ele quiser.
 
 ## Estado atual (18 dez 2026, v303)
 - 18 dez: sincronização do mapa v301–v303 com autorização direta do Tiago («Sincroniza o mapa»). v301/v302 sem mudança
@@ -205,6 +202,9 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
   (v189/v190 = antigas v183/v184, renumeradas). Quadro novo «Instalar a app» (x 1426, y 4060) ao lado de «Entrada e
   partilha» (agora 1346 px, com `login-outra-app`); capa «versão 303 · 18 dez 2026» com ligação ao quadro (padding 48 px
   para caber). Catálogo: 6835 / 3712 / 6528 / 4605.
+- Sistema de design (v65): cartão novo «Instalar a app» (grupo Janelas: .inst-steps, .inst-lead/.inst-note, .inst-qr,
+  .login-inapp), a pedido do Tiago. bundle.css passou a copiar também regras de várias linhas de fora da secção COMPONENTES
+  (`EXTRA` em design-system.mjs: .google-btn, .login-inapp, .inst-*).
 - Valores soltos da v303 (.login-inapp 14px, .inst-qr #fff/10px, .ic stroke 1.8) corrigidos pela webapp no mesmo dia.
 - 12 dez: sincronização v284–v300 feita com autorização direta do Tiago («Sim, sincroniza o mapa e documenta os
   componentes»). Carregadas 57 imagens (23 ecrãs, 34 peças do catálogo; v069 = mesmo PNG que `tutorial`). Só data/relógio
