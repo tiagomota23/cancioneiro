@@ -88,8 +88,8 @@ o ícone mata a subscrição (410 → apagada). Licença por aparelho e por brow
 Nunca letras nem emails nas notificações.
 
 ## Estado
-- 18 dez: implementado e testado no ramo `notificacoes` (não está em main; a app vai ser a **v304**, combinado com a
+- 18 dez: implementado e testado no ramo `notificacoes` (não está em main; a app vai ser a **v305** (a v304 foi da webapp: livro EJNS), combinado com a
   webapp). **Passo 1 feito** (autorizado pelo Tiago, 18 dez ~15:30 UTC): push.sql aplicado em produção e verificado
   (tabelas, RLS, funções, gatilho, pg_cron 04:45; anon sem acesso; push_folha_subs fechado a authenticated).
   Até ao passo 3, uma folha publicada deixa um evento em push_outbox e a chamada dá 404 (inofensivo; eventos com mais de
-  24 h já não se enviam). **Passo 2 feito** (18 dez): segredo VAPID_PRIVATE_KEY gravado (201; nome confirmado), VAPID_PUBLIC_KEY em config.js. **Passo 3 feito** (18 dez): função push v1 publicada (verify_jwt false); POST com a caixa vazia → 200 {"events":[]}. **Falta:** passo 4 (app v304), cada um com autorização do Tiago.
+  24 h já não se enviam). **Passo 2 feito** (18 dez): segredo VAPID_PRIVATE_KEY gravado (201; nome confirmado), VAPID_PUBLIC_KEY em config.js. **Passo 3 feito** (18 dez): função push v1 publicada (verify_jwt false); POST com a caixa vazia → 200 {"events":[]}. **Falta:** passo 4 (app v305), cada um com autorização do Tiago.

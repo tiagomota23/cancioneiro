@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v304** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -60,16 +60,17 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | FUN-102 | Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, símbolo e aria-label do perfil ativo (Gestor em #/ e #/bo/fontes; Maestro em #/gestao); toque abre #perfis; escolher Maestro → lista | ui | média | V | ✓ (v285) |
 | FUN-103 | Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ («Ver cânticos») → lista como Maestro (perfil guardado ativo = maestro, #/ mantém-se); Perfil → Gestor volta à gestão; em #/bo/fontes o voltar («Voltar») leva ao início da gestão, ainda Gestor | ui | alta | V | ✓ (v285) |
 | FUN-104 | Arranque fora do ?demo (v285, modo real simulado, conta Gestor): perfil guardado ativo = gestor → abre na lista como Maestro e o Perfil oferece Gestor; ativo = coro → abre como Coro | ui | alta | V | ✓ (v285) |
+| FUN-114 | Livro Cancioneiro EJNS (v305, ?demo, fixture com fonte ejns em amazing_grace): Coro vê «Cancioneiro EJNS» com contagem entre CANTI 2024 e Coros & Companhia; #/lista/livro-ejns só com cânticos ejns; chip no cântico; Cancioneiro não vê o livro | ui | média | V | por correr |
 | FUN-105 | Novo cântico: erro ao gerar de uma página numa janela (#app-dlg «Não foi possível gerar»), o formulário continua aberto (v286) | ui | média | V | ✓ (v286) |
 | FUN-106 | Novo cântico: «Gerar de URL» com «Colar» oval dentro da caixa vazia (some ao colar e ao escrever; põe o endereço copiado); endereços compridos inteiros; «×» no fim da caixa em uso apaga o texto e mantém o foco; sem texto, sem «×» (v286, v292) | ui | média | V | ✓ (v292) |
 | FUN-107 | Tradução vs versão: com versão cantada em português, a tradução para português deixa de aparecer; sem ela, aparece (v288) | ui | média | V | ✓ (v288) |
 | FUN-108 | Texto colado: códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa (o servidor também converte ao gravar) (v297) | ui | média | V | ✓ (v297) |
 | FUN-109 | Cópia da letra no telemóvel: com data de alteração diferente volta a pedir a letra; sem licença para updated_at a lista carrega na mesma (v299) | ui | alta | V | ✓ (v300) |
 | FUN-110 | Função a cair ao arrancar (HTTP 546 WORKER_LIMIT): a letra é pedida mais uma vez e aparece (v301) | ui | média | V | ✓ (v301) |
-| FUN-114 | Notificações (v304, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe) | ui | alta | V | ✓ (v304, sessão notificações) |
-| FUN-115 | Notificações no iPhone sem a app no ecrã principal: interruptor desativado, aviso e «Como adicionar ao ecrã principal» (v304) | ui | média | V | ✓ (v304, sessão notificações) |
-| FUN-116 | Notificações bloqueadas nas definições: interruptor desativado e explicação (janela «i» do perfil Cancioneiro) (v304) | ui | média | V | ✓ (v304, sessão notificações) |
-| FUN-117 | Tocar numa notificação com a app aberta: a mensagem do service worker abre a folha; rotas que não são #/… ignoradas (v304) | ui | média | V | ✓ (v304, sessão notificações) |
+| FUN-114 | Notificações (v305, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe) | ui | alta | V | ✓ (v305, sessão notificações) |
+| FUN-115 | Notificações no iPhone sem a app no ecrã principal: interruptor desativado, aviso e «Como adicionar ao ecrã principal» (v305) | ui | média | V | ✓ (v305, sessão notificações) |
+| FUN-116 | Notificações bloqueadas nas definições: interruptor desativado e explicação (janela «i» do perfil Cancioneiro) (v305) | ui | média | V | ✓ (v305, sessão notificações) |
+| FUN-117 | Tocar numa notificação com a app aberta: a mensagem do service worker abre a folha; rotas que não são #/… ignoradas (v305) | ui | média | V | ✓ (v305, sessão notificações) |
 | BUS-01 | Motor busca.js com o fixture (Node): erro de letras, variante ortográfica, início de palavra, letra com marks, lixo → nada; trechos ≤ 7 palavras; hits só slug/score/field/snip/marks; max; match corrige palavras ouvidas | static | alta | V | ✓ (v241) |
 | BUS-02 | busca.js com texto dos PDF (v233): palavra só no PDF → field «pdf» com trecho ≤ 7 palavras; letra ganha ao PDF quando está nos dois; match pelo PDF | static | média | V | ✓ (v241) |
 | FUN-03 | Cântico: título, letra; tradução pt em secção recolhida no fim da letra (details.tr-sec «Tradução em português»), abre e fecha (v286, secção v289) | ui | alta | V | ✓ (v286) |
@@ -367,6 +368,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | INT-29 | Data do evento (v256, em rollback, Maestro): collections.event_date é date e aceita null; save_collection meta.event_date grava; "" e null limpam; sem a chave mantém | db | média | V | ✓ (v256) |
 | INT-30 | Retirar recorte (v266): crop_reviews.song_file_id → song_files ON DELETE CASCADE; pendentes e folhas de revisão por publicar (informativo; os testes não decidem revisões) | db | média | V | ✓ (v266) |
 | INT-31 | log_usage (v269, rollback, Coro com sub de teste): ev inválido rejeitado, ≤ 50 por chamada, meta > 1000 → null, at em [agora − 2 dias, agora], email/perfil gravados; email sem acesso → 0; corpo objeto → 0 | db | média | V | ✓ (v269) |
+| INT-32 | Livro Cancioneiro EJNS (18/12): song_files livros/ejns.pdf# com formato do cropset, &s= do cântico, kind score, frações válidas, páginas no Storage (livros/ejns/pNNN.pdf); song_sources ejns e etiqueta «Cancioneiro EJNS» em todos; nenhum só do EJNS no Cancioneiro; livros/ejns.pdf e sources.ejns existem | db | média | V | por correr (SQL verificado: 263 ficheiros, 170 só do EJNS, 0 problemas) |
 | INT-05 | Cânticos do original todos no Cancioneiro | db | alta | V | ✓ |
 | INT-06 | Folhas sem posições repetidas | db | baixa | V | ✓ |
 | INT-07 | Limpezas automáticas (partilhas, coleções, convites, pedidos) | db | média | V | ✓ |

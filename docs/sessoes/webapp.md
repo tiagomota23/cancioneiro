@@ -244,7 +244,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   chamadores. Corrigido: a v303 tinha uma 2.ª copyText que substituía a original (partilhar dizia «copiado» mesmo sem
   copiar). app.js 344 KB. FUN-113 novo. Vai para o ar com a v304 da sessão notificações (ou a próxima versão).
 
-**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v303 (main = perfis-tmp = ramo de trabalho), conteudo v54
+- v304 (18 dez, publicada pela webapp): livro Cancioneiro EJNS (código da sessão EJNS), install.js, copyText corrigida,
+  nota legível no #login-inapp, tokens do design. A sessão notificações passou para a v305.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v304 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já

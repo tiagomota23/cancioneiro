@@ -117,7 +117,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-18 v304';
+  const APP_VERSION = '2026-12-18 v305';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -3491,7 +3491,7 @@
     }
     renderPush();
   }
-  // ---------- Notificações (Web Push, v304): push.js, carregado só quando é preciso (interruptor no Perfil e na janela «i») ----------
+  // ---------- Notificações (Web Push, v305): push.js, carregado só quando é preciso (interruptor no Perfil e na janela «i») ----------
   const PUSH_KEY = 'cancioneiro.push';
   let pushMod = null;
   const pushLoad = async () => pushMod || (pushMod = (await import('./push.js?v=' + APP_VERSION.split(' v')[1])).init({ $, esc, sb, store, CFG, DEMO, PUSH_KEY, toast, appAlert, installApp, installKind, standalone, session: () => session }));

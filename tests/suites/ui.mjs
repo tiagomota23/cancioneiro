@@ -368,6 +368,29 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
+  await t('FUN-114', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro', async () => {
+    const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
+    const bad = [], ev = [];
+    await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const d = await page.evaluate(() => { const hs = [...document.querySelectorAll('a[href^="#/lista/livro-"]')].map(a => a.getAttribute('href').slice(8)); const a = document.querySelector('a[href="#/lista/livro-ejns"]'); return { order: hs, text: a ? a.textContent.replace(/\s+/g, ' ').trim() : null }; });
+      ev.push('gaveta ' + d.order.join(','));
+      if (!d.text) { bad.push('Coro: sem «Cancioneiro EJNS» na gaveta'); return; }
+      if (!/Cancioneiro EJNS/.test(d.text) || !/\d/.test(d.text)) bad.push('entrada da gaveta: «' + d.text + '»');
+      const i = d.order.indexOf('livro-ejns'), c = d.order.indexOf('livro-canti'), k = d.order.indexOf('livro-cc');
+      if (c >= 0 && i < c) bad.push('EJNS antes de CANTI 2024'); if (k >= 0 && i > k) bad.push('EJNS depois de Coros & Companhia');
+      await page.click('a[href="#/lista/livro-ejns"]'); await sleep(900);
+      const sl = await slugsOf(page); ev.push('lista ' + sl.join(','));
+      if (!sl.includes('amazing_grace')) bad.push('lista do livro sem amazing_grace'); if (sl.some(x => x !== 'amazing_grace')) bad.push('lista do livro com cânticos sem ejns: ' + sl.filter(x => x !== 'amazing_grace').join(', '));
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
+      if (!/Cancioneiro EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Cancioneiro EJNS»');
+    });
+    await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      if (await count(page, 'a[href="#/lista/livro-ejns"]')) bad.push('Cancioneiro vê o livro na gaveta');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   await t('FUN-88', 'Cache de letras (v249 v2, v251 v3, v252 v4…; modo real simulado; a versão atual lê-se do app.js): as cópias antigas (cancioneiro.letras.<id> e a versão anterior) são apagadas ao abrir e a letra antiga não aparece; o cântico pede a letra e fica na chave atual; ao recarregar abre da cópia nova sem novo pedido', async () => {
     const cur = +((fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/'cancioneiro\.letras\.v(\d+)\.'/) || [])[1] || 0);
     if (!cur) return 'não encontrei a chave da cópia de letras no app.js';
@@ -1283,7 +1306,7 @@ async function suites(full) {
     Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: Object.assign(new EventTarget(), { ready: Promise.resolve({ pushManager: pm }), register: async () => ({}), getRegistration: async () => null }) });
   };
   const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1';
-  await t('FUN-114', 'Notificações (v304, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
+  await t('FUN-114', 'Notificações (v305, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
     let r = true;
     await withApp({ real: { role: 'coro' }, vapid: VAPID_T, initScript: pushInit, initArg: {}, wait: '#rows li a', timeout: 20000 }, async ({ page, calls }) => {
       await page.click('#btn-perfil'); await sleep(700);
@@ -1303,7 +1326,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'alta' });
-  await t('FUN-115', 'Notificações no iPhone sem a app no ecrã principal (v304): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
+  await t('FUN-115', 'Notificações no iPhone sem a app no ecrã principal (v305): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
     let r = true;
     await withApp({ real: { role: 'coro' }, vapid: VAPID_T, userAgent: IPHONE, initScript: pushInit, initArg: { noPush: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
       await page.click('#btn-perfil'); await sleep(700);
@@ -1318,7 +1341,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-116', 'Notificações bloqueadas nas definições (v304): interruptor desativado e explicação de onde as permitir', async () => {
+  await t('FUN-116', 'Notificações bloqueadas nas definições (v305): interruptor desativado e explicação de onde as permitir', async () => {
     let r = true;
     await withApp({ real: { role: 'cancioneiro' }, vapid: VAPID_T, initScript: pushInit, initArg: { perm: 'denied' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
       await page.click('#btn-perfil'); await sleep(700); // perfil Cancioneiro: a secção está na janela «i»
@@ -1330,7 +1353,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-117', 'Tocar numa notificação com a app aberta (v304): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas', () => withApp({ perfil: 'coro' }, async ({ page }) => {
+  await t('FUN-117', 'Tocar numa notificação com a app aberta (v305): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas', () => withApp({ perfil: 'coro' }, async ({ page }) => {
     const go = u => page.evaluate(u => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'open', url: u } })), u);
     await go('javascript:alert(1)'); await go('https://exemplo.invalid/#/x'); await sleep(200);
     if ((await page.evaluate(() => location.hash)) !== '#/') return 'aceitou uma rota estranha: ' + (await page.evaluate(() => location.hash));
