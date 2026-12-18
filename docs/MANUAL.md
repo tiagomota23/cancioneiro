@@ -105,6 +105,7 @@ Gravações: sempre MP3 ou AAC (.m4a); outros formatos são convertidos pela Act
 | `drive-sync` | agendamento | lê a pasta do Coro CLU no Drive (só leitura, `drive.readonly`; segue atalhos para pastas e ficheiros): importa gravações/partituras novas, avisa do resto |
 | `transcribe` | app (sessão) | transcrição do som (Groq), com limite por pessoa |
 | `gravacoes` | Action (OIDC) | lista e substitui gravações a converter |
+| `push` | gatilho `push_on_publish` (pg_net, sem chave) | notificações push de folha nova (Web Push/VAPID) para os aparelhos das pessoas dos grupos da folha; segredo `VAPID_PRIVATE_KEY`; ver `docs/sessoes/notificacoes.md` |
 | `backup` | Action (OIDC) | dados, esquema, ficheiros e acesso ao Drive de destino para a cópia de segurança |
 
 Publicação de uma função: pela Management API do Supabase

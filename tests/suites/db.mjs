@@ -726,6 +726,35 @@ export default async function (level) {
     if (!cr) bad.push('sem a tarefa pg_cron cancioneiro-estatisticas-limpeza'); else if (!/usage_events/.test(cr.command) || !/400 days/.test(cr.command)) bad.push('limpeza: ' + cr.command);
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
   }, { sev: 'alta', where: 'supabase/estatisticas.sql' });
+  await t('SEG-60', 'Notificações push (v305, sessão notificações; escritas só em rollback): push_subs e push_outbox com RLS; anon sem nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh, auth, email) e só as suas (política única SELECT user_id = auth.uid()), sem escrita direta; push_outbox fechada; push_folha_subs e push_on_publish só service_role; push_subscribe/unsubscribe para authenticated e não anon; push_subscribe recusa endpoints fora dos serviços push e aceita FCM', async () => {
+    const bad = [];
+    const [p] = await sql(`begin; select
+      (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('push_subs', 'push_outbox'))::boolean rls,
+      (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('push_subs', 'push_outbox') and c.relkind = 'r')::int tabelas,
+      has_table_privilege('anon', 'public.push_subs', 'select,insert,update,delete') anon_subs, has_table_privilege('anon', 'public.push_outbox', 'select,insert,update,delete') anon_out,
+      has_table_privilege('authenticated', 'public.push_subs', 'insert,update,delete') auth_w, has_table_privilege('authenticated', 'public.push_outbox', 'select,insert,update,delete') auth_out,
+      (select string_agg(col, ',') from unnest(array['p256dh', 'auth', 'email', 'user_id']) col where has_column_privilege('authenticated', 'public.push_subs', col, 'select')) cols_privadas,
+      (select string_agg(col, ',') from unnest(array['id', 'endpoint', 'platform', 'created_at', 'last_ok_at']) col where not has_column_privilege('authenticated', 'public.push_subs', col, 'select')) cols_falta,
+      (select json_agg(json_build_object('t', tablename, 'cmd', cmd, 'roles', roles::text, 'qual', qual)) from pg_policies where schemaname = 'public' and tablename in ('push_subs', 'push_outbox')) pol,
+      has_function_privilege('authenticated', 'public.push_folha_subs(uuid, text)', 'execute') auth_folha, has_function_privilege('anon', 'public.push_folha_subs(uuid, text)', 'execute') anon_folha,
+      has_function_privilege('authenticated', 'public.push_on_publish()', 'execute') auth_trig,
+      has_function_privilege('anon', 'public.push_subscribe(text, text, text, text)', 'execute') anon_sub, has_function_privilege('authenticated', 'public.push_subscribe(text, text, text, text)', 'execute') auth_sub,
+      has_function_privilege('anon', 'public.push_unsubscribe(text)', 'execute') anon_unsub; rollback`);
+    if (p.tabelas !== 2) return { fail: 'tabelas push_subs/push_outbox em falta (supabase/push.sql por aplicar?)', evidence: JSON.stringify(p) };
+    if (!p.rls) bad.push('push_subs/push_outbox sem RLS');
+    if (p.anon_subs || p.anon_out) bad.push('anon com privilégios nas tabelas push');
+    if (p.auth_w) bad.push('authenticated escreve diretamente em push_subs'); if (p.auth_out) bad.push('authenticated com acesso a push_outbox');
+    if (p.cols_privadas) bad.push('authenticated lê ' + p.cols_privadas + ' em push_subs'); if (p.cols_falta) bad.push('authenticated sem SELECT em ' + p.cols_falta);
+    const pol = p.pol || [];
+    if (pol.length !== 1 || pol[0].t !== 'push_subs' || pol[0].cmd !== 'SELECT' || !/user_id\s*=\s*auth\.uid\(\)/.test(pol[0].qual || '')) bad.push('políticas inesperadas: ' + JSON.stringify(pol));
+    if (p.auth_folha || p.anon_folha) bad.push('push_folha_subs executável fora do service_role'); if (p.auth_trig) bad.push('push_on_publish executável por authenticated');
+    if (p.anon_sub || p.anon_unsub) bad.push('anon executa push_subscribe/unsubscribe'); if (!p.auth_sub) bad.push('authenticated sem push_subscribe');
+    try { await sql(asRole('coro', `select public.push_subscribe('https://evil.example.invalid/push/teste', 'x', 'y', 'outro');`)); bad.push('push_subscribe aceitou um endpoint fora dos serviços push'); }
+    catch (e) { if (!/serviço push desconhecido/.test(e.message)) bad.push('endpoint mau recusado com outro erro: ' + e.message.slice(0, 80)); }
+    try { await sql(asRole('coro', `select public.push_subscribe('https://fcm.googleapis.com/fcm/send/teste-rollback', 'x', 'y', 'outro');`)); }
+    catch (e) { bad.push('push_subscribe recusou um endpoint FCM: ' + e.message.slice(0, 80)); }
+    return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(p).slice(0, 400) } : true;
+  }, { sev: 'alta', where: 'supabase/push.sql (push_subs, push_outbox, push_subscribe, push_folha_subs)' });
   await t('SEG-59', 'Fontes (v277, em rollback): sources com RLS; anon sem privilégios; authenticated só SELECT das colunas id/label/kind/visible/sort (sem config, notes, sem escrita); source_stats/set/run/roots SECURITY DEFINER com search_path, sem EXECUTE para anon; Maestro recusado nas 4 (source_run recusado antes de correr); Gestor: esconder o Cancioneiro recusado, source_set visible volta em rollback, source_roots recusa nome/id inválidos e repetidos. Nunca chama source_run como Gestor', async () => {
     const bad = [], ev = [];
     const [m] = await sql(`begin; select c.relrowsecurity rls, has_table_privilege('anon', 'public.sources', 'select,insert,update,delete') anon_priv,

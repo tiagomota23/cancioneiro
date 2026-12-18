@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v304** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -60,7 +60,7 @@ Catálogo atualizado até à **v304** (2026-12-18). Última corrida: completa v3
 | FUN-102 | Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, símbolo e aria-label do perfil ativo (Gestor em #/ e #/bo/fontes; Maestro em #/gestao); toque abre #perfis; escolher Maestro → lista | ui | média | V | ✓ (v285) |
 | FUN-103 | Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ («Ver cânticos») → lista como Maestro (perfil guardado ativo = maestro, #/ mantém-se); Perfil → Gestor volta à gestão; em #/bo/fontes o voltar («Voltar») leva ao início da gestão, ainda Gestor | ui | alta | V | ✓ (v285) |
 | FUN-104 | Arranque fora do ?demo (v285, modo real simulado, conta Gestor): perfil guardado ativo = gestor → abre na lista como Maestro e o Perfil oferece Gestor; ativo = coro → abre como Coro | ui | alta | V | ✓ (v285) |
-| FUN-114 | Livro Cancioneiro EJNS (v305, ?demo, fixture com fonte ejns em amazing_grace): Coro vê «Cancioneiro EJNS» com contagem entre CANTI 2024 e Coros & Companhia; #/lista/livro-ejns só com cânticos ejns; chip no cântico; Cancioneiro não vê o livro | ui | média | V | por correr |
+| FUN-118 | Livro Cancioneiro EJNS (v305, ?demo, fixture com fonte ejns em amazing_grace): Coro vê «Cancioneiro EJNS» com contagem entre CANTI 2024 e Coros & Companhia; #/lista/livro-ejns só com cânticos ejns; chip no cântico; Cancioneiro não vê o livro | ui | média | V | por correr |
 | FUN-105 | Novo cântico: erro ao gerar de uma página numa janela (#app-dlg «Não foi possível gerar»), o formulário continua aberto (v286) | ui | média | V | ✓ (v286) |
 | FUN-106 | Novo cântico: «Gerar de URL» com «Colar» oval dentro da caixa vazia (some ao colar e ao escrever; põe o endereço copiado); endereços compridos inteiros; «×» no fim da caixa em uso apaga o texto e mantém o foco; sem texto, sem «×» (v286, v292) | ui | média | V | ✓ (v292) |
 | FUN-107 | Tradução vs versão: com versão cantada em português, a tradução para português deixa de aparecer; sem ela, aparece (v288) | ui | média | V | ✓ (v288) |
@@ -310,6 +310,7 @@ Catálogo atualizado até à **v304** (2026-12-18). Última corrida: completa v3
 | SEG-57 | onedrive-auth (2 dez, código): chave de uso único em drive_state (k igual, ≤ 24 h), state no regresso, âmbito só AppFolder (+openid/profile/offline_access), contas pessoais, redirect_uri = a própria função, respostas só para …/drive.html, segredos do ambiente, sem tokens no registo | static | alta | V | ✓ (v268) |
 | SEG-58 | Estatísticas (v269): usage_events RLS sem políticas e sem privilégios anon/authenticated (Coro não lê); log_usage/usage_stats SECURITY DEFINER com search_path, sem EXECUTE para anon; usage_stats recusa Coro e Maestro, Gestor recebe days limitado a 400; limpeza pg_cron 400 dias. SEG-22 inclui log_usage/usage_stats sem sessão | db | alta | V | ✓ (v269) |
 | SEG-59 | Fontes (v277, rollback): sources RLS, anon nada, authenticated só SELECT de id/label/kind/visible/sort; source_stats/set/run/roots SECURITY DEFINER + search_path, sem anon; Maestro recusado nas 4; Gestor: Cancioneiro não se esconde, source_set em rollback, source_roots recusa nome/id inválidos, repetidas e lista vazia. Nunca chama source_run como Gestor (correria a sincronização). SEG-22 inclui source_* sem sessão | db | alta | V | ✓ (v277) |
+| SEG-60 | Notificações push (v305, rollback): push_subs/push_outbox com RLS; anon nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh/auth/email) e só as suas; sem escrita direta; push_outbox fechada; push_folha_subs/push_on_publish só service_role; push_subscribe só authenticated, recusa endpoint fora dos serviços push e aceita FCM | db | alta | V | por correr (privilégios verificados só como leitura: ok) |
 | DB-RLS-01 | RLS ligada em todas as tabelas | db | crítica | V | ✓ |
 | DB-RLS-02 | anon sem permissões em public | db | crítica | V | ✓ |
 | DB-RLS-03 | authenticated: lista fechada de permissões (v209: groups, user_groups, collection_groups) | db | crítica | V | ✓ |
@@ -393,6 +394,7 @@ Catálogo atualizado até à **v304** (2026-12-18). Última corrida: completa v3
 | MAN-01 | iPhone Safari: abrir, entrar, instalar no ecrã principal, app instalada abre offline | manual | alta | M | ☐ |
 | MAN-02 | Android Chrome: instalar (beforeinstallprompt), partilha, microfone | manual | alta | M | ☐ |
 | MAN-03 | iPad / ecrã grande e Safari no Mac (janela de entrada Google) | manual | média | M | ☐ |
+| MAN-04 | Notificações (v305): receber uma notificação real de folha nova em Android, computador e iPhone com a app instalada; tocar abre a folha. Não publicar folhas reais para isto — combinar com a sessão notificações / o Tiago | manual | média | M | ☐ |
 
 ---
 
