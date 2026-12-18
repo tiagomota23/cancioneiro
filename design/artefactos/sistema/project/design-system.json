@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-18T15:45:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v303)",
-  "note": "CSS da app espelhado até à v303. Componente novo: Instalar a app (passos no iPhone, código QR no computador, aviso dentro de outra app na página de entrada). Sem tokens novos."
+  "at": "2026-12-18T17:30:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v305)",
+  "note": "CSS da app espelhado até à v305. Instalar a app atualizado: cabeçalho com ícone, passo do Safari 26 (ícone da página), seta, «Abrir no Safari» com «Copiar endereço» e cartão no fundo do ecrã. Interruptor das notificações desligado no Perfil. Sem tokens novos."
  }
 }
