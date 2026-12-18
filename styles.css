@@ -319,6 +319,7 @@ dialog form { text-align: right; }
 .login-inapp { max-width: 340px; margin: 22px auto 0; padding: 14px 16px; border-radius: var(--radius-lg); text-align: left;
   background: color-mix(in srgb, var(--surface) 14%, transparent); font-size: var(--fs-small); }
 .login-inapp p { margin: 0 0 8px; }
+.login-inapp .inst-note { color: var(--on-brand); } /* fundo verde: o cinzento das janelas não se lia */
 .login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
 /* guia de instalação (v303) */
 .inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }

@@ -231,7 +231,7 @@ async function signMany(paths) {
   }
   return out;
 }
-const BOOKS = { 'livros/songbook.pdf': 'livros/songbook', 'livros/canti2024.pdf': 'livros/canti2024' };
+const BOOKS = { 'livros/songbook.pdf': 'livros/songbook', 'livros/canti2024.pdf': 'livros/canti2024', 'livros/ejns.pdf': 'livros/ejns' };
 const pageFile = (dir, n) => `${dir}/p${String(n).padStart(3, '0')}.pdf`;
 
 // ---------- ler uma página com a letra de um cântico ----------
@@ -689,7 +689,7 @@ Deno.serve(async (req) => {
       if (b.path && b.remove !== true) {
         // o mesmo livro e o mesmo cântico; 1 a 4 partes, páginas perto das do recorte atual (ou anterior), frações válidas
         const path = String(b.path), cur = String(r.f.path);
-        const m = path.match(/^(livros\/(?:songbook|canti2024)\.pdf)#p=(\d+)&c=([0-9.:,|]+)&s=([a-z0-9_]+)$/);
+        const m = path.match(/^(livros\/(?:songbook|canti2024|ejns)\.pdf)#p=(\d+)&c=([0-9.:,|]+)&s=([a-z0-9_]+)$/);
         if (!m || m[1] !== cur.split('#')[0] || m[4] !== r.song_slug) return out({ error: 'Recorte inválido.' }, 400);
         const parts = m[3].split('|').map(x => { const [pg, bx] = x.split(':'); return [+pg, ...String(bx).split(',').map(Number)]; });
         const pagesNear = new Set([cur, r.previous || '', r.proposed || ''].flatMap(x => [...x.matchAll(/(\d+):/g)].map(y => +y[1])).flatMap(n => [n - 1, n, n + 1]));

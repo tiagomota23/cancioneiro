@@ -8,7 +8,7 @@
     gl: 'Galego-português', cu: 'Eslavo eclesiástico', fur: 'Friulano', nap: 'Napolitano', ln: 'Lingala', ru: 'Russo', sw: 'Suaíli', de: 'Alemão', xx: 'Outra língua',
   };
   // Fontes dos cânticos (tabela song_sources). "original" = cancioneiro.marriaga.com
-  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', novos: 'Novos Cânticos' };
+  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Cancioneiro EJNS', novos: 'Novos Cânticos' };
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
   const LIBRONE = id => 'https://www.libronedeicanti.it/canti/' + encodeURIComponent(id) + '.html';
   const srcOf = s => (s.sources && s.sources.length ? s.sources.map(x => x.source) : ['original']);
@@ -59,6 +59,8 @@
     // libronedeicanti.it (as mesmas secções do CANTI; atualizado todas as semanas pela função sync-librone)
     { id: 'lc', grp: 'Librone dei canti', head: 'Librone dei canti', secs: ['Canti per la liturgia', 'Canti della nostra storia', 'Canti di montagna', 'Canti popolari regionali', 'Canti per bambini', 'Canzoni italiane', 'Canti stranieri'] },
     { id: 'cc', grp: 'Coros & Companhia', head: 'Coros & Companhia', secs: ['Entrada', 'Perdão', 'Salmo', 'Aleluia', 'Ofertório', 'Santo', 'Cordeiro de Deus / Paz', 'Comunhão', 'Ação de Graças', 'Saída', 'Matrimónio', 'Baptismo', 'Funeral'] },
+    // livro das Equipas de Jovens de Nossa Senhora (PDF importado pela sessão EJNS; ver supabase/ejns.sql)
+    { id: 'ej', grp: 'Cancioneiro EJNS', head: 'Cancioneiro EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
   ];
   // Categorias do índice (como na versão italiana, agrupadas por língua)
   const CATEGORIES = [
@@ -96,7 +98,7 @@
   // da etiqueta «Tema» (atribuída pela sessão webapp; ver docs/sessoes/webapp.md). Um cântico pode estar em várias.
   const tg = (s, grp, ...tags) => (s.tags || []).some(t => t.grp === grp && (!tags.length || tags.includes(t.tag)));
   const TEMAS = [
-    ['liturgia', 'Liturgia e Missa', s => s.language === 'la' || tg(s, 'Coro CLU', 'Para a Missa') || tg(s, 'Coro CLU — momento') || tg(s, 'Coros & Companhia') || tg(s, 'CANTI 2024', 'Canti per la liturgia') || tg(s, 'Librone dei canti', 'Canti per la liturgia') || tg(s, 'Songbook', 'Hymns', 'Latin songs')],
+    ['liturgia', 'Liturgia e Missa', s => s.language === 'la' || tg(s, 'Coro CLU', 'Para a Missa') || tg(s, 'Coro CLU — momento') || tg(s, 'Coros & Companhia') || tg(s, 'Cancioneiro EJNS', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus') || tg(s, 'CANTI 2024', 'Canti per la liturgia') || tg(s, 'Librone dei canti', 'Canti per la liturgia') || tg(s, 'Songbook', 'Hymns', 'Latin songs')],
     ['espirituais', 'Espirituais e gospel', s => tg(s, 'Songbook', 'Spirituals')],
     ['movimento', 'Cânticos do Movimento', s => tg(s, 'CANTI 2024', 'Canti della nostra storia') || tg(s, 'Librone dei canti', 'Canti della nostra storia')],
     ['infantis', 'Infantis', s => tg(s, 'CANTI 2024', 'Canti per bambini') || tg(s, 'Librone dei canti', 'Canti per bambini')],
@@ -396,7 +398,7 @@
     }
     if (op === 'file') {
       const [path, frag = ''] = b.path.split('#');
-      const book = { 'livros/songbook.pdf': 'livros/songbook', 'livros/canti2024.pdf': 'livros/canti2024' }[path];
+      const book = { 'livros/songbook.pdf': 'livros/songbook', 'livros/canti2024.pdf': 'livros/canti2024', 'livros/ejns.pdf': 'livros/ejns' }[path];
       if (!book) return { url: 'drive-coro-clu/out/' + path };
       const p = +(frag.match(/(?:^|&)p=(\d+)/) || [])[1] || 1, c = (frag.match(/(?:^|&)c=([^&]+)/) || [])[1];
       const pages = c ? [...new Set(c.split('|').map(r => +r.split(':')[0]))] : [p, p + 1];
@@ -489,7 +491,7 @@
   function setSongs(list) {
     rawSongs = list;
     if (hiddenSrc.size) { // cópias (a lista guardada fica como veio do servidor); saem também as secções do livro escondido
-      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia' };
+      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia', 'Cancioneiro EJNS': 'ejns' };
       const hid = x => hiddenSrc.has(x.source), hidTag = x => hiddenSrc.has(TAG_SRC[x.grp]);
       list = list.filter(s => !(s.sources || []).length || s.sources.some(x => !hid(x)))
         .map(s => (s.sources || []).some(hid) || (s.tags || []).some(hidTag) ? { ...s, sources: (s.sources || []).filter(x => !hid(x)), tags: (s.tags || []).filter(x => !hidTag(x)) } : s);
@@ -2612,7 +2614,7 @@
       { go: goHome, el: '#btn-mic', msg: 'Toque no microfone e deixe o telemóvel ouvir uns segundos de um cântico: a app descobre qual é.' },
       { go: goHome, el: '#btn-menu', msg: 'Este botão, à esquerda da pesquisa, abre as coleções. Vamos abri-las…' },
       { go: async () => { closeAllDialogs(); openDrawer(); await new Promise(r => setTimeout(r, 450)); }, el: '.drawer-panel',
-        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Cancioneiro, Coro, Novos Cânticos, Songbook, CANTI 2024, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, o Cancioneiro e as folhas preparadas para cada Missa.' },
+        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Cancioneiro, Coro, Novos Cânticos, Songbook, CANTI 2024, Cancioneiro EJNS, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, o Cancioneiro e as folhas preparadas para cada Missa.' },
     ];
     if (song) {
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
@@ -4343,6 +4345,7 @@
     { id: 'livro-novos-ap', label: 'Novos Cânticos', coro: true, test: s => srcOf(s).includes('novos') && s.approved !== false },
     { id: 'livro-songbook', src: 'songbook', label: 'Songbook', coro: true, book: 'songbook', test: s => srcOf(s).includes('songbook') },
     { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', test: s => srcOf(s).includes('canti2024') },
+    { id: 'livro-ejns', src: 'ejns', label: 'Cancioneiro EJNS', coro: true, book: 'ejns', test: s => srcOf(s).includes('ejns') },
     { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, test: s => srcOf(s).includes('coros_companhia') },
     { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, test: s => srcOf(s).includes('librone') },
   ];
