@@ -62,6 +62,9 @@ Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
 - 18 dez, passo 4 aplicado (dados): 2258→2428 cânticos (170 novos, todos cancioneiro=false), 263 song_sources ejns,
   263 song_files (todas as páginas existem no Storage), 263 song_tags, «por transcrever» 99→52. Os 35 ligados que
   estão no Cancioneiro já lá estavam. O texto das páginas (song_texts) vem da Action «Texto dos PDF» (diária, 07:20 UTC).
+- 18 dez: acordes em expoente (Maj7, 4, dim, 6#4, #-) perdidos na 1.ª linha de acordes (ficavam na linha do autor)
+  repostos em 19 cânticos (só onde a letra era a gravada pela sessão e sem edição). A extração junta agora os
+  expoentes ao acorde à esquerda antes de agrupar as linhas.
 - Falta: a webapp publicar a versão com o app.js do livro; avisar os testes que os dados entraram; rever à mão
   recortes/letras que pareçam mal (revisão de recortes da app, edição de letra).
 - Antes (proposta) passo 4: dados
