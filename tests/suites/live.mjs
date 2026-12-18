@@ -39,9 +39,9 @@ export default async function (level) {
     }
     return bad.length ? bad.join('; ') : { pass: refs.length + ' recursos' };
   });
-  await t('LNK-13', 'Páginas auxiliares respondem: privacidade.html, admin.html, drive.html, manifest, ícones, vendor', async () => {
+  await t('LNK-13', 'Páginas auxiliares respondem: privacidade.html, admin.html, drive.html, manifest, ícones, vendor, módulos (busca, gestao, install)', async () => {
     await needHost(SITE);
-    const pages = ['privacidade.html', 'admin.html', 'drive.html', 'manifest.json', 'icons/icon-512.png', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'vendor/pdf-lib/pdf-lib.min.js', 'worker.js', 'theme.css', 'config.js'];
+    const pages = ['privacidade.html', 'admin.html', 'drive.html', 'manifest.json', 'icons/icon-512.png', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'vendor/pdf-lib/pdf-lib.min.js', 'worker.js', 'theme.css', 'config.js', 'busca.js', 'gestao.js', 'install.js', 'vendor/qrcode/qrcode.js'];
     const bad = [];
     for (const p of pages) { const r = await get(SITE + p); if (r.status !== 200) bad.push(`${p} → ${r.status}`); }
     return bad.length ? bad.join('; ') : true;
