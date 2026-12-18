@@ -97,6 +97,7 @@ async function open(o = {}) {
     if (i.sess) set('sb-hmfjbyiesghqhwhqgnem-auth-token', i.sess);
     for (const [k, v] of Object.entries(i.extra)) set(k, v);
   }, init);
+  if (o.initScript) await ctx.addInitScript(o.initScript, o.initArg); // v302: ex.: simular a app instalada
   const songs = o.songs || fixture;
   const calls = [];
   await ctx.route(/^https:\/\//, external);
@@ -3518,6 +3519,25 @@ async function suites(full) {
     const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
     const sizes = m.icons.map(i => i.sizes);
     if (!sizes.includes('192x192') || !sizes.includes('512x512')) return 'ícones: ' + sizes.join(',');
-    return (m.display === 'standalone' && !!m.name && !!m.theme_color) || 'manifest incompleto';
+    if (m.display !== 'standalone' || !m.name || !m.theme_color) return 'manifest incompleto';
+    // v302: identidade fixa, descrição e capturas (instalação mais rica no Android), ícones adaptáveis à parte
+    if (m.id !== './' || !m.description) return 'sem id «./» ou sem description';
+    const mask = m.icons.filter(i => i.purpose === 'maskable').map(i => i.sizes);
+    if (!mask.includes('192x192') || !mask.includes('512x512')) return 'ícones maskable: ' + mask.join(',');
+    if (m.icons.some(i => /any maskable|maskable any/.test(i.purpose || ''))) return 'ícone com «any maskable» (devem ser separados)';
+    if (!(m.screenshots || []).some(x => x.form_factor === 'narrow')) return 'sem capturas narrow';
+    return (m.shortcuts || []).every(x => x.url && x.name) || 'atalho sem name/url';
   });
+  await t('COM-03b', 'PWA (v302): com a app instalada pede ao browser para guardar os dados de forma persistente (storage.persist); no browser não pede', async () => {
+    const init = standalone => {
+      window.__persist = 0;
+      const st = navigator.storage; st.persisted = async () => false; st.persist = async () => { window.__persist++; return true; };
+      if (standalone) { const mm = window.matchMedia.bind(window); window.matchMedia = q => /display-mode: standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q); }
+    };
+    let r = true;
+    await withApp({ perfil: 'coro', initScript: init, initArg: true }, async ({ page }) => { const n = await page.evaluate(() => window.__persist); if (n !== 1) r = `instalada: persist chamado ${n} vezes (esperado 1)`; });
+    if (r !== true) return r;
+    await withApp({ perfil: 'coro', initScript: init, initArg: false }, async ({ page }) => { const n = await page.evaluate(() => window.__persist); if (n !== 0) r = `no browser: persist chamado ${n} vezes (esperado 0)`; });
+    return r;
+  }, { sev: 'baixa' });
 }

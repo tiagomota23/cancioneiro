@@ -41,9 +41,9 @@ export default async function (level) {
     }
     return bad.length ? bad.join('; ') : true;
   });
-  await t('LNK-02', 'manifest.json: ícones existem, start_url e scope relativos', () => {
+  await t('LNK-02', 'manifest.json: ícones, capturas e ícones dos atalhos existem; start_url e scope relativos', () => {
     const m = JSON.parse(read('manifest.json'));
-    const miss = m.icons.filter(i => !exists(i.src)).map(i => i.src);
+    const miss = [...m.icons, ...(m.screenshots || []), ...(m.shortcuts || []).flatMap(x => x.icons || [])].filter(i => !exists(i.src)).map(i => i.src);
     if (miss.length) return 'ícones em falta: ' + miss.join(', ');
     return (m.start_url === './' && m.scope === './') || `start_url ${m.start_url}, scope ${m.scope}`;
   });

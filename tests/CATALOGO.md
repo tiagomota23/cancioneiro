@@ -160,7 +160,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | ID | O que se verifica | Como | Grav. | Freq. | Estado |
 |---|---|---|---|---|---|
 | LNK-01 | Todos os href/src locais de index, admin, drive, privacidade existem | static | média | V | ✓ |
-| LNK-02 | manifest.json: ícones existem; start_url/scope relativos | static | média | V | ✓ |
+| LNK-02 | manifest.json: ícones, capturas e ícones dos atalhos existem; start_url/scope relativos (v302) | static | média | V | ✓ (v302) |
 | LNK-03 | Ficheiros referidos pelo app.js (vendor, worker, sw) existem | static | média | V | ✓ |
 | LNK-10 | Página publicada responde 200 | live | alta | V | ✓ |
 | LNK-11 | Versão publicada = repositório (index ?v=, app.js, sw.js) | live | alta | V | ✓ |
@@ -378,7 +378,8 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 |---|---|---|---|---|---|
 | COM-01 | Computador (1280×800, rato) | ui | média | V | ✓ |
 | COM-02 | WebKit (Safari) com Playwright | ui | média | V | – sem WebKit |
-| COM-03 | Manifest PWA válido | ui | média | V | ✓ |
+| COM-03 | Manifest PWA válido; v302: id «./», description, ícones maskable 192/512 separados, capturas narrow, atalhos com name/url | ui | média | V | ✓ (v302) |
+| COM-03b | Com a app instalada pede storage.persist (uma vez); no browser não pede (v302) | ui | baixa | V | ✓ (v302) |
 | MAN-01 | iPhone Safari: abrir, entrar, instalar no ecrã principal, app instalada abre offline | manual | alta | M | ☐ |
 | MAN-02 | Android Chrome: instalar (beforeinstallprompt), partilha, microfone | manual | alta | M | ☐ |
 | MAN-03 | iPad / ecrã grande e Safari no Mac (janela de entrada Google) | manual | média | M | ☐ |
