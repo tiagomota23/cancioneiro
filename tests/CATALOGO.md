@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok; testes novos/alterados corridos na v305 (18/12, ordem do Tiago): 20 ok, 1 aviso (INT-14). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok; testes novos/alterados corridos na v305 (18/12, ordem do Tiago): 20 ok; INT-14 alinhado (secções EJNS contam) e ok. Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 

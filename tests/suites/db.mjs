@@ -460,6 +460,7 @@ export default async function (level) {
         and not exists (select 1 from public.song_tags t where t.song_slug = s.slug and (
           t.grp = 'Tema' or t.grp = 'Coro CLU — momento'
           or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
+          or t.grp = 'Cancioneiro EJNS' -- todas as secções do livro contam como categoria (decisão do Tiago, 18/12)
           or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
           or t.grp = 'Coros & Companhia' -- regras de TEMAS em app.js (v250: Librone dei canti; v226: Coros & Companhia)
           or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal')) -- v306
