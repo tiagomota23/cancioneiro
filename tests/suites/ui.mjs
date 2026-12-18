@@ -368,7 +368,7 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-114', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro', async () => {
+  await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro', async () => {
     const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
     const bad = [], ev = [];
     await withApp({ perfil: 'coro', songs }, async ({ page }) => {
