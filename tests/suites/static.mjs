@@ -20,6 +20,14 @@ export default async function (level) {
     const miss = shell.filter(f => f !== './' && !exists(f));
     return miss.length ? 'em falta: ' + miss.join(', ') : true;
   }, { where: 'sw.js SHELL' });
+  await t('EST-07', 'Módulos carregados a pedido (import(\'./x.js\') em app.js: gestao.js v272, install.js v304) existem e estão no SHELL do sw.js (sem rede, a gestão e o instalar abrem)', () => {
+    const js = read('app.js'), sw = read('sw.js');
+    const mods = [...new Set([...js.matchAll(/import\('\.\/([\w.-]+\.js)/g)].map(m => m[1]))];
+    if (!mods.length) return 'nenhum import(\'./x.js\') encontrado em app.js (o teste deixou de ver os módulos)';
+    const shell = JSON.parse((sw.match(/SHELL = (\[[^\]]*\])/) || [])[1].replace(/'/g, '"'));
+    const bad = mods.filter(f => !exists(f)).map(f => f + ' não existe').concat(mods.filter(f => !shell.includes(f)).map(f => f + ' fora do SHELL'));
+    return bad.length ? bad.join('; ') : { pass: mods.join(', ') };
+  }, { sev: 'média', where: 'sw.js SHELL / app.js import()' });
   await t('EST-04', 'sw.js: a versão do supabase-js no CDN e no index.html é a mesma da CSP', () => {
     const idx = read('index.html');
     const src = (idx.match(/<script src="(https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@([\d.]+)\/[^"]+)"/) || []);
@@ -47,9 +55,9 @@ export default async function (level) {
     if (miss.length) return 'ícones em falta: ' + miss.join(', ');
     return (m.start_url === './' && m.scope === './') || `start_url ${m.start_url}, scope ${m.scope}`;
   });
-  await t('LNK-03', 'Ficheiros referidos no app.js (vendor, worker, sw) existem', () => {
+  await t('LNK-03', 'Ficheiros referidos no app.js (vendor, worker, sw, módulos import(\'./x.js\')) existem', () => {
     const js = read('app.js');
-    const refs = [...js.matchAll(/'((?:vendor|icons)\/[^'?#]+\.(?:js|mjs|png))'/g)].map(m => m[1]).concat(['vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'sw.js', 'worker.js']);
+    const refs = [...js.matchAll(/'((?:vendor|icons)\/[^'?#]+\.(?:js|mjs|png))'/g)].map(m => m[1]).concat([...js.matchAll(/import\('\.\/([\w.-]+\.js)/g)].map(m => m[1])).concat(['vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'sw.js', 'worker.js']);
     const miss = [...new Set(refs)].filter(f => !exists(f));
     return miss.length ? 'em falta: ' + miss.join(', ') : true;
   });
@@ -401,7 +409,7 @@ export default async function (level) {
       if (!/return out\(\{ error: '[^']*' \}, 409\)/.test(cs)) bad.push('cropset sem 409 quando outra pessoa já decidiu');
       for (const [k, re] of [['mesmo livro', /m\[1\] !== cur\.split\('#'\)\[0\]/], ['slug da revisão', /m\[4\] !== r\.song_slug/], ['1–4 partes', /parts\.length >= 1 && parts\.length <= 4/], ['1.ª parte = p', /\+m\[2\] === parts\[0\]\[0\]/], ['páginas perto', /pagesNear\.has\(pg\)/], ['±1 das atuais/anteriores/propostas', /\[cur, r\.previous \|\| '', r\.proposed \|\| ''\][^\n]*\[n - 1, n, n \+ 1\]/], ['frações 0–1', /v >= 0 && v <= 1/], ['largura ≥ 0,05', /x1 - x0 >= 0\.05/], ['altura ≥ 0,02', /y1 - y0 >= 0\.02/], ['400 inválido', /return out\(\{ error: 'Recorte inválido\.' \}, 400\)/]])
         if (!re.test(cs)) bad.push('cropset sem verificação: ' + k);
-      if (!/\^\(livros\\\/\(\?:songbook\|canti2024\)\\\.pdf\)#p=\(\\d\+\)&c=\(\[0-9\.:,\|\]\+\)&s=\(\[a-z0-9_\]\+\)\$/.test(cs)) bad.push('cropset: formato do caminho diferente do revisto (rever)');
+      if (!/\^\(livros\\\/\(\?:songbook\|canti2024(?:\|ejns)?\)\\\.pdf\)#p=\(\\d\+\)&c=\(\[0-9\.:,\|\]\+\)&s=\(\[a-z0-9_\]\+\)\$/.test(cs)) bad.push('cropset: formato do caminho diferente do revisto (rever)'); // ejns aceite (livro EJNS, ramo claude/ejns, 18/12)
     }
     const body = (pf.match(/Deno\.serve\(async req => \{\s*try \{\s*([^\n]*)/) || [])[1] || '', iLoc = pf.indexOf("op === 'locate'"), iOk = pf.indexOf('githubOk(req)', pf.indexOf('Deno.serve'));
     if (!/githubOk/.test(body) || iLoc < iOk) bad.push('pdf-texto locate antes do OIDC');

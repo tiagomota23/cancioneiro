@@ -161,11 +161,11 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 |---|---|---|---|---|---|
 | LNK-01 | Todos os href/src locais de index, admin, drive, privacidade existem | static | média | V | ✓ |
 | LNK-02 | manifest.json: ícones, capturas e ícones dos atalhos existem; start_url/scope relativos (v302) | static | média | V | ✓ (v302) |
-| LNK-03 | Ficheiros referidos pelo app.js (vendor, worker, sw) existem | static | média | V | ✓ |
+| LNK-03 | Ficheiros referidos pelo app.js (vendor, worker, sw e módulos import('./x.js'): gestao.js, install.js — 18/12) existem | static | média | V | ✓ |
 | LNK-10 | Página publicada responde 200 | live | alta | V | ✓ |
 | LNK-11 | Versão publicada = repositório (index ?v=, app.js, sw.js) | live | alta | V | ✓ |
 | LNK-12 | Todos os recursos da página publicada respondem 200 | live | alta | V | ✓ |
-| LNK-13 | privacidade, admin, drive, manifest, ícones, vendor publicados | live | alta | V | ✓ |
+| LNK-13 | privacidade, admin, drive, manifest, ícones, vendor (incl. qrcode), busca.js, gestao.js, install.js publicados (18/12) | live | alta | V | ✓ |
 | LNK-14 | Endereço inexistente → 404 | live | baixa | V | ✓ |
 | LNK-15 | Ligações externas (privacidade…) respondem | live | baixa | V | ✓ |
 | LNK-16 | drive.html mostra o texto do endereço como texto e recusa iframe | live | alta | V | ✓ |
@@ -181,6 +181,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | EST-04 | Versão do supabase-js igual no `<script>` e na CSP | static | alta | V | ✓ |
 | EST-05 | busca.js (v232): no index.html com ?v= da versão e antes do app.js; no SHELL do sw.js; publicação da conteudo com busca.js documentada | static | alta | V | ✓ (v241) |
 | EST-06 | Versão do catálogo cobre tudo o que muda a lista guardada: cânticos/fontes/etiquetas/ficheiros, perfil da pessoa e folhas ativas do Cancioneiro (incl. expiração) | static | alta | V | ✓ (v241) |
+| EST-07 | Módulos carregados a pedido (import('./x.js') em app.js: gestao.js, install.js) existem e estão no SHELL do sw.js (18/12, v304) | static | média | V | por correr |
 | EST-10 | Sessão longa (60/150 navegações): sem erros, memória e nós DOM estáveis | ui | alta | V/S | ✓ |
 | EST-11 | Service worker ativo, abre sem rede | ui | alta | V | ✓ |
 | EST-12 | Ao mudar de versão o SW apaga caches antigas (mantém cancioneiro-media) | ui | alta | V | ✓ |
@@ -382,6 +383,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | COM-03b | Com a app instalada pede storage.persist (uma vez); no browser não pede (v302) | ui | baixa | V | ✓ (v302) |
 | FUN-111 | Instalar adaptado: iPhone Safari (3 passos, barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome iPhone, dentro de outra app (Copiar endereço), Android Samsung, computador (QR) (v303) | ui | média | V | ✓ (v303) |
 | FUN-112 | Entrada dentro de outra app (Instagram no iPhone): aviso #login-inapp com «Copiar endereço»; no Safari não aparece (v303) | ui | média | V | ✓ (v303) |
+| FUN-113 | Proposta de instalar (install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; instalada não abre (v304) | ui | baixa | V | ✓ (v304) |
 | MAN-01 | iPhone Safari: abrir, entrar, instalar no ecrã principal, app instalada abre offline | manual | alta | M | ☐ |
 | MAN-02 | Android Chrome: instalar (beforeinstallprompt), partilha, microfone | manual | alta | M | ☐ |
 | MAN-03 | iPad / ecrã grande e Safari no Mac (janela de entrada Google) | manual | média | M | ☐ |

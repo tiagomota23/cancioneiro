@@ -491,6 +491,18 @@ dialog form { text-align: right; }
 .google-btn svg { width: 20px; height: 20px; }
 .login-msg { min-height: 1.4em; margin: 18px 0 0; font-size: var(--fs-ui); }
 .login-note { font-size: var(--fs-small); margin-top: 28px; }
+/* v303: dentro de outra app (WhatsApp, Instagram…) — o Google não deixa entrar; sair para o browser */
+.login-inapp { max-width: 340px; margin: 22px auto 0; padding: 14px 16px; border-radius: var(--radius-lg); text-align: left;
+  background: color-mix(in srgb, var(--surface) 14%, transparent); font-size: var(--fs-small); }
+.login-inapp p { margin: 0 0 8px; }
+.login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
+/* guia de instalação (v303) */
+.inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }
+.inst-steps .ic, .inst-lead .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
+.inst-lead { margin: 0 0 8px; }
+.inst-note { margin: 0; font-size: var(--fs-small); color: var(--text-faint); overflow-wrap: anywhere; }
+.inst-qr { width: 200px; max-width: 70%; margin: 4px auto 12px; padding: 8px; background: var(--surface); border-radius: var(--radius); }
+.inst-qr svg { display: block; width: 100%; height: auto; }
 .info-actions { display: flex; justify-content: space-between; gap: 10px; }
 
 /* ---- Adaptação a qualquer ecrã (larguras pequenas, paisagem, entalhe/notch) ---- */
@@ -1261,7 +1273,7 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="can-listen solo perfil-cancioneiro lvl-1 lvl-lt3 lvl-lt4">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v300</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v303</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1272,6 +1284,7 @@ input.paste-on { padding-right: 84px !important; }
         Entrar com Google
       </button>
       <p class="login-msg" id="login-msg"></p>
+      <div class="login-inapp" id="login-inapp" hidden=""><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button></div>
       <p class="login-note">Acesso reservado. <a href="privacidade.html">Privacidade</a></p>
     </div>
   </section>
@@ -1402,7 +1415,7 @@ input.paste-on { padding-right: 84px !important; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (24)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">24 cânticos (Cancioneiro) · versão 2026-12-12 v300</p>
+    <p class="small" id="info-count">24 cânticos (Cancioneiro) · versão 2026-12-18 v303</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
