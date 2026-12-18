@@ -88,5 +88,8 @@ o ícone mata a subscrição (410 → apagada). Licença por aparelho e por brow
 Nunca letras nem emails nas notificações.
 
 ## Estado
-- 18 dez: implementado e testado localmente no ramo `notificacoes` (não está em main). **À espera da autorização do
-  Tiago para o passo 1** (base de dados); depois 2, 3 e 4, cada um com autorização própria. Nada em produção.
+- 18 dez: implementado e testado no ramo `notificacoes` (não está em main; a app vai ser a **v304**, combinado com a
+  webapp). **Passo 1 feito** (autorizado pelo Tiago, 18 dez ~15:30 UTC): push.sql aplicado em produção e verificado
+  (tabelas, RLS, funções, gatilho, pg_cron 04:45; anon sem acesso; push_folha_subs fechado a authenticated).
+  Até ao passo 3, uma folha publicada deixa um evento em push_outbox e a chamada dá 404 (inofensivo; eventos com mais de
+  24 h já não se enviam). **Falta:** passo 2 (chaves), 3 (função) e 4 (app v304), cada um com autorização do Tiago.
