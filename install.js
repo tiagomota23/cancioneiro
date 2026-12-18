@@ -20,20 +20,21 @@ export function init(c) {
       T.track('install', 'proposta', { kind: installKind() });
       if (await appDialog({ title: 'Instalar a app', okHtml: okIc + 'Instalar', html: `Pode instalar o Cancioneiro no ecrã principal do telemóvel ou do tablet: passa a abrir como uma app, em ecrã inteiro e mais depressa. Pode fazê-lo também mais tarde, no menu do canto superior direito (${plus} «Adicionar a app ao ecrã principal»).` })) installApp('proposta');
     }, 1500);
-    else if (n === 2) setTimeout(() => {
-      if (document.querySelector('dialog[open]')) return;
-      $('btn-perfil').click(); // abre o Perfil (ou o "i")
-      setTimeout(() => {
-        const btn = $('perfis').open ? $('perfis-install') : $('info-install'), line = btn && btn.closest('p');
-        if (!line || !line.offsetParent) return;
-        line.classList.add('coach');
-        const hint = document.createElement('p'); hint.className = 'coach-hint';
-        hint.textContent = 'Ainda não instalou a app no ecrã principal? Toque aqui. Pode sempre fazê-lo neste menu, que se abre no símbolo do canto superior direito.';
-        line.before(hint); line.scrollIntoView({ block: 'center' });
-        const dlg = line.closest('dialog');
-        dlg.addEventListener('close', () => { hint.remove(); line.classList.remove('coach'); }, { once: true });
-      }, 400);
-    }, 1500);
+    else card(); // v305: da 2.ª abertura em diante, um cartão discreto no fundo (fechar esconde 14 dias); o Perfil tem sempre a entrada
+  }
+  // cartão no fundo do ecrã (ideia da app Árvore Família, adaptada): ícone, uma linha, «Instalar» e «×»
+  const CARD_KEY = 'cancioneiro.instalar.cartao';
+  function card() {
+    if (document.getElementById('inst-card') || Date.now() < store.get(CARD_KEY, 0)) return;
+    const el = document.createElement('div'); el.id = 'inst-card'; el.className = 'inst-card'; el.setAttribute('role', 'note');
+    el.innerHTML = '<img src="icons/icon-180.png" alt="" width="36" height="36"><p><b>Instale o Cancioneiro no telemóvel</b>Abre com um toque, como uma app, e em ecrã inteiro.</p>'
+      + '<button type="button" class="inst-card-ok">Instalar</button><button type="button" class="clr-btn inst-card-x" aria-label="Fechar o aviso">×</button>';
+    const close = () => { el.remove(); document.body.classList.remove('inst-card-on'); };
+    el.querySelector('.inst-card-ok').onclick = () => installApp('cartao');
+    el.querySelector('.inst-card-x').onclick = () => { store.set(CARD_KEY, Date.now() + 14 * 864e5); T.track('install', 'cartao-fechado'); close(); };
+    addEventListener('appinstalled', close, { once: true });
+    document.body.append(el); document.body.classList.add('inst-card-on');
+    T.track('install', 'cartao', { kind: installKind() });
   }
 
   async function browserPrompt(kind) {
@@ -54,20 +55,31 @@ export function init(c) {
   const iosBrowser = () => /CriOS/.test(UA()) ? 'chrome' : /FxiOS/.test(UA()) ? 'firefox' : /EdgiOS/.test(UA()) ? 'edge' : 'safari';
   const SHARE_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const PLUS_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  const PAGE_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6M4 12h16M4 17h11"/><rect class="fill" x="13" y="4" width="7" height="5" rx="1.5"/></svg>';
+  const MORE_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="5" cy="12" r="1.6"/><circle class="fill" cx="12" cy="12" r="1.6"/><circle class="fill" cx="19" cy="12" r="1.6"/></svg>';
+  const HEAD = '<div class="inst-head"><img src="icons/icon-180.png" alt="" width="44" height="44"><span>Três toques, uma vez só.</span></div>';
   function iosGuideHtml() {
     const b = iosBrowser(), ipad = /iPad/.test(UA()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const v = +((UA().match(/Version\/(\d+)/) || [])[1] || 0); // Safari 26 (iOS 26): Partilhar passou para o menu ⋯
-    const where = b === 'chrome' ? 'na barra do endereço, à direita'
-      : b === 'firefox' || b === 'edge' ? 'no menu do browser (☰ ou ⋯) e depois em Partilhar'
-      : ipad ? 'no topo do ecrã, à direita'
-      : v >= 26 ? 'no menu ⋯, ao lado do endereço'
-      : 'na barra de baixo, ao centro';
-    const steps = [
-      `Toque em <b>Partilhar</b> ${SHARE_IC} — ${where}.`,
-      `Escolha <b>Adicionar ao ecrã principal</b> ${PLUS_IC}. Se não estiver à vista, deslize a lista para cima ou toque em «Ver mais».`,
-      `Toque em <b>Adicionar</b>${v >= 26 && b === 'safari' ? ' (deixe ligado «Abrir como app web»)' : ''}.`,
-    ];
-    return `<ol class="inst-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol><p class="inst-note">O Cancioneiro fica no ecrã principal com o seu ícone e abre em ecrã inteiro.</p>`;
+    const v = +((UA().match(/Version\/(\d+)/) || [])[1] || 0);
+    const add = `Escolha <b>Adicionar ao ecrã principal</b> ${PLUS_IC} (deslize a lista se não a vir).`;
+    let steps, note = '', arrow = false;
+    if (b === 'safari' && !ipad && v >= 26) {
+      // Safari 26, barra compacta: Partilhar está no menu do ícone da página, à esquerda do endereço (ou atrás de ⋯)
+      steps = [`Na barra do Safari, em baixo, toque no ícone ${PAGE_IC} <b>à esquerda do endereço</b> (ou em ${MORE_IC}).`,
+        `No menu, toque em <b>Partilhar</b> ${SHARE_IC}; depois ${add.charAt(0).toLowerCase() + add.slice(1)}`,
+        'Toque em <b>Adicionar</b> (deixe ligado «Abrir como app web»).'];
+      note = `Se a sua barra mostrar o botão Partilhar ${SHARE_IC} diretamente, toque nele e siga do passo 2.`;
+      arrow = true;
+    } else {
+      const where = b === 'chrome' ? 'na barra do endereço, à direita'
+        : b === 'firefox' || b === 'edge' ? 'no menu do browser (☰ ou ⋯) e depois em Partilhar'
+        : ipad ? 'no topo do ecrã, à direita' : 'na barra de baixo, ao centro';
+      steps = [`Toque em <b>Partilhar</b> ${SHARE_IC} — ${where}.`, add, 'Toque em <b>Adicionar</b>.'];
+      arrow = b === 'safari' && !ipad;
+    }
+    return HEAD + `<ol class="inst-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`
+      + `<p class="inst-note">${note ? note + ' ' : ''}O Cancioneiro fica no ecrã principal com o seu ícone e abre em ecrã inteiro.</p>`
+      + (arrow ? `<div class="inst-arrow${v >= 26 ? ' left' : ''}" aria-hidden="true">↓</div>` : '');
   }
   function androidHow() {
     const ua = UA();
@@ -87,15 +99,21 @@ export function init(c) {
     const lead = '<p class="inst-lead">Está a ver o Cancioneiro dentro de outra app, onde não se pode instalar nem entrar com o Google.</p>';
     return lead + (k === 'inapp-android'
       ? '<p class="inst-note">Toque em «Abrir no Chrome». Se não abrir: no menu desta app (⋮), escolha «Abrir no browser».</p>'
-      : '<p class="inst-note">No menu desta app (⋯ ou o ícone da bússola), escolha «Abrir no Safari». Ou toque em «Copiar endereço» e cole-o no Safari.</p>');
+      : '<p class="inst-note">Toque em «Abrir no Safari». Se não abrir (iPhone antigo): no menu desta app (⋯ ou a bússola), escolha «Abrir no Safari», ou copie o endereço e cole-o no Safari.</p>');
   }
   async function inAppGuide(k) {
     T.track('install', 'outra-app', { kind: k });
-    const r = await appDialog({ title: 'Abrir no browser', html: inAppHtml(k), ok: k === 'inapp-android' ? 'Abrir no Chrome' : 'Copiar endereço', cancel: 'Fechar' });
-    if (r) inAppAction(k);
+    const ios = k === 'inapp-ios';
+    const r = await appDialog({ title: ios ? 'Abrir no Safari' : 'Abrir no browser', html: inAppHtml(k), ok: ios ? 'Abrir no Safari' : 'Abrir no Chrome', cancel: 'Fechar', extra: ios ? 'Copiar endereço' : '' });
+    if (r && r.extra) copyAddr(); else if (r) inAppAction(k);
   }
-  async function inAppAction(k) {
+  // iPhone: x-safari-https://… abre o Safari (iOS 17+; usado na app Árvore Família). Android: intent:// para o Chrome.
+  function inAppAction(k) {
+    T.track('install', 'abrir-browser', { kind: k });
     if (k === 'inapp-android') { const u = new URL(appUrl()); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`; return; }
+    location.href = 'x-safari-' + appUrl();
+  }
+  async function copyAddr() {
     appAlert(await copyOk(appUrl()) ? 'Endereço copiado. Abra o Safari, toque na barra do endereço e cole.' : 'Não foi possível copiar. No menu desta app, escolha «Abrir no Safari».');
   }
   // na página de entrada: dentro de outra app o Google recusa a entrada (disallowed_useragent) — avisa e mostra a saída
@@ -103,8 +121,9 @@ export function init(c) {
     const box = $('login-inapp'), k = installKind();
     if (!box || !k.startsWith('inapp')) return;
     $('login-inapp-msg').innerHTML = inAppHtml(k);
-    $('login-inapp-btn').textContent = k === 'inapp-android' ? 'Abrir no Chrome' : 'Copiar endereço';
+    $('login-inapp-btn').textContent = k === 'inapp-android' ? 'Abrir no Chrome' : 'Abrir no Safari';
     $('login-inapp-btn').onclick = () => inAppAction(k);
+    const cp = $('login-inapp-copy'); if (cp) { cp.hidden = k !== 'inapp-ios'; cp.onclick = copyAddr; }
     box.hidden = false;
   }
 

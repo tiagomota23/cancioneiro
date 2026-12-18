@@ -3528,7 +3528,7 @@ async function suites(full) {
     if (!(m.screenshots || []).some(x => x.form_factor === 'narrow')) return 'sem capturas narrow';
     return (m.shortcuts || []).every(x => x.url && x.name) || 'atalho sem name/url';
   });
-  await t('FUN-111', 'Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app (Copiar endereço), Android Samsung («Adicionar página a»), computador (código QR)', async () => {
+  await t('FUN-111', 'Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (ícone da página à esquerda do endereço, nota «Partilhar diretamente», «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app («Abrir no Safari» + «Copiar endereço»), Android Samsung («Adicionar página a»), computador (código QR)', async () => {
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
     const IOS26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
     const CRIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.0.0 Mobile/15E148 Safari/604.1';
@@ -3545,14 +3545,14 @@ async function suites(full) {
       return out;
     };
     const ios = await dlg({ userAgent: IOS }); if (!/li:3/.test(ios) || !/barra de baixo/.test(ios)) bad.push('iPhone: ' + ios.slice(0, 160));
-    const i26 = await dlg({ userAgent: IOS26 }); if (!/menu ⋯/.test(i26) || !/Abrir como app web/.test(i26)) bad.push('Safari 26: ' + i26.slice(0, 160));
+    const i26 = await dlg({ userAgent: IOS26 }); if (!/esquerda do endereço/.test(i26) || !/Abrir como app web/.test(i26) || !/Partilhar\s+diretamente/.test(i26)) bad.push('Safari 26: ' + i26.slice(0, 160));
     const cr = await dlg({ userAgent: CRIOS }); if (!/barra do endereço/.test(cr)) bad.push('Chrome iPhone: ' + cr.slice(0, 160));
-    const ia = await dlg({ userAgent: INAPP }); if (!/Abrir no browser/.test(ia) || !/Copiar endereço/.test(ia)) bad.push('outra app: ' + ia.slice(0, 160));
+    const ia = await dlg({ userAgent: INAPP }); if (!/Abrir no Safari/.test(ia) || !/Copiar endereço/.test(ia)) bad.push('outra app: ' + ia.slice(0, 160));
     const sm = await dlg({ userAgent: SAMSUNG }); if (!/Adicionar página a/.test(sm)) bad.push('Samsung: ' + sm.slice(0, 160));
     const pc = await dlg({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } }); if (!/svg:true/.test(pc) || !/Instalar no telemóvel/.test(pc)) bad.push('computador: ' + pc.slice(0, 160));
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-113', 'Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre', async () => {
+  await t('FUN-113', 'Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre; 2.ª abertura mostra o cartão no fundo e «×» esconde-o 14 dias (v305)', async () => {
     let r = true;
     await withApp({ perfil: 'coro', storage: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 0 } }, async ({ page }) => {
       await sleep(2500);
@@ -3561,15 +3561,26 @@ async function suites(full) {
     });
     if (r !== true) return r;
     await withApp({ perfil: 'coro' }, async ({ page }) => { await sleep(2500); if (await page.evaluate(() => document.getElementById('app-dlg').open)) r = 'instalada: a proposta abriu'; });
+    if (r !== true) return r;
+    // v305: da 2.ª abertura em diante, cartão no fundo; «×» esconde-o 14 dias
+    const st = { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 1 };
+    await withApp({ perfil: 'coro', storage: st }, async ({ page }) => {
+      await sleep(2000);
+      if (!(await count(page, '#inst-card'))) { r = '2.ª abertura: sem cartão'; return; }
+      if (await page.evaluate(() => document.getElementById('app-dlg').open)) { r = '2.ª abertura: abriu uma janela'; return; }
+      await page.click('#inst-card .inst-card-x'); await sleep(300);
+      if (await count(page, '#inst-card')) r = '«×» não fechou o cartão';
+      else { const until = await page.evaluate(() => +JSON.parse(localStorage.getItem('cancioneiro.instalar.cartao') || '0')); if (until < Date.now() + 13 * 864e5) r = 'fechar não guardou 14 dias'; }
+    });
     return r;
   }, { sev: 'baixa' });
-  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Copiar endereço»; no Safari não aparece', async () => {
+  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari não aparece', async () => {
     const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
     let r = true;
     const see = async ua => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
       v = await page.evaluate(() => { const b = document.getElementById('login-inapp'); return { shown: !!b && !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent }; }); }); return v; };
-    const a = await see(INAPP); if (!a.shown || a.btn !== 'Copiar endereço') r = 'Instagram: ' + JSON.stringify(a);
+    const a = await see(INAPP); if (!a.shown || a.btn !== 'Abrir no Safari') r = 'Instagram: ' + JSON.stringify(a);
     const b = await see(IOS); if (b.shown) r = 'Safari: aviso visível';
     return r;
   }, { sev: 'média' });
