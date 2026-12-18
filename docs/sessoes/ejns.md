@@ -33,15 +33,18 @@ Cruzamento por título e primeiras linhas da letra com os 2258 cânticos da base
 - 170 novos.
 Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
 
-## Decisões
-(nenhuma ainda — ver «Por decidir»)
+## Decisões (Tiago, 18 dez)
+- Livro: código `ejns`, nome «Cancioneiro EJNS»; Storage `livros/ejns/pNNN.pdf` (+ `livros/ejns.pdf`).
+- Cânticos novos: com letra e acordes tirados do PDF (estrofes; refrão = linhas a negrito), acordes na notação do
+  livro (Do, Re-, Sol/Fa#…), que a app já reconhece.
+- Cânticos do Coros & Companhia sem letra («por transcrever»): preencher com a letra do EJNS.
+- Secções do livro como etiquetas (`song_tags`, grupo «Cancioneiro EJNS»).
+- Hino das EJNS (p. 133) entra como cântico do livro, sem número.
 
 ## Por decidir com o Tiago
-1. Código e nome do livro (proposta: código `ejns`, nome «EJNS»; Storage `livros/ejns/pNNN.pdf`).
-2. Cânticos novos: com letra e acordes tirados do PDF (estrofes/refrão), ou só título + página do livro?
-3. Cânticos C&C sem letra: preencher a letra a partir do EJNS?
-4. Secções do livro como etiquetas (`song_tags`, grupo «EJNS»)?
-5. Hino das EJNS (p. 133, sem número): incluir?
+- As 10 dúvidas da lista de correspondências.
+- Como carregar as páginas no Storage sem ler a chave service_role (proposta: função temporária com segredo de
+  uso único, apagada no fim).
 
 ## Estado
 - 18 dez: PDF recebido; índice, páginas, autores, secções e regiões de recorte extraídos; correspondências propostas.
