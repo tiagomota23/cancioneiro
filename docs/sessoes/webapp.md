@@ -239,6 +239,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   Estatísticas: evento install (proposta, toque, aceite/recusada, guia-ios, guia-android, outra-app, qr, instalada).
   POR VERIFICAR num iPhone real: posições de Partilhar no iOS 26 e se a sessão do Safari passa para a app instalada.
 
+- (para a v304, sem subir versão) app.js passava os 350 KB do DES-01: proposta/guias/QR/aviso de outra app passaram
+  para install.js (import dinâmico como gestao.js, no SHELL do sw.js); em app.js ficam installKind/inAppBrowser e os
+  chamadores. Corrigido: a v303 tinha uma 2.ª copyText que substituía a original (partilhar dizia «copiado» mesmo sem
+  copiar). app.js 344 KB. FUN-113 novo. Vai para o ar com a v304 da sessão notificações (ou a próxima versão).
+
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v303 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia

@@ -3552,6 +3552,17 @@ async function suites(full) {
     const pc = await dlg({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } }); if (!/svg:true/.test(pc) || !/Instalar no telemóvel/.test(pc)) bad.push('computador: ' + pc.slice(0, 160));
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
+  await t('FUN-113', 'Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre', async () => {
+    let r = true;
+    await withApp({ perfil: 'coro', storage: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 0 } }, async ({ page }) => {
+      await sleep(2500);
+      const t = await page.evaluate(() => document.getElementById('app-dlg').open ? document.getElementById('app-dlg-title').textContent : '');
+      if (t !== 'Instalar a app') r = 'sem a proposta (título: «' + t + '»)';
+    });
+    if (r !== true) return r;
+    await withApp({ perfil: 'coro' }, async ({ page }) => { await sleep(2500); if (await page.evaluate(() => document.getElementById('app-dlg').open)) r = 'instalada: a proposta abriu'; });
+    return r;
+  }, { sev: 'baixa' });
   await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Copiar endereço»; no Safari não aparece', async () => {
     const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
