@@ -118,7 +118,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-18 v308';
+  const APP_VERSION = '2026-12-18 v309';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2732,7 +2732,7 @@
   var offline = null, offMod = null;
   function offStart(go) {
     if (DEMO || !session || !('indexedDB' in window)) return;
-    (offMod || (offMod = import('./offline.js?v=' + APP_VERSION.split(' v')[1]).then(m => { const o = m.init({ api, uid: () => session.user.id, lvl, lyrStamp, T }); return o.load().then(() => (offline = o)); })))
+    (offMod || (offMod = import('./offline.js?v=' + APP_VERSION.split(' v')[1]).then(m => { const o = m.init({ api, uid: () => session.user.id, lvl, lyrStamp, T, canc: () => [...bySlug.values()].filter(s => s.cancioneiro).map(s => s.slug) }); return o.load().then(() => (offline = o)); })))
       .then(o => { if (go) return o.sync().then(renderOff); }).catch(() => {});
   }
   function renderOff() {

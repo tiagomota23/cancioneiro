@@ -275,6 +275,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   sair da conta apaga. getLyrics usa a cópia se o cântico não mudou (abaixo de Maestro) e, sem rede/erro, mesmo mudada
   (só em memória). Perfil e «i»: secção «Sem rede» com o número guardado. FUN-120 novo; SEG-51 aceita 'offline'.
   Sem pesquisa na letra sem rede (fica para depois, se o Tiago quiser).
+- v309 (18 dez, pedido do Tiago): cópia sem rede incremental. Depois da 1.ª cópia, offline.js compara o carimbo de cada
+  cântico guardado com a lista (updated_at|edited_at) e pede só os mudados e os que entraram no Cancioneiro (op offline
+  com «slugs»), no máximo de 6 em 6 h; os que o servidor não dá ficam em «none» até mudarem. Sem nada a pedir, um pedido
+  vazio por semana confirma o acesso. Cópia completa só na 1.ª vez ou ao mudar de nível de acordes. FUN-120 alargado.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.

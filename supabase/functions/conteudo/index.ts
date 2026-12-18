@@ -558,10 +558,12 @@ Deno.serve(async (req) => {
     // responde só {same}: o telemóvel já tem tudo e não há tráfego.
     if (op === 'offline') {
       const c = await songs();
-      if (b.have && b.have === cacheStamp) return out({ same: true, at: cacheStamp });
+      // v309: incremental — com «slugs», só esses (os que mudaram ou entraram no Cancioneiro desde a cópia)
+      const only = Array.isArray(b.slugs) ? new Set(b.slugs.map(String).slice(0, 1000)) : null;
+      if (!only && b.have && b.have === cacheStamp) return out({ same: true, at: cacheStamp });
       if (!(await limit(user, 'offline', 'all'))) return tooMany();
       const res = {};
-      for (const s of c.bySlug.values()) if ((s.cancioneiro || colSet.has(s.slug)) && visible(s)) res[s.slug] = [lvl >= 2 ? s.eff : noChords(s.eff), s.translation || null, s.lyrics_edit ? 1 : 0];
+      for (const s of c.bySlug.values()) if ((!only || only.has(s.slug)) && (s.cancioneiro || colSet.has(s.slug)) && visible(s)) res[s.slug] = [lvl >= 2 ? s.eff : noChords(s.eff), s.translation || null, s.lyrics_edit ? 1 : 0];
       return out({ at: cacheStamp, songs: res });
     }
 

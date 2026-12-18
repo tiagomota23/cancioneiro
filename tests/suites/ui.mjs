@@ -1293,7 +1293,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-120', 'Letras sem rede (v308, modo real simulado): ao abrir, um pedido offline guarda as letras do Cancioneiro e das folhas (IndexedDB); sem rede, um cântico nunca aberto mostra a letra guardada; ao reabrir na mesma semana não volta a pedir', async () => {
+  await t('FUN-120', 'Letras sem rede (v308, modo real simulado): ao abrir, um pedido offline guarda as letras do Cancioneiro e das folhas (IndexedDB); sem rede, um cântico nunca aberto mostra a letra guardada; ao reabrir na mesma semana não volta a pedir; v309: depois só pede os cânticos mudados', async () => {
     const MARK = 'Linha guardada para usar sem rede';
     const conteudo = op => op === 'offline' ? { body: { at: 'carimbo-1', songs: { amazing_grace: [[{ type: 'verse', lines: [MARK, 'segunda linha'] }], null, 0] } } } : null;
     const bad = [];
@@ -1311,6 +1311,11 @@ async function suites(full) {
       await page.evaluate(() => { location.hash = '#/'; }); await page.reload(); await page.waitForSelector('#rows li a', { timeout: 15000 }); await sleep(5000);
       const n2 = calls.filter(c => /^offline/.test(c)).length;
       if (n2 !== 1) bad.push(`ao reabrir: ${n2} pedidos offline (esperado 1, renova só uma vez por semana)`);
+      // v309 incremental: um cântico mudado desde a cópia (carimbo diferente) e passadas 6 h → só esse é pedido
+      await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-offline'); r.onsuccess = () => { const d = r.result, st = d.transaction('letras', 'readwrite').objectStore('letras'), c = st.openCursor(); c.onsuccess = () => { const cu = c.result; if (!cu) { d.close(); return ok(); } const v = cu.value; v.checked = 0; v.songs.amazing_grace.u = 'antigo'; cu.update(v); cu.continue(); }; }; }));
+      await page.reload(); await page.waitForSelector('#rows li a', { timeout: 15000 }); await sleep(5000);
+      const inc = calls.filter(c => /^offline/.test(c)).slice(1);
+      if (inc.length !== 1 || inc[0] !== 'offline:amazing_grace') bad.push('incremental: ' + JSON.stringify(inc));
       const kept = await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-offline'); r.onsuccess = () => { const d = r.result; const q = d.transaction('letras').objectStore('letras').count(); q.onsuccess = () => { ok(q.result); d.close(); }; }; r.onerror = () => ok(-1); }));
       if (kept !== 1) bad.push('cópia no IndexedDB: ' + kept);
     });
