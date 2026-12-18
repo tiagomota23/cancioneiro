@@ -654,6 +654,28 @@ export default async function (level) {
     const info = `${r.n}/${r.partituras} partituras com texto extraído (${r.sem_texto} sem texto legível); última ${r.ultima || '—'}`;
     return bad.length ? { fail: bad.join('; ') + ' — ' + info } : { pass: info };
   }, { sev: 'baixa', where: 'supabase/texto-pdf.sql, supabase/functions/pdf-texto/index.ts' });
+  await t('INT-32', 'Livro Cancioneiro EJNS (18/12, sessão EJNS): cada song_files livros/ejns.pdf# tem o formato do cropset, &s= do próprio cântico, recortes com frações válidas (0 ≤ x1 < x2 ≤ 1, idem y) e páginas que existem no Storage (livros/ejns/pNNN.pdf); cada um tem song_sources ejns e etiqueta «Cancioneiro EJNS»; nenhum cântico só do EJNS no Cancioneiro; livros/ejns.pdf e a linha ejns em sources existem', async () => {
+    const [r] = await sql(`with f as (select id, song_slug, kind, regexp_match(path, '^livros/ejns\\.pdf#p=([0-9]+)&c=([0-9.:,|]+)&s=([a-z0-9_]+)$') m from public.song_files where path like 'livros/ejns.pdf#%'),
+      seg as (select f.id, regexp_match(x, '^([0-9]+):([0-9.]+),([0-9.]+),([0-9.]+),([0-9.]+)$') g from f, regexp_split_to_table(f.m[2], '[|]') x where f.m is not null),
+      pg as (select m[1] p from f where m is not null union select g[1] from seg where g is not null)
+      select (select count(*) from f)::int n,
+        (select count(*) from f where m is null)::int formato,
+        (select count(*) from f where m is not null and m[3] <> song_slug)::int slug_errado,
+        (select count(*) from f where kind <> 'score')::int tipo,
+        (select count(*) from seg where g is null or not (g[2]::numeric >= 0 and g[2]::numeric < g[4]::numeric and g[4]::numeric <= 1 and g[3]::numeric >= 0 and g[3]::numeric < g[5]::numeric and g[5]::numeric <= 1))::int fracoes,
+        (select count(*) from pg where not exists (select 1 from storage.objects o where o.bucket_id = 'coro' and o.name = 'livros/ejns/p' || lpad(pg.p, 3, '0') || '.pdf'))::int pagina_falta,
+        (select count(*) from f where not exists (select 1 from public.song_sources x where x.song_slug = f.song_slug and x.source = 'ejns'))::int sem_fonte,
+        (select count(*) from f where not exists (select 1 from public.song_tags t where t.song_slug = f.song_slug and t.grp = 'Cancioneiro EJNS'))::int sem_etiqueta,
+        (select count(*) from public.songs s where s.cancioneiro and exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source = 'ejns') and not exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source <> 'ejns'))::int so_ejns_no_cancioneiro,
+        (select count(*) from public.songs s where exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source = 'ejns') and not exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source <> 'ejns'))::int so_ejns,
+        (select count(*) from public.song_sources where source = 'ejns')::int fontes,
+        (select count(*) from public.sources where id = 'ejns')::int linha,
+        (select count(*) from storage.objects where bucket_id = 'coro' and name = 'livros/ejns.pdf')::int pdf`);
+    const ev = `${r.n} ficheiros, ${r.fontes} fontes, ${r.so_ejns} só do EJNS`;
+    const bad = ['formato', 'slug_errado', 'tipo', 'fracoes', 'pagina_falta', 'sem_fonte', 'sem_etiqueta', 'so_ejns_no_cancioneiro'].filter(k => r[k]).map(k => `${k} ${r[k]}`);
+    if (!r.n) bad.push('nenhum song_files do EJNS'); if (!r.linha) bad.push('sem a linha ejns em sources'); if (!r.pdf) bad.push('sem livros/ejns.pdf no Storage');
+    return bad.length ? { fail: bad.join('; '), evidence: ev } : { pass: ev };
+  }, { sev: 'média', where: 'song_files/song_sources/song_tags do livro EJNS (supabase/ejns.sql, docs/sessoes/ejns.md)' });
   await t('INT-24', 'Revisão de recortes (v237): cada crop_review aponta para um song_files de livro (livros/songbook.pdf ou canti2024.pdf) do mesmo cântico; proposed/previous do mesmo livro e com &s= do cântico; feitas com decided_by e decided_at; pendentes (informativo)', async () => {
     const [r] = await sql(`select count(*)::int n,
       count(*) filter (where status = 'pendente')::int pendentes,
@@ -704,6 +726,35 @@ export default async function (level) {
     if (!cr) bad.push('sem a tarefa pg_cron cancioneiro-estatisticas-limpeza'); else if (!/usage_events/.test(cr.command) || !/400 days/.test(cr.command)) bad.push('limpeza: ' + cr.command);
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
   }, { sev: 'alta', where: 'supabase/estatisticas.sql' });
+  await t('SEG-60', 'Notificações push (v305, sessão notificações; escritas só em rollback): push_subs e push_outbox com RLS; anon sem nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh, auth, email) e só as suas (política única SELECT user_id = auth.uid()), sem escrita direta; push_outbox fechada; push_folha_subs e push_on_publish só service_role; push_subscribe/unsubscribe para authenticated e não anon; push_subscribe recusa endpoints fora dos serviços push e aceita FCM', async () => {
+    const bad = [];
+    const [p] = await sql(`begin; select
+      (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('push_subs', 'push_outbox'))::boolean rls,
+      (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('push_subs', 'push_outbox') and c.relkind = 'r')::int tabelas,
+      has_table_privilege('anon', 'public.push_subs', 'select,insert,update,delete') anon_subs, has_table_privilege('anon', 'public.push_outbox', 'select,insert,update,delete') anon_out,
+      has_table_privilege('authenticated', 'public.push_subs', 'insert,update,delete') auth_w, has_table_privilege('authenticated', 'public.push_outbox', 'select,insert,update,delete') auth_out,
+      (select string_agg(col, ',') from unnest(array['p256dh', 'auth', 'email', 'user_id']) col where has_column_privilege('authenticated', 'public.push_subs', col, 'select')) cols_privadas,
+      (select string_agg(col, ',') from unnest(array['id', 'endpoint', 'platform', 'created_at', 'last_ok_at']) col where not has_column_privilege('authenticated', 'public.push_subs', col, 'select')) cols_falta,
+      (select json_agg(json_build_object('t', tablename, 'cmd', cmd, 'roles', roles::text, 'qual', qual)) from pg_policies where schemaname = 'public' and tablename in ('push_subs', 'push_outbox')) pol,
+      has_function_privilege('authenticated', 'public.push_folha_subs(uuid, text)', 'execute') auth_folha, has_function_privilege('anon', 'public.push_folha_subs(uuid, text)', 'execute') anon_folha,
+      has_function_privilege('authenticated', 'public.push_on_publish()', 'execute') auth_trig,
+      has_function_privilege('anon', 'public.push_subscribe(text, text, text, text)', 'execute') anon_sub, has_function_privilege('authenticated', 'public.push_subscribe(text, text, text, text)', 'execute') auth_sub,
+      has_function_privilege('anon', 'public.push_unsubscribe(text)', 'execute') anon_unsub; rollback`);
+    if (p.tabelas !== 2) return { fail: 'tabelas push_subs/push_outbox em falta (supabase/push.sql por aplicar?)', evidence: JSON.stringify(p) };
+    if (!p.rls) bad.push('push_subs/push_outbox sem RLS');
+    if (p.anon_subs || p.anon_out) bad.push('anon com privilégios nas tabelas push');
+    if (p.auth_w) bad.push('authenticated escreve diretamente em push_subs'); if (p.auth_out) bad.push('authenticated com acesso a push_outbox');
+    if (p.cols_privadas) bad.push('authenticated lê ' + p.cols_privadas + ' em push_subs'); if (p.cols_falta) bad.push('authenticated sem SELECT em ' + p.cols_falta);
+    const pol = p.pol || [];
+    if (pol.length !== 1 || pol[0].t !== 'push_subs' || pol[0].cmd !== 'SELECT' || !/user_id\s*=\s*auth\.uid\(\)/.test(pol[0].qual || '')) bad.push('políticas inesperadas: ' + JSON.stringify(pol));
+    if (p.auth_folha || p.anon_folha) bad.push('push_folha_subs executável fora do service_role'); if (p.auth_trig) bad.push('push_on_publish executável por authenticated');
+    if (p.anon_sub || p.anon_unsub) bad.push('anon executa push_subscribe/unsubscribe'); if (!p.auth_sub) bad.push('authenticated sem push_subscribe');
+    try { await sql(asRole('coro', `select public.push_subscribe('https://evil.example.invalid/push/teste', 'x', 'y', 'outro');`)); bad.push('push_subscribe aceitou um endpoint fora dos serviços push'); }
+    catch (e) { if (!/serviço push desconhecido/.test(e.message)) bad.push('endpoint mau recusado com outro erro: ' + e.message.slice(0, 80)); }
+    try { await sql(asRole('coro', `select public.push_subscribe('https://fcm.googleapis.com/fcm/send/teste-rollback', 'x', 'y', 'outro');`)); }
+    catch (e) { bad.push('push_subscribe recusou um endpoint FCM: ' + e.message.slice(0, 80)); }
+    return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(p).slice(0, 400) } : true;
+  }, { sev: 'alta', where: 'supabase/push.sql (push_subs, push_outbox, push_subscribe, push_folha_subs)' });
   await t('SEG-59', 'Fontes (v277, em rollback): sources com RLS; anon sem privilégios; authenticated só SELECT das colunas id/label/kind/visible/sort (sem config, notes, sem escrita); source_stats/set/run/roots SECURITY DEFINER com search_path, sem EXECUTE para anon; Maestro recusado nas 4 (source_run recusado antes de correr); Gestor: esconder o Cancioneiro recusado, source_set visible volta em rollback, source_roots recusa nome/id inválidos e repetidos. Nunca chama source_run como Gestor', async () => {
     const bad = [], ev = [];
     const [m] = await sql(`begin; select c.relrowsecurity rls, has_table_privilege('anon', 'public.sources', 'select,insert,update,delete') anon_priv,

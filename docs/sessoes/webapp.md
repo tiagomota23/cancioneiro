@@ -244,7 +244,17 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   chamadores. Corrigido: a v303 tinha uma 2.ª copyText que substituía a original (partilhar dizia «copiado» mesmo sem
   copiar). app.js 344 KB. FUN-113 novo. Vai para o ar com a v304 da sessão notificações (ou a próxima versão).
 
-**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v303 (main = perfis-tmp = ramo de trabalho), conteudo v54
+- v304 (18 dez, publicada pela webapp): livro Cancioneiro EJNS (código da sessão EJNS), install.js, copyText corrigida,
+  nota legível no #login-inapp, tokens do design. A sessão notificações passou para a v305.
+
+- (para a v305, sem subir versão; pedido do Tiago via design: ideias da app Árvore Família) install.js: guia do iPhone
+  com cabeçalho (ícone + «Três toques, uma vez só.»), Safari 26 = ícone da página à esquerda do endereço (ou ⋯) + nota
+  «Partilhar diretamente», seta ↓ animada para a barra (.inst-arrow; .left no Safari 26); dentro de outra app no iPhone
+  «Abrir no Safari» (x-safari-https, iOS 17+) principal e «Copiar endereço» secundário (janela e #login-inapp-copy);
+  da 2.ª abertura em diante cartão no fundo (#inst-card, «×» esconde 14 dias: cancioneiro.instalar.cartao) em vez de
+  abrir o Perfil. FUN-111/112/113 atualizados.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v304 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já

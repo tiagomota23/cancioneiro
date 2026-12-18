@@ -121,6 +121,9 @@ export const SCREENS = [
   { id: 'instalar-pc', group: 'Instalar', title: 'Instalar no telemóvel — no computador (código QR)', desktop: true, act: installAct },
   { id: 'abrir-browser', group: 'Instalar', title: 'Abrir no browser — dentro de outra app (Instagram)', ua: UA_INSTAGRAM, act: installAct },
   { id: 'login-outra-app', group: 'Entrada', title: 'Entrar — dentro de outra app (Instagram)', q: 'semconta', ua: UA_INSTAGRAM, wait: '#view-login:not([hidden])' },
+  // v305: proposta de instalar no fundo do ecrã (2.ª abertura no browser do telemóvel) e notificações no Perfil
+  { id: 'instalar-cartao', group: 'Instalar', title: 'Proposta de instalar — cartão no fundo do ecrã', perfil: 'maestro', ua: UA_IPHONE26, ls: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 1 }, act: async () => { await sleep(2500); } },
+  { id: 'notificacoes', group: 'Navegação', title: 'Perfil — Notificações (iPhone sem a app instalada)', ua: UA_IPHONE18, act: async p => { await sleep(500); await p.evaluate(() => document.getElementById('btn-perfil').click()); await sleep(800); await p.evaluate(() => { const h = document.querySelector('#perfis-push h3'); if (h) h.scrollIntoView({ block: 'start' }); }); await sleep(400); } },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache
@@ -134,7 +137,7 @@ async function external(route) {
 export async function openScreen(browser, s) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: !s.desktop, hasTouch: !s.desktop, ...(s.ua ? { userAgent: s.ua } : {}),
     colorScheme: s.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon' });
-  await ctx.addInitScript(({ cols, tour }) => {
+  await ctx.addInitScript(({ cols, tour, ls }) => {
     if (sessionStorage.getItem('mapa.init')) return; sessionStorage.setItem('mapa.init', '1');
     localStorage.clear();
     const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -142,7 +145,8 @@ export async function openScreen(browser, s) {
     set('cancioneiro.instalada', 1);
     set('cancioneiro.favs.demo', ['salve_regina', 'amazing_grace', 'santa_lucia']);
     set('cancioneiro.demo.cols', cols);
-  }, { cols: demoCols(), tour: !!s.tour });
+    for (const k in ls) set(k, ls[k]);
+  }, { cols: demoCols(), tour: !!s.tour, ls: s.ls || {} });
   await ctx.route(/^https:\/\//, external);
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));

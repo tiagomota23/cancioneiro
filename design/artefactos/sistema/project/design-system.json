@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-12T17:00:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v300)",
-  "note": "CSS da app espelhado até à v300. Componentes novos documentados: Dentro das caixas («×» que apaga o texto e «Colar»), Secção recolhida (tradução no fim da letra, registo das corridas) e Listas da gestão (pesquisa, item fechado, medidor). Segmentado sem a tradução; botão do perfil na Gestão; .bo-row nas Linhas de opção. Sem tokens novos."
+  "at": "2026-12-18T17:30:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v305)",
+  "note": "CSS da app espelhado até à v305. Instalar a app atualizado: cabeçalho com ícone, passo do Safari 26 (ícone da página), seta, «Abrir no Safari» com «Copiar endereço» e cartão no fundo do ecrã. Interruptor das notificações desligado no Perfil. Sem tokens novos."
  }
 }

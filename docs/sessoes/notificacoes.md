@@ -11,8 +11,8 @@ Sessão das **notificações push** (`session_01Qit1XaNDFHddKeNi86tGRE`, criada 
 implementa Web Push (VAPID), por adesão de cada pessoa, para Android, computador e iPhone (iOS ≥ 16.4, só com a app
 instalada no ecrã principal). O Tiago escreve em PT-PT: respostas curtas e diretas.
 
-O que é meu: `supabase/push.sql`, `supabase/functions/push/`, a parte push de `sw.js` e de `app.js` (interruptor,
-licença, aviso do iPhone), os testes de push em `tests/suites/ui.mjs` (com a sessão testes) e este ficheiro.
+O que é meu: `supabase/push.sql`, `supabase/functions/push/` (index.ts + webpush.js), `push.js` (raiz), `tools/push/`,
+a parte push de `sw.js` e de `app.js` (`pushLoad` e afins), os testes FUN-114..117 em `tests/suites/ui.mjs` e este ficheiro.
 
 ## Regras (obrigatórias)
 1. Nunca letras de cânticos no repositório (é público). As notificações levam só títulos (de cânticos ou folhas).
@@ -34,98 +34,65 @@ licença, aviso do iPhone), os testes de push em `tests/suites/ui.mjs` (com a se
 
 ---
 
-## Desenho proposto (18 dez 2026, v302) — por aprovar
-
-### O que já existe no código e se aproveita
-- `sw.js` só trata de cache (fetch); não tem `push` nem `notificationclick`. Regista-se em `app.js` (fim do ficheiro).
-- Rotas por hash: `#/cantico/<slug>`, `#/cantico/<slug>/folha/<id>`, `#/lista/colecao-<id>`, `#/lista/livro-novos`
-  (por aprovar). A notificação leva a rota e o service worker abre/foca a app nela.
-- Perfil (`#perfis`) já tem «Adicionar a app ao ecrã principal» (`installApp`, com instruções do iPhone e do Android)
-  e a deteção de app instalada (`standalone()`). O interruptor das notificações fica aqui, ao lado.
-- Publicar uma folha é um `update` direto à tabela `collections` (`published = true`) feito pela app (RLS), não passa
-  pela função `conteudo`. Cântico novo (`addsong`), aprovar (`approvesong`) e recusar (`delsong`) passam pela `conteudo`.
-- Padrão dos agendamentos sem segredos: a base de dados deixa um pedido numa tabela que só ela escreve e chama a função
-  com `net.http_post` (pg_net) sem chave (`job_requests`, `supabase/agendamentos.sql`).
-- Destinatários: perfis em `allowed_emails.role` (por email), grupos em `user_groups` (por email) e
-  `collection_groups`; folha sem grupos = todos; público `coro` (perfil ≥ Coro) ou `cancioneiro` (todos).
-
-### Peças
-1. **Base de dados** (`supabase/push.sql`, idempotente, com os `grant` no mesmo script):
-   - `push_subs`: `id`, `user_id` (auth.uid()), `email` (do token, para cruzar com perfis e grupos), `endpoint` (único),
-     `p256dh`, `auth`, `platform` (ios / android / windows / mac / outro), `created_at`, `last_ok_at`, `last_fail_at`,
-     `fails`. RLS: cada pessoa vê, cria e apaga só as suas (`user_id = auth.uid()`). Sem acesso de `anon`.
-   - `push_prefs` (por pessoa, opcional — depende da escolha dos eventos): um interruptor por tipo de evento.
-   - `push_outbox`: eventos por enviar (`kind`, `ref`, `created_at`, `sent_at`). Só a base de dados e a função escrevem.
-   - Gatilho em `collections` (published false → true, ou criada já publicada): mete um evento em `push_outbox` e
-     chama a função `push` com `net.http_post` (sem chave). A função só envia o que está na caixa de saída: chamá-la
-     sem razão não faz nada.
-   - Limpeza: subscrições com 404/410 apagam-se logo; com falhas seguidas (ex.: 5 em 30 dias) também. Eventos
-     enviados há mais de 30 dias apagam-se no pg_cron diário (04:30–04:55, junto das outras limpezas).
-2. **Função Edge `push`** (Deno, `verify_jwt: false`, como as chamadas pelo pg_net):
-   - Lê `push_outbox` por enviar, calcula os destinatários (perfil, grupos, público da folha, preferências), monta a
-     mensagem (título curto + texto + rota) e envia com VAPID e cifra `aes128gcm`.
-   - Biblioteca: `jsr:@negrel/webpush` (Deno nativo, WebCrypto). Alternativa `npm:web-push` se a primeira falhar no
-     edge runtime. A confirmar num teste antes de escolher.
-   - Segredos: `VAPID_PRIVATE_KEY` (JWK, gerada e gravada sem a imprimir) e `VAPID_SUBJECT` (`mailto:` do dono,
-     só no segredo — não vai para o repositório nem para o corpo das mensagens).
-   - TTL 12–24 h, `urgency: normal`, `topic`/`tag` por evento (uma notificação nova da mesma folha substitui a antiga).
-   - Os eventos da `conteudo` (cântico novo, aprovado, recusado) entram por uma linha em `push_outbox` escrita pela
-     própria `conteudo` (já tem a chave de serviço) e um `fetch` à função `push` sem esperar pela resposta.
-3. **Cliente**:
-   - `sw.js`: `push` (mostra a notificação: título, corpo, ícone 192, `tag`, `data.url`) e `notificationclick`
-     (foca uma janela da app aberta e muda-lhe o hash; senão abre `./#/…`). `pushsubscriptionchange`: volta a subscrever
-     e atualiza a linha.
-   - `app.js`, no Perfil: interruptor «Notificações neste aparelho». Só ao tocar é que se pede a licença
-     (`Notification.requestPermission`), depois `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`
-     e grava em `push_subs`. Desligar: `unsubscribe()` + apagar a linha. Se a licença foi recusada: explica como a
-     voltar a dar nas definições do sistema.
-   - iPhone/iPad no Safari sem instalar (`!standalone()`): o interruptor fica desativado com «No iPhone, as notificações
-     só funcionam com a app no ecrã principal» e o botão que já existe para ensinar a instalar. iOS < 16.4: «Este iPhone
-     não recebe notificações (precisa do iOS 16.4 ou mais recente)».
-   - `config.js`: `VAPID_PUBLIC_KEY` (pública).
-   - Sem mudança na CSP: o pedido de subscrição vai do browser para o serviço push do sistema, fora do `connect-src`.
-   - Modo `?demo`: interruptor visível mas sem subscrever (mostra uma notificação local de exemplo).
-   - Tutorial: um passo novo em `tourSteps` a apontar o interruptor no Perfil.
-4. **Testes** (`tests/suites/ui.mjs`, modo real simulado com `mockSupabase`): interruptor só pede licença depois do toque;
-   grava/apaga a subscrição; aviso do iPhone sem instalar; `notificationclick` abre a rota certa. Base de dados (SQL em
-   rollback): RLS de `push_subs` (só o próprio). Entradas em `tests/CATALOGO.md`.
-
-### Custo
-- Web Push é gratuito (os serviços push da Google, Mozilla, Microsoft e Apple não cobram).
-- Supabase (plano gratuito): uma chamada da função por evento (algumas por semana) e uma linha por aparelho. Muito abaixo
-  das quotas (500 mil chamadas/mês). Tráfego de saída: ~1 KB por notificação.
-- App: ~3–4 KB a mais em app.js (orçamento 350 KB; agora ~343 KB — está apertado) e ~1 KB em sw.js.
-
-### Limitações por plataforma
-- **Android** (Chrome, Edge, Samsung, Firefox): funciona com o browser ou a app instalada, mesmo com a app fechada.
-- **Computador** (Chrome, Edge, Firefox, Safari ≥ 16 no Mac): só chega com o browser aberto (no Mac, o Chrome tem de
-  estar a correr); o sistema pode silenciar (modo Foco / Não incomodar).
-- **iPhone/iPad**: iOS ≥ 16.4 e **só com a app no ecrã principal**; no Safari normal não há. A licença pede-se dentro da
-  app instalada e depois de um toque. Cada notificação tem de ser mostrada (nada de push silencioso, senão o iOS corta).
-  Se a pessoa apagar o ícone, a subscrição morre (o servidor recebe 410 e apaga-a).
-- Licença por aparelho e por browser: quem usa telemóvel e computador liga as duas vezes.
-- Sem garantia de entrega nem de hora: o serviço push pode atrasar (telemóvel em poupança de bateria).
-- Notificações nunca levam letras nem emails (passam por servidores da Google/Apple/Mozilla) — só títulos.
-
----
-
-## Eventos possíveis (para o Tiago escolher)
-| # | Evento | Quem recebe | Abre | Gatilho |
-|---|---|---|---|---|
-| 1 | Folha publicada | membros dos grupos da folha que veem o público (Coro/Cancioneiro) | a folha | gatilho em `collections` |
-| 2 | Folha já publicada mudou (cânticos acrescentados/tirados) | os mesmos de 1 | a folha | `save_collection` (no máx. 1 por folha a cada 2 h) |
-| 3 | Lembrete no dia da folha (`event_date`), de manhã | os mesmos de 1 | a folha | pg_cron diário |
-| 4 | Cântico novo por aprovar | Maestros e Gestores | lista «Novos por aprovar» | `conteudo` addsong |
-| 5 | O meu cântico foi aprovado | quem o propôs | o cântico | `conteudo` approvesong |
-| 6 | O meu cântico foi recusado | quem o propôs | «Novos Cânticos» | `conteudo` delsong (pendente) |
-| 7 | Pedido de acesso novo | Gestores (além do email) | gestão de utilizadores | gatilho já existente do pedido |
-| 8 | Gravação ou partitura nova num cântico de uma folha ativa | membros dos grupos dessa folha | o cântico na folha | drive-sync / upload |
-
-Proposta de partida: 1, 4, 5 (e 6 se quiser simetria). Preferências: um interruptor geral por aparelho e, se forem mais
-de 3 eventos, uma lista de interruptores por tipo no Perfil (`push_prefs`).
-
 ## Decisões do Tiago
-(por decidir — ver «Eventos possíveis»)
+- **18 dez 2026 — um só evento:** «gera um evento cada vez que uma nova folha for publicada — apenas as pessoas
+  registadas nos grupos onde a folha pertence são notificadas». Interpretação aplicada (regras das folhas já existentes):
+  folha sem grupos = todos os grupos; quem não tem grupo não recebe; folha do Coro só para perfil ≥ Coro (quem só tem
+  Cancioneiro não a vê); quem publica não é avisado; só na 1.ª publicação (despublicar e voltar a publicar não repete).
+  Os outros eventos (cântico por aprovar, aprovado, recusado, lembrete do dia, etc.) ficam de fora.
 
-## Estado
-- 18 dez: código estudado; desenho escrito (acima). À espera da escolha dos eventos. Nada implementado, nada em produção.
+## Como funciona (implementado no ramo `notificacoes`, 18 dez)
+- **Base de dados** (`supabase/push.sql`, idempotente):
+  - `push_subs` (uma linha por aparelho: user_id, email, endpoint, p256dh, auth, platform, created_at, last_ok_at,
+    last_fail_at, fails). A pessoa só lê as suas e sem as chaves; grava e apaga só pelas RPC `push_subscribe` /
+    `push_unsubscribe` (security definer; recusa quem não está autorizado e endereços que não sejam dos serviços push
+    da Google, Mozilla, Microsoft e Apple — `push_endpoint_ok`; máx. 10 aparelhos por pessoa; um aparelho que muda de
+    conta passa para a conta nova).
+  - `push_outbox` (um evento por folha: `unique (kind, ref)`), só service_role.
+  - `push_folha_subs(cid, actor)` (só service_role): os aparelhos a avisar, pelas regras acima.
+  - Gatilho `push_on_publish` em `collections` (insert publicada, ou published false → true): mete o evento e chama a
+    função `push` com `net.http_post`, sem chave (como os agendamentos). O pg_net só envia depois do commit.
+  - pg_cron `cancioneiro-push-limpeza` (04:45 UTC): eventos com mais de 30 dias e aparelhos a falhar há mais de 30 dias.
+- **Função `push`** (`verify_jwt: false`): lê os eventos por enviar das últimas 24 h, reserva cada um (PATCH com
+  `sent_at=is.null`), calcula os aparelhos e envia. 201 → `last_ok_at`; 404/410 → apaga a subscrição; outro → `fails+1`.
+  Cifra aes128gcm e VAPID feitas à mão com WebCrypto em `webpush.js` (sem bibliotecas; verificado em Node contra o
+  `http_ece`). Contacto VAPID (`sub`) = endereço da app (sem email). Segredo: `VAPID_PRIVATE_KEY` (JWK).
+  Notificação: título «Folha nova», texto = título da folha (+ « — dia do evento»), abre `#/lista/colecao-<id>`;
+  `tag`/`Topic` por folha; TTL 24 h.
+- **App:** `push.js` (módulo carregado só quando é preciso, como o gestao.js; o app.js ficou em ~347 KB de 350):
+  secção «Notificações» com o interruptor «Notificações neste aparelho» no Perfil (`#perfis-push`) e, no perfil
+  Cancioneiro, na janela «i» (`#info-push`). Licença só depois do toque. iPhone/iPad no Safari sem instalar: interruptor
+  desativado, aviso e «Como adicionar ao ecrã principal» (`installApp`). Licença recusada: explica onde a dar. Ao abrir
+  a app, a subscrição volta a gravar-se de 7 em 7 dias ou se o browser a mudou. Ao terminar a sessão, a subscrição do
+  aparelho apaga-se. Tutorial: um passo novo (Perfil / «i»). Sem `VAPID_PUBLIC_KEY` em config.js a secção não aparece.
+- **sw.js:** `push` (mostra a notificação) e `notificationclick` (foca a app e manda-lhe `{type:'open', url:'#/…'}`, ou
+  abre-a nessa rota). A app só aceita rotas `#/…`.
+- **Testes:** FUN-114..117 (ui.mjs, com APIs do browser simuladas; opções novas de `open()`: `ua`, `init`/`initArg`,
+  `vapid`). SQL testado num PostgreSQL local com stubs do Supabase (RLS, destinatários, sem repetir, recusas).
+  Por fazer pela sessão testes: SEG-60 (RLS de push_subs e push_outbox em produção, em rollback) e MAN-04 (receber uma
+  notificação real em Android, computador e iPhone instalado).
+
+### Publicação em produção — cada passo com autorização do Tiago, um de cada vez (a partir da raiz do repositório)
+1. Base de dados:
+   `jq -Rs '{query: .}' supabase/push.sql | curl -sS -X POST https://api.supabase.com/v1/projects/hmfjbyiesghqhwhqgnem/database/query -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data-binary @-`
+2. Chaves VAPID (a pública fica em config.js; a privada vai direta para o segredo, nunca aparece):
+   `node tools/push/vapid.mjs | curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://api.supabase.com/v1/projects/hmfjbyiesghqhwhqgnem/secrets -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data-binary @-`
+3. Função:
+   `cd supabase/functions/push && curl -sS -X POST "https://api.supabase.com/v1/projects/hmfjbyiesghqhwhqgnem/functions/deploy?slug=push" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -F 'metadata={"entrypoint_path":"index.ts","name":"push","verify_jwt":false}' -F file=@index.ts -F file=@webpush.js`
+4. App: merge com main, versão nos três sítios (combinada com a webapp), push main + perfis-tmp, confirmar sw.js no Pages.
+
+### Custo e limitações
+Gratuito (serviços push) e muito abaixo das quotas do Supabase. Android: chega com a app fechada. Computador: só com o
+browser aberto. iPhone/iPad: iOS ≥ 16.4 e só com a app no ecrã principal; cada notificação tem de ser mostrada; apagar
+o ícone mata a subscrição (410 → apagada). Licença por aparelho e por browser. Sem garantia de hora de entrega.
+Nunca letras nem emails nas notificações.
+
+## Estado (18 dez 2026) — pronta para /clear
+- **Em produção, v305** (publicada a 18 dez ~15:45 UTC e servida pelo Pages; main = perfis-tmp = 7fa3407). Os 4 passos
+  foram autorizados pelo Tiago um a um: push.sql aplicado e verificado; segredo VAPID_PRIVATE_KEY (pública em
+  config.js); função push v1 (verify_jwt false; POST com a caixa vazia → 200 {"events":[]}); app v305.
+- Avisadas: webapp (pode subir versão), design (sem desvios; entra no mapa com o OK do Tiago), testes: FUN-114..117 e, escritos pela sessão testes, SEG-60 (RLS e privilégios das tabelas e funções push, em rollback) e MAN-04 (entrega real); entram na semanal de 21/12.
+- **Por confirmar:** a primeira entrega real (o Tiago liga as notificações e alguém publica uma folha num grupo dele;
+  quem publica não é avisado). Ver depois: `select kind, ref, created_at, sent_at, sent from push_outbox order by id desc`
+  e `select platform, last_ok_at, last_fail_at, fails from push_subs` (sem endpoints nem chaves no ecrã).
+- Ramo `notificacoes` igual a main. Nada a meio.

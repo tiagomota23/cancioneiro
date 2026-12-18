@@ -328,6 +328,26 @@ dialog form { text-align: right; }
 .inst-note { margin: 0; font-size: var(--fs-small); color: var(--text-faint); overflow-wrap: anywhere; }
 .inst-qr { width: 200px; max-width: 70%; margin: 4px auto 12px; padding: 8px; background: var(--surface); border-radius: var(--radius); }
 .inst-qr svg { display: block; width: 100%; height: auto; }
+.inst-steps .ic .fill, .inst-note .ic .fill { fill: currentColor; stroke: none; }
+.inst-note .ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
+.login-inapp-copy { display: block; margin: 8px auto 0; background: none; border: 0; color: inherit; text-decoration: underline; font-size: var(--fs-small); min-height: var(--hit); }
+/* v305 (ideias da app Árvore Família): cabeçalho com o ícone, seta para a barra do Safari e cartão no fundo */
+.inst-head { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; color: var(--text-faint); font-size: var(--fs-small); }
+.inst-head img { border-radius: var(--radius); flex: none; }
+.inst-arrow { position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); color: var(--on-accent);
+  font-size: 2.4rem; line-height: 1; pointer-events: none; animation: inst-bounce 1.1s ease-in-out infinite; }
+.inst-arrow.left { left: 34%; } /* Safari 26, barra compacta: ícone da página à esquerda do endereço */
+@keyframes inst-bounce { 50% { transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .inst-arrow { animation: none; } }
+.inst-card { position: fixed; z-index: 40; left: calc(10px + var(--safe-left)); right: calc(10px + var(--safe-right)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 6px 24px color-mix(in srgb, var(--shadow) 18%, transparent); font-size: var(--fs-small); line-height: 1.35; }
+.inst-card img { flex: none; border-radius: var(--radius-sm); }
+.inst-card p { margin: 0; flex: 1 1 auto; }
+.inst-card b { display: block; color: var(--accent); }
+.inst-card-ok { flex: none; height: var(--h-btn-sm); padding: 0 14px; border: 0; border-radius: var(--pill); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-small)/1 var(--sans); }
+.inst-card .clr-btn { position: static; flex: none; }
+body.inst-card-on { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 .info-actions { display: flex; justify-content: space-between; gap: 10px; }
 
 /* ---- Adaptação a qualquer ecrã (larguras pequenas, paisagem, entalhe/notch) ---- */
@@ -932,6 +952,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); text-trans
 .my-groups h3 { margin: 14px 0 2px; font: 700 var(--fs-small)/1.3 var(--sans); letter-spacing: var(--ls-chip); text-transform: uppercase; color: var(--text-soft); }
 .my-groups .small { margin: 2px 0 6px; }
 .my-groups .grp-none { color: var(--warn-ink); }
+.my-groups .push-sw:disabled { opacity: .45; } /* sem notificações neste aparelho (iPhone sem instalar, licença bloqueada) */
 body:not(.solo) #info-groups { display: none; } /* quem tem mais perfis muda os grupos na janela Perfil */
 .ce-state { margin: 6px 0 0; } .ce-state .revert-link { padding: 6px 2px; }
 .ce-groups { display: block; width: 100%; margin-top: 4px; min-height: var(--hit); padding: 0 12px; text-align: left; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 400 var(--fs-field)/1.2 var(--sans); text-transform: none; letter-spacing: 0; }

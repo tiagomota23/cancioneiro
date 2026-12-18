@@ -107,6 +107,7 @@ async function open(o = {}) {
     if (o.songsDelay) await sleep(o.songsDelay);
     return o.songs ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o.songs) }) : r.continue();
   });
+  if (o.vapid) await page.route(u => u.pathname === '/config.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + `\nwindow.CANCIONEIRO_CONFIG.VAPID_PUBLIC_KEY = ${JSON.stringify(o.vapid)};` }); }); // v303: chave pública de teste
   if (o.real) await page.route(u => u.pathname === '/real.html', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, 'index.html')) }));
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
@@ -366,6 +367,29 @@ async function suites(full) {
       if (await count(page, 'a[href="#/lista/livro-librone"]')) bad.push('Cancioneiro vê o livro na gaveta');
     });
     return bad.length ? bad.join('; ') : true;
+  }, { sev: 'média' });
+  await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro', async () => {
+    const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
+    const bad = [], ev = [];
+    await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const d = await page.evaluate(() => { const hs = [...document.querySelectorAll('a[href^="#/lista/livro-"]')].map(a => a.getAttribute('href').slice(8)); const a = document.querySelector('a[href="#/lista/livro-ejns"]'); return { order: hs, text: a ? a.textContent.replace(/\s+/g, ' ').trim() : null }; });
+      ev.push('gaveta ' + d.order.join(','));
+      if (!d.text) { bad.push('Coro: sem «Cancioneiro EJNS» na gaveta'); return; }
+      if (!/Cancioneiro EJNS/.test(d.text) || !/\d/.test(d.text)) bad.push('entrada da gaveta: «' + d.text + '»');
+      const i = d.order.indexOf('livro-ejns'), c = d.order.indexOf('livro-canti'), k = d.order.indexOf('livro-cc');
+      if (c >= 0 && i < c) bad.push('EJNS antes de CANTI 2024'); if (k >= 0 && i > k) bad.push('EJNS depois de Coros & Companhia');
+      await page.click('a[href="#/lista/livro-ejns"]'); await sleep(900);
+      const sl = await slugsOf(page); ev.push('lista ' + sl.join(','));
+      if (!sl.includes('amazing_grace')) bad.push('lista do livro sem amazing_grace'); if (sl.some(x => x !== 'amazing_grace')) bad.push('lista do livro com cânticos sem ejns: ' + sl.filter(x => x !== 'amazing_grace').join(', '));
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
+      if (!/Cancioneiro EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Cancioneiro EJNS»');
+    });
+    await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      if (await count(page, 'a[href="#/lista/livro-ejns"]')) bad.push('Cancioneiro vê o livro na gaveta');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
   await t('FUN-88', 'Cache de letras (v249 v2, v251 v3, v252 v4…; modo real simulado; a versão atual lê-se do app.js): as cópias antigas (cancioneiro.letras.<id> e a versão anterior) são apagadas ao abrir e a letra antiga não aparece; o cântico pede a letra e fica na chave atual; ao recarregar abre da cópia nova sem novo pedido', async () => {
     const cur = +((fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/'cancioneiro\.letras\.v(\d+)\.'/) || [])[1] || 0);
@@ -1269,6 +1293,73 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
+  // ---------- Notificações push (v303, sessão notificações): APIs do browser simuladas (opções initScript, userAgent, vapid de open()); o servidor é o Supabase simulado ----------
+  const VAPID_T = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'; // chave pública de exemplo (RFC 8292)
+  const pushInit = st => {
+    window.__push = { asked: 0, subs: 0, unsubs: 0 };
+    let perm = st.perm || 'default', sub = null;
+    const mk = () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/teste', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/teste', keys: { p256dh: 'B'.repeat(87), auth: 'C'.repeat(22) } }), unsubscribe: async () => { window.__push.unsubs++; sub = null; return true; } });
+    if (st.noPush) { delete window.PushManager; return; } // Safari do iPhone sem a app instalada: não há PushManager
+    window.PushManager = window.PushManager || function () {};
+    window.Notification = { get permission() { return perm; }, requestPermission: async () => { window.__push.asked++; perm = st.answer || 'granted'; return perm; } };
+    const pm = { getSubscription: async () => sub, subscribe: async () => { window.__push.subs++; sub = mk(); return sub; } };
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: Object.assign(new EventTarget(), { ready: Promise.resolve({ pushManager: pm }), register: async () => ({}), getRegistration: async () => null }) });
+  };
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1';
+  await t('FUN-114', 'Notificações (v305, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
+    let r = true;
+    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, initScript: pushInit, initArg: {}, wait: '#rows li a', timeout: 20000 }, async ({ page, calls }) => {
+      await page.click('#btn-perfil'); await sleep(700);
+      const sw = '#perfis-push .push-sw';
+      if (!(await page.$(sw))) { r = 'sem interruptor de notificações no Perfil'; return; }
+      if ((await swOn(page, sw)) !== false) { r = 'interruptor ligado antes de o tocar'; return; }
+      if (await page.evaluate(() => window.__push.asked)) { r = 'pediu licença antes do toque'; return; }
+      await page.click(sw); await sleep(900);
+      const st = await page.evaluate(() => window.__push);
+      if (st.asked !== 1 || st.subs !== 1) { r = `licença ${st.asked}×, subscrição ${st.subs}× (esperado 1 e 1)`; return; }
+      if (!calls.some(c => /POST \/rest\/v1\/rpc\/push_subscribe/.test(c))) { r = 'não gravou a subscrição (push_subscribe)'; return; }
+      if ((await swOn(page, sw)) !== true) { r = 'interruptor não ficou ligado'; return; }
+      await page.click(sw); await sleep(900);
+      if (!calls.some(c => /POST \/rest\/v1\/rpc\/push_unsubscribe/.test(c))) { r = 'desligar não apagou a subscrição (push_unsubscribe)'; return; }
+      if ((await page.evaluate(() => window.__push.unsubs)) !== 1) { r = 'desligar não cancelou a subscrição no browser'; return; }
+      if ((await swOn(page, sw)) !== false) r = 'interruptor não ficou desligado';
+    });
+    return r;
+  }, { sev: 'alta' });
+  await t('FUN-115', 'Notificações no iPhone sem a app no ecrã principal (v305): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
+    let r = true;
+    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, userAgent: IPHONE, initScript: pushInit, initArg: { noPush: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+      await page.click('#btn-perfil'); await sleep(700);
+      const s = await page.evaluate(() => { const b = document.querySelector('#perfis-push .push-sw'); return b && { dis: b.disabled, txt: document.querySelector('#perfis-push').textContent }; });
+      if (!s) { r = 'sem a secção de notificações'; return; }
+      if (!s.dis) { r = 'interruptor ativo sem suporte'; return; }
+      if (!/ecrã principal/.test(s.txt)) { r = 'sem o aviso do ecrã principal: ' + s.txt.slice(0, 120); return; }
+      if (!(await page.$('#perfis-push .push-how'))) { r = 'sem «Como adicionar ao ecrã principal»'; return; }
+      await page.click('#perfis-push .push-how'); await sleep(500);
+      const m = await page.evaluate(() => document.querySelector('#app-dlg').open ? document.querySelector('#app-dlg').textContent : '');
+      if (!/Partilhar/.test(m)) r = '«Como adicionar» não explicou o menu Partilhar';
+    });
+    return r;
+  }, { sev: 'média' });
+  await t('FUN-116', 'Notificações bloqueadas nas definições (v305): interruptor desativado e explicação de onde as permitir', async () => {
+    let r = true;
+    await withApp({ real: { role: 'cancioneiro' }, vapid: VAPID_T, initScript: pushInit, initArg: { perm: 'denied' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+      await page.click('#btn-perfil'); await sleep(700); // perfil Cancioneiro: a secção está na janela «i»
+      const s = await page.evaluate(() => { const b = document.querySelector('#info-push .push-sw'); return b && { dis: b.disabled, txt: document.querySelector('#info-push').textContent }; });
+      if (!s) { r = 'sem a secção de notificações na janela «i»'; return; }
+      if (!s.dis) r = 'interruptor ativo com as notificações bloqueadas';
+      else if (!/bloqueadas/.test(s.txt)) r = 'sem explicação: ' + s.txt.slice(0, 120);
+      else if (await page.evaluate(() => window.__push.asked)) r = 'pediu licença sozinho';
+    });
+    return r;
+  }, { sev: 'média' });
+  await t('FUN-117', 'Tocar numa notificação com a app aberta (v305): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas', () => withApp({ perfil: 'coro' }, async ({ page }) => {
+    const go = u => page.evaluate(u => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'open', url: u } })), u);
+    await go('javascript:alert(1)'); await go('https://exemplo.invalid/#/x'); await sleep(200);
+    if ((await page.evaluate(() => location.hash)) !== '#/') return 'aceitou uma rota estranha: ' + (await page.evaluate(() => location.hash));
+    await go('#/lista/colecao-demo1'); await sleep(600);
+    return (await page.evaluate(() => location.hash)) === '#/lista/colecao-demo1' || 'não abriu a folha: ' + (await page.evaluate(() => location.hash));
+  }), { sev: 'média' });
   await t('FUN-108','Texto colado (v297): códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa da letra e do título', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     const paste = (sel, v) => page.evaluate(([sel, v]) => { const el = document.querySelector(sel); el.focus(); el.value = v; el.dispatchEvent(new Event('paste', { bubbles: true })); }, [sel, v]);
@@ -3528,7 +3619,7 @@ async function suites(full) {
     if (!(m.screenshots || []).some(x => x.form_factor === 'narrow')) return 'sem capturas narrow';
     return (m.shortcuts || []).every(x => x.url && x.name) || 'atalho sem name/url';
   });
-  await t('FUN-111', 'Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app (Copiar endereço), Android Samsung («Adicionar página a»), computador (código QR)', async () => {
+  await t('FUN-111', 'Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (ícone da página à esquerda do endereço, nota «Partilhar diretamente», «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app («Abrir no Safari» + «Copiar endereço»), Android Samsung («Adicionar página a»), computador (código QR)', async () => {
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
     const IOS26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
     const CRIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.0.0 Mobile/15E148 Safari/604.1';
@@ -3545,14 +3636,14 @@ async function suites(full) {
       return out;
     };
     const ios = await dlg({ userAgent: IOS }); if (!/li:3/.test(ios) || !/barra de baixo/.test(ios)) bad.push('iPhone: ' + ios.slice(0, 160));
-    const i26 = await dlg({ userAgent: IOS26 }); if (!/menu ⋯/.test(i26) || !/Abrir como app web/.test(i26)) bad.push('Safari 26: ' + i26.slice(0, 160));
+    const i26 = await dlg({ userAgent: IOS26 }); if (!/esquerda do endereço/.test(i26) || !/Abrir como app web/.test(i26) || !/Partilhar\s+diretamente/.test(i26)) bad.push('Safari 26: ' + i26.slice(0, 160));
     const cr = await dlg({ userAgent: CRIOS }); if (!/barra do endereço/.test(cr)) bad.push('Chrome iPhone: ' + cr.slice(0, 160));
-    const ia = await dlg({ userAgent: INAPP }); if (!/Abrir no browser/.test(ia) || !/Copiar endereço/.test(ia)) bad.push('outra app: ' + ia.slice(0, 160));
+    const ia = await dlg({ userAgent: INAPP }); if (!/Abrir no Safari/.test(ia) || !/Copiar endereço/.test(ia)) bad.push('outra app: ' + ia.slice(0, 160));
     const sm = await dlg({ userAgent: SAMSUNG }); if (!/Adicionar página a/.test(sm)) bad.push('Samsung: ' + sm.slice(0, 160));
     const pc = await dlg({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } }); if (!/svg:true/.test(pc) || !/Instalar no telemóvel/.test(pc)) bad.push('computador: ' + pc.slice(0, 160));
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-113', 'Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre', async () => {
+  await t('FUN-113', 'Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre; 2.ª abertura mostra o cartão no fundo e «×» esconde-o 14 dias (v305)', async () => {
     let r = true;
     await withApp({ perfil: 'coro', storage: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 0 } }, async ({ page }) => {
       await sleep(2500);
@@ -3561,15 +3652,26 @@ async function suites(full) {
     });
     if (r !== true) return r;
     await withApp({ perfil: 'coro' }, async ({ page }) => { await sleep(2500); if (await page.evaluate(() => document.getElementById('app-dlg').open)) r = 'instalada: a proposta abriu'; });
+    if (r !== true) return r;
+    // v305: da 2.ª abertura em diante, cartão no fundo; «×» esconde-o 14 dias
+    const st = { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 1 };
+    await withApp({ perfil: 'coro', storage: st }, async ({ page }) => {
+      await sleep(2000);
+      if (!(await count(page, '#inst-card'))) { r = '2.ª abertura: sem cartão'; return; }
+      if (await page.evaluate(() => document.getElementById('app-dlg').open)) { r = '2.ª abertura: abriu uma janela'; return; }
+      await page.click('#inst-card .inst-card-x'); await sleep(300);
+      if (await count(page, '#inst-card')) r = '«×» não fechou o cartão';
+      else { const until = await page.evaluate(() => +JSON.parse(localStorage.getItem('cancioneiro.instalar.cartao') || '0')); if (until < Date.now() + 13 * 864e5) r = 'fechar não guardou 14 dias'; }
+    });
     return r;
   }, { sev: 'baixa' });
-  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Copiar endereço»; no Safari não aparece', async () => {
+  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari não aparece', async () => {
     const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
     let r = true;
     const see = async ua => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
       v = await page.evaluate(() => { const b = document.getElementById('login-inapp'); return { shown: !!b && !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent }; }); }); return v; };
-    const a = await see(INAPP); if (!a.shown || a.btn !== 'Copiar endereço') r = 'Instagram: ' + JSON.stringify(a);
+    const a = await see(INAPP); if (!a.shown || a.btn !== 'Abrir no Safari') r = 'Instagram: ' + JSON.stringify(a);
     const b = await see(IOS); if (b.shown) r = 'Safari: aviso visível';
     return r;
   }, { sev: 'média' });

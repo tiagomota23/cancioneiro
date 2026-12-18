@@ -495,6 +495,7 @@ dialog form { text-align: right; }
 .login-inapp { max-width: 340px; margin: 22px auto 0; padding: 14px 16px; border-radius: var(--radius-lg); text-align: left;
   background: color-mix(in srgb, var(--surface) 14%, transparent); font-size: var(--fs-small); }
 .login-inapp p { margin: 0 0 8px; }
+.login-inapp .inst-note { color: var(--on-brand); } /* fundo verde: o cinzento das janelas não se lia */
 .login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
 /* guia de instalação (v303) */
 .inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }
@@ -503,6 +504,26 @@ dialog form { text-align: right; }
 .inst-note { margin: 0; font-size: var(--fs-small); color: var(--text-faint); overflow-wrap: anywhere; }
 .inst-qr { width: 200px; max-width: 70%; margin: 4px auto 12px; padding: 8px; background: var(--surface); border-radius: var(--radius); }
 .inst-qr svg { display: block; width: 100%; height: auto; }
+.inst-steps .ic .fill, .inst-note .ic .fill { fill: currentColor; stroke: none; }
+.inst-note .ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
+.login-inapp-copy { display: block; margin: 8px auto 0; background: none; border: 0; color: inherit; text-decoration: underline; font-size: var(--fs-small); min-height: var(--hit); }
+/* v305 (ideias da app Árvore Família): cabeçalho com o ícone, seta para a barra do Safari e cartão no fundo */
+.inst-head { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; color: var(--text-faint); font-size: var(--fs-small); }
+.inst-head img { border-radius: var(--radius); flex: none; }
+.inst-arrow { position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); color: var(--on-accent);
+  font-size: 2.4rem; line-height: 1; pointer-events: none; animation: inst-bounce 1.1s ease-in-out infinite; }
+.inst-arrow.left { left: 34%; } /* Safari 26, barra compacta: ícone da página à esquerda do endereço */
+@keyframes inst-bounce { 50% { transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .inst-arrow { animation: none; } }
+.inst-card { position: fixed; z-index: 40; left: calc(10px + var(--safe-left)); right: calc(10px + var(--safe-right)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 6px 24px color-mix(in srgb, var(--shadow) 18%, transparent); font-size: var(--fs-small); line-height: 1.35; }
+.inst-card img { flex: none; border-radius: var(--radius-sm); }
+.inst-card p { margin: 0; flex: 1 1 auto; }
+.inst-card b { display: block; color: var(--accent); }
+.inst-card-ok { flex: none; height: var(--h-btn-sm); padding: 0 14px; border: 0; border-radius: var(--pill); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-small)/1 var(--sans); }
+.inst-card .clr-btn { position: static; flex: none; }
+body.inst-card-on { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 .info-actions { display: flex; justify-content: space-between; gap: 10px; }
 
 /* ---- Adaptação a qualquer ecrã (larguras pequenas, paisagem, entalhe/notch) ---- */
@@ -1107,6 +1128,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); text-trans
 .my-groups h3 { margin: 14px 0 2px; font: 700 var(--fs-small)/1.3 var(--sans); letter-spacing: var(--ls-chip); text-transform: uppercase; color: var(--text-soft); }
 .my-groups .small { margin: 2px 0 6px; }
 .my-groups .grp-none { color: var(--warn-ink); }
+.my-groups .push-sw:disabled { opacity: .45; } /* sem notificações neste aparelho (iPhone sem instalar, licença bloqueada) */
 body:not(.solo) #info-groups { display: none; } /* quem tem mais perfis muda os grupos na janela Perfil */
 .ce-state { margin: 6px 0 0; } .ce-state .revert-link { padding: 6px 2px; }
 .ce-groups { display: block; width: 100%; margin-top: 4px; min-height: var(--hit); padding: 0 12px; text-align: left; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 400 var(--fs-field)/1.2 var(--sans); text-transform: none; letter-spacing: 0; }
@@ -1273,7 +1295,7 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="can-listen perfil-gestor">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v303</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v305</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1284,7 +1306,7 @@ input.paste-on { padding-right: 84px !important; }
         Entrar com Google
       </button>
       <p class="login-msg" id="login-msg"></p>
-      <div class="login-inapp" id="login-inapp" hidden=""><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button></div>
+      <div class="login-inapp" id="login-inapp" hidden=""><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button><button type="button" class="login-inapp-copy" id="login-inapp-copy" hidden="">Copiar endereço</button></div>
       <p class="login-note">Acesso reservado. <a href="privacidade.html">Privacidade</a></p>
     </div>
   </section>
@@ -1412,6 +1434,7 @@ input.paste-on { padding-right: 84px !important; }
     <div class="info-body" tabindex="-1" autofocus="">
     <h2>Cancioneiro</h2>
     <div id="info-groups" class="my-groups"><h3>Grupos</h3><p class="small">Recebe as folhas dos seus grupos.</p><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g1"><span>Cavaleiros</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g2"><span>Liceus</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g3"><span>CLU</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g4"><span>Trabalhadores</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g5"><span>Fraternidade</span><span class="switch"></span></button></div>
+    <div id="info-push" class="my-groups"><h3>Notificações</h3><p class="small">Aviso neste aparelho quando é publicada uma folha para os seus grupos.</p><button type="button" class="switch-row pdf-opt push-sw" role="switch" aria-checked="false"><span>Notificações neste aparelho</span><span class="switch"></span></button></div>
     <p class="info-install"><button type="button" class="install-line" id="info-install"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M12 8.5v7M8.5 12h7"></path></svg><span>Adicionar a app ao ecrã principal</span></button></p>
     <p class="share-app"><button type="button" class="install-line" id="info-share-app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11"></path><path d="M8 7.5l4-4 4 4"></path><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"></path></svg><span>Partilhar a app</span></button></p>
     <p class="share-app"><button type="button" class="install-line" id="info-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 8.5l5.5 3.5-5.5 3.5z"></path></svg><span>Ver o tutorial</span></button></p>
@@ -1427,7 +1450,7 @@ input.paste-on { padding-right: 84px !important; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (24)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">30 cânticos · versão 2026-12-18 v303</p>
+    <p class="small" id="info-count">30 cânticos · versão 2026-12-18 v305</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
@@ -1512,6 +1535,7 @@ input.paste-on { padding-right: 84px !important; }
     <p class="perfis-line coro-only"><button type="button" class="install-line" id="perfis-newsong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Acrescentar um cântico</span></button></p>
     <div id="perfis-list" class="perfis-list"><button class="perfil-opt" data-p="cancioneiro"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5"></circle></svg><span><b>Cancioneiro</b><small>Os cânticos do Cancioneiro, sem acordes, partituras nem gravações</small></span></button><button class="perfil-opt" data-p="coro"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5"></circle><text x="12" y="12.4" text-anchor="middle" dominant-baseline="central" style="fill:currentColor;stroke:none;font:700 9.5px Lato, -apple-system, Helvetica, Arial, sans-serif">C</text></svg><span><b>Coro</b><small>Todos os cânticos e livros, com acordes, partituras e gravações</small></span></button><button class="perfil-opt" data-p="maestro"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle><text x="12" y="12.4" text-anchor="middle" dominant-baseline="central" style="fill:var(--ic-bg);stroke:none;font:700 9.5px Lato, -apple-system, Helvetica, Arial, sans-serif">M</text></svg><span><b>Maestro</b><small>Editar letras e promover cânticos ao Cancioneiro</small></span></button><button class="perfil-opt on" data-p="gestor"><svg viewBox="0 0 24 24" class="perfil-ic"><circle cx="12" cy="12" r="7.5" style="fill:currentColor"></circle></svg><span><b>Gestor</b><small>Gerir os utilizadores e os seus perfis</small></span></button><a class="perfil-admin" href="#/gestao">Gestão de utilizadores <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></a><a class="perfil-admin perfil-stats" href="#/estatisticas">Estatísticas de utilização <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></a></div>
     <div id="perfis-groups" class="my-groups"><h3>Grupos</h3><p class="small">Recebe as folhas dos seus grupos.</p><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g1"><span>Cavaleiros</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g2"><span>Liceus</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g3"><span>CLU</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g4"><span>Trabalhadores</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g5"><span>Fraternidade</span><span class="switch"></span></button></div>
+    <div id="perfis-push" class="my-groups"><h3>Notificações</h3><p class="small">Aviso neste aparelho quando é publicada uma folha para os seus grupos.</p><button type="button" class="switch-row pdf-opt push-sw" role="switch" aria-checked="false"><span>Notificações neste aparelho</span><span class="switch"></span></button></div>
     <form method="dialog" class="info-actions perfis-actions"><button type="button" id="perfis-close">Fechar</button><button type="button" class="perfil-i" id="perfil-info" aria-label="Informação e ajuda" title="Informação e ajuda">i</button></form>
   </dialog>
 
