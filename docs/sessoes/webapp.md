@@ -231,7 +231,15 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   Chrome: getAppManifest sem erros, sem erros de instalação. Sessão «notificações» criada (session_01Qit1XaNDFHddKeNi86tGRE)
   para Web Push; propõe os eventos ao Tiago antes de implementar.
 
-**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v302 (main = perfis-tmp = ramo de trabalho), conteudo v54
+- v303 (18 dez): instalar adaptado (installApp(from), installKind). Android/Chrome: prompt do browser. iPhone/iPad:
+  guia de 3 passos com o sítio de Partilhar (Safari <26 barra de baixo; Safari ≥26 menu ⋯ + «Abrir como app web»; iPad
+  topo; Chrome barra do endereço; Firefox/Edge menu). Dentro de outra app (UA sem «Safari/» no iOS, «; wv)», FBAN,
+  Instagram, GSA…): aviso na entrada (#login-inapp — o Google recusa entrar aí) e «Abrir no Chrome» (intent://) /
+  «Copiar endereço». Computador: QR (vendor/qrcode, qrcode-generator 1.4.4 MIT) + «Instalar neste computador».
+  Estatísticas: evento install (proposta, toque, aceite/recusada, guia-ios, guia-android, outra-app, qr, instalada).
+  POR VERIFICAR num iPhone real: posições de Partilhar no iOS 26 e se a sessão do Safari passa para a app instalada.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v303 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já

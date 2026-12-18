@@ -380,6 +380,8 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | COM-02 | WebKit (Safari) com Playwright | ui | média | V | – sem WebKit |
 | COM-03 | Manifest PWA válido; v302: id «./», description, ícones maskable 192/512 separados, capturas narrow, atalhos com name/url | ui | média | V | ✓ (v302) |
 | COM-03b | Com a app instalada pede storage.persist (uma vez); no browser não pede (v302) | ui | baixa | V | ✓ (v302) |
+| FUN-111 | Instalar adaptado: iPhone Safari (3 passos, barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome iPhone, dentro de outra app (Copiar endereço), Android Samsung, computador (QR) (v303) | ui | média | V | ✓ (v303) |
+| FUN-112 | Entrada dentro de outra app (Instagram no iPhone): aviso #login-inapp com «Copiar endereço»; no Safari não aparece (v303) | ui | média | V | ✓ (v303) |
 | MAN-01 | iPhone Safari: abrir, entrar, instalar no ecrã principal, app instalada abre offline | manual | alta | M | ☐ |
 | MAN-02 | Android Chrome: instalar (beforeinstallprompt), partilha, microfone | manual | alta | M | ☐ |
 | MAN-03 | iPad / ecrã grande e Safari no Mac (janela de entrada Google) | manual | média | M | ☐ |
