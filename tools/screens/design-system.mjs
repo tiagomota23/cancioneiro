@@ -51,8 +51,14 @@ ${alpha.length ? `.ds { ${alpha.map(t => `--${t.name}: color-mix(in srgb, var(--
 .ds .lbl { font: 700 var(--fs-caps)/1 var(--sans); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--text-faint); margin: 6px 0 2px; }
 `;
 // regras de componentes fora da secção COMPONENTES que os cartões também mostram
-const EXTRA = ['.list-title .list-kicker'];
-const extra = styles.split('\n').filter(l => EXTRA.some(x => l.startsWith(x + ' {'))).join('\n');
+// (regras de uma ou mais linhas; prefixo = início do seletor)
+const EXTRA = ['.list-title .list-kicker', '.google-btn', '.login-inapp', '.inst-'];
+const extra = (() => { const out = []; let on = false;
+  for (const l of styles.slice(0, styles.lastIndexOf('/*', i)).split('\n')) {
+    if (!on && EXTRA.some(x => l.startsWith(x)) && l.includes('{')) on = true;
+    if (on) { out.push(l); if (l.includes('}')) on = false; }
+  }
+  return out.join('\n'); })();
 w('components/bundle.css', bridge + '\n' + comp + (extra ? '\n/* Fora da secção COMPONENTES */\n' + extra + '\n' : ''));
 
 // ---------- componentes: guia + pré-visualização com as classes reais da app ----------
@@ -170,6 +176,16 @@ const C = {
 - **Medidor de atividade** (\`.bo-meter\`) — 4 barras retas de 4 px (5, 8, 11, 14 px de altura), relativas ao item mais ativo da lista: ligadas \`--accent\`, desligadas \`--border\`; por baixo o número em \`--fs-small\` \`--text-soft\`.
 - As linhas do início da Gestão (\`.bo-row\`) são Linhas de opção.`,
     html: `<div class="ds"><dialog open style="width:440px"><div class="admin"><label class="bo-search"><input type="search" placeholder="Procurar utilizador"></label><ul class="adm-list bo-fold" style="list-style:none;margin:0;padding:0">${[['Ana Exemplo', 'Coro · ativo', 4, '42 aberturas', 1], ['Pessoa Nova', 'Cancioneiro · desativado', 1, '3 aberturas', 0]].map(([n, s, m, a, o]) => `<li><details class="bo-item${o ? '' : ' bo-off'}"><summary><span class="bo-sum-t"><b>${n}</b><small>${s}</small></span><span class="bo-act"><span class="bo-meter" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i${i <= m ? ' class="on"' : ''}></i>`).join('')}</span><small>${a}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary></details></li>`).join('')}</ul></div></dialog></div>` },
+  Instalar: { group: 'Janelas', h: 460, title: 'Instalar a app',
+    readme: `Janelas de instalar a app (v303), abertas em Perfil › «Adicionar a app ao ecrã principal». O texto muda com o browser; a forma é sempre a da janela normal (título, texto, rodapé com o botão principal).
+
+- **Passos** (\`.inst-steps\`, iPhone e iPad) — lista numerada, 10 px entre passos, alinhada à esquerda; o nome do botão a tocar em negrito, seguido do seu símbolo em linha (\`.ic\`: 1,15 em, traço \`--stroke\`, cor do texto): Partilhar e «+». No Safari 26 o Partilhar está no menu ⋯; no Chrome, na barra do endereço.
+- **Abertura e nota** (\`.inst-lead\` no texto da janela; \`.inst-note\` em \`--fs-small\` \`--text-faint\`, quebra endereços longos) — a nota diz o que acontece depois («fica no ecrã principal com o seu ícone»).
+- **Código QR** (\`.inst-qr\`, no computador) — 200 px (no máximo 70% da largura), centrado, fundo \`--surface\` com 8 px de margem branca e raio \`--radius\`, por cima do texto e do endereço; no computador o botão principal é «Fechar» (ou «Instalar neste computador», se o browser o permitir).
+- **Dentro de outra app** (Instagram, WhatsApp, Gmail…: não se pode instalar nem entrar com o Google) — janela «Abrir no browser» com «Copiar endereço» (iPhone) ou «Abrir no Chrome» (Android). Na página de entrada, a mesma mensagem numa caixa sobre a cor da marca (\`.login-inapp\`): \`--surface\` a 14% sobre \`brand\`, raio \`--radius-lg\`, 14 × 16 px, máximo 340 px, \`--fs-small\`, texto \`--on-brand\` (a nota também); o botão é o do Google, branco e a toda a largura.
+- No Android com Chrome não há janela: abre a instalação do próprio browser.`,
+    html: `<div class="ds col"><dialog open style="width:400px"><h2>Adicionar ao ecrã principal</h2><ol class="inst-steps"><li>Toque em <b>Partilhar</b> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> — na barra de baixo, ao centro.</li><li>Escolha <b>Adicionar ao ecrã principal</b> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</li><li>Toque em <b>Adicionar</b>.</li></ol><p class="inst-note">O Cancioneiro fica no ecrã principal com o seu ícone e abre em ecrã inteiro.</p></dialog>
+<div class="brand-bg"><div class="login-inapp" style="margin:0"><p class="inst-lead">Está a ver o Cancioneiro dentro de outra app, onde não se pode instalar nem entrar com o Google.</p><p class="inst-note">No menu desta app, escolha «Abrir no Safari».</p><button class="google-btn">Copiar endereço</button></div></div></div>` },
   Listas: { group: 'Listas', h: 220, title: 'Linhas das listas',
     readme: `Linhas das listas.
 

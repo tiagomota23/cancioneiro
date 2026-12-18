@@ -488,4 +488,18 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 
 /* Fora da secção COMPONENTES */
+.google-btn { display: inline-flex; align-items: center; gap: 12px; background: var(--surface); color: var(--text);
+  font-size: var(--fs-field); padding: 12px 22px; border-radius: var(--pill); box-shadow: 0 2px 10px color-mix(in srgb, var(--shadow) 15%, transparent); }
+.google-btn svg { width: 20px; height: 20px; }
+.login-inapp { max-width: 340px; margin: 22px auto 0; padding: 14px 16px; border-radius: var(--radius-lg); text-align: left;
+  background: color-mix(in srgb, var(--surface) 14%, transparent); font-size: var(--fs-small); }
+.login-inapp p { margin: 0 0 8px; }
+.login-inapp .inst-note { color: var(--on-brand); } /* fundo verde: o cinzento das janelas não se lia */
+.login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
+.inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }
+.inst-steps .ic, .inst-lead .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
+.inst-lead { margin: 0 0 8px; }
+.inst-note { margin: 0; font-size: var(--fs-small); color: var(--text-faint); overflow-wrap: anywhere; }
+.inst-qr { width: 200px; max-width: 70%; margin: 4px auto 12px; padding: 8px; background: var(--surface); border-radius: var(--radius); }
+.inst-qr svg { display: block; width: 100%; height: auto; }
 .list-title .list-kicker { display: block; margin-bottom: 4px; font: 700 var(--fs-caps)/1.2 var(--sans); letter-spacing: var(--ls-caps); text-transform: uppercase; }
