@@ -268,6 +268,14 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   dentro de outra app: «Abrir no Safari/Chrome». Nada na app instalada. #login-inapp passou para cima do #btn-google.
   FUN-119 novo; FUN-112 atualizado.
 
+- v308 (18 dez, pedido do Tiago: «só do Cancioneiro e das folhas»): letras para usar sem rede. offline.js (módulo
+  à parte; IndexedDB «cancioneiro-offline») guarda as letras dos cânticos do Cancioneiro e das folhas ativas da pessoa,
+  todos os perfis (sem acordes no perfil Cancioneiro). conteudo op «offline» (limite próprio 3/h, 6/dia, não gasta o de
+  cânticos; «have» = carimbo da recarga → {same}, sem tráfego). Renova no máximo 1×/semana; >30 dias sem renovar apaga;
+  sair da conta apaga. getLyrics usa a cópia se o cântico não mudou (abaixo de Maestro) e, sem rede/erro, mesmo mudada
+  (só em memória). Perfil e «i»: secção «Sem rede» com o número guardado. FUN-120 novo; SEG-51 aceita 'offline'.
+  Sem pesquisa na letra sem rede (fica para depois, se o Tiago quiser).
+
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia

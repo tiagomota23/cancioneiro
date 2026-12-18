@@ -118,7 +118,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-18 v307';
+  const APP_VERSION = '2026-12-18 v308';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -209,6 +209,7 @@
     try { await sb.auth.signOut(); } catch (e) { /* sem rede */ }
     try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(lyrKey()); } catch (e) {}
     try { await caches.delete('cancioneiro-media'); } catch (e) {} // ficheiros guardados das coleções
+    try { if (offline) await offline.clear(); else indexedDB.deleteDatabase('cancioneiro-offline'); } catch (e) {} offline = null; offMod = null; // letras sem rede (v308)
     songs = []; bySlug = new Map(); session = null; favs = []; lyr.clear(); maxRole = perfil = null;
     if ($('info').open) $('info').close();
     showLogin(msg);
@@ -346,10 +347,19 @@
   const hasLyrics = slug => lyr.has(slug) && !(lyr.get(slug).nc && lvl() >= 2) && !(lvl() >= 3 && !lyr.get(slug).m) && (DEMO || lyr.get(slug).u === lyrStamp(slug));
   function getLyrics(slug) {
     if (hasLyrics(slug)) { const v = lyr.get(slug); lyr.delete(slug); lyr.set(slug, v); return Promise.resolve(v); } // mais recente no fim
+    // v308: cópia guardada sem rede (Cancioneiro e folhas): serve se o cântico não mudou (abaixo de Maestro, que vê
+    // rascunhos) e, sem rede ou com erro, mesmo que tenha mudado
+    const o = offline && offline.get(slug, true);
+    // (vai para a cache de letras só em memória: quem desenha o cântico volta a ver hasLyrics e não pede de novo)
+    if (o && lvl() < 3 && !(o.nc && lvl() >= 2)) { lyr.set(slug, o); return Promise.resolve(o); }
     if (!pending.has(slug)) pending.set(slug, api('song', { slug }).then(d => {
       const v = { lyrics: d.lyrics || [], translation: d.translation || null, edited: !!d.edited, nc: lvl() < 2, m: lvl() >= 3, draft: d.draft || null, u: lyrStamp(slug) };
       lyr.set(slug, v); saveLyrCache();
       return v;
+    }, e => {
+      const k = !(e instanceof Limit) && offline && offline.get(slug, false);
+      if (!k) throw e;
+      const v = { ...k, nc: false, m: lvl() >= 3, u: lyrStamp(slug) }; lyr.set(slug, v); return v; // só em memória: ao reabrir a app, volta a pedir
     }).finally(() => pending.delete(slug)));
     return pending.get(slug);
   }
@@ -2718,6 +2728,19 @@
     if (/Android/.test(UA()) || matchMedia('(pointer: coarse)').matches) return 'android';
     return 'desktop';
   }
+  // v308: letras do Cancioneiro e das folhas guardadas para usar sem rede (offline.js); go: renovar (com rede)
+  var offline = null, offMod = null;
+  function offStart(go) {
+    if (DEMO || !session || !('indexedDB' in window)) return;
+    (offMod || (offMod = import('./offline.js?v=' + APP_VERSION.split(' v')[1]).then(m => { const o = m.init({ api, uid: () => session.user.id, lvl, lyrStamp, T }); return o.load().then(() => (offline = o)); })))
+      .then(o => { if (go) return o.sync().then(renderOff); }).catch(() => {});
+  }
+  function renderOff() {
+    for (const el of [$('perfis-off'), $('info-off')]) if (el) {
+      const n = offline ? offline.count() : 0;
+      el.innerHTML = n ? `<h3>Sem rede</h3><p class="small">As letras de ${n} cânticos do Cancioneiro e das folhas estão guardadas neste aparelho (renovadas a ${new Date(offline.savedAt()).toLocaleDateString('pt-PT', { day: 'numeric', month: 'numeric' })}).</p>` : '';
+    }
+  }
   var instMod = null; // var: a página de entrada pode pedi-lo antes de esta linha correr
   function inst() {
     return instMod || (instMod = import('./install.js?v=' + APP_VERSION.split(' v')[1]).then(m => m.init({ $, T, store, appDialog, appAlert, esc, installKind,
@@ -3496,7 +3519,7 @@
   const PUSH_KEY = 'cancioneiro.push';
   let pushMod = null;
   const pushLoad = async () => pushMod || (pushMod = (await import('./push.js?v=' + APP_VERSION.split(' v')[1])).init({ $, esc, sb, store, CFG, DEMO, PUSH_KEY, toast, appAlert, installApp, installKind, standalone, session: () => session }));
-  const renderPush = () => { if (CFG.VAPID_PUBLIC_KEY && session) pushLoad().then(m => m.render()).catch(() => {}); };
+  const renderPush = () => { renderOff(); if (CFG.VAPID_PUBLIC_KEY && session) pushLoad().then(m => m.render()).catch(() => {}); };
   // ao abrir: a subscrição deste aparelho continua gravada (só se as notificações já tiverem licença)
   const pushSync = () => { if (CFG.VAPID_PUBLIC_KEY && !DEMO && window.Notification && Notification.permission === 'granted') pushLoad().then(m => m.sync()).catch(() => {}); };
   const pushOff = async () => { if (store.get(PUSH_KEY, null)) await (await pushLoad()).off(); };
@@ -4475,14 +4498,14 @@
     $('view-login').hidden = true;
     $('splash').classList.add('gone'); started = true;
     $('info-user').textContent = 'Sessão: ' + session.user.email;
-    loadLyrCache();
+    loadLyrCache(); offStart(false);
     await Promise.race([loadPerfil(), new Promise(r => setTimeout(r, 1500))]); // sem esperar muito se a rede estiver lenta
     if (!DEMO) restoreSource();
     showList();
     load();
     // descarrega os cânticos das folhas e dos Preferidos, depois de saber quais são
     // descarga das folhas e dos Preferidos logo a seguir (2–3 pedidos por telemóvel: ops songs e files)
-    Promise.allSettled([loadFavs(), loadCollections()]).then(() => { recheckList(); setTimeout(prefetchCollections, 1000); });
+    Promise.allSettled([loadFavs(), loadCollections()]).then(() => { recheckList(); setTimeout(prefetchCollections, 1000); setTimeout(() => offStart(true), 3000); });
     loadSyncInfo();
     await loadGroups(); await askGroups(); // 1.ª vez: os grupos da pessoa
     startTour().catch(e => console.warn('tutorial', e)); // 1.ª vez: tutorial (no fim, a proposta de instalar)

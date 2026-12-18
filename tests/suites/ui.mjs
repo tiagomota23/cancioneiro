@@ -1293,6 +1293,29 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
+  await t('FUN-120', 'Letras sem rede (v308, modo real simulado): ao abrir, um pedido offline guarda as letras do Cancioneiro e das folhas (IndexedDB); sem rede, um cântico nunca aberto mostra a letra guardada; ao reabrir na mesma semana não volta a pedir', async () => {
+    const MARK = 'Linha guardada para usar sem rede';
+    const conteudo = op => op === 'offline' ? { body: { at: 'carimbo-1', songs: { amazing_grace: [[{ type: 'verse', lines: [MARK, 'segunda linha'] }], null, 0] } } } : null;
+    const bad = [];
+    await withApp({ real: { role: 'coro', conteudo }, wait: '#rows li a', timeout: 20000 }, async ({ page, ctx, calls }) => {
+      await sleep(5000);
+      const n1 = calls.filter(c => /^offline/.test(c)).length;
+      if (n1 !== 1) bad.push(`pedidos offline ao abrir: ${n1} (esperado 1)`);
+      await ctx.setOffline(true);
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; });
+      await page.waitForSelector('#song .stanza', { timeout: 6000 }).catch(() => {});
+      const t = await txt(page, '#song');
+      if (!t.includes(MARK)) bad.push('sem rede: a letra guardada não apareceu');
+      if (calls.some(c => /^song:amazing_grace/.test(c))) bad.push('pediu a letra ao servidor em vez de usar a cópia');
+      await ctx.setOffline(false);
+      await page.evaluate(() => { location.hash = '#/'; }); await page.reload(); await page.waitForSelector('#rows li a', { timeout: 15000 }); await sleep(5000);
+      const n2 = calls.filter(c => /^offline/.test(c)).length;
+      if (n2 !== 1) bad.push(`ao reabrir: ${n2} pedidos offline (esperado 1, renova só uma vez por semana)`);
+      const kept = await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-offline'); r.onsuccess = () => { const d = r.result; const q = d.transaction('letras').objectStore('letras').count(); q.onsuccess = () => { ok(q.result); d.close(); }; }; r.onerror = () => ok(-1); }));
+      if (kept !== 1) bad.push('cópia no IndexedDB: ' + kept);
+    });
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'média' });
   // ---------- Notificações push (v303, sessão notificações): APIs do browser simuladas (opções initScript, userAgent, vapid de open()); o servidor é o Supabase simulado ----------
   const VAPID_T = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'; // chave pública de exemplo (RFC 8292)
   const pushInit = st => {
