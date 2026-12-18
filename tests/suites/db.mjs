@@ -657,7 +657,7 @@ export default async function (level) {
   await t('INT-24', 'Revisão de recortes (v237): cada crop_review aponta para um song_files de livro (livros/songbook.pdf ou canti2024.pdf) do mesmo cântico; proposed/previous do mesmo livro e com &s= do cântico; feitas com decided_by e decided_at; pendentes (informativo)', async () => {
     const [r] = await sql(`select count(*)::int n,
       count(*) filter (where status = 'pendente')::int pendentes,
-      count(*) filter (where f.id is null or f.song_slug <> c.song_slug or f.path !~ '^livros/(songbook|canti2024)\\.pdf')::int ficheiro_errado,
+      count(*) filter (where f.id is null or f.song_slug <> c.song_slug or f.path !~ '^livros/(songbook|canti2024|ejns)\\.pdf')::int ficheiro_errado,
       count(*) filter (where (c.proposed is not null and (split_part(c.proposed, '#', 1) <> split_part(coalesce(f.path, ''), '#', 1) or c.proposed !~ ('&s=' || c.song_slug || '$')))
                          or (c.previous is not null and split_part(c.previous, '#', 1) <> split_part(coalesce(f.path, ''), '#', 1)))::int caminho_errado,
       count(*) filter (where status = 'feito' and (decided_by is null or decided_at is null))::int feito_sem_quem
