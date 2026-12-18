@@ -1,0 +1,54 @@
+# Sessão EJNS — importar o cancioneiro «EJNS»
+
+Sessão: session_01Qit1XcqztpY79GdYJYi8en (criada a 18 dez 2026).
+Papel: importar o livro em PDF «Cancioneiro EJNS» (Equipas de Jovens de Nossa Senhora, 1.ª edição, maio 2021) para a
+app, como o Songbook e o CANTI 2024: fonte em `song_sources`, páginas no Storage com recortes por cântico, texto das
+páginas em `song_texts` e livro na gaveta «Livros».
+
+## Regras
+- O PDF e as letras nunca entram no repositório (é público). Ficheiros de trabalho só no rascunho da sessão.
+- Escritas em produção (SQL que muda dados, uploads ao Storage, publicar funções): autorização explícita do Tiago para
+  cada comando, com contagens e amostra antes.
+- Mudanças em `app.js`/`sw.js`: combinar antes com a sessão webapp (publica as versões) e avisar a sessão notificações.
+- Livro novo: avisar a sessão de testes (tests/suites, tests/CATALOGO.md).
+
+## O livro
+- 134 páginas A5 (419,5 × 595,3 pt), InDesign. Páginas 1–8: capa, apresentação, índice (4–7). Cânticos nas páginas
+  9–124, duas colunas por página, um cântico pode passar de coluna/página. Página 91: capa do «Ordinário da Missa»;
+  103 e 115: capas de secção. 125–134: textos, acordes, agradecimentos, hino das EJNS (p. 133, sem número).
+- 262 cânticos numerados (01–262; o 66 está fora da ordem alfabética). Secções: 1–178 gerais; Ordinário da Missa:
+  Kyrie 179–192, Aclamação/Aleluia/Glória 193–204, Santo 205–211, Pai Nosso 212, Cordeiro de Deus 213–219;
+  Músicas a Maria 220–245; Natal 246–262.
+- Cabeçalho de cada cântico: `NN | Título` (12 pt), autor por baixo (letra pequena); acordes por cima da letra;
+  refrão a negrito.
+- Armadilha: várias páginas são PDFs colocados (PlacedPDF) com cópias escondidas do texto fora do recorte. A extração
+  tem de respeitar a BBox dos Form XObjects e os recortes `W` (script `vischars.py` no rascunho), senão o texto sai
+  duplicado.
+
+## Correspondências (proposta de 18 dez, por confirmar)
+Cruzamento por título e primeiras linhas da letra com os 2258 cânticos da base de dados:
+- 41 iguais confirmados pela letra (nova fonte EJNS + página);
+- 41 iguais só pelo título, cânticos do Coros & Companhia sem letra na base de dados;
+- 10 dúvidas (partes da Missa de texto genérico, duplicados já existentes na base de dados, duas «Vuestra soy»);
+- 170 novos.
+Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
+
+## Decisões
+(nenhuma ainda — ver «Por decidir»)
+
+## Por decidir com o Tiago
+1. Código e nome do livro (proposta: código `ejns`, nome «EJNS»; Storage `livros/ejns/pNNN.pdf`).
+2. Cânticos novos: com letra e acordes tirados do PDF (estrofes/refrão), ou só título + página do livro?
+3. Cânticos C&C sem letra: preencher a letra a partir do EJNS?
+4. Secções do livro como etiquetas (`song_tags`, grupo «EJNS»)?
+5. Hino das EJNS (p. 133, sem número): incluir?
+
+## Estado
+- 18 dez: PDF recebido; índice, páginas, autores, secções e regiões de recorte extraídos; correspondências propostas.
+  Nada escrito em produção.
+
+## Mudanças de código previstas
+- `supabase/functions/conteudo/index.ts`: `BOOKS` e a expressão dos recortes (só `songbook|canti2024`).
+- `supabase/functions/pdf-texto/index.ts`: `BOOKS`.
+- `app.js`: `SOURCES`, `BOOKS_LIST`, mapa de livros do modo demo; `TAG_SRC` se houver etiquetas.
+- SQL: `song_sources_source_check` com `ejns`; linha em `sources` (kind `livro`).
