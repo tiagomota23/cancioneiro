@@ -368,7 +368,7 @@ export default async function (level) {
       if (!/refused: raw\.filter\(p => !files\[p\]\)/.test(fi)) bad.push('files: sem refused');
     }
     if (!/const free = user\.rank >= 3 \? new Set\(\) : colSet;/.test(c)) bad.push('free (sem limite) também para Maestro/Gestor');
-    if (!/\['song', 'songs', 'search', 'match', 'file', 'files', 'share'\]\.includes\(op\)/.test(c)) bad.push('colSet não calculado para songs/files');
+    if (!/\['song', 'songs', 'search', 'match', 'file', 'files', 'share'(, 'offline')?\]\.includes\(op\)/.test(c)) bad.push('colSet não calculado para songs/files');
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'alta', where: 'supabase/functions/conteudo/index.ts' });
   await t('EST-06', 'Versão do catálogo (v238): a lista guardada só se reaproveita se nada de que ela depende mudou — cânticos/fontes/etiquetas/ficheiros (gatilhos), mas também o perfil da pessoa (allowed_emails.role) e, no perfil Cancioneiro, as folhas ativas para o Cancioneiro (collections / collection_songs, e a expiração, que não escreve nada)', () => {

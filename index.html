@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme.css?v=305">
-  <link rel="stylesheet" href="styles.css?v=305">
+  <link rel="stylesheet" href="theme.css?v=309">
+  <link rel="stylesheet" href="styles.css?v=309">
 </head>
 <body>
   <div id="splash" class="splash"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver"></span></p></div></div>
@@ -26,12 +26,13 @@
   <section id="view-login" class="view login" hidden>
     <div class="login-box">
       <h1>CANCIONEIRO</h1>
+      <div class="login-inapp" id="login-inapp" hidden><p class="login-step" id="login-step1" hidden></p><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button><button type="button" class="login-inapp-copy" id="login-inapp-copy" hidden>Copiar endereço</button></div>
+      <p class="login-step" id="login-step2" hidden><b>2. Depois, entre</b> <span>(na app, ou aqui para usar no browser)</span></p>
       <button id="btn-google" class="google-btn">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.5 42.6 14.6 48 24 48z"/></svg>
         Entrar com Google
       </button>
       <p class="login-msg" id="login-msg"></p>
-      <div class="login-inapp" id="login-inapp" hidden><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button><button type="button" class="login-inapp-copy" id="login-inapp-copy" hidden>Copiar endereço</button></div>
       <p class="login-note">Acesso reservado. <a href="privacidade.html">Privacidade</a></p>
     </div>
   </section>
@@ -148,6 +149,7 @@
     <h2>Cancioneiro</h2>
     <div id="info-groups" class="my-groups"></div>
     <div id="info-push" class="my-groups"></div>
+    <div id="info-off" class="my-groups"></div>
     <p class="info-install"><button type="button" class="install-line" id="info-install"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Adicionar a app ao ecrã principal</span></button></p>
     <p class="share-app"><button type="button" class="install-line" id="info-share-app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg><span>Partilhar a app</span></button></p>
     <p class="share-app"><button type="button" class="install-line" id="info-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span>Ver o tutorial</span></button></p>
@@ -249,6 +251,7 @@
     <div id="perfis-list" class="perfis-list"></div>
     <div id="perfis-groups" class="my-groups"></div>
     <div id="perfis-push" class="my-groups"></div>
+    <div id="perfis-off" class="my-groups"></div>
     <form method="dialog" class="info-actions perfis-actions"><button type="button" id="perfis-close">Fechar</button><button type="button" class="perfil-i" id="perfil-info" aria-label="Informação e ajuda" title="Informação e ajuda">i</button></form>
   </dialog>
 
@@ -308,8 +311,8 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-  <script src="config.js?v=305"></script>
-  <script src="busca.js?v=305"></script>
-  <script src="app.js?v=305"></script>
+  <script src="config.js?v=309"></script>
+  <script src="busca.js?v=309"></script>
+  <script src="app.js?v=309"></script>
 </body>
 </html>

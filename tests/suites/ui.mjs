@@ -1293,6 +1293,34 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
+  await t('FUN-120', 'Letras sem rede (v308, modo real simulado): ao abrir, um pedido offline guarda as letras do Cancioneiro e das folhas (IndexedDB); sem rede, um cântico nunca aberto mostra a letra guardada; ao reabrir na mesma semana não volta a pedir; v309: depois só pede os cânticos mudados', async () => {
+    const MARK = 'Linha guardada para usar sem rede';
+    const conteudo = op => op === 'offline' ? { body: { at: 'carimbo-1', songs: { amazing_grace: [[{ type: 'verse', lines: [MARK, 'segunda linha'] }], null, 0] } } } : null;
+    const bad = [];
+    await withApp({ real: { role: 'coro', conteudo }, wait: '#rows li a', timeout: 20000 }, async ({ page, ctx, calls }) => {
+      await sleep(5000);
+      const n1 = calls.filter(c => /^offline/.test(c)).length;
+      if (n1 !== 1) bad.push(`pedidos offline ao abrir: ${n1} (esperado 1)`);
+      await ctx.setOffline(true);
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; });
+      await page.waitForSelector('#song .stanza', { timeout: 6000 }).catch(() => {});
+      const t = await txt(page, '#song');
+      if (!t.includes(MARK)) bad.push('sem rede: a letra guardada não apareceu');
+      if (calls.some(c => /^song:amazing_grace/.test(c))) bad.push('pediu a letra ao servidor em vez de usar a cópia');
+      await ctx.setOffline(false);
+      await page.evaluate(() => { location.hash = '#/'; }); await page.reload(); await page.waitForSelector('#rows li a', { timeout: 15000 }); await sleep(5000);
+      const n2 = calls.filter(c => /^offline/.test(c)).length;
+      if (n2 !== 1) bad.push(`ao reabrir: ${n2} pedidos offline (esperado 1, renova só uma vez por semana)`);
+      // v309 incremental: um cântico mudado desde a cópia (carimbo diferente) e passadas 6 h → só esse é pedido
+      await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-offline'); r.onsuccess = () => { const d = r.result, st = d.transaction('letras', 'readwrite').objectStore('letras'), c = st.openCursor(); c.onsuccess = () => { const cu = c.result; if (!cu) { d.close(); return ok(); } const v = cu.value; v.checked = 0; v.songs.amazing_grace.u = 'antigo'; cu.update(v); cu.continue(); }; }; }));
+      await page.reload(); await page.waitForSelector('#rows li a', { timeout: 15000 }); await sleep(5000);
+      const inc = calls.filter(c => /^offline/.test(c)).slice(1);
+      if (inc.length !== 1 || inc[0] !== 'offline:amazing_grace') bad.push('incremental: ' + JSON.stringify(inc));
+      const kept = await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-offline'); r.onsuccess = () => { const d = r.result; const q = d.transaction('letras').objectStore('letras').count(); q.onsuccess = () => { ok(q.result); d.close(); }; }; r.onerror = () => ok(-1); }));
+      if (kept !== 1) bad.push('cópia no IndexedDB: ' + kept);
+    });
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'média' });
   // ---------- Notificações push (v303, sessão notificações): APIs do browser simuladas (opções initScript, userAgent, vapid de open()); o servidor é o Supabase simulado ----------
   const VAPID_T = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'; // chave pública de exemplo (RFC 8292)
   const pushInit = st => {
@@ -1725,14 +1753,14 @@ async function suites(full) {
     const out = ['Pange lingua', 'Cântico no livro'].filter(x => s.includes(x));
     return out.length ? 'a lista Cancioneiro mostra cânticos fora do Cancioneiro: ' + out.join(', ') : true;
   }));
-  await t('FUN-46', '«Todos os cânticos» (Coro+): secção no fim da página inicial com categorias tema-* (7, com Gestos); ausente no perfil Cancioneiro, no menu ☰ e no seletor de categoria (v190/v191)', async () => {
+  await t('FUN-46', '«Todos os cânticos» (Coro+): secção no fim da página inicial com categorias tema-* (8, com Gestos; v306 Louvor e oração); ausente no perfil Cancioneiro, no menu ☰ e no seletor de categoria (v190/v191)', async () => {
     const bad = [];
     await withApp({ perfil: 'coro' }, async ({ page }) => {
       const r = await page.evaluate(() => { const li = [...document.querySelectorAll('#rows > li')]; const heads = li.filter(x => x.classList.contains('cat-head')).map(x => x.textContent.trim()); const i = li.findIndex(x => x.classList.contains('cat-head') && /^Todos os cânticos$/.test(x.textContent.trim()));
         return { heads, after: i < 0 ? [] : li.slice(i + 1).map(x => x.querySelector('a')?.getAttribute('href') || '#head') }; });
       if (r.heads[r.heads.length - 1] !== 'Todos os cânticos') bad.push('Coro: a última secção não é «Todos os cânticos»: ' + r.heads.join(' | '));
       // v191: 7 categorias, incluindo tema-gestos (o fixture tem «Para Gestos»? se não, a categoria vazia não aparece)
-      if (!r.after.length || r.after.some(h => !/^#\/lista\/tema-(liturgia|espirituais|movimento|infantis|gestos|populares|autor)$/.test(h))) bad.push('Coro: categorias depois de «Todos os cânticos»: ' + r.after.join(', '));
+      if (!r.after.length || r.after.some(h => !/^#\/lista\/tema-(liturgia|espirituais|louvor|movimento|infantis|gestos|populares|autor)$/.test(h))) bad.push('Coro: categorias depois de «Todos os cânticos»: ' + r.after.join(', '));
       await page.evaluate(() => { location.hash = '#/lista/tema-liturgia'; }); await sleep(600);
       if (!/Salve Regina/.test(await txt(page, '#rows'))) bad.push('tema-liturgia sem «Salve Regina» (latim)');
       await page.evaluate(() => { location.hash = '#/'; }); await sleep(300);
@@ -1746,7 +1774,7 @@ async function suites(full) {
       await page.waitForSelector('#btn-edit'); await page.click('#btn-edit'); await sleep(500);
       // «Gestos» também é o nome curto de «Coro — para Gestos» (tag:Coro CLU||Para Gestos), que é legítimo: compara-se pelo valor
       const opts = await page.evaluate(() => [...document.querySelectorAll('#sn-cat option, #sn-cat optgroup')].map(o => ({ v: o.value || '', l: (o.label || o.textContent || '').trim() })));
-      const temas = opts.filter(o => /^tag:Tema\|\|/.test(o.v) || o.l === 'Todos os cânticos' || (/^(Liturgia e Missa|Espirituais e gospel|Cânticos do Movimento|Infantis|Gestos|Populares e tradicionais|Pop, rock.*)$/.test(o.l) && !/^tag:(Coro CLU|CANTI 2024|Songbook)\|\|/.test(o.v)));
+      const temas = opts.filter(o => /^tag:Tema\|\|/.test(o.v) || o.l === 'Todos os cânticos' || (/^(Liturgia e Missa|Espirituais e gospel|Louvor e oração|Cânticos do Movimento|Infantis|Gestos|Populares e tradicionais|Pop, rock.*)$/.test(o.l) && !/^tag:(Coro CLU|CANTI 2024|Songbook)\|\|/.test(o.v)));
       if (temas.length) bad.push('seletor de categoria de «Editar cântico» tem temas: ' + temas.map(o => o.l + ' (' + o.v + ')').join(', '));
     });
     return bad.length ? bad.join('; ') : true;
@@ -3665,15 +3693,30 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'baixa' });
-  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari não aparece', async () => {
+  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari mostra os passos de instalar (v307)', async () => {
     const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
     let r = true;
     const see = async ua => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
       v = await page.evaluate(() => { const b = document.getElementById('login-inapp'); return { shown: !!b && !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent }; }); }); return v; };
     const a = await see(INAPP); if (!a.shown || a.btn !== 'Abrir no Safari') r = 'Instagram: ' + JSON.stringify(a);
-    const b = await see(IOS); if (b.shown) r = 'Safari: aviso visível';
+    const b = await see(IOS); if (!b.shown) r = 'Safari: sem a caixa de instalar'; // v307: no Safari a caixa tem os passos de instalar (FUN-119)
     return r;
+  }, { sev: 'média' });
+  await t('FUN-119', 'Entrada no telemóvel (v307, norma 6 das webapps: instalar antes de entrar; modo real sem sessão): como no CRM (c6019a8): «1. Primeiro, instale a app neste telemóvel» ACIMA de «2. Depois, entre» e do Google — Safari do iPhone com os passos à vista (sem botão), Chrome do Android com «Instalar a app»; Instagram mostra «Abrir no Safari» acima do Google; computador sem caixa', async () => {
+    const UAS = { ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+      android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      inapp: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0' };
+    const bad = [];
+    const see = async (ua, mobile) => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, isMobile: mobile, hasTouch: mobile, viewport: mobile ? { width: 390, height: 844 } : undefined, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
+      await page.waitForFunction(() => !document.getElementById('login-inapp').hidden, null, { timeout: 4000 }).catch(() => {});
+      v = await page.evaluate(() => { const b = document.getElementById('login-inapp'), g = document.getElementById('btn-google'), s2 = document.getElementById('login-step2');
+        return { shown: !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent, above: b.getBoundingClientRect().bottom <= g.getBoundingClientRect().top, steps: !document.getElementById('login-step1').hidden && !s2.hidden, inline: !!b.querySelector('.inst-steps li'), btnShown: !document.getElementById('login-inapp-btn').hidden, s1: document.getElementById('login-step1').textContent }; }); }); return v; };
+    const io = await see(UAS.ios, true); if (!io.shown || !io.inline || io.btnShown || !io.above || !io.steps || !/1\. Primeiro, instale a app neste telemóvel/.test(io.s1)) bad.push('iPhone: ' + JSON.stringify(io));
+    const an = await see(UAS.android, true); if (!an.shown || an.btn !== 'Instalar a app' || !an.btnShown || an.inline || !an.above || !an.steps) bad.push('Android: ' + JSON.stringify(an));
+    const i = await see(UAS.inapp, true); if (!i.shown || i.btn !== 'Abrir no Safari' || !i.above) bad.push('Instagram: ' + JSON.stringify(i));
+    const d = await see(undefined, false); if (d.shown) bad.push('computador: caixa visível');
+    return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
   await t('COM-03b', 'PWA (v302): com a app instalada pede ao browser para guardar os dados de forma persistente (storage.persist); no browser não pede', async () => {
     const init = standalone => {

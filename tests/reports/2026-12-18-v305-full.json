@@ -1,0 +1,210 @@
+{
+ "version": "305",
+ "level": "full",
+ "date": "2026-12-18",
+ "secs": 167,
+ "reruns": [
+  {
+   "at": "2026-12-18T16:36",
+   "only": "SEG-60",
+   "ids": [
+    "SEG-60"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "EST-07",
+   "title": "Módulos carregados a pedido (import('./x.js') em app.js: gestao.js v272, install.js v304) existem e estão no SHELL do sw.js (sem rede, a gestão e o instalar abrem)",
+   "status": "pass",
+   "detail": "install.js, gestao.js, push.js",
+   "dim": "Estabilidade — versões",
+   "sev": "média",
+   "where": "sw.js SHELL / app.js import()",
+   "ms": 2
+  },
+  {
+   "id": "LNK-02",
+   "title": "manifest.json: ícones, capturas e ícones dos atalhos existem; start_url e scope relativos",
+   "status": "pass",
+   "detail": "",
+   "dim": "Ligações e navegação — repositório",
+   "sev": "média",
+   "ms": 1
+  },
+  {
+   "id": "LNK-03",
+   "title": "Ficheiros referidos no app.js (vendor, worker, sw, módulos import('./x.js')) existem",
+   "status": "pass",
+   "detail": "",
+   "dim": "Ligações e navegação — repositório",
+   "sev": "média",
+   "ms": 2
+  },
+  {
+   "id": "SEG-07",
+   "title": "Ficheiros vendor (pdf.js, pdf-lib, qrcode-generator 1.4.4 desde a v303) iguais à referência",
+   "status": "pass",
+   "detail": "",
+   "dim": "Segurança — repositório",
+   "sev": "alta",
+   "ms": 10
+  },
+  {
+   "id": "LNK-13",
+   "title": "Páginas auxiliares respondem: privacidade.html, admin.html, drive.html, manifest, ícones, vendor, módulos (busca, gestao, install)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Ligações e navegação — produção",
+   "sev": "alta",
+   "ms": 1913
+  },
+  {
+   "id": "DES-01",
+   "title": "Tamanho dos ficheiros da app (app.js, styles.css, theme.css, index.html) dentro do orçamento",
+   "status": "pass",
+   "detail": "app.js 347 KB, styles.css 87 KB, theme.css 8 KB, index.html 26 KB",
+   "dim": "Desempenho — produção",
+   "sev": "média",
+   "ms": 398
+  },
+  {
+   "id": "INT-14",
+   "title": "«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)",
+   "status": "warn",
+   "detail": "164 cânticos sem categoria (a classificar pela sessão principal): a_paz_vai_correndo, acorda_a_voz, agnus_dei_jmj_rio_2013, agua, ale_ale, aleluia, aleluia_a_palavra_e_deus_em_nos, aleluia_i",
+   "dim": "Integridade dos dados",
+   "sev": "baixa",
+   "ms": 1195
+  },
+  {
+   "id": "INT-32",
+   "title": "Livro Cancioneiro EJNS (18/12, sessão EJNS): cada song_files livros/ejns.pdf# tem o formato do cropset, &s= do próprio cântico, recortes com frações válidas (0 ≤ x1 < x2 ≤ 1, idem y) e páginas que existem no Storage (livros/ejns/pNNN.pdf); cada um tem song_sources ejns e etiqueta «Cancioneiro EJNS»; nenhum cântico só do EJNS no Cancioneiro; livros/ejns.pdf e a linha ejns em sources existem",
+   "status": "pass",
+   "detail": "263 ficheiros, 263 fontes, 170 só do EJNS",
+   "dim": "Integridade dos dados",
+   "sev": "média",
+   "where": "song_files/song_sources/song_tags do livro EJNS (supabase/ejns.sql, docs/sessoes/ejns.md)",
+   "ms": 930
+  },
+  {
+   "id": "SEG-60",
+   "title": "Notificações push (v305, sessão notificações; escritas só em rollback): push_subs e push_outbox com RLS; anon sem nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh, auth, email) e só as suas (política única SELECT user_id = auth.uid()), sem escrita direta; push_outbox fechada; push_folha_subs e push_on_publish só service_role; push_subscribe/unsubscribe para authenticated e não anon; push_subscribe recusa endpoints fora dos serviços push e chaves mal formadas, e aceita FCM com chaves válidas",
+   "status": "pass",
+   "detail": "",
+   "dim": "Integridade dos dados",
+   "sev": "alta",
+   "where": "supabase/push.sql (push_subs, push_outbox, push_subscribe, push_folha_subs)",
+   "ms": 3060,
+   "rerun": true
+  },
+  {
+   "id": "FUN-78",
+   "title": "Som com texto ao vivo (v236, modo real simulado, microfone falso do Chromium, transcribe e match simulados): 1.º pedido ao transcribe aos ~2 s, um de cada vez; #listen-text mostra logo o texto; «A ouvir… parece «Amazing Grace»» com score ≥ 0,2; texto igual → sem novo match; texto claro com ≥ 6 palavras termina em #/ouvir com Amazing Grace; sem correspondência pára aos 15 s",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 61287
+  },
+  {
+   "id": "FUN-118",
+   "title": "Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro",
+   "status": "pass",
+   "detail": "gaveta livro-novos,livro-cancioneiro,livro-coro,livro-novos-ap,livro-songbook,livro-canti,livro-ejns,livro-cc,livro-librone · lista amazing_grace",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 10378
+  },
+  {
+   "id": "FUN-110",
+   "title": "Função a cair ao arrancar (v301, modo real simulado, HTTP 546 WORKER_LIMIT): a letra é pedida mais uma vez e aparece",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 5489
+  },
+  {
+   "id": "FUN-114",
+   "title": "Notificações (v305, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "alta",
+   "ms": 5639
+  },
+  {
+   "id": "FUN-115",
+   "title": "Notificações no iPhone sem a app no ecrã principal (v305): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 4303
+  },
+  {
+   "id": "FUN-116",
+   "title": "Notificações bloqueadas nas definições (v305): interruptor desativado e explicação de onde as permitir",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 3781
+  },
+  {
+   "id": "FUN-117",
+   "title": "Tocar numa notificação com a app aberta (v305): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas",
+   "status": "pass",
+   "detail": "",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 4446
+  },
+  {
+   "id": "COM-03",
+   "title": "PWA: manifest válido (nome, ícones 192 e 512, display standalone, theme_color)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Compatibilidade",
+   "sev": "média",
+   "ms": 1
+  },
+  {
+   "id": "FUN-111",
+   "title": "Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (ícone da página à esquerda do endereço, nota «Partilhar diretamente», «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app («Abrir no Safari» + «Copiar endereço»), Android Samsung («Adicionar página a»), computador (código QR)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Compatibilidade",
+   "sev": "média",
+   "ms": 27358
+  },
+  {
+   "id": "FUN-113",
+   "title": "Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre; 2.ª abertura mostra o cartão no fundo e «×» esconde-o 14 dias (v305)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Compatibilidade",
+   "sev": "baixa",
+   "ms": 18341
+  },
+  {
+   "id": "FUN-112",
+   "title": "Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari não aparece",
+   "status": "pass",
+   "detail": "",
+   "dim": "Compatibilidade",
+   "sev": "média",
+   "ms": 5979
+  },
+  {
+   "id": "COM-03b",
+   "title": "PWA (v302): com a app instalada pede ao browser para guardar os dados de forma persistente (storage.persist); no browser não pede",
+   "status": "pass",
+   "detail": "",
+   "dim": "Compatibilidade",
+   "sev": "baixa",
+   "ms": 7331
+  }
+ ]
+}

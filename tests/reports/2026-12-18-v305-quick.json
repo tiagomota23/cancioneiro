@@ -1,0 +1,17 @@
+{
+ "version": "305",
+ "level": "quick",
+ "date": "2026-12-18",
+ "secs": 2,
+ "results": [
+  {
+   "id": "INT-14",
+   "title": "«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Integridade dos dados",
+   "sev": "baixa",
+   "ms": 940
+  }
+ ]
+}

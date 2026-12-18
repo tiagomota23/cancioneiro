@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok; testes novos/alterados corridos na v305 (18/12, ordem do Tiago): 20 ok; INT-14 alinhado (secções EJNS contam) e ok. Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -60,7 +60,7 @@ Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v3
 | FUN-102 | Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, símbolo e aria-label do perfil ativo (Gestor em #/ e #/bo/fontes; Maestro em #/gestao); toque abre #perfis; escolher Maestro → lista | ui | média | V | ✓ (v285) |
 | FUN-103 | Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ («Ver cânticos») → lista como Maestro (perfil guardado ativo = maestro, #/ mantém-se); Perfil → Gestor volta à gestão; em #/bo/fontes o voltar («Voltar») leva ao início da gestão, ainda Gestor | ui | alta | V | ✓ (v285) |
 | FUN-104 | Arranque fora do ?demo (v285, modo real simulado, conta Gestor): perfil guardado ativo = gestor → abre na lista como Maestro e o Perfil oferece Gestor; ativo = coro → abre como Coro | ui | alta | V | ✓ (v285) |
-| FUN-118 | Livro Cancioneiro EJNS (v305, ?demo, fixture com fonte ejns em amazing_grace): Coro vê «Cancioneiro EJNS» com contagem entre CANTI 2024 e Coros & Companhia; #/lista/livro-ejns só com cânticos ejns; chip no cântico; Cancioneiro não vê o livro | ui | média | V | por correr |
+| FUN-118 | Livro Cancioneiro EJNS (v305, ?demo, fixture com fonte ejns em amazing_grace): Coro vê «Cancioneiro EJNS» com contagem entre CANTI 2024 e Coros & Companhia; #/lista/livro-ejns só com cânticos ejns; chip no cântico; Cancioneiro não vê o livro | ui | média | V | ✓ (v305) |
 | FUN-105 | Novo cântico: erro ao gerar de uma página numa janela (#app-dlg «Não foi possível gerar»), o formulário continua aberto (v286) | ui | média | V | ✓ (v286) |
 | FUN-106 | Novo cântico: «Gerar de URL» com «Colar» oval dentro da caixa vazia (some ao colar e ao escrever; põe o endereço copiado); endereços compridos inteiros; «×» no fim da caixa em uso apaga o texto e mantém o foco; sem texto, sem «×» (v286, v292) | ui | média | V | ✓ (v292) |
 | FUN-107 | Tradução vs versão: com versão cantada em português, a tradução para português deixa de aparecer; sem ela, aparece (v288) | ui | média | V | ✓ (v288) |
@@ -186,7 +186,7 @@ Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v3
 | EST-04 | Versão do supabase-js igual no `<script>` e na CSP | static | alta | V | ✓ |
 | EST-05 | busca.js (v232): no index.html com ?v= da versão e antes do app.js; no SHELL do sw.js; publicação da conteudo com busca.js documentada | static | alta | V | ✓ (v241) |
 | EST-06 | Versão do catálogo cobre tudo o que muda a lista guardada: cânticos/fontes/etiquetas/ficheiros, perfil da pessoa e folhas ativas do Cancioneiro (incl. expiração) | static | alta | V | ✓ (v241) |
-| EST-07 | Módulos carregados a pedido (import('./x.js') em app.js: gestao.js, install.js) existem e estão no SHELL do sw.js (18/12, v304) | static | média | V | por correr |
+| EST-07 | Módulos carregados a pedido (import('./x.js') em app.js: gestao.js, install.js) existem e estão no SHELL do sw.js (18/12, v304) | static | média | V | ✓ (v305) |
 | EST-10 | Sessão longa (60/150 navegações): sem erros, memória e nós DOM estáveis | ui | alta | V/S | ✓ |
 | EST-11 | Service worker ativo, abre sem rede | ui | alta | V | ✓ |
 | EST-12 | Ao mudar de versão o SW apaga caches antigas (mantém cancioneiro-media) | ui | alta | V | ✓ |
@@ -310,7 +310,7 @@ Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v3
 | SEG-57 | onedrive-auth (2 dez, código): chave de uso único em drive_state (k igual, ≤ 24 h), state no regresso, âmbito só AppFolder (+openid/profile/offline_access), contas pessoais, redirect_uri = a própria função, respostas só para …/drive.html, segredos do ambiente, sem tokens no registo | static | alta | V | ✓ (v268) |
 | SEG-58 | Estatísticas (v269): usage_events RLS sem políticas e sem privilégios anon/authenticated (Coro não lê); log_usage/usage_stats SECURITY DEFINER com search_path, sem EXECUTE para anon; usage_stats recusa Coro e Maestro, Gestor recebe days limitado a 400; limpeza pg_cron 400 dias. SEG-22 inclui log_usage/usage_stats sem sessão | db | alta | V | ✓ (v269) |
 | SEG-59 | Fontes (v277, rollback): sources RLS, anon nada, authenticated só SELECT de id/label/kind/visible/sort; source_stats/set/run/roots SECURITY DEFINER + search_path, sem anon; Maestro recusado nas 4; Gestor: Cancioneiro não se esconde, source_set em rollback, source_roots recusa nome/id inválidos, repetidas e lista vazia. Nunca chama source_run como Gestor (correria a sincronização). SEG-22 inclui source_* sem sessão | db | alta | V | ✓ (v277) |
-| SEG-60 | Notificações push (v305, rollback): push_subs/push_outbox com RLS; anon nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh/auth/email) e só as suas; sem escrita direta; push_outbox fechada; push_folha_subs/push_on_publish só service_role; push_subscribe só authenticated, recusa endpoint fora dos serviços push e aceita FCM | db | alta | V | por correr (privilégios verificados só como leitura: ok) |
+| SEG-60 | Notificações push (v305, rollback): push_subs/push_outbox com RLS; anon nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh/auth/email) e só as suas; sem escrita direta; push_outbox fechada; push_folha_subs/push_on_publish só service_role; push_subscribe só authenticated, recusa endpoint fora dos serviços push e aceita FCM | db | alta | V | ✓ (v305) |
 | DB-RLS-01 | RLS ligada em todas as tabelas | db | crítica | V | ✓ |
 | DB-RLS-02 | anon sem permissões em public | db | crítica | V | ✓ |
 | DB-RLS-03 | authenticated: lista fechada de permissões (v209: groups, user_groups, collection_groups) | db | crítica | V | ✓ |
@@ -369,7 +369,7 @@ Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v3
 | INT-29 | Data do evento (v256, em rollback, Maestro): collections.event_date é date e aceita null; save_collection meta.event_date grava; "" e null limpam; sem a chave mantém | db | média | V | ✓ (v256) |
 | INT-30 | Retirar recorte (v266): crop_reviews.song_file_id → song_files ON DELETE CASCADE; pendentes e folhas de revisão por publicar (informativo; os testes não decidem revisões) | db | média | V | ✓ (v266) |
 | INT-31 | log_usage (v269, rollback, Coro com sub de teste): ev inválido rejeitado, ≤ 50 por chamada, meta > 1000 → null, at em [agora − 2 dias, agora], email/perfil gravados; email sem acesso → 0; corpo objeto → 0 | db | média | V | ✓ (v269) |
-| INT-32 | Livro Cancioneiro EJNS (18/12): song_files livros/ejns.pdf# com formato do cropset, &s= do cântico, kind score, frações válidas, páginas no Storage (livros/ejns/pNNN.pdf); song_sources ejns e etiqueta «Cancioneiro EJNS» em todos; nenhum só do EJNS no Cancioneiro; livros/ejns.pdf e sources.ejns existem | db | média | V | por correr (SQL verificado: 263 ficheiros, 170 só do EJNS, 0 problemas) |
+| INT-32 | Livro Cancioneiro EJNS (18/12): song_files livros/ejns.pdf# com formato do cropset, &s= do cântico, kind score, frações válidas, páginas no Storage (livros/ejns/pNNN.pdf); song_sources ejns e etiqueta «Cancioneiro EJNS» em todos; nenhum só do EJNS no Cancioneiro; livros/ejns.pdf e sources.ejns existem | db | média | V | ✓ (v305) |
 | INT-05 | Cânticos do original todos no Cancioneiro | db | alta | V | ✓ |
 | INT-06 | Folhas sem posições repetidas | db | baixa | V | ✓ |
 | INT-07 | Limpezas automáticas (partilhas, coleções, convites, pedidos) | db | média | V | ✓ |

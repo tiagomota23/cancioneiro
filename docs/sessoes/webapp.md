@@ -115,10 +115,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   botão vermelho cheio.
 - Página inicial (Coro e acima): a secção «Cancioneiro» só conta e lista cânticos do Cancioneiro (`catSongs`). No fim, a
   secção «Todos os cânticos» (`TEMAS` em app.js, não aparece no menu Coleções nem se escolhe em «Editar cântico») junta
-  todos os cânticos de todas as fontes em 7 categorias fixas, aprovadas pelo Tiago (um cântico pode estar em várias):
-  Liturgia e Missa · Espirituais e gospel · Cânticos do Movimento · Infantis · Gestos · Populares e tradicionais ·
+  todos os cânticos de todas as fontes em 8 categorias fixas, aprovadas pelo Tiago (um cântico pode estar em várias):
+  Liturgia e Missa · Espirituais e gospel · Louvor e oração (v306) · Cânticos do Movimento · Infantis · Gestos · Populares e tradicionais ·
   Pop, rock e canções de autor. Vêm das etiquetas dos livros (regras em `TEMAS`) e, para os cânticos sem nenhuma dessas,
-  de uma etiqueta `song_tags` com `grp = 'Tema'` atribuída por esta sessão (507 classificados em 2026-10-11). **Tarefa
+  de uma etiqueta `song_tags` com `grp = 'Tema'` atribuída por esta sessão (507 classificados em 2026-10-11; 114 do Cancioneiro EJNS em 2026-12-18). **Tarefa
   contínua**: quando entram cânticos novos ou de novas fontes, classificar os que ficam sem categoria (consulta abaixo) e
   inserir a etiqueta «Tema» na base de dados. Os cânticos sem nenhuma categoria são os que não cumprem as regras de
   `TEMAS` nem têm etiqueta «Tema» (consulta no fim deste ficheiro).
@@ -254,7 +254,33 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   da 2.ª abertura em diante cartão no fundo (#inst-card, «×» esconde 14 dias: cancioneiro.instalar.cartao) em vez de
   abrir o Perfil. FUN-111/112/113 atualizados.
 
-**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v304 (main = perfis-tmp = ramo de trabalho), conteudo v54
+- v305 (18 dez, publicada pela webapp): notificações (sessão notificações).
+
+- v306 (18 dez, pedido do Tiago, INT-14): tema novo «Louvor e oração» em «Todos os cânticos» (8.º; regra: EJNS «Músicas a
+  Maria»); «Populares e tradicionais» passa a incluir EJNS «Natal». 114 etiquetas Tema nos cânticos EJNS só em «Cânticos»
+  (21 Liturgia, 14 Pop, 2 Populares, 77 Louvor e oração), aprovadas pelo Tiago. Consulta do fim do ficheiro atualizada
+  (Librone, Coros & Companhia, EJNS): 0 sem categoria. INT-14/15 e FUN-46 alinhados.
+
+- v307 (18 dez, publicada a pedido do Tiago; pedido da sessão Projects manager, norma 6 das webapps do Tiago, como no CRM c6019a8)
+  Entrada: no telemóvel (e no computador só se o browser oferecer instalar), «1. Primeiro, instale a app neste telemóvel»
+  vem ANTES de «2. Depois, entre (na app, ou aqui para usar no browser)» e do Google. iPhone/iPad: os passos de
+  iosGuideHtml(true) à vista (sem janela nem seta) e a nota da sessão própria; Android: «Instalar a app» (um toque);
+  dentro de outra app: «Abrir no Safari/Chrome». Nada na app instalada. #login-inapp passou para cima do #btn-google.
+  FUN-119 novo; FUN-112 atualizado.
+
+- v308 (18 dez, pedido do Tiago: «só do Cancioneiro e das folhas»): letras para usar sem rede. offline.js (módulo
+  à parte; IndexedDB «cancioneiro-offline») guarda as letras dos cânticos do Cancioneiro e das folhas ativas da pessoa,
+  todos os perfis (sem acordes no perfil Cancioneiro). conteudo op «offline» (limite próprio 3/h, 6/dia, não gasta o de
+  cânticos; «have» = carimbo da recarga → {same}, sem tráfego). Renova no máximo 1×/semana; >30 dias sem renovar apaga;
+  sair da conta apaga. getLyrics usa a cópia se o cântico não mudou (abaixo de Maestro) e, sem rede/erro, mesmo mudada
+  (só em memória). Perfil e «i»: secção «Sem rede» com o número guardado. FUN-120 novo; SEG-51 aceita 'offline'.
+  Sem pesquisa na letra sem rede (fica para depois, se o Tiago quiser).
+- v309 (18 dez, pedido do Tiago): cópia sem rede incremental. Depois da 1.ª cópia, offline.js compara o carimbo de cada
+  cântico guardado com a lista (updated_at|edited_at) e pede só os mudados e os que entraram no Cancioneiro (op offline
+  com «slugs»), no máximo de 6 em 6 h; os que o servidor não dá ficam em «none» até mudarem. Sem nada a pedir, um pedido
+  vazio por semana confirma o acesso. Cópia completa só na 1.ª vez ou ao mudar de nível de acordes. FUN-120 alargado.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
@@ -658,8 +684,11 @@ where s.approved is not false and s.language <> 'la' and s.version_of is null
   and not exists (select 1 from song_tags t where t.song_slug = s.slug and (
     t.grp = 'Tema' or t.grp = 'Coro CLU — momento'
     or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
-    or (t.grp = 'CANTI 2024' and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini',
-        'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
+    or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia',
+        'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
+    or t.grp = 'Coros & Companhia'
+    or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso',
+        'Cordeiro de Deus', 'Músicas a Maria', 'Natal'))
     or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs',
         'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
 order by s.title;

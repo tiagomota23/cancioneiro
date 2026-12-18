@@ -58,7 +58,7 @@ export function init(c) {
   const PAGE_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6M4 12h16M4 17h11"/><rect class="fill" x="13" y="4" width="7" height="5" rx="1.5"/></svg>';
   const MORE_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="5" cy="12" r="1.6"/><circle class="fill" cx="12" cy="12" r="1.6"/><circle class="fill" cx="19" cy="12" r="1.6"/></svg>';
   const HEAD = '<div class="inst-head"><img src="icons/icon-180.png" alt="" width="44" height="44"><span>Três toques, uma vez só.</span></div>';
-  function iosGuideHtml() {
+  function iosGuideHtml(inline) {
     const b = iosBrowser(), ipad = /iPad/.test(UA()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const v = +((UA().match(/Version\/(\d+)/) || [])[1] || 0);
     const add = `Escolha <b>Adicionar ao ecrã principal</b> ${PLUS_IC} (deslize a lista se não a vir).`;
@@ -77,6 +77,7 @@ export function init(c) {
       steps = [`Toque em <b>Partilhar</b> ${SHARE_IC} — ${where}.`, add, 'Toque em <b>Adicionar</b>.'];
       arrow = b === 'safari' && !ipad;
     }
+    if (inline) return `<ol class="inst-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ol>` + (note ? `<p class="inst-note">${note}</p>` : '');
     return HEAD + `<ol class="inst-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`
       + `<p class="inst-note">${note ? note + ' ' : ''}O Cancioneiro fica no ecrã principal com o seu ícone e abre em ecrã inteiro.</p>`
       + (arrow ? `<div class="inst-arrow${v >= 26 ? ' left' : ''}" aria-hidden="true">↓</div>` : '');
@@ -116,14 +117,31 @@ export function init(c) {
   async function copyAddr() {
     appAlert(await copyOk(appUrl()) ? 'Endereço copiado. Abra o Safari, toque na barra do endereço e cole.' : 'Não foi possível copiar. No menu desta app, escolha «Abrir no Safari».');
   }
-  // na página de entrada: dentro de outra app o Google recusa a entrada (disallowed_useragent) — avisa e mostra a saída
+  // na página de entrada: dentro de outra app o Google recusa a entrada (disallowed_useragent) — avisa e mostra a saída.
+  // v307 (norma 6 das webapps do Tiago): no browser do telemóvel, instalar vem ANTES de entrar — no iPhone a app instalada
+  // tem sessão própria e entrar primeiro no Safari obrigava a entrar outra vez na app. Passo 1 instalar, passo 2 Google.
   function loginInAppNote() {
     const box = $('login-inapp'), k = installKind();
-    if (!box || !k.startsWith('inapp')) return;
-    $('login-inapp-msg').innerHTML = inAppHtml(k);
-    $('login-inapp-btn').textContent = k === 'inapp-android' ? 'Abrir no Chrome' : 'Abrir no Safari';
-    $('login-inapp-btn').onclick = () => inAppAction(k);
+    if (!box || (k === 'desktop' && !hasPrompt())) return;
+    const inapp = k.startsWith('inapp'), btn = $('login-inapp-btn');
+    $('login-step1').innerHTML = `<b>1. Primeiro, instale a app neste ${k === 'desktop' ? 'computador' : 'telemóvel'}</b>`;
+    const why = '<p class="inst-note">A app instalada tem sessão própria: instale primeiro e entre a partir do ícone no ecrã principal.</p>';
+    if (inapp) {
+      $('login-inapp-msg').innerHTML = inAppHtml(k);
+      btn.textContent = k === 'inapp-android' ? 'Abrir no Chrome' : 'Abrir no Safari';
+      btn.onclick = () => inAppAction(k);
+    } else if (k === 'ios') {
+      $('login-inapp-msg').innerHTML = why + iosGuideHtml(true); // os passos à vista, sem janela
+      btn.hidden = true;
+    } else {
+      $('login-inapp-msg').innerHTML = '<p class="inst-note">Abre com um toque, como uma app, e em ecrã inteiro.</p>'; // no Android a sessão do Chrome passa para a app
+      btn.textContent = 'Instalar a app';
+      btn.onclick = () => installApp('entrada');
+    }
+    $('login-step1').hidden = $('login-step2').hidden = false;
+    document.getElementById('view-login').classList.add('login-install');
     const cp = $('login-inapp-copy'); if (cp) { cp.hidden = k !== 'inapp-ios'; cp.onclick = copyAddr; }
+    if (box.hidden) T.track('install', 'entrada', { kind: k });
     box.hidden = false;
   }
 

@@ -462,13 +462,14 @@ export default async function (level) {
           or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
           or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
           or t.grp = 'Coros & Companhia' -- regras de TEMAS em app.js (v250: Librone dei canti; v226: Coros & Companhia)
+          or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal')) -- v306
           or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs', 'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
       order by s.slug`);
     return r.length ? { warn: `${r.length} cânticos sem categoria (a classificar pela sessão principal): ${r.slice(0, 8).map(x => x.slug).join(', ')}` } : true;
   }, { sev: 'baixa' });
   await t('INT-15', 'Etiquetas «Tema» só com os nomes das categorias de «Todos os cânticos» (v191: sem «Infantis e de gestos»)', async () => {
     const r = await sql(`select tag, count(*)::int n from public.song_tags where grp = 'Tema' group by 1 order by 1`);
-    const ok = ['Liturgia e Missa', 'Espirituais e gospel', 'Cânticos do Movimento', 'Infantis', 'Gestos', 'Populares e tradicionais', 'Pop, rock e canções de autor'];
+    const ok = ['Liturgia e Missa', 'Espirituais e gospel', 'Cânticos do Movimento', 'Infantis', 'Gestos', 'Populares e tradicionais', 'Pop, rock e canções de autor', 'Louvor e oração'];
     const bad = r.filter(x => !ok.includes(x.tag));
     return bad.length ? 'etiquetas Tema desconhecidas: ' + bad.map(x => `${x.tag} (${x.n})`).join(', ') : { pass: r.map(x => `${x.tag} ${x.n}`).join(', ') };
   }, { sev: 'baixa' });
@@ -726,7 +727,7 @@ export default async function (level) {
     if (!cr) bad.push('sem a tarefa pg_cron cancioneiro-estatisticas-limpeza'); else if (!/usage_events/.test(cr.command) || !/400 days/.test(cr.command)) bad.push('limpeza: ' + cr.command);
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(', ') } : { pass: ev.join(', ') };
   }, { sev: 'alta', where: 'supabase/estatisticas.sql' });
-  await t('SEG-60', 'Notificações push (v305, sessão notificações; escritas só em rollback): push_subs e push_outbox com RLS; anon sem nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh, auth, email) e só as suas (política única SELECT user_id = auth.uid()), sem escrita direta; push_outbox fechada; push_folha_subs e push_on_publish só service_role; push_subscribe/unsubscribe para authenticated e não anon; push_subscribe recusa endpoints fora dos serviços push e aceita FCM', async () => {
+  await t('SEG-60', 'Notificações push (v305, sessão notificações; escritas só em rollback): push_subs e push_outbox com RLS; anon sem nada; authenticated lê em push_subs só id/endpoint/platform/created_at/last_ok_at (nunca p256dh, auth, email) e só as suas (política única SELECT user_id = auth.uid()), sem escrita direta; push_outbox fechada; push_folha_subs e push_on_publish só service_role; push_subscribe/unsubscribe para authenticated e não anon; push_subscribe recusa endpoints fora dos serviços push e chaves mal formadas, e aceita FCM com chaves válidas', async () => {
     const bad = [];
     const [p] = await sql(`begin; select
       (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in ('push_subs', 'push_outbox'))::boolean rls,
@@ -751,8 +752,11 @@ export default async function (level) {
     if (p.anon_sub || p.anon_unsub) bad.push('anon executa push_subscribe/unsubscribe'); if (!p.auth_sub) bad.push('authenticated sem push_subscribe');
     try { await sql(asRole('coro', `select public.push_subscribe('https://evil.example.invalid/push/teste', 'x', 'y', 'outro');`)); bad.push('push_subscribe aceitou um endpoint fora dos serviços push'); }
     catch (e) { if (!/serviço push desconhecido/.test(e.message)) bad.push('endpoint mau recusado com outro erro: ' + e.message.slice(0, 80)); }
-    try { await sql(asRole('coro', `select public.push_subscribe('https://fcm.googleapis.com/fcm/send/teste-rollback', 'x', 'y', 'outro');`)); }
-    catch (e) { bad.push('push_subscribe recusou um endpoint FCM: ' + e.message.slice(0, 80)); }
+    const K = 'B' + 'A'.repeat(86), A = 'A'.repeat(22); // chaves fictícias com o formato que a função exige (p256dh 80–100, auth 16–30, base64url)
+    try { await sql(asRole('coro', `select public.push_subscribe('https://fcm.googleapis.com/fcm/send/teste-rollback', 'x', 'y', 'outro');`)); bad.push('push_subscribe aceitou chaves inválidas'); }
+    catch (e) { if (!/chaves inválidas/.test(e.message)) bad.push('chaves inválidas recusadas com outro erro: ' + e.message.slice(0, 80)); }
+    try { await sql(asRole('coro', `select public.push_subscribe('https://fcm.googleapis.com/fcm/send/teste-rollback', '${K}', '${A}', 'outro');`)); }
+    catch (e) { bad.push('push_subscribe recusou um endpoint FCM com chaves válidas: ' + e.message.slice(0, 80)); }
     return bad.length ? { fail: bad.join('; '), evidence: JSON.stringify(p).slice(0, 400) } : true;
   }, { sev: 'alta', where: 'supabase/push.sql (push_subs, push_outbox, push_subscribe, push_folha_subs)' });
   await t('SEG-59', 'Fontes (v277, em rollback): sources com RLS; anon sem privilégios; authenticated só SELECT das colunas id/label/kind/visible/sort (sem config, notes, sem escrita); source_stats/set/run/roots SECURITY DEFINER com search_path, sem EXECUTE para anon; Maestro recusado nas 4 (source_run recusado antes de correr); Gestor: esconder o Cancioneiro recusado, source_set visible volta em rollback, source_roots recusa nome/id inválidos e repetidos. Nunca chama source_run como Gestor', async () => {

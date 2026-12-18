@@ -12,7 +12,7 @@ const ADMIN = 'tiago.mota@gmail.com';
 const ORIGINS = ['https://tiagomota23.github.io'];
 const HDR = { apikey: SK, Authorization: `Bearer ${SK}`, 'Content-Type': 'application/json' };
 // limites por pessoa: cânticos/ficheiros diferentes por hora e por dia; pesquisas e identificações por hora e por dia
-const LIMITS = { song: [80, 250], file: [80, 250], search: [200, 1000], match: [200, 1000], save: [60, 200], share: [30, 100] };
+const LIMITS = { song: [80, 250], file: [80, 250], search: [200, 1000], match: [200, 1000], save: [60, 200], share: [30, 100], offline: [3, 6] }; // offline: cópia completa das letras (v308)
 const MAX_HITS = 40; // resultados por pesquisa na letra (cada um só com um trecho curto)
 const SHARE_HOURS = 24, SHARE_VIEWS = 300, SHARE_COL_VIEWS = 3000; // endereços partilhados: validade e máximo de aberturas (coleções: lista e cânticos)
 const DISTINCT = new Set(['song', 'file']);
@@ -116,7 +116,7 @@ async function alert(user, kind, n) {
   const sent = await rest(`access_log?select=id&user_id=eq.${user.id}&kind=eq.alerta&at=gte.${since}&limit=1`);
   if (sent.length) return;
   await rest('access_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: user.id, email: user.email, kind: 'alerta', key: kind }) });
-  const what = { song: 'cânticos abertos', file: 'ficheiros (gravações/partituras)', search: 'pesquisas na letra', match: 'identificações pelo som', save: 'edições de letra', share: 'endereços partilhados' }[kind] || kind;
+  const what = { song: 'cânticos abertos', file: 'ficheiros (gravações/partituras)', search: 'pesquisas na letra', match: 'identificações pelo som', save: 'edições de letra', share: 'endereços partilhados', offline: 'cópias completas das letras' }[kind] || kind;
   const html = `<div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #e3e3e3;border-radius:12px;overflow:hidden"><div style="background:#1ab07f;color:#fff;padding:16px 22px;font-size:20px;letter-spacing:4px">CANCIONEIRO</div><div style="padding:22px;color:#333;font-size:15px;line-height:1.5"><h2 style="margin:0 0 14px;font-size:18px;color:#12966a">Limite de uso atingido</h2><p>A conta <b>${user.email}</b> atingiu o limite de <b>${what}</b> (${n} nas últimas 24 horas). O acesso a mais conteúdo foi travado temporariamente.</p><p style="color:#777;font-size:13px">Se não foi uso normal, pode bloquear a conta retirando o email da lista de autorizados.</p></div></div>`;
   await mailGestores(`Cancioneiro: limite de uso atingido (${user.email})`, html);
 }
@@ -539,7 +539,7 @@ Deno.serve(async (req) => {
     // cânticos de coleções ativas que esta pessoa vê: o perfil Cancioneiro passa a vê-los, e não contam para os limites
     // (a app descarrega-os ao abrir, para estarem logo disponíveis)
     let colSet = new Set();
-    if (['song', 'songs', 'search', 'match', 'file', 'files', 'share'].includes(op)) {
+    if (['song', 'songs', 'search', 'match', 'file', 'files', 'share', 'offline'].includes(op)) {
       const aud = lvl < 2 ? '&collections.audience=eq.cancioneiro' : '';
       const rows = await activeSheets(aud);
       // grupos (abaixo de Gestor): só as folhas para todos os grupos ou de um dos seus; sem grupo, nenhuma
@@ -552,6 +552,20 @@ Deno.serve(async (req) => {
     const visible = s => !!s && (lvl >= 2 || s.cancioneiro || colSet.has(s.slug)) && (s.approved !== false || lvl >= 3 || s.added_by === user.email);
     const denied = () => out({ error: 'sem permissão para este perfil' }, 403);
     const tooMany = () => out({ error: 'limite', message: 'Atingiu o limite de uso por agora. Tente de novo mais tarde.' }, 429);
+    // v308: cópia das letras para usar sem rede (pedido do Tiago, 18 dez: só os cânticos do Cancioneiro e das folhas
+    // ativas da pessoa; todos os perfis, sem acordes abaixo do Coro, como no op song). Um pedido traz todas; conta à
+    // parte (3 por hora, 6 por dia) e não gasta o limite de cânticos. Com «have» igual ao carimbo da recarga atual
+    // responde só {same}: o telemóvel já tem tudo e não há tráfego.
+    if (op === 'offline') {
+      const c = await songs();
+      // v309: incremental — com «slugs», só esses (os que mudaram ou entraram no Cancioneiro desde a cópia)
+      const only = Array.isArray(b.slugs) ? new Set(b.slugs.map(String).slice(0, 1000)) : null;
+      if (!only && b.have && b.have === cacheStamp) return out({ same: true, at: cacheStamp });
+      if (!(await limit(user, 'offline', 'all'))) return tooMany();
+      const res = {};
+      for (const s of c.bySlug.values()) if ((!only || only.has(s.slug)) && (s.cancioneiro || colSet.has(s.slug)) && visible(s)) res[s.slug] = [lvl >= 2 ? s.eff : noChords(s.eff), s.translation || null, s.lyrics_edit ? 1 : 0];
+      return out({ at: cacheStamp, songs: res });
+    }
 
     if (op === 'song') {
       const slug = String(b.slug || '');
