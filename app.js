@@ -118,7 +118,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-18 v310';
+  const APP_VERSION = '2026-12-18 v311';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -467,7 +467,7 @@
       demoFull = new Map(full.map(s => [s.slug, s]));
       return full.map(({ lyrics, translation, lyrics_edit, ...x }) => ({ ...x, has_translation: !!translation, is_edited: !!lyrics_edit }));
     }
-    let cols = 'slug,number,book_page,title,author,language,translation_language,version_of,has_chords,has_translation,pdf_url,rights,is_edited,edited_by,edited_at,updated_at,cancioneiro,promoted_by,promoted_at,approved,added_by,added_at,parecidos,' +
+    let cols = 'slug,number,book_page,book_page_azul,title,author,language,translation_language,version_of,has_chords,has_translation,pdf_url,rights,is_edited,edited_by,edited_at,updated_at,cancioneiro,promoted_by,promoted_at,approved,added_by,added_at,parecidos,' +
       'sources:song_sources(source,ref),tags:song_tags(grp,tag),files:song_files(kind,label,path,mime,sort)';
     const all = [];
     for (let from = 0; ; from += 1000) {
@@ -647,9 +647,8 @@
     for (const s of songs) {
       let score = 0, snip = null, marks = null, pdfSnip = false;
       if (num !== null && s.number === num) score += 100;
-      if (num !== null && s.book_page === num) score += 100;
-      // pela página: também os cânticos das páginas antes e depois (logo a seguir aos da página pedida; a anterior primeiro)
-      else if (num !== null && s.book_page && Math.abs(s.book_page - num) === 1) score += s.book_page < num ? 51 : 50;
+      // pela página (livro verde ou azul): também as páginas antes e depois (logo a seguir às da página pedida; a anterior primeiro)
+      if (num !== null) score += Math.max(...[s.book_page, s.book_page_azul].map(p => !p ? 0 : p === num ? 100 : Math.abs(p - num) === 1 ? (p < num ? 51 : 50) : 0));
       const inTitle = terms.every(t => s._t.includes(t));
       const inAuthor = terms.every(t => s._a.includes(t));
       if (s._t.startsWith(nq)) score += 60; else if (inTitle) score += 40;
@@ -1044,8 +1043,7 @@
     $('rows').innerHTML = res.map(r => {
       const s = r.s;
       const author = s.author ? `<span class="a">${esc(s.author)}</span>` : '';
-      const bp = s.book_page ? `<span class="bp">pág. ${s.book_page}</span>` : '';
-      return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${esc(s.title)}${author}<span class="snip">${mark(r.snip || '')}</span></span><span class="n">${s.number}${bp}</span></a></li>`;
+      return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${esc(s.title)}${author}<span class="snip">${mark(r.snip || '')}</span></span><span class="n">${s.number}${bpHtml(s)}</span></a></li>`;
     }).join('');
     $('status').textContent = `Ouvido: “${text}”`;
   }
@@ -1217,8 +1215,10 @@
     const author = s.author ? `<span class="a">${q ? highlight(s.author, q) : esc(s.author)}</span>` : '';
     const sn = snip ? `<span class="snip">${pdfSnip ? 'Na partitura: ' : ''}${highlight(snip, q, marks)}</span>` : '';
     const pend = s.approved === false ? '<small class="pend">por aprovar</small>' : ''; // à direita, por cima do número
-    return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${title}${author}${sn}</span><span class="n">${pend}${s.approved === false ? '' : s.number}${s.book_page ? `<span class="bp">pág. ${s.book_page}</span>` : ''}</span></a></li>`;
+    return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${title}${author}${sn}</span><span class="n">${pend}${s.approved === false ? '' : s.number}${bpHtml(s)}</span></a></li>`;
   }
+  // página no livro verde (edição antiga) e no azul (v311)
+  function bpHtml(s) { const v = [s.book_page && `<b class="ed-v">${s.book_page}</b>`, s.book_page_azul && `<b class="ed-a">${s.book_page_azul}</b>`].filter(Boolean).join(' '); return v ? `<span class="bp">pág. ${v}</span>` : ''; }
 
   let lastTypeAt = 0; // última tecla na pesquisa
   function showList(catId) {
@@ -1280,7 +1280,7 @@
       const list = pool.filter(bk.test).sort(bk.book
         ? (a, b) => pageIn(a, bk.book) - pageIn(b, bk.book) || a.title.localeCompare(b.title, 'pt')
         : (a, b) => a.title.localeCompare(b.title, 'pt', { sensitivity: 'base' }));
-      rows.innerHTML = list.map(s => bk.book ? songRow({ ...s, book_page: pageIn(s, bk.book) || null }) : songRow(s)).join('') +
+      rows.innerHTML = list.map(s => bk.book ? songRow({ ...s, book_page: pageIn(s, bk.book) || null, book_page_azul: null }) : songRow(s)).join('') +
         (bk.novos && lvl() >= 2 ? '<li class="col-add-sec"><button id="novo-cantico">+ Novo cântico</button></li>' : '');
       if (bk.novos) {
         // v296: só os por aprovar (os aprovados passam para o livro «Novos Cânticos», em Livros)
@@ -1432,7 +1432,7 @@
       ${recHtml}
       ${outHtml}
       <p class="srcs">${srcs}${moments.length ? `<span class="moments">${esc(moments.join(' · '))}</span>` : ''}</p>
-      <p class="num">${s.number}${s.book_page ? ` · pág. ${s.book_page} do livro` : ''}</p>`;
+      <p class="num">${[s.number, s.book_page && `pág. ${s.book_page} do livro verde`, s.book_page_azul && `pág. ${s.book_page_azul} do livro azul`].filter(Boolean).join(' · ')}</p>`;
     $('song').querySelectorAll('button.rec').forEach(b => b.onclick = () => playRec(b, recs[+b.dataset.i]));
     $('song').querySelectorAll('button.crop-rev').forEach(b => b.onclick = () => openCropReview(slug, revs[+b.dataset.i]));
     if (draft) {

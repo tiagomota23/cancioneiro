@@ -57,6 +57,8 @@
   --dark-ink-soft: #9aa39e;     /* Autor, notas e número nas páginas dos cânticos. */
   --light-chord: #0e7f58;       /* Acordes. */
   --dark-chord: #5fcf90;        /* Acordes. */
+  --livro-verde: #3a8f3a;       /* Página no livro verde (edição antiga do Cancioneiro), nas linhas das listas (v311). */
+  --livro-azul: #3b78c4;        /* Página no livro azul (nova edição do Cancioneiro), nas linhas das listas (v311). */
   --light-title: #333;          /* Título do cântico. */
   --dark-title: #eef1ef;        /* Título do cântico. */
   --light-pdf-bg: #f2f2f2;      /* Fundo à volta das partituras. */

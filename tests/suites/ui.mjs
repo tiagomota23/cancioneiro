@@ -215,6 +215,20 @@ async function suites(full) {
       return bad.length ? bad.join('; ') : { pass: `«12»: ${r.slice(0, 4).length} primeiros na ordem; «99»: ${r99.length} resultados` };
     });
   }, { sev: 'média' });
+  await t('FUN-121', 'Páginas do livro verde e do azul (v311): «12» encontra o da pág. 12 do azul (verde 300) entre os primeiros; a linha mostra as duas páginas (verde e azul) e o cântico «pág. 300 do livro verde · pág. 12 do livro azul»', async () => {
+    const songs = fixture.map(x => ({ ...x, number: x.number === 12 ? 912 : x.number, book_page: null, book_page_azul: null }));
+    const s = songs.filter(x => !x.version_of && x.approved !== false && !songs.some(y => y.version_of === x.slug)).at(-1);
+    Object.assign(s, { book_page: 300, book_page_azul: 12, number: 2100, title: 'Teste azul' });
+    return withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.fill('#search', '12'); await sleep(900);
+      const r = await page.evaluate(sl => { const a = [...document.querySelectorAll('#rows li a')]; const i = a.findIndex(x => x.getAttribute('href') === '#/cantico/' + sl); return { i, v: i < 0 ? '' : a[i].querySelector('.bp .ed-v')?.textContent, z: i < 0 ? '' : a[i].querySelector('.bp .ed-a')?.textContent }; }, s.slug);
+      if (r.i < 0 || r.i > 1) return `«12»: posição ${r.i}`;
+      if (r.v !== '300' || r.z !== '12') return `linha: verde ${r.v}, azul ${r.z}`;
+      await page.click(`#rows a[href="#/cantico/${s.slug}"]`); await sleep(900);
+      const n = await page.evaluate(() => document.querySelector('#song .num')?.textContent || '');
+      return /pág\. 300 do livro verde · pág\. 12 do livro azul/.test(n) || `cântico: «${n}»`;
+    });
+  }, { sev: 'média' });
   // ---- v232: pesquisa tolerante a erros (busca.js) ----
   // dentro de uma folha o endereço é #/cantico/<slug>/folha/<id>: fica só o slug
   const slugsOf = page => page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => decodeURIComponent((a.getAttribute('href') || '').replace('#/cantico/', '').split('/')[0])));

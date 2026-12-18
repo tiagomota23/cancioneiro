@@ -12,6 +12,7 @@ create table if not exists public.songs (
   has_chords           boolean not null default false,
   pdf_url              text,
   book_page            int,                    -- página no livro impresso
+  book_page_azul       int,                    -- página no livro azul (nova edição, dez 2026); book_page = livro verde
   updated_at           timestamptz not null default now()
 );
 create index if not exists songs_number_idx on public.songs (number);
@@ -126,7 +127,7 @@ end $$;
 -- Permissões mínimas: o browser só lê o índice (sem letra) e gere os favoritos
 revoke all on all tables in schema public from anon, authenticated;
 alter default privileges in schema public revoke all on tables from anon, authenticated;
-grant select (id, slug, number, book_page, title, author, language, translation_language, has_chords, has_translation,
+grant select (id, slug, number, book_page, book_page_azul, title, author, language, translation_language, has_chords, has_translation,
   pdf_url, rights, is_edited, edited_by, edited_at) on public.songs to authenticated;
 grant select on public.song_sources, public.song_tags, public.song_files, public.sync_log to authenticated;
 grant select, insert, delete on public.favorites to authenticated;

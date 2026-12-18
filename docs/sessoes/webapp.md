@@ -282,6 +282,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - v310 (18 dez, pedido do Tiago): só o perfil Cancioneiro descarrega a cópia (conteudo op offline recusa lvl ≥ 2).
   Coro e Maestro: on demand — cada letra que vem da rede (op song e lotes das folhas) fica no IndexedDB, sem limite
   (offline.put). Uma cópia por nível de acordes (chaves u.<id>.n / u.<id>.c). app.js 349,6 KB (DES-01 no limite).
+- v311 (18 dez, pedido do Tiago): livro azul. Nova edição do Cancioneiro (índice remissivo págs. 363–372, fotografado pelo
+  Tiago). Coluna songs.book_page_azul (grant select a authenticated); book_page fica como livro verde. 348 cânticos com página
+  azul (A te canto = A ti canto); sem correspondência: «Eu não sou digno», «Monólogo de Judas», «O Mistério». Listas: «pág.
+  <verde> <azul>» em verde/azul (tokens livro-verde/livro-azul); cântico: «pág. N do livro verde · pág. M do livro azul»;
+  pesquisa por número procura nas duas (±1 como antes). FUN-121. app.js 349,9 KB.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
