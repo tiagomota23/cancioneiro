@@ -258,7 +258,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | SEG-04 | Nenhum segredo no repositório (só a chave anon) | static | crítica | V | ✓ |
 | SEG-05 | config.js só tem role=anon | static | crítica | V | ✓ |
 | SEG-06 | Nenhuma letra versionada | static | alta | V | ✓ |
-| SEG-07 | vendor (pdf.js, pdf-lib) iguais à referência (`tests/baseline.json`) | static | alta | V | ✓ |
+| SEG-07 | vendor (pdf.js, pdf-lib, qrcode-generator 1.4.4 desde a v303) iguais à referência (`tests/baseline.json`) | static | alta | V | ✓ |
 | SEG-08 | CORS do conteudo; OIDC em backup/gravacoes (repo, ramo, workflow — backup: copia-diaria.yml desde 2 dez —, RS256) | static | alta | V | ✓ (v268) |
 | SEG-09 | Workflows: permissões mínimas, ações com versão | static | alta | V | ✓ |
 | SEG-10 | novos.sql tem o filtro `approved` (compara com DB-RLS-05) | static | baixa | V | ✓ |
