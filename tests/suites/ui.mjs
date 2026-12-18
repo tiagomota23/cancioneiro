@@ -3665,15 +3665,30 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'baixa' });
-  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari não aparece', async () => {
+  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Abrir no Safari» (v305; antes «Copiar endereço»); no Safari mostra os passos de instalar (v307)', async () => {
     const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
     let r = true;
     const see = async ua => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
       v = await page.evaluate(() => { const b = document.getElementById('login-inapp'); return { shown: !!b && !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent }; }); }); return v; };
     const a = await see(INAPP); if (!a.shown || a.btn !== 'Abrir no Safari') r = 'Instagram: ' + JSON.stringify(a);
-    const b = await see(IOS); if (b.shown) r = 'Safari: aviso visível';
+    const b = await see(IOS); if (!b.shown) r = 'Safari: sem a caixa de instalar'; // v307: no Safari a caixa tem os passos de instalar (FUN-119)
     return r;
+  }, { sev: 'média' });
+  await t('FUN-119', 'Entrada no telemóvel (v307, norma 6 das webapps: instalar antes de entrar; modo real sem sessão): como no CRM (c6019a8): «1. Primeiro, instale a app neste telemóvel» ACIMA de «2. Depois, entre» e do Google — Safari do iPhone com os passos à vista (sem botão), Chrome do Android com «Instalar a app»; Instagram mostra «Abrir no Safari» acima do Google; computador sem caixa', async () => {
+    const UAS = { ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+      android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      inapp: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0' };
+    const bad = [];
+    const see = async (ua, mobile) => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, isMobile: mobile, hasTouch: mobile, viewport: mobile ? { width: 390, height: 844 } : undefined, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
+      await page.waitForFunction(() => !document.getElementById('login-inapp').hidden, null, { timeout: 4000 }).catch(() => {});
+      v = await page.evaluate(() => { const b = document.getElementById('login-inapp'), g = document.getElementById('btn-google'), s2 = document.getElementById('login-step2');
+        return { shown: !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent, above: b.getBoundingClientRect().bottom <= g.getBoundingClientRect().top, steps: !document.getElementById('login-step1').hidden && !s2.hidden, inline: !!b.querySelector('.inst-steps li'), btnShown: !document.getElementById('login-inapp-btn').hidden, s1: document.getElementById('login-step1').textContent }; }); }); return v; };
+    const io = await see(UAS.ios, true); if (!io.shown || !io.inline || io.btnShown || !io.above || !io.steps || !/1\. Primeiro, instale a app neste telemóvel/.test(io.s1)) bad.push('iPhone: ' + JSON.stringify(io));
+    const an = await see(UAS.android, true); if (!an.shown || an.btn !== 'Instalar a app' || !an.btnShown || an.inline || !an.above || !an.steps) bad.push('Android: ' + JSON.stringify(an));
+    const i = await see(UAS.inapp, true); if (!i.shown || i.btn !== 'Abrir no Safari' || !i.above) bad.push('Instagram: ' + JSON.stringify(i));
+    const d = await see(undefined, false); if (d.shown) bad.push('computador: caixa visível');
+    return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
   await t('COM-03b', 'PWA (v302): com a app instalada pede ao browser para guardar os dados de forma persistente (storage.persist); no browser não pede', async () => {
     const init = standalone => {

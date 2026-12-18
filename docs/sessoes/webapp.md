@@ -261,6 +261,13 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   (21 Liturgia, 14 Pop, 2 Populares, 77 Louvor e oração), aprovadas pelo Tiago. Consulta do fim do ficheiro atualizada
   (Librone, Coros & Companhia, EJNS): 0 sem categoria. INT-14/15 e FUN-46 alinhados.
 
+- (para a v307, num ramo, por publicar; pedido da sessão Projects manager, norma 6 das webapps do Tiago, como no CRM c6019a8)
+  Entrada: no telemóvel (e no computador só se o browser oferecer instalar), «1. Primeiro, instale a app neste telemóvel»
+  vem ANTES de «2. Depois, entre (na app, ou aqui para usar no browser)» e do Google. iPhone/iPad: os passos de
+  iosGuideHtml(true) à vista (sem janela nem seta) e a nota da sessão própria; Android: «Instalar a app» (um toque);
+  dentro de outra app: «Abrir no Safari/Chrome». Nada na app instalada. #login-inapp passou para cima do #btn-google.
+  FUN-119 novo; FUN-112 atualizado.
+
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v306 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia

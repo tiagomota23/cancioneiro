@@ -2571,7 +2571,7 @@
   $('perfis-close').onclick = () => $('perfis').close();
   // Adicionar ao ecrã principal: no Android o browser oferece a instalação; no iPhone/iPad só pelo menu Partilhar
   let installEvt = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!$('view-login').hidden) loginInAppNote(); });
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   document.body.classList.toggle('standalone', standalone());
   // v302: com a app instalada, pede ao browser que não apague o que ficou guardado (letras, partituras, gravações) quando
@@ -2729,7 +2729,7 @@
     inst().then(m => m.installCoach()).catch(() => {});
   }
   function installApp(from = 'menu') { return inst().then(m => m.installApp(from)).catch(() => appAlert('Sem rede: tente de novo daqui a pouco.')); }
-  function loginInAppNote() { if (inAppBrowser()) inst().then(m => m.loginInAppNote()).catch(() => {}); }
+  function loginInAppNote() { if (!standalone() && (inAppBrowser() || installKind() !== 'desktop' || installEvt)) inst().then(m => m.loginInAppNote()).catch(() => {}); }
   // Partilhar a app: o endereço da página de entrada (quem não tem acesso pode pedi-lo lá)
   // com um convite para um perfil até ao de quem partilha (o perfil Cancioneiro só convida para Cancioneiro)
   $('info-share-app').onclick = async () => {
