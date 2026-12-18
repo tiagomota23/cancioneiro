@@ -7,7 +7,7 @@ const HDR = { apikey: SK, Authorization: `Bearer ${SK}` };
 const ISS = 'https://token.actions.githubusercontent.com';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 // livros: o PDF inteiro não se descarrega; cada página está num ficheiro (livros/<livro>/pNNN.pdf)
-const BOOKS = { 'livros/songbook.pdf': 'livros/songbook', 'livros/canti2024.pdf': 'livros/canti2024' };
+const BOOKS = { 'livros/songbook.pdf': 'livros/songbook', 'livros/canti2024.pdf': 'livros/canti2024', 'livros/ejns.pdf': 'livros/ejns' };
 const pageFile = (dir, n) => `${dir}/p${String(n).padStart(3, '0')}.pdf`;
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0));
