@@ -59,7 +59,12 @@ Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
 - 18 dez, passo 3: antes de publicar, o body em produção (GET …/functions/<nome>/body, ESZIP com a fonte em JSON)
   foi comparado com o main: iguais. Ramo enviado para main e perfis-tmp (4558d43, app.js sem subir a versão; a webapp
   publica-o na próxima versão). Publicados `conteudo` v57 (com busca.js) e `pdf-texto` v8, verify_jwt false.
-- Passo 4 por aprovar: dados
+- 18 dez, passo 4 aplicado (dados): 2258→2428 cânticos (170 novos, todos cancioneiro=false), 263 song_sources ejns,
+  263 song_files (todas as páginas existem no Storage), 263 song_tags, «por transcrever» 99→52. Os 35 ligados que
+  estão no Cancioneiro já lá estavam. O texto das páginas (song_texts) vem da Action «Texto dos PDF» (diária, 07:20 UTC).
+- Falta: a webapp publicar a versão com o app.js do livro; avisar os testes que os dados entraram; rever à mão
+  recortes/letras que pareçam mal (revisão de recortes da app, edição de letra).
+- Antes (proposta) passo 4: dados
   (SQL gerado no rascunho, `passo3.sql`, ensaiado com rollback: +170 cânticos, 263 fontes/recortes/etiquetas,
   «por transcrever» 99→52).
 
