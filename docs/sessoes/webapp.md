@@ -634,7 +634,7 @@ select s.slug, s.title, s.language from songs s
 where s.approved is not false and s.language <> 'la' and s.version_of is null
   and not exists (select 1 from song_tags t where t.song_slug = s.slug and (
     t.grp = 'Tema' or t.grp = 'Coro CLU — momento'
-    or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos'))
+    or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
     or (t.grp = 'CANTI 2024' and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini',
         'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
     or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs',
