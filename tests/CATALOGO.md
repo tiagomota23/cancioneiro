@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v304** (2026-12-18). Última corrida: completa v300 (14/12) — 299 ok, 1 falha (INT-13, teste obsoleto, retirado), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -60,6 +60,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | FUN-102 | Símbolo do perfil na gestão (v285, ?demo): #admin-perfil visível no canto superior direito de view-admin, símbolo e aria-label do perfil ativo (Gestor em #/ e #/bo/fontes; Maestro em #/gestao); toque abre #perfis; escolher Maestro → lista | ui | média | V | ✓ (v285) |
 | FUN-103 | Voltar do início da gestão (v285, ?demo, Gestor): #admin-back visível no #/ («Ver cânticos») → lista como Maestro (perfil guardado ativo = maestro, #/ mantém-se); Perfil → Gestor volta à gestão; em #/bo/fontes o voltar («Voltar») leva ao início da gestão, ainda Gestor | ui | alta | V | ✓ (v285) |
 | FUN-104 | Arranque fora do ?demo (v285, modo real simulado, conta Gestor): perfil guardado ativo = gestor → abre na lista como Maestro e o Perfil oferece Gestor; ativo = coro → abre como Coro | ui | alta | V | ✓ (v285) |
+| FUN-114 | Livro Cancioneiro EJNS (v304, ?demo, fixture com fonte ejns em amazing_grace): Coro vê «Cancioneiro EJNS» com contagem entre CANTI 2024 e Coros & Companhia; #/lista/livro-ejns só com cânticos ejns; chip no cântico; Cancioneiro não vê o livro | ui | média | V | por correr |
 | FUN-105 | Novo cântico: erro ao gerar de uma página numa janela (#app-dlg «Não foi possível gerar»), o formulário continua aberto (v286) | ui | média | V | ✓ (v286) |
 | FUN-106 | Novo cântico: «Gerar de URL» com «Colar» oval dentro da caixa vazia (some ao colar e ao escrever; põe o endereço copiado); endereços compridos inteiros; «×» no fim da caixa em uso apaga o texto e mantém o foco; sem texto, sem «×» (v286, v292) | ui | média | V | ✓ (v292) |
 | FUN-107 | Tradução vs versão: com versão cantada em português, a tradução para português deixa de aparecer; sem ela, aparece (v288) | ui | média | V | ✓ (v288) |

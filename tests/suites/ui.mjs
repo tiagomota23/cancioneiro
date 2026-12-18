@@ -367,6 +367,29 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
+  await t('FUN-114', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro', async () => {
+    const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
+    const bad = [], ev = [];
+    await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const d = await page.evaluate(() => { const hs = [...document.querySelectorAll('a[href^="#/lista/livro-"]')].map(a => a.getAttribute('href').slice(8)); const a = document.querySelector('a[href="#/lista/livro-ejns"]'); return { order: hs, text: a ? a.textContent.replace(/\s+/g, ' ').trim() : null }; });
+      ev.push('gaveta ' + d.order.join(','));
+      if (!d.text) { bad.push('Coro: sem «Cancioneiro EJNS» na gaveta'); return; }
+      if (!/Cancioneiro EJNS/.test(d.text) || !/\d/.test(d.text)) bad.push('entrada da gaveta: «' + d.text + '»');
+      const i = d.order.indexOf('livro-ejns'), c = d.order.indexOf('livro-canti'), k = d.order.indexOf('livro-cc');
+      if (c >= 0 && i < c) bad.push('EJNS antes de CANTI 2024'); if (k >= 0 && i > k) bad.push('EJNS depois de Coros & Companhia');
+      await page.click('a[href="#/lista/livro-ejns"]'); await sleep(900);
+      const sl = await slugsOf(page); ev.push('lista ' + sl.join(','));
+      if (!sl.includes('amazing_grace')) bad.push('lista do livro sem amazing_grace'); if (sl.some(x => x !== 'amazing_grace')) bad.push('lista do livro com cânticos sem ejns: ' + sl.filter(x => x !== 'amazing_grace').join(', '));
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
+      if (!/Cancioneiro EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Cancioneiro EJNS»');
+    });
+    await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      if (await count(page, 'a[href="#/lista/livro-ejns"]')) bad.push('Cancioneiro vê o livro na gaveta');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   await t('FUN-88', 'Cache de letras (v249 v2, v251 v3, v252 v4…; modo real simulado; a versão atual lê-se do app.js): as cópias antigas (cancioneiro.letras.<id> e a versão anterior) são apagadas ao abrir e a letra antiga não aparece; o cântico pede a letra e fica na chave atual; ao recarregar abre da cópia nova sem novo pedido', async () => {
     const cur = +((fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/'cancioneiro\.letras\.v(\d+)\.'/) || [])[1] || 0);
     if (!cur) return 'não encontrei a chave da cópia de letras no app.js';
