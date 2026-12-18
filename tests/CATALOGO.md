@@ -66,6 +66,10 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | FUN-108 | Texto colado: códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa (o servidor também converte ao gravar) (v297) | ui | média | V | ✓ (v297) |
 | FUN-109 | Cópia da letra no telemóvel: com data de alteração diferente volta a pedir a letra; sem licença para updated_at a lista carrega na mesma (v299) | ui | alta | V | ✓ (v300) |
 | FUN-110 | Função a cair ao arrancar (HTTP 546 WORKER_LIMIT): a letra é pedida mais uma vez e aparece (v301) | ui | média | V | ✓ (v301) |
+| FUN-111 | Notificações (v303, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe) | ui | alta | V | ✓ (v303, sessão notificações) |
+| FUN-112 | Notificações no iPhone sem a app no ecrã principal: interruptor desativado, aviso e «Como adicionar ao ecrã principal» (v303) | ui | média | V | ✓ (v303, sessão notificações) |
+| FUN-113 | Notificações bloqueadas nas definições: interruptor desativado e explicação (janela «i» do perfil Cancioneiro) (v303) | ui | média | V | ✓ (v303, sessão notificações) |
+| FUN-114 | Tocar numa notificação com a app aberta: a mensagem do service worker abre a folha; rotas que não são #/… ignoradas (v303) | ui | média | V | ✓ (v303, sessão notificações) |
 | BUS-01 | Motor busca.js com o fixture (Node): erro de letras, variante ortográfica, início de palavra, letra com marks, lixo → nada; trechos ≤ 7 palavras; hits só slug/score/field/snip/marks; max; match corrige palavras ouvidas | static | alta | V | ✓ (v241) |
 | BUS-02 | busca.js com texto dos PDF (v233): palavra só no PDF → field «pdf» com trecho ≤ 7 palavras; letra ganha ao PDF quando está nos dois; match pelo PDF | static | média | V | ✓ (v241) |
 | FUN-03 | Cântico: título, letra; tradução pt em secção recolhida no fim da letra (details.tr-sec «Tradução em português»), abre e fecha (v286, secção v289) | ui | alta | V | ✓ (v286) |

@@ -201,6 +201,7 @@
     if (popupLogin && !$('view-login').hidden && e.newValue && e.key === `sb-${new URL(CFG.SUPABASE_URL).hostname.split('.')[0]}-auth-token`) location.reload();
   });
   async function logout(msg) {
+    try { await pushOff(); } catch (e) {} // as notificações deste aparelho eram desta conta
     try { await sb.auth.signOut(); } catch (e) { /* sem rede */ }
     try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(lyrKey()); } catch (e) {}
     try { await caches.delete('cancioneiro-media'); } catch (e) {} // ficheiros guardados das coleções
@@ -2526,6 +2527,7 @@
     const roleChanged = maxRole && maxRole !== role;
     maxRole = role;
     if (roleChanged) setTimeout(recheckList, 0); // perfil da conta mudou: a lista também muda
+    pushSync();
     await loadListen(); // antes do tutorial da 1.ª abertura, que mostra o passo do microfone só a quem o tem
     const meta = !DEMO && session && session.user.user_metadata || {};
     setPerfil(picked ? perfil : startAs((c && c.active) || meta.cancioneiro_perfil || maxRole)); // escolhido entretanto: fica
@@ -2540,9 +2542,9 @@
       (rankOf(maxRole) && rankOf(maxRole) < PERFIS.length ? `<p class="small">O seu perfil é <b>${esc(PERFIS[rankOf(maxRole) - 1].label)}</b>. Pode usar este e os anteriores.</p>` : '');
     $('perfis-list').querySelectorAll('.perfil-opt').forEach(b => b.onclick = () => { setPerfil(b.dataset.p, true); $('perfis').close(); });
     $('perfis-list').querySelectorAll('.perfil-admin').forEach(a => a.addEventListener('click', () => $('perfis').close()));
-    $('perfis').showModal();
+    $('perfis').showModal(); renderPush();
   }
-  $('btn-perfil').onclick = () => { if (rankOf(maxRole) <= 1) { $('info').showModal(); $('info').scrollTop = 0; } else openPerfis(); };
+  $('btn-perfil').onclick = () => { if (rankOf(maxRole) <= 1) { $('info').showModal(); $('info').scrollTop = 0; renderPush(); } else openPerfis(); };
   $('admin-perfil').onclick = () => $('btn-perfil').click();
 
   // ninguém pode selecionar nem copiar o texto da letra (o botão de copiar, do perfil Coro para cima, continua a funcionar)
@@ -2623,12 +2625,14 @@
     st.push({ go: goHome, el: '#btn-perfil', msg: solo ? 'Este símbolo, no canto superior direito, abre a ajuda («i»). Vamos abri-la…' : 'Este símbolo, no canto superior direito, abre o seu Perfil. Vamos abri-lo…' });
     if (solo) {
       st.push({ go: async () => { await goHome(); $('btn-perfil').click(); await waitFor('#info-groups'); }, el: '#info-groups', msg: 'Os seus grupos: recebe as folhas dos grupos em que está. Sem nenhum grupo, não recebe folhas.' });
+      if (CFG.VAPID_PUBLIC_KEY) st.push({ go: async () => { if (!$('info').open) { await goHome(); $('btn-perfil').click(); } const p = await waitFor('#info-push h3'); if (p) p.scrollIntoView({ block: 'center' }); }, el: '#info-push', msg: 'Notificações: ligue-as para ser avisado neste aparelho quando há uma folha nova para os seus grupos.' });
       st.push({ go: async () => { if (!$('info').open) { await goHome(); $('btn-perfil').click(); } await waitFor('#info-install'); }, el: '#info-install', msg: 'Aqui pode instalar a app no ecrã principal…' });
       st.push({ go: async () => { if (!$('info').open) { await goHome(); $('btn-perfil').click(); } await waitFor('#info-share-app'); }, el: '#info-share-app', msg: '…partilhá-la com quem quiser, e rever este tutorial («Ver o tutorial»).' });
     } else {
       const openPerfil = async () => { if (!$('perfis').open) { await goHome(); $('btn-perfil').click(); } await waitFor('#perfis-list'); };
       st.push({ go: openPerfil, el: '#perfis-list', msg: 'No Perfil pode usar um perfil mais simples (por exemplo, ver só o Cancioneiro).' });
       st.push({ go: async () => { await openPerfil(); const g = await waitFor('#perfis-groups h3'); if (g) g.scrollIntoView({ block: 'center' }); }, el: '#perfis-groups', msg: 'Os seus grupos: recebe as folhas dos grupos em que está. Sem nenhum grupo, não recebe folhas.' });
+      if (CFG.VAPID_PUBLIC_KEY) st.push({ go: async () => { await openPerfil(); const p = await waitFor('#perfis-push h3'); if (p) p.scrollIntoView({ block: 'center' }); }, el: '#perfis-push', msg: 'Notificações: ligue-as para ser avisado neste aparelho quando há uma folha nova para os seus grupos.' });
       st.push({ go: openPerfil, el: '#perfis-install', msg: 'Instalar a app no ecrã principal do telemóvel.' });
       if (L >= 2) st.push({ go: openPerfil, el: '#perfis-newsong', msg: 'Acrescentar um cântico que falta: escreva-o ou gere-o de uma página da internet ou de um PDF.' + (L >= 3 ? ' Fica em «Adicionar cânticos»; ao aprovar, passa para o livro Novos Cânticos e depois pode pô-lo no Cancioneiro.' : ' Fica em «Adicionar cânticos»; aprovado por um Maestro, passa para o livro Novos Cânticos.') });
       if (L >= 3) st.push({ go: openPerfil, el: '.perfil-admin', msg: lvl() >= 4 ? '«Gestão de utilizadores»: autorizar pedidos de acesso, mudar perfis e retirar acessos.' : '«Gestão de utilizadores»: mudar o perfil das pessoas entre Cancioneiro, Coro e Maestro.' });
@@ -3487,7 +3491,21 @@
         catch (e) { appAlert('Não foi possível mudar: ' + (e.message || e)); }
       });
     }
+    renderPush();
   }
+  // ---------- Notificações (Web Push, v303): push.js, carregado só quando é preciso (interruptor no Perfil e na janela «i») ----------
+  const PUSH_KEY = 'cancioneiro.push';
+  let pushMod = null;
+  const pushLoad = async () => pushMod || (pushMod = (await import('./push.js?v=' + APP_VERSION.split(' v')[1])).init({ $, esc, sb, store, CFG, DEMO, PUSH_KEY, toast, appAlert, installApp, standalone, session: () => session }));
+  const renderPush = () => { if (CFG.VAPID_PUBLIC_KEY && session) pushLoad().then(m => m.render()).catch(() => {}); };
+  // ao abrir: a subscrição deste aparelho continua gravada (só se as notificações já tiverem licença)
+  const pushSync = () => { if (CFG.VAPID_PUBLIC_KEY && !DEMO && window.Notification && Notification.permission === 'granted') pushLoad().then(m => m.sync()).catch(() => {}); };
+  const pushOff = async () => { if (store.get(PUSH_KEY, null)) await (await pushLoad()).off(); };
+  // tocar numa notificação com a app aberta: o service worker pede para mudar de ecrã
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+    const u = e.data && e.data.type === 'open' && String(e.data.url || '');
+    if (u && /^#\/[\w\/-]*$/.test(u)) location.hash = u;
+  });
   // 1.ª vez que a pessoa abre a app: escolher os grupos
   async function askGroups() {
     if (groupsAsked || !groups.length || !myGroupIds) return;

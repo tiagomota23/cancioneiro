@@ -1,6 +1,6 @@
 // Cache da aplicação para funcionar offline (os cânticos ficam em localStorage)
 const CACHE = 'cancioneiro-v301';
-const SHELL = ['./', 'index.html', 'theme.css', 'styles.css', 'busca.js', 'app.js', 'gestao.js', 'config.js', 'manifest.json', 'worker.js', 'icons/icon-192.png', 'icons/icon-180.png'];
+const SHELL = ['./', 'index.html', 'theme.css', 'styles.css', 'busca.js', 'app.js', 'gestao.js', 'push.js', 'config.js', 'manifest.json', 'worker.js', 'icons/icon-192.png', 'icons/icon-180.png'];
 const CDN = 'https://cdn.jsdelivr.net'; // biblioteca do Supabase (endereço com versão fixa)
 const WAIT = 3000; // rede lenta: ao fim de 3 s abre a cópia guardada (e a da rede fica guardada para a próxima vez)
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
@@ -30,5 +30,23 @@ self.addEventListener('fetch', e => {
     const t = setTimeout(async () => finish(await fallback()), WAIT);
     net.then(r => { clearTimeout(t); finish(r); })
       .catch(async () => { clearTimeout(t); finish((await fallback()) || Response.error()); });
+  }));
+});
+// Notificações push (folha nova): mostra-as e, ao tocar, abre a app no ecrã certo (rota #/… vinda do servidor)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  const url = /^#\/[\w\/-]*$/.test(d.url || '') ? d.url : '';
+  e.waitUntil(self.registration.showNotification(d.title || 'Cancioneiro', {
+    body: d.body || '', icon: 'icons/icon-192.png', lang: 'pt-PT', tag: d.tag || undefined, data: { url },
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const hash = (e.notification.data && e.notification.data.url) || '', base = self.registration.scope;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async ws => {
+    const w = ws.find(x => x.url.startsWith(base));
+    if (w) { await w.focus().catch(() => {}); if (hash) w.postMessage({ type: 'open', url: hash }); return; }
+    return clients.openWindow(base + hash);
   }));
 });

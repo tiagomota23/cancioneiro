@@ -84,7 +84,7 @@ function mockSupabase(mode, songs, calls) {
 
 async function open(o = {}) {
   const ctx = await (o.engine || browser).newContext({ viewport: o.viewport || { width: W, height: H }, deviceScaleFactor: 1, isMobile: o.isMobile ?? true, hasTouch: o.hasTouch ?? true,
-    colorScheme: o.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: o.sw ? 'allow' : 'block', permissions: o.permissions || [] });
+    colorScheme: o.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: o.sw ? 'allow' : 'block', permissions: o.permissions || [], ...(o.ua ? { userAgent: o.ua } : {}) });
   const init = { cols: o.cols || demoCols(), tour: !!o.tour, extra: o.storage || {}, sess: o.real ? session() : null, favs: o.favs || ['salve_regina', 'amazing_grace'] };
   await ctx.addInitScript(i => {
     if (sessionStorage.getItem('teste.init')) return; sessionStorage.setItem('teste.init', '1');
@@ -97,6 +97,7 @@ async function open(o = {}) {
     if (i.sess) set('sb-hmfjbyiesghqhwhqgnem-auth-token', i.sess);
     for (const [k, v] of Object.entries(i.extra)) set(k, v);
   }, init);
+  if (o.init) await ctx.addInitScript(o.init, o.initArg); // v303: APIs do browser simuladas (ex.: notificações push)
   const songs = o.songs || fixture;
   const calls = [];
   await ctx.route(/^https:\/\//, external);
@@ -106,6 +107,7 @@ async function open(o = {}) {
     if (o.songsDelay) await sleep(o.songsDelay);
     return o.songs ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o.songs) }) : r.continue();
   });
+  if (o.vapid) await page.route(u => u.pathname === '/config.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + `\nwindow.CANCIONEIRO_CONFIG.VAPID_PUBLIC_KEY = ${JSON.stringify(o.vapid)};` }); }); // v303: chave pública de teste
   if (o.real) await page.route(u => u.pathname === '/real.html', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, 'index.html')) }));
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
@@ -1268,6 +1270,73 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
+  // ---------- Notificações push (v303, sessão notificações): APIs do browser simuladas; o servidor é o Supabase simulado ----------
+  const VAPID_T = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'; // chave pública de exemplo (RFC 8292)
+  const pushInit = st => {
+    window.__push = { asked: 0, subs: 0, unsubs: 0 };
+    let perm = st.perm || 'default', sub = null;
+    const mk = () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/teste', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/teste', keys: { p256dh: 'B'.repeat(87), auth: 'C'.repeat(22) } }), unsubscribe: async () => { window.__push.unsubs++; sub = null; return true; } });
+    if (st.noPush) { delete window.PushManager; return; } // Safari do iPhone sem a app instalada: não há PushManager
+    window.PushManager = window.PushManager || function () {};
+    window.Notification = { get permission() { return perm; }, requestPermission: async () => { window.__push.asked++; perm = st.answer || 'granted'; return perm; } };
+    const pm = { getSubscription: async () => sub, subscribe: async () => { window.__push.subs++; sub = mk(); return sub; } };
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: Object.assign(new EventTarget(), { ready: Promise.resolve({ pushManager: pm }), register: async () => ({}), getRegistration: async () => null }) });
+  };
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1';
+  await t('FUN-111', 'Notificações (v303, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
+    let r = true;
+    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, init: pushInit, initArg: {}, wait: '#rows li a', timeout: 20000 }, async ({ page, calls }) => {
+      await page.click('#btn-perfil'); await sleep(700);
+      const sw = '#perfis-push .push-sw';
+      if (!(await page.$(sw))) { r = 'sem interruptor de notificações no Perfil'; return; }
+      if ((await swOn(page, sw)) !== false) { r = 'interruptor ligado antes de o tocar'; return; }
+      if (await page.evaluate(() => window.__push.asked)) { r = 'pediu licença antes do toque'; return; }
+      await page.click(sw); await sleep(900);
+      const st = await page.evaluate(() => window.__push);
+      if (st.asked !== 1 || st.subs !== 1) { r = `licença ${st.asked}×, subscrição ${st.subs}× (esperado 1 e 1)`; return; }
+      if (!calls.some(c => /POST \/rest\/v1\/rpc\/push_subscribe/.test(c))) { r = 'não gravou a subscrição (push_subscribe)'; return; }
+      if ((await swOn(page, sw)) !== true) { r = 'interruptor não ficou ligado'; return; }
+      await page.click(sw); await sleep(900);
+      if (!calls.some(c => /POST \/rest\/v1\/rpc\/push_unsubscribe/.test(c))) { r = 'desligar não apagou a subscrição (push_unsubscribe)'; return; }
+      if ((await page.evaluate(() => window.__push.unsubs)) !== 1) { r = 'desligar não cancelou a subscrição no browser'; return; }
+      if ((await swOn(page, sw)) !== false) r = 'interruptor não ficou desligado';
+    });
+    return r;
+  }, { sev: 'alta' });
+  await t('FUN-112', 'Notificações no iPhone sem a app no ecrã principal (v303): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
+    let r = true;
+    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, ua: IPHONE, init: pushInit, initArg: { noPush: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+      await page.click('#btn-perfil'); await sleep(700);
+      const s = await page.evaluate(() => { const b = document.querySelector('#perfis-push .push-sw'); return b && { dis: b.disabled, txt: document.querySelector('#perfis-push').textContent }; });
+      if (!s) { r = 'sem a secção de notificações'; return; }
+      if (!s.dis) { r = 'interruptor ativo sem suporte'; return; }
+      if (!/ecrã principal/.test(s.txt)) { r = 'sem o aviso do ecrã principal: ' + s.txt.slice(0, 120); return; }
+      if (!(await page.$('#perfis-push .push-how'))) { r = 'sem «Como adicionar ao ecrã principal»'; return; }
+      await page.click('#perfis-push .push-how'); await sleep(500);
+      const m = await page.evaluate(() => document.querySelector('#app-dlg').open ? document.querySelector('#app-dlg').textContent : '');
+      if (!/Partilhar/.test(m)) r = '«Como adicionar» não explicou o menu Partilhar';
+    });
+    return r;
+  }, { sev: 'média' });
+  await t('FUN-113', 'Notificações bloqueadas nas definições (v303): interruptor desativado e explicação de onde as permitir', async () => {
+    let r = true;
+    await withApp({ real: { role: 'cancioneiro' }, vapid: VAPID_T, init: pushInit, initArg: { perm: 'denied' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+      await page.click('#btn-perfil'); await sleep(700); // perfil Cancioneiro: a secção está na janela «i»
+      const s = await page.evaluate(() => { const b = document.querySelector('#info-push .push-sw'); return b && { dis: b.disabled, txt: document.querySelector('#info-push').textContent }; });
+      if (!s) { r = 'sem a secção de notificações na janela «i»'; return; }
+      if (!s.dis) r = 'interruptor ativo com as notificações bloqueadas';
+      else if (!/bloqueadas/.test(s.txt)) r = 'sem explicação: ' + s.txt.slice(0, 120);
+      else if (await page.evaluate(() => window.__push.asked)) r = 'pediu licença sozinho';
+    });
+    return r;
+  }, { sev: 'média' });
+  await t('FUN-114', 'Tocar numa notificação com a app aberta (v303): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas', () => withApp({ perfil: 'coro' }, async ({ page }) => {
+    const go = u => page.evaluate(u => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'open', url: u } })), u);
+    await go('javascript:alert(1)'); await go('https://exemplo.invalid/#/x'); await sleep(200);
+    if ((await page.evaluate(() => location.hash)) !== '#/') return 'aceitou uma rota estranha: ' + (await page.evaluate(() => location.hash));
+    await go('#/lista/colecao-demo1'); await sleep(600);
+    return (await page.evaluate(() => location.hash)) === '#/lista/colecao-demo1' || 'não abriu a folha: ' + (await page.evaluate(() => location.hash));
+  }), { sev: 'média' });
   await t('FUN-108','Texto colado (v297): códigos HTML (&Eacute; &ccedil; &amp; &#233;) passam a letras na caixa da letra e do título', () => withApp({ perfil: 'coro', hash: '#/lista/livro-novos' }, async ({ page }) => {
     await page.waitForSelector('#novo-cantico'); await page.click('#novo-cantico'); await sleep(600);
     const paste = (sel, v) => page.evaluate(([sel, v]) => { const el = document.querySelector(sel); el.focus(); el.value = v; el.dispatchEvent(new Event('paste', { bubbles: true })); }, [sel, v]);
