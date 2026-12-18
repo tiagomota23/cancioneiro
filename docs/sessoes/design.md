@@ -19,7 +19,7 @@ Não mudas o código da app (é da sessão webapp). Propões, verificas e docume
 O Tiago escreve em português ou inglês: responde na língua dele, em 2–3 linhas sempre que der, sem jargão técnico.
 
 ## O que é teu
-- `tools/screens/` — geradores: `harness.mjs` (servidor local do modo ?demo, lista de ecrãs), `capture.mjs` (28 ecrãs →
+- `tools/screens/` — geradores: `harness.mjs` (servidor local do modo ?demo, lista de ecrãs), `capture.mjs` (41 ecrãs →
   `out/png` e `mapa/*.html`), `catalogue.mjs` (catálogo de variantes → `out/catalogo`), `catalogue-board.mjs` (quadros do
   catálogo), `standard-board.mjs` (quadro «Padrão de design», lê `theme.css`), `design-system.mjs` (ficheiros do sistema de
   design), `fluxo.py` (quadro «Fluxo de navegação»), `opcoes-contraste.mjs` e `opcoes-seccoes.mjs` (maquetas de opções),
@@ -84,7 +84,7 @@ Para a recriar: create_trigger com esse nome, cron `CRON_TZ=Europe/Lisbon 52 6 *
 ## Sincronização a cada versão da app
 ```
 git pull origin main && node tools/theme/build.mjs --check
-NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/capture.mjs      # 28 ecrãs, ~2 min
+NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/capture.mjs      # 41 ecrãs, ~2 min
 NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs    # catálogo, ~2 min
 ```
 1. Compara os PNG novos com os anteriores por hash e carrega só os que mudaram (Artifact publish `asset:true`,
@@ -185,16 +185,27 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 12 dez 2026 (Tiago): Tradução para português: secção recolhida no fim da letra, uma só regra com o registo das corridas (v289–v290).
 - 12 dez 2026 (Tiago): «×» que apaga o texto e «Colar» dentro das caixas: cinzentos (--chip-bg/--text), raio --pill (v292–v294).
 - 12 dez 2026 (Tiago): Cânticos novos aprovados ficam no livro Novos Cânticos; a entrada do menu é «Adicionar cânticos» (v295–v300).
+- 18 dez 2026 (Tiago): sincronizar só o mapa com a v303; o sistema de design fica para depois.
 
-## PARA RETOMAR DEPOIS DE LIMPAR (12 dez 2026)
-- Nada a meio. Mapa (artefacto v112) e sistema de design (v63) sincronizados com a app v300. Espelhos em
-  design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v300).
+## PARA RETOMAR DEPOIS DE LIMPAR (18 dez 2026)
+- Nada a meio. Mapa (artefacto v113) sincronizado com a app v303; sistema de design (v63) ainda na v300 (o Tiago pediu
+  só o mapa). Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v303).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
-- Nenhum pendente com o Tiago nem com a webapp.
+- Pendente com a webapp: .login-inapp .inst-note ilegível (cinzento sobre verde); quando corrigir, trocar `login-outra-app`.
+- Pendente com o Tiago: sistema de design sem os componentes da v303 (.inst-steps, .inst-qr, .inst-lead/.inst-note,
+  .login-inapp) — propor cartão «Instalar» quando ele quiser.
 
-## Estado atual (12 dez 2026, v300)
+## Estado atual (18 dez 2026, v303)
+- 18 dez: sincronização do mapa v301–v303 com autorização direta do Tiago («Sincroniza o mapa»). v301/v302 sem mudança
+  visual. v303: 5 ecrãs novos no harness (fim de SCREENS; opções `ua` e `desktop` em openScreen): `instalar-iphone`
+  (Safari 18), `instalar-iphone26`, `instalar-pc` (sem toque → código QR), `abrir-browser` e `login-outra-app` (userAgent
+  do Instagram). Carregadas 12 imagens (5 ecrãs, 7 peças: v181–v187); o resto só data/relógio, ids reaproveitados
+  (v189/v190 = antigas v183/v184, renumeradas). Quadro novo «Instalar a app» (x 1426, y 4060) ao lado de «Entrada e
+  partilha» (agora 1346 px, com `login-outra-app`); capa «versão 303 · 18 dez 2026» com ligação ao quadro (padding 48 px
+  para caber). Catálogo: 6835 / 3712 / 6528 / 4605.
+- Valores soltos da v303 (.login-inapp 14px, .inst-qr #fff/10px, .ic stroke 1.8) corrigidos pela webapp no mesmo dia.
 - 12 dez: sincronização v284–v300 feita com autorização direta do Tiago («Sim, sincroniza o mapa e documenta os
   componentes»). Carregadas 57 imagens (23 ecrãs, 34 peças do catálogo; v069 = mesmo PNG que `tutorial`). Só data/relógio
   e reaproveitadas: `folha`, `folha-edicao`, `folha-adicionar`, `login` (ruído de 3/255) e as peças do catálogo a ≤ 24 px

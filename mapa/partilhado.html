@@ -491,6 +491,18 @@ dialog form { text-align: right; }
 .google-btn svg { width: 20px; height: 20px; }
 .login-msg { min-height: 1.4em; margin: 18px 0 0; font-size: var(--fs-ui); }
 .login-note { font-size: var(--fs-small); margin-top: 28px; }
+/* v303: dentro de outra app (WhatsApp, Instagram…) — o Google não deixa entrar; sair para o browser */
+.login-inapp { max-width: 340px; margin: 22px auto 0; padding: 14px 16px; border-radius: var(--radius-lg); text-align: left;
+  background: color-mix(in srgb, var(--surface) 14%, transparent); font-size: var(--fs-small); }
+.login-inapp p { margin: 0 0 8px; }
+.login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
+/* guia de instalação (v303) */
+.inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }
+.inst-steps .ic, .inst-lead .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
+.inst-lead { margin: 0 0 8px; }
+.inst-note { margin: 0; font-size: var(--fs-small); color: var(--text-faint); overflow-wrap: anywhere; }
+.inst-qr { width: 200px; max-width: 70%; margin: 4px auto 12px; padding: 8px; background: var(--surface); border-radius: var(--radius); }
+.inst-qr svg { display: block; width: 100%; height: auto; }
 .info-actions { display: flex; justify-content: space-between; gap: 10px; }
 
 /* ---- Adaptação a qualquer ecrã (larguras pequenas, paisagem, entalhe/notch) ---- */
@@ -1261,7 +1273,7 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="shared-view no-session">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v300</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v303</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1272,6 +1284,7 @@ input.paste-on { padding-right: 84px !important; }
         Entrar com Google
       </button>
       <p class="login-msg" id="login-msg"></p>
+      <div class="login-inapp" id="login-inapp" hidden=""><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button></div>
       <p class="login-note">Acesso reservado. <a href="privacidade.html">Privacidade</a></p>
     </div>
   </section>
@@ -1323,7 +1336,7 @@ input.paste-on { padding-right: 84px !important; }
       <div class="meta"><span class="lang-chip">Latim</span></div>
       <div class="stanza verse"><div class="line">Salve, Regina, mater misericordiae,</div><div class="line">vita, dulcedo et spes nostra, salve.</div></div><div class="stanza verse"><div class="line">Ad te clamamus, exsules filii Hevae.</div><div class="line">Ad te suspiramus, gementes et flentes</div><div class="line">in hac lacrimarum valle.</div></div><div class="stanza verse"><div class="line">Eia ergo, advocata nostra,</div><div class="line">illos tuos misericordes oculos ad nos converte.</div></div><div class="stanza verse"><div class="line">Et Iesum, benedictum fructum ventris tui,</div><div class="line">nobis post hoc exsilium ostende.</div><div class="line">O clemens, o pia, o dulcis Virgo Maria.</div></div>
       <details class="tr-sec" data-k="sh:demo_salve_regina"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>Tradução em português</summary><div class="stanza verse"><div class="line">Salve, Rainha, mãe de misericórdia,</div><div class="line">vida, doçura e esperança nossa, salve.</div></div><div class="stanza verse"><div class="line">A vós bradamos, os degredados filhos de Eva.</div><div class="line">A vós suspiramos, gemendo e chorando</div><div class="line">neste vale de lágrimas.</div></div><div class="stanza verse"><div class="line">Eia, pois, advogada nossa,</div><div class="line">esses vossos olhos misericordiosos a nós volvei.</div></div><div class="stanza verse"><div class="line">E depois deste desterro mostrai-nos Jesus,</div><div class="line">bendito fruto do vosso ventre.</div><div class="line">Ó clemente, ó piedosa, ó doce sempre Virgem Maria.</div></div></details>
-      <p class="shared-foot">Partilhado do Cancioneiro · válido até 13/12, 19:06</p><p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p></article>
+      <p class="shared-foot">Partilhado do Cancioneiro · válido até 19/12, 15:16</p><p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p></article>
   </section>
 
   <!-- Gestão de utilizadores (perfil Gestor) -->

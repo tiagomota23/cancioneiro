@@ -1,4 +1,4 @@
-// Notificações push (Web Push / VAPID, v303, sessão «notificações»): por aparelho e por adesão. Avisam quando é publicada
+// Notificações push (Web Push / VAPID, v304, sessão «notificações»): por aparelho e por adesão. Avisam quando é publicada
 // uma folha para os grupos da pessoa (o servidor decide quem: supabase/push.sql e a função push). Carregado só quando é
 // preciso, para não pesar no app.js. Recebe da app (app.js) o que usa, em X (ver pushLoad() em app.js).
 // No iPhone/iPad só há notificações com a app no ecrã principal (iOS ≥ 16.4); no Safari normal não há PushManager.

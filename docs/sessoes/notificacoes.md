@@ -12,7 +12,7 @@ implementa Web Push (VAPID), por adesão de cada pessoa, para Android, computado
 instalada no ecrã principal). O Tiago escreve em PT-PT: respostas curtas e diretas.
 
 O que é meu: `supabase/push.sql`, `supabase/functions/push/` (index.ts + webpush.js), `push.js` (raiz), `tools/push/`,
-a parte push de `sw.js` e de `app.js` (`pushLoad` e afins), os testes FUN-111..114 em `tests/suites/ui.mjs` e este ficheiro.
+a parte push de `sw.js` e de `app.js` (`pushLoad` e afins), os testes FUN-114..117 em `tests/suites/ui.mjs` e este ficheiro.
 
 ## Regras (obrigatórias)
 1. Nunca letras de cânticos no repositório (é público). As notificações levam só títulos (de cânticos ou folhas).
@@ -67,7 +67,7 @@ a parte push de `sw.js` e de `app.js` (`pushLoad` e afins), os testes FUN-111..1
   aparelho apaga-se. Tutorial: um passo novo (Perfil / «i»). Sem `VAPID_PUBLIC_KEY` em config.js a secção não aparece.
 - **sw.js:** `push` (mostra a notificação) e `notificationclick` (foca a app e manda-lhe `{type:'open', url:'#/…'}`, ou
   abre-a nessa rota). A app só aceita rotas `#/…`.
-- **Testes:** FUN-111..114 (ui.mjs, com APIs do browser simuladas; opções novas de `open()`: `ua`, `init`/`initArg`,
+- **Testes:** FUN-114..117 (ui.mjs, com APIs do browser simuladas; opções novas de `open()`: `ua`, `init`/`initArg`,
   `vapid`). SQL testado num PostgreSQL local com stubs do Supabase (RLS, destinatários, sem repetir, recusas).
   Por fazer pela sessão testes: SEG-60 (RLS de push_subs e push_outbox em produção, em rollback) e MAN-04 (receber uma
   notificação real em Android, computador e iPhone instalado).

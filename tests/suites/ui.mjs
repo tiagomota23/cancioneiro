@@ -1283,7 +1283,7 @@ async function suites(full) {
     Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: Object.assign(new EventTarget(), { ready: Promise.resolve({ pushManager: pm }), register: async () => ({}), getRegistration: async () => null }) });
   };
   const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1';
-  await t('FUN-111', 'Notificações (v303, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
+  await t('FUN-114', 'Notificações (v304, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
     let r = true;
     await withApp({ real: { role: 'coro' }, vapid: VAPID_T, initScript: pushInit, initArg: {}, wait: '#rows li a', timeout: 20000 }, async ({ page, calls }) => {
       await page.click('#btn-perfil'); await sleep(700);
@@ -1303,7 +1303,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'alta' });
-  await t('FUN-112', 'Notificações no iPhone sem a app no ecrã principal (v303): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
+  await t('FUN-115', 'Notificações no iPhone sem a app no ecrã principal (v304): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
     let r = true;
     await withApp({ real: { role: 'coro' }, vapid: VAPID_T, userAgent: IPHONE, initScript: pushInit, initArg: { noPush: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
       await page.click('#btn-perfil'); await sleep(700);
@@ -1318,7 +1318,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-113', 'Notificações bloqueadas nas definições (v303): interruptor desativado e explicação de onde as permitir', async () => {
+  await t('FUN-116', 'Notificações bloqueadas nas definições (v304): interruptor desativado e explicação de onde as permitir', async () => {
     let r = true;
     await withApp({ real: { role: 'cancioneiro' }, vapid: VAPID_T, initScript: pushInit, initArg: { perm: 'denied' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
       await page.click('#btn-perfil'); await sleep(700); // perfil Cancioneiro: a secção está na janela «i»
@@ -1330,7 +1330,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-114', 'Tocar numa notificação com a app aberta (v303): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas', () => withApp({ perfil: 'coro' }, async ({ page }) => {
+  await t('FUN-117', 'Tocar numa notificação com a app aberta (v304): a mensagem do service worker abre a folha; rotas que não são #/… são ignoradas', () => withApp({ perfil: 'coro' }, async ({ page }) => {
     const go = u => page.evaluate(u => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'open', url: u } })), u);
     await go('javascript:alert(1)'); await go('https://exemplo.invalid/#/x'); await sleep(200);
     if ((await page.evaluate(() => location.hash)) !== '#/') return 'aceitou uma rota estranha: ' + (await page.evaluate(() => location.hash));
@@ -3620,6 +3620,17 @@ async function suites(full) {
     const pc = await dlg({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } }); if (!/svg:true/.test(pc) || !/Instalar no telemóvel/.test(pc)) bad.push('computador: ' + pc.slice(0, 160));
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
+  await t('FUN-113', 'Proposta de instalar (v304, install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; com a app instalada não abre', async () => {
+    let r = true;
+    await withApp({ perfil: 'coro', storage: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 0 } }, async ({ page }) => {
+      await sleep(2500);
+      const t = await page.evaluate(() => document.getElementById('app-dlg').open ? document.getElementById('app-dlg-title').textContent : '');
+      if (t !== 'Instalar a app') r = 'sem a proposta (título: «' + t + '»)';
+    });
+    if (r !== true) return r;
+    await withApp({ perfil: 'coro' }, async ({ page }) => { await sleep(2500); if (await page.evaluate(() => document.getElementById('app-dlg').open)) r = 'instalada: a proposta abriu'; });
+    return r;
+  }, { sev: 'baixa' });
   await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Copiar endereço»; no Safari não aparece', async () => {
     const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
     const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
