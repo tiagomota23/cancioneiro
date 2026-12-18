@@ -84,8 +84,8 @@ function mockSupabase(mode, songs, calls) {
 
 async function open(o = {}) {
   const ctx = await (o.engine || browser).newContext({ viewport: o.viewport || { width: W, height: H }, deviceScaleFactor: 1, isMobile: o.isMobile ?? true, hasTouch: o.hasTouch ?? true,
-    colorScheme: o.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: o.sw ? 'allow' : 'block', permissions: o.permissions || [] });
-  const init = { cols: o.cols || demoCols(), tour: !!o.tour, extra: o.storage || {}, sess: o.real ? session() : null, favs: o.favs || ['salve_regina', 'amazing_grace'] };
+    colorScheme: o.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: o.sw ? 'allow' : 'block', permissions: o.permissions || [], ...(o.userAgent ? { userAgent: o.userAgent } : {}) });
+  const init = { cols: o.cols || demoCols(), tour: !!o.tour, extra: o.storage || {}, sess: o.real && !o.noSession ? session() : null, favs: o.favs || ['salve_regina', 'amazing_grace'] };
   await ctx.addInitScript(i => {
     if (sessionStorage.getItem('teste.init')) return; sessionStorage.setItem('teste.init', '1');
     localStorage.clear();
@@ -3528,6 +3528,40 @@ async function suites(full) {
     if (!(m.screenshots || []).some(x => x.form_factor === 'narrow')) return 'sem capturas narrow';
     return (m.shortcuts || []).every(x => x.url && x.name) || 'atalho sem name/url';
   });
+  await t('FUN-111', 'Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app (Copiar endereço), Android Samsung («Adicionar página a»), computador (código QR)', async () => {
+    const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
+    const IOS26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+    const CRIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.0.0 Mobile/15E148 Safari/604.1';
+    const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
+    const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36';
+    const bad = [];
+    const dlg = async (o) => {
+      let out = '';
+      await withApp({ perfil: 'coro', ...o }, async ({ page }) => {
+        await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.getElementById('perfis-install').click(); });
+        await sleep(900);
+        out = await page.evaluate(() => { const d = document.getElementById('app-dlg'); return d.open ? (document.getElementById('app-dlg-title').textContent + ' | ' + d.innerText + ' | svg:' + !!d.querySelector('.inst-qr svg') + ' | li:' + d.querySelectorAll('.inst-steps li').length) : 'fechada'; });
+      });
+      return out;
+    };
+    const ios = await dlg({ userAgent: IOS }); if (!/li:3/.test(ios) || !/barra de baixo/.test(ios)) bad.push('iPhone: ' + ios.slice(0, 160));
+    const i26 = await dlg({ userAgent: IOS26 }); if (!/menu ⋯/.test(i26) || !/Abrir como app web/.test(i26)) bad.push('Safari 26: ' + i26.slice(0, 160));
+    const cr = await dlg({ userAgent: CRIOS }); if (!/barra do endereço/.test(cr)) bad.push('Chrome iPhone: ' + cr.slice(0, 160));
+    const ia = await dlg({ userAgent: INAPP }); if (!/Abrir no browser/.test(ia) || !/Copiar endereço/.test(ia)) bad.push('outra app: ' + ia.slice(0, 160));
+    const sm = await dlg({ userAgent: SAMSUNG }); if (!/Adicionar página a/.test(sm)) bad.push('Samsung: ' + sm.slice(0, 160));
+    const pc = await dlg({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } }); if (!/svg:true/.test(pc) || !/Instalar no telemóvel/.test(pc)) bad.push('computador: ' + pc.slice(0, 160));
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'média' });
+  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Copiar endereço»; no Safari não aparece', async () => {
+    const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
+    const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
+    let r = true;
+    const see = async ua => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
+      v = await page.evaluate(() => { const b = document.getElementById('login-inapp'); return { shown: !!b && !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent }; }); }); return v; };
+    const a = await see(INAPP); if (!a.shown || a.btn !== 'Copiar endereço') r = 'Instagram: ' + JSON.stringify(a);
+    const b = await see(IOS); if (b.shown) r = 'Safari: aviso visível';
+    return r;
+  }, { sev: 'média' });
   await t('COM-03b', 'PWA (v302): com a app instalada pede ao browser para guardar os dados de forma persistente (storage.persist); no browser não pede', async () => {
     const init = standalone => {
       window.__persist = 0;

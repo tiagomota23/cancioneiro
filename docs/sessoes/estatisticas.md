@@ -17,7 +17,9 @@ descarregamentos, padrões (horas, dias, sessões, pesquisas sem resultados, pes
   meta.from folha/pesquisa), `search` (meta q normalizada, n resultados), `score.open`, `audio.play`, `pdf.download`
   (meta.what folha/partitura), `folha.open`/`folha.pdf`/`folha.share`, `song.share`, `fav.add`/`fav.remove`,
   `perfil.switch`, `tour.start`, `listen.start`/`listen.result`, `limit`, `api.error`, `error` (meta msg, src),
-  `stats.open`. Colunas: at, user_id, email, role (perfil máximo), mode (perfil em uso), ev, key, meta, sess, ver.
+  `stats.open`, `api.retry` (v301; meta.status), `install` (v303; key proposta/toque/aceite/recusada/guia-ios/guia-android/
+  outra-app/qr/instalada; meta kind ios/android/desktop/inapp-ios/inapp-android, from menu/proposta, b browser no iPhone;
+  só com sessão iniciada). Colunas: at, user_id, email, role (perfil máximo), mode (perfil em uso), ev, key, meta, sess, ver.
 - `public.access_log` (desde out 2026): pedidos ao servidor (song, file, search, save, match, transcribe, share, alerta).
 - `public.usage_stats(p_days)`: o resumo que o ecrã «Estatísticas» do Gestor mostra (só responde a um Gestor; para a
   testar fora da app, simular o JWT de um Gestor numa transação com rollback, como em supabase/estatisticas.sql).
@@ -73,6 +75,8 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
   Pessoas: 5 novas face aos 30 dias anteriores; 1 sem atividade desde meados de novembro.
 
 ## Pendentes
+- Instalação (v303, desde 18 dez): na rotina, funil proposta → toque → aceite/guia → instalada, por kind (dentro de
+  outras apps quase não regista, por falta de sessão).
 - 21 dez: primeira comparação semana-a-semana completa em usage_events (base: números de 14 dez acima).
 - HTTP 546: webapp tratou (14 dez; função conteudo v54 + app v301: um match de cada vez; leituras com 546 repetem uma vez
   após 0,8 s e registam «api.retry», meta.status=546). Na rotina de 21 dez: api.error com status 546 deve cair;

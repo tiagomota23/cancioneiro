@@ -118,7 +118,7 @@ export default async function (level) {
     try { tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /(^|\/)songs\.json$|^seed\//.test(f)); } catch (e) { /* sem git */ }
     return [...bad.filter(f => tracked.includes(f)), ...tracked].length ? 'versionado: ' + [...new Set(tracked)].join(', ') : true;
   }, { sev: 'alta' });
-  await t('SEG-07', 'Ficheiros vendor (pdf.js, pdf-lib) iguais à referência', () => {
+  await t('SEG-07', 'Ficheiros vendor (pdf.js, pdf-lib, qrcode-generator 1.4.4 desde a v303) iguais à referência', () => {
     const ref = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/baseline.json'), 'utf8')).vendor;
     const bad = Object.entries(ref).filter(([f, h]) => !exists(f) || sha256(fs.readFileSync(path.join(ROOT, f))) !== h).map(([f]) => f);
     return bad.length ? 'alterado: ' + bad.join(', ') + ' (se foi intencional, atualizar tests/baseline.json)' : true;
