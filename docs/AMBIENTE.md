@@ -21,12 +21,14 @@ Para reconstruir a app e os dados, ver RECONSTRUIR.md; este ficheiro trata só d
 | testes (cloud) | Baterias de testes (UI e servidor), catálogo de testes, corrida semanal. | docs/sessoes/testes.md |
 | backup (cloud) | Cópia de segurança diária (ZIP no OneDrive) e guias de reconstrução. | docs/sessoes/backup.md |
 | ideas (cloud) | Guarda ideias do Tiago para o futuro em docs/ideias/IDEIAS.md; não implementa nada. | docs/sessoes/ideias.md |
+| notificações (cloud) | Notificações push (Web Push/VAPID) na PWA: base de dados, função `push`, sw.js e interruptor no Perfil. | docs/sessoes/notificacoes.md |
 | estatísticas (cloud) | Analisa a utilização da app (usage_events, access_log), relatório semanal ao Tiago, erros → webapp; não muda a app. | docs/sessoes/estatisticas.md |
 
 Ids atuais (recriadas a 22 nov como sessões próprias, sem sessão-mãe; mudam quando se recriam; atualizar aqui e nas instruções de cada sessão):
 webapp `session_013HL3hqPrAue5YNg8Hq44sg`, design `session_01Qit1XcQQFroY62tRreLQ1Z`,
 testes `session_01Qit1XcfrSvuf5MFtjafgLF`, backup `session_01Qit1XehFpvMjT5xfNnv9Sp`,
-ideas `session_01Qit1XeHw8RNAVKELDEp7jx`, estatísticas `session_01Qit1XcMcL8XPUYbW5XcFNQ`.
+ideas `session_01Qit1XeHw8RNAVKELDEp7jx`, estatísticas `session_01Qit1XcMcL8XPUYbW5XcFNQ`,
+notificações `session_01Qit1XaNDFHddKeNi86tGRE` (criada a 18 dez pela webapp).
 As sessões falam entre si com send_message (ferramentas claude-code-remote), sempre pelo id.
 
 ## 3. Rotinas (claude.ai/code → Routines)
