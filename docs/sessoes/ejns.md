@@ -48,7 +48,17 @@ Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
 
 ## Estado
 - 18 dez: PDF recebido; índice, páginas, autores, secções e regiões de recorte extraídos; correspondências propostas.
-  Nada escrito em produção.
+- 18 dez: dúvidas resolvidas como proposto (107→tomai_senhor_e_recebei, 146→faz_o_deus, 175→venho,
+  178→vuestra_soy_pues_me_criasteis_teresa_avila_rafael_andreo, 219→cordeiro_de_deus_lento; 203, 204, 211, 212, 213 novos).
+  Mais ligações a partes da Missa do C&C encontradas depois: 173, 179, 182, 183, 208, 209.
+  Totais: 93 ligados (47 com letra «por transcrever» preenchida; os rascunhos de transcrição desses ficam limpos),
+  170 novos (números 2322–2491; o hino é o 2491, ref «000»).
+- 18 dez, produção: passo 1 (fonte ejns: restrição + `sources`) aplicado. Passo 2: 135 ficheiros em
+  `livros/ejns/` + `livros/ejns.pdf` (17,4 MB), carregados por uma função temporária `carregar-ejns` com segredo de
+  uso único `EJNS_UPLOAD_TOKEN`; função e segredo apagados a seguir (a função responde 404).
+- Passo 3 por aprovar: publicar `conteudo` e `pdf-texto` com o livro (commit 61fed2b). Passo 4 por aprovar: dados
+  (SQL gerado no rascunho, `passo3.sql`, ensaiado com rollback: +170 cânticos, 263 fontes/recortes/etiquetas,
+  «por transcrever» 99→52).
 
 ## Mudanças de código previstas
 - `supabase/functions/conteudo/index.ts`: `BOOKS` e a expressão dos recortes (só `songbook|canti2024`).
