@@ -115,10 +115,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   botão vermelho cheio.
 - Página inicial (Coro e acima): a secção «Cancioneiro» só conta e lista cânticos do Cancioneiro (`catSongs`). No fim, a
   secção «Todos os cânticos» (`TEMAS` em app.js, não aparece no menu Coleções nem se escolhe em «Editar cântico») junta
-  todos os cânticos de todas as fontes em 7 categorias fixas, aprovadas pelo Tiago (um cântico pode estar em várias):
-  Liturgia e Missa · Espirituais e gospel · Cânticos do Movimento · Infantis · Gestos · Populares e tradicionais ·
+  todos os cânticos de todas as fontes em 8 categorias fixas, aprovadas pelo Tiago (um cântico pode estar em várias):
+  Liturgia e Missa · Espirituais e gospel · Louvor e oração (v306) · Cânticos do Movimento · Infantis · Gestos · Populares e tradicionais ·
   Pop, rock e canções de autor. Vêm das etiquetas dos livros (regras em `TEMAS`) e, para os cânticos sem nenhuma dessas,
-  de uma etiqueta `song_tags` com `grp = 'Tema'` atribuída por esta sessão (507 classificados em 2026-10-11). **Tarefa
+  de uma etiqueta `song_tags` com `grp = 'Tema'` atribuída por esta sessão (507 classificados em 2026-10-11; 114 do Cancioneiro EJNS em 2026-12-18). **Tarefa
   contínua**: quando entram cânticos novos ou de novas fontes, classificar os que ficam sem categoria (consulta abaixo) e
   inserir a etiqueta «Tema» na base de dados. Os cânticos sem nenhuma categoria são os que não cumprem as regras de
   `TEMAS` nem têm etiqueta «Tema» (consulta no fim deste ficheiro).
@@ -254,7 +254,14 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   da 2.ª abertura em diante cartão no fundo (#inst-card, «×» esconde 14 dias: cancioneiro.instalar.cartao) em vez de
   abrir o Perfil. FUN-111/112/113 atualizados.
 
-**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v304 (main = perfis-tmp = ramo de trabalho), conteudo v54
+- v305 (18 dez, publicada pela webapp): notificações (sessão notificações).
+
+- v306 (18 dez, pedido do Tiago, INT-14): tema novo «Louvor e oração» em «Todos os cânticos» (8.º; regra: EJNS «Músicas a
+  Maria»); «Populares e tradicionais» passa a incluir EJNS «Natal». 114 etiquetas Tema nos cânticos EJNS só em «Cânticos»
+  (21 Liturgia, 14 Pop, 2 Populares, 77 Louvor e oração), aprovadas pelo Tiago. Consulta do fim do ficheiro atualizada
+  (Librone, Coros & Companhia, EJNS): 0 sem categoria. INT-14/15 e FUN-46 alinhados.
+
+**PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v306 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
 v287 (pedido do Tiago, 12 dez): «Gerar de URL» deixa de ler a área de transferência ao abrir (o «Paste» do iPhone aparecia
 por cima do formulário); a janela tem «Colar» (#app-dlg-extra, appDialog paste:) e só vem preenchida onde o browser já
@@ -658,8 +665,11 @@ where s.approved is not false and s.language <> 'la' and s.version_of is null
   and not exists (select 1 from song_tags t where t.song_slug = s.slug and (
     t.grp = 'Tema' or t.grp = 'Coro CLU — momento'
     or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
-    or (t.grp = 'CANTI 2024' and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini',
-        'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
+    or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia',
+        'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
+    or t.grp = 'Coros & Companhia'
+    or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso',
+        'Cordeiro de Deus', 'Músicas a Maria', 'Natal'))
     or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs',
         'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
 order by s.title;

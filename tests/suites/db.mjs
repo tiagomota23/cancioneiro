@@ -462,13 +462,14 @@ export default async function (level) {
           or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
           or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
           or t.grp = 'Coros & Companhia' -- regras de TEMAS em app.js (v250: Librone dei canti; v226: Coros & Companhia)
+          or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal')) -- v306
           or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs', 'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
       order by s.slug`);
     return r.length ? { warn: `${r.length} cânticos sem categoria (a classificar pela sessão principal): ${r.slice(0, 8).map(x => x.slug).join(', ')}` } : true;
   }, { sev: 'baixa' });
   await t('INT-15', 'Etiquetas «Tema» só com os nomes das categorias de «Todos os cânticos» (v191: sem «Infantis e de gestos»)', async () => {
     const r = await sql(`select tag, count(*)::int n from public.song_tags where grp = 'Tema' group by 1 order by 1`);
-    const ok = ['Liturgia e Missa', 'Espirituais e gospel', 'Cânticos do Movimento', 'Infantis', 'Gestos', 'Populares e tradicionais', 'Pop, rock e canções de autor'];
+    const ok = ['Liturgia e Missa', 'Espirituais e gospel', 'Cânticos do Movimento', 'Infantis', 'Gestos', 'Populares e tradicionais', 'Pop, rock e canções de autor', 'Louvor e oração'];
     const bad = r.filter(x => !ok.includes(x.tag));
     return bad.length ? 'etiquetas Tema desconhecidas: ' + bad.map(x => `${x.tag} (${x.n})`).join(', ') : { pass: r.map(x => `${x.tag} ${x.n}`).join(', ') };
   }, { sev: 'baixa' });
