@@ -91,7 +91,7 @@ Nunca letras nem emails nas notificações.
 - **Em produção, v305** (publicada a 18 dez ~15:45 UTC e servida pelo Pages; main = perfis-tmp = 7fa3407). Os 4 passos
   foram autorizados pelo Tiago um a um: push.sql aplicado e verificado; segredo VAPID_PRIVATE_KEY (pública em
   config.js); função push v1 (verify_jwt false; POST com a caixa vazia → 200 {"events":[]}); app v305.
-- Avisadas: webapp (pode subir versão), testes (FUN-114..117; sugeridos SEG-60 e MAN-04), design (interface nova).
+- Avisadas: webapp (pode subir versão), design (sem desvios; entra no mapa com o OK do Tiago), testes: FUN-114..117 e, escritos pela sessão testes, SEG-60 (RLS e privilégios das tabelas e funções push, em rollback) e MAN-04 (entrega real); entram na semanal de 21/12.
 - **Por confirmar:** a primeira entrega real (o Tiago liga as notificações e alguém publica uma folha num grupo dele;
   quem publica não é avisado). Ver depois: `select kind, ref, created_at, sent_at, sent from push_outbox order by id desc`
   e `select platform, last_ok_at, last_fail_at, fails from push_subs` (sem endpoints nem chaves no ecrã).
