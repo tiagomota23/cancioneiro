@@ -193,7 +193,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
-- Pendente com a webapp: .login-inapp .inst-note ilegível (cinzento sobre verde); quando corrigir, trocar `login-outra-app`.
+- Na próxima versão com mudança visual (v304?): trocar a imagem `login-outra-app` (.login-inapp .inst-note passou a --on-brand em main, 18 dez).
 - Pendente com o Tiago: sistema de design sem os componentes da v303 (.inst-steps, .inst-qr, .inst-lead/.inst-note,
   .login-inapp) — propor cartão «Instalar» quando ele quiser.
 
