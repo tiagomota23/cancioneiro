@@ -41,9 +41,9 @@ export default async function (level) {
     }
     return bad.length ? bad.join('; ') : true;
   });
-  await t('LNK-02', 'manifest.json: ícones existem, start_url e scope relativos', () => {
+  await t('LNK-02', 'manifest.json: ícones, capturas e ícones dos atalhos existem; start_url e scope relativos', () => {
     const m = JSON.parse(read('manifest.json'));
-    const miss = m.icons.filter(i => !exists(i.src)).map(i => i.src);
+    const miss = [...m.icons, ...(m.screenshots || []), ...(m.shortcuts || []).flatMap(x => x.icons || [])].filter(i => !exists(i.src)).map(i => i.src);
     if (miss.length) return 'ícones em falta: ' + miss.join(', ');
     return (m.start_url === './' && m.scope === './') || `start_url ${m.start_url}, scope ${m.scope}`;
   });
@@ -118,7 +118,7 @@ export default async function (level) {
     try { tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /(^|\/)songs\.json$|^seed\//.test(f)); } catch (e) { /* sem git */ }
     return [...bad.filter(f => tracked.includes(f)), ...tracked].length ? 'versionado: ' + [...new Set(tracked)].join(', ') : true;
   }, { sev: 'alta' });
-  await t('SEG-07', 'Ficheiros vendor (pdf.js, pdf-lib) iguais à referência', () => {
+  await t('SEG-07', 'Ficheiros vendor (pdf.js, pdf-lib, qrcode-generator 1.4.4 desde a v303) iguais à referência', () => {
     const ref = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/baseline.json'), 'utf8')).vendor;
     const bad = Object.entries(ref).filter(([f, h]) => !exists(f) || sha256(fs.readFileSync(path.join(ROOT, f))) !== h).map(([f]) => f);
     return bad.length ? 'alterado: ' + bad.join(', ') + ' (se foi intencional, atualizar tests/baseline.json)' : true;

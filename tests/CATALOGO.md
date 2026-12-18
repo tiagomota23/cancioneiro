@@ -164,7 +164,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | ID | O que se verifica | Como | Grav. | Freq. | Estado |
 |---|---|---|---|---|---|
 | LNK-01 | Todos os href/src locais de index, admin, drive, privacidade existem | static | média | V | ✓ |
-| LNK-02 | manifest.json: ícones existem; start_url/scope relativos | static | média | V | ✓ |
+| LNK-02 | manifest.json: ícones, capturas e ícones dos atalhos existem; start_url/scope relativos (v302) | static | média | V | ✓ (v302) |
 | LNK-03 | Ficheiros referidos pelo app.js (vendor, worker, sw) existem | static | média | V | ✓ |
 | LNK-10 | Página publicada responde 200 | live | alta | V | ✓ |
 | LNK-11 | Versão publicada = repositório (index ?v=, app.js, sw.js) | live | alta | V | ✓ |
@@ -262,7 +262,7 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 | SEG-04 | Nenhum segredo no repositório (só a chave anon) | static | crítica | V | ✓ |
 | SEG-05 | config.js só tem role=anon | static | crítica | V | ✓ |
 | SEG-06 | Nenhuma letra versionada | static | alta | V | ✓ |
-| SEG-07 | vendor (pdf.js, pdf-lib) iguais à referência (`tests/baseline.json`) | static | alta | V | ✓ |
+| SEG-07 | vendor (pdf.js, pdf-lib, qrcode-generator 1.4.4 desde a v303) iguais à referência (`tests/baseline.json`) | static | alta | V | ✓ |
 | SEG-08 | CORS do conteudo; OIDC em backup/gravacoes (repo, ramo, workflow — backup: copia-diaria.yml desde 2 dez —, RS256) | static | alta | V | ✓ (v268) |
 | SEG-09 | Workflows: permissões mínimas, ações com versão | static | alta | V | ✓ |
 | SEG-10 | novos.sql tem o filtro `approved` (compara com DB-RLS-05) | static | baixa | V | ✓ |
@@ -382,7 +382,10 @@ Catálogo atualizado até à **v300** (2026-12-14). Última corrida: completa v3
 |---|---|---|---|---|---|
 | COM-01 | Computador (1280×800, rato) | ui | média | V | ✓ |
 | COM-02 | WebKit (Safari) com Playwright | ui | média | V | – sem WebKit |
-| COM-03 | Manifest PWA válido | ui | média | V | ✓ |
+| COM-03 | Manifest PWA válido; v302: id «./», description, ícones maskable 192/512 separados, capturas narrow, atalhos com name/url | ui | média | V | ✓ (v302) |
+| COM-03b | Com a app instalada pede storage.persist (uma vez); no browser não pede (v302) | ui | baixa | V | ✓ (v302) |
+| FUN-111 | Instalar adaptado: iPhone Safari (3 passos, barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome iPhone, dentro de outra app (Copiar endereço), Android Samsung, computador (QR) (v303) | ui | média | V | ✓ (v303) |
+| FUN-112 | Entrada dentro de outra app (Instagram no iPhone): aviso #login-inapp com «Copiar endereço»; no Safari não aparece (v303) | ui | média | V | ✓ (v303) |
 | MAN-01 | iPhone Safari: abrir, entrar, instalar no ecrã principal, app instalada abre offline | manual | alta | M | ☐ |
 | MAN-02 | Android Chrome: instalar (beforeinstallprompt), partilha, microfone | manual | alta | M | ☐ |
 | MAN-03 | iPad / ecrã grande e Safari no Mac (janela de entrada Google) | manual | média | M | ☐ |

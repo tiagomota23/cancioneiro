@@ -3,9 +3,9 @@
 // preciso, para não pesar no app.js. Recebe da app (app.js) o que usa, em X (ver pushLoad() em app.js).
 // No iPhone/iPad só há notificações com a app no ecrã principal (iOS ≥ 16.4); no Safari normal não há PushManager.
 export function init(X) {
-  const { $, esc, sb, store, CFG, DEMO, PUSH_KEY, toast, appAlert, installApp, standalone, session } = X;
+  const { $, esc, sb, store, CFG, DEMO, PUSH_KEY, toast, appAlert, installApp, installKind, standalone, session } = X;
   const ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ios = /^(ios|inapp-ios)$/.test(installKind()); // iPhone/iPad (no Safari, noutro browser ou dentro de outra app)
   const phone = ios || /Android/.test(ua);
   const can = () => 'serviceWorker' in navigator && !!window.PushManager && 'Notification' in window && !!CFG.VAPID_PUBLIC_KEY;
   const platform = () => ios ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : 'outro';
@@ -60,7 +60,7 @@ export function init(X) {
         (note ? `<p class="small push-note">${esc(note)}</p>` : '') +
         (how ? `<p><button type="button" class="install-line push-how"><span>Como adicionar ao ecrã principal</span></button></p>` : '');
       const b = el.querySelector('.push-sw'), h = el.querySelector('.push-how');
-      if (h) h.onclick = installApp;
+      if (h) h.onclick = () => installApp('push'); // guia de instalação da v303 (estatísticas: from = push)
       if (ok) b.onclick = async () => {
         b.disabled = true;
         try {

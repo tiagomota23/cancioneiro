@@ -84,8 +84,8 @@ function mockSupabase(mode, songs, calls) {
 
 async function open(o = {}) {
   const ctx = await (o.engine || browser).newContext({ viewport: o.viewport || { width: W, height: H }, deviceScaleFactor: 1, isMobile: o.isMobile ?? true, hasTouch: o.hasTouch ?? true,
-    colorScheme: o.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: o.sw ? 'allow' : 'block', permissions: o.permissions || [], ...(o.ua ? { userAgent: o.ua } : {}) });
-  const init = { cols: o.cols || demoCols(), tour: !!o.tour, extra: o.storage || {}, sess: o.real ? session() : null, favs: o.favs || ['salve_regina', 'amazing_grace'] };
+    colorScheme: o.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: o.sw ? 'allow' : 'block', permissions: o.permissions || [], ...(o.userAgent ? { userAgent: o.userAgent } : {}) });
+  const init = { cols: o.cols || demoCols(), tour: !!o.tour, extra: o.storage || {}, sess: o.real && !o.noSession ? session() : null, favs: o.favs || ['salve_regina', 'amazing_grace'] };
   await ctx.addInitScript(i => {
     if (sessionStorage.getItem('teste.init')) return; sessionStorage.setItem('teste.init', '1');
     localStorage.clear();
@@ -97,7 +97,7 @@ async function open(o = {}) {
     if (i.sess) set('sb-hmfjbyiesghqhwhqgnem-auth-token', i.sess);
     for (const [k, v] of Object.entries(i.extra)) set(k, v);
   }, init);
-  if (o.init) await ctx.addInitScript(o.init, o.initArg); // v303: APIs do browser simuladas (ex.: notificações push)
+  if (o.initScript) await ctx.addInitScript(o.initScript, o.initArg); // v302: ex.: simular a app instalada
   const songs = o.songs || fixture;
   const calls = [];
   await ctx.route(/^https:\/\//, external);
@@ -1270,7 +1270,7 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  // ---------- Notificações push (v303, sessão notificações): APIs do browser simuladas; o servidor é o Supabase simulado ----------
+  // ---------- Notificações push (v303, sessão notificações): APIs do browser simuladas (opções initScript, userAgent, vapid de open()); o servidor é o Supabase simulado ----------
   const VAPID_T = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'; // chave pública de exemplo (RFC 8292)
   const pushInit = st => {
     window.__push = { asked: 0, subs: 0, unsubs: 0 };
@@ -1285,7 +1285,7 @@ async function suites(full) {
   const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1';
   await t('FUN-111', 'Notificações (v303, modo real simulado): o interruptor no Perfil só pede licença depois do toque; ligar grava a subscrição (push_subscribe), desligar apaga-a (push_unsubscribe)', async () => {
     let r = true;
-    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, init: pushInit, initArg: {}, wait: '#rows li a', timeout: 20000 }, async ({ page, calls }) => {
+    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, initScript: pushInit, initArg: {}, wait: '#rows li a', timeout: 20000 }, async ({ page, calls }) => {
       await page.click('#btn-perfil'); await sleep(700);
       const sw = '#perfis-push .push-sw';
       if (!(await page.$(sw))) { r = 'sem interruptor de notificações no Perfil'; return; }
@@ -1305,7 +1305,7 @@ async function suites(full) {
   }, { sev: 'alta' });
   await t('FUN-112', 'Notificações no iPhone sem a app no ecrã principal (v303): interruptor desativado, aviso «só com a app no ecrã principal» e «Como adicionar»', async () => {
     let r = true;
-    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, ua: IPHONE, init: pushInit, initArg: { noPush: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+    await withApp({ real: { role: 'coro' }, vapid: VAPID_T, userAgent: IPHONE, initScript: pushInit, initArg: { noPush: true }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
       await page.click('#btn-perfil'); await sleep(700);
       const s = await page.evaluate(() => { const b = document.querySelector('#perfis-push .push-sw'); return b && { dis: b.disabled, txt: document.querySelector('#perfis-push').textContent }; });
       if (!s) { r = 'sem a secção de notificações'; return; }
@@ -1320,7 +1320,7 @@ async function suites(full) {
   }, { sev: 'média' });
   await t('FUN-113', 'Notificações bloqueadas nas definições (v303): interruptor desativado e explicação de onde as permitir', async () => {
     let r = true;
-    await withApp({ real: { role: 'cancioneiro' }, vapid: VAPID_T, init: pushInit, initArg: { perm: 'denied' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
+    await withApp({ real: { role: 'cancioneiro' }, vapid: VAPID_T, initScript: pushInit, initArg: { perm: 'denied' }, wait: '#rows li a', timeout: 20000 }, async ({ page }) => {
       await page.click('#btn-perfil'); await sleep(700); // perfil Cancioneiro: a secção está na janela «i»
       const s = await page.evaluate(() => { const b = document.querySelector('#info-push .push-sw'); return b && { dis: b.disabled, txt: document.querySelector('#info-push').textContent }; });
       if (!s) { r = 'sem a secção de notificações na janela «i»'; return; }
@@ -3587,6 +3587,59 @@ async function suites(full) {
     const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
     const sizes = m.icons.map(i => i.sizes);
     if (!sizes.includes('192x192') || !sizes.includes('512x512')) return 'ícones: ' + sizes.join(',');
-    return (m.display === 'standalone' && !!m.name && !!m.theme_color) || 'manifest incompleto';
+    if (m.display !== 'standalone' || !m.name || !m.theme_color) return 'manifest incompleto';
+    // v302: identidade fixa, descrição e capturas (instalação mais rica no Android), ícones adaptáveis à parte
+    if (m.id !== './' || !m.description) return 'sem id «./» ou sem description';
+    const mask = m.icons.filter(i => i.purpose === 'maskable').map(i => i.sizes);
+    if (!mask.includes('192x192') || !mask.includes('512x512')) return 'ícones maskable: ' + mask.join(',');
+    if (m.icons.some(i => /any maskable|maskable any/.test(i.purpose || ''))) return 'ícone com «any maskable» (devem ser separados)';
+    if (!(m.screenshots || []).some(x => x.form_factor === 'narrow')) return 'sem capturas narrow';
+    return (m.shortcuts || []).every(x => x.url && x.name) || 'atalho sem name/url';
   });
+  await t('FUN-111', 'Instalar (v303): guia adaptado — iPhone Safari (3 passos, Partilhar na barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome no iPhone (barra do endereço), dentro de outra app (Copiar endereço), Android Samsung («Adicionar página a»), computador (código QR)', async () => {
+    const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
+    const IOS26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+    const CRIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.0.0 Mobile/15E148 Safari/604.1';
+    const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
+    const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36';
+    const bad = [];
+    const dlg = async (o) => {
+      let out = '';
+      await withApp({ perfil: 'coro', ...o }, async ({ page }) => {
+        await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.getElementById('perfis-install').click(); });
+        await sleep(900);
+        out = await page.evaluate(() => { const d = document.getElementById('app-dlg'); return d.open ? (document.getElementById('app-dlg-title').textContent + ' | ' + d.innerText + ' | svg:' + !!d.querySelector('.inst-qr svg') + ' | li:' + d.querySelectorAll('.inst-steps li').length) : 'fechada'; });
+      });
+      return out;
+    };
+    const ios = await dlg({ userAgent: IOS }); if (!/li:3/.test(ios) || !/barra de baixo/.test(ios)) bad.push('iPhone: ' + ios.slice(0, 160));
+    const i26 = await dlg({ userAgent: IOS26 }); if (!/menu ⋯/.test(i26) || !/Abrir como app web/.test(i26)) bad.push('Safari 26: ' + i26.slice(0, 160));
+    const cr = await dlg({ userAgent: CRIOS }); if (!/barra do endereço/.test(cr)) bad.push('Chrome iPhone: ' + cr.slice(0, 160));
+    const ia = await dlg({ userAgent: INAPP }); if (!/Abrir no browser/.test(ia) || !/Copiar endereço/.test(ia)) bad.push('outra app: ' + ia.slice(0, 160));
+    const sm = await dlg({ userAgent: SAMSUNG }); if (!/Adicionar página a/.test(sm)) bad.push('Samsung: ' + sm.slice(0, 160));
+    const pc = await dlg({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } }); if (!/svg:true/.test(pc) || !/Instalar no telemóvel/.test(pc)) bad.push('computador: ' + pc.slice(0, 160));
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'média' });
+  await t('FUN-112', 'Entrada dentro de outra app (v303, modo real sem sessão): Instagram no iPhone mostra o aviso #login-inapp com «Copiar endereço»; no Safari não aparece', async () => {
+    const INAPP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0';
+    const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
+    let r = true;
+    const see = async ua => { let v; await withApp({ real: { role: 'coro' }, noSession: true, userAgent: ua, wait: '#view-login:not([hidden])', timeout: 20000 }, async ({ page }) => {
+      v = await page.evaluate(() => { const b = document.getElementById('login-inapp'); return { shown: !!b && !b.hidden && !!b.offsetParent, btn: document.getElementById('login-inapp-btn').textContent }; }); }); return v; };
+    const a = await see(INAPP); if (!a.shown || a.btn !== 'Copiar endereço') r = 'Instagram: ' + JSON.stringify(a);
+    const b = await see(IOS); if (b.shown) r = 'Safari: aviso visível';
+    return r;
+  }, { sev: 'média' });
+  await t('COM-03b', 'PWA (v302): com a app instalada pede ao browser para guardar os dados de forma persistente (storage.persist); no browser não pede', async () => {
+    const init = standalone => {
+      window.__persist = 0;
+      const st = navigator.storage; st.persisted = async () => false; st.persist = async () => { window.__persist++; return true; };
+      if (standalone) { const mm = window.matchMedia.bind(window); window.matchMedia = q => /display-mode: standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q); }
+    };
+    let r = true;
+    await withApp({ perfil: 'coro', initScript: init, initArg: true }, async ({ page }) => { const n = await page.evaluate(() => window.__persist); if (n !== 1) r = `instalada: persist chamado ${n} vezes (esperado 1)`; });
+    if (r !== true) return r;
+    await withApp({ perfil: 'coro', initScript: init, initArg: false }, async ({ page }) => { const n = await page.evaluate(() => window.__persist); if (n !== 0) r = `no browser: persist chamado ${n} vezes (esperado 0)`; });
+    return r;
+  }, { sev: 'baixa' });
 }
