@@ -56,7 +56,10 @@ Lista completa no rascunho da sessão (`ejns-correspondencias.md`).
 - 18 dez, produção: passo 1 (fonte ejns: restrição + `sources`) aplicado. Passo 2: 135 ficheiros em
   `livros/ejns/` + `livros/ejns.pdf` (17,4 MB), carregados por uma função temporária `carregar-ejns` com segredo de
   uso único `EJNS_UPLOAD_TOKEN`; função e segredo apagados a seguir (a função responde 404).
-- Passo 3 por aprovar: publicar `conteudo` e `pdf-texto` com o livro (commit 61fed2b). Passo 4 por aprovar: dados
+- 18 dez, passo 3: antes de publicar, o body em produção (GET …/functions/<nome>/body, ESZIP com a fonte em JSON)
+  foi comparado com o main: iguais. Ramo enviado para main e perfis-tmp (4558d43, app.js sem subir a versão; a webapp
+  publica-o na próxima versão). Publicados `conteudo` v57 (com busca.js) e `pdf-texto` v8, verify_jwt false.
+- Passo 4 por aprovar: dados
   (SQL gerado no rascunho, `passo3.sql`, ensaiado com rollback: +170 cânticos, 263 fontes/recortes/etiquetas,
   «por transcrever» 99→52).
 
