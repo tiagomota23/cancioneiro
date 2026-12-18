@@ -342,7 +342,7 @@ dialog form { text-align: right; }
 .inst-card { position: fixed; z-index: 40; left: calc(10px + var(--safe-left)); right: calc(10px + var(--safe-right)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; background: var(--surface); color: var(--text);
   border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 6px 24px color-mix(in srgb, var(--shadow) 18%, transparent); font-size: var(--fs-small); line-height: 1.35; }
-.inst-card img { flex: none; border-radius: 8px; }
+.inst-card img { flex: none; border-radius: var(--radius-sm); }
 .inst-card p { margin: 0; flex: 1 1 auto; }
 .inst-card b { display: block; color: var(--accent); }
 .inst-card-ok { flex: none; height: var(--h-btn-sm); padding: 0 14px; border: 0; border-radius: var(--pill); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-small)/1 var(--sans); }
