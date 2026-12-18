@@ -73,6 +73,10 @@ const demoCols = () => {
 };
 
 // grupo, título, endereço, perfil, tema, ação antes da imagem, página inteira?
+const UA_IPHONE18 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+const UA_IPHONE26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const UA_INSTAGRAM = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0.0 (iPhone15,2; iOS 18_5; pt_PT; pt; scale=3.00; 1179x2556)';
+const installAct = async p => { await sleep(500); await p.evaluate(() => document.getElementById('btn-perfil').click()); await sleep(600); await p.evaluate(() => document.getElementById('perfis-install').click()); await sleep(900); };
 export const SCREENS = [
   { id: 'login', group: 'Entrada', title: 'Entrar com Google', q: 'semconta', wait: '#view-login:not([hidden])' },
   { id: 'indice', group: 'Listas', title: 'Índice (Maestro)', perfil: 'maestro', full: true },
@@ -111,6 +115,12 @@ export const SCREENS = [
   { id: 'bo-templates', group: 'Gestão', title: 'Templates de folha', hash: '#/bo/templates', full: true },
   { id: 'bo-fontes', group: 'Gestão', title: 'Fontes', hash: '#/bo/fontes', full: true },
   { id: 'bo-grupos', group: 'Gestão', title: 'Grupos', hash: '#/bo/grupos', full: true },
+  // v303: instalar adaptado ao browser (userAgent de iPhone, de outra app e de computador)
+  { id: 'instalar-iphone', group: 'Instalar', title: 'Adicionar ao ecrã principal — iPhone (Safari 18)', ua: UA_IPHONE18, act: installAct },
+  { id: 'instalar-iphone26', group: 'Instalar', title: 'Adicionar ao ecrã principal — iPhone (Safari 26)', ua: UA_IPHONE26, act: installAct },
+  { id: 'instalar-pc', group: 'Instalar', title: 'Instalar no telemóvel — no computador (código QR)', desktop: true, act: installAct },
+  { id: 'abrir-browser', group: 'Instalar', title: 'Abrir no browser — dentro de outra app (Instagram)', ua: UA_INSTAGRAM, act: installAct },
+  { id: 'login-outra-app', group: 'Entrada', title: 'Entrar — dentro de outra app (Instagram)', q: 'semconta', ua: UA_INSTAGRAM, wait: '#view-login:not([hidden])' },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache
@@ -122,7 +132,7 @@ async function external(route) {
   return r ? route.fulfill({ status: r.status, contentType: r.contentType, body: r.body, headers: { 'access-control-allow-origin': '*' } }) : route.abort();
 }
 export async function openScreen(browser, s) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: !s.desktop, hasTouch: !s.desktop, ...(s.ua ? { userAgent: s.ua } : {}),
     colorScheme: s.scheme || 'light', locale: 'pt-PT', timezoneId: 'Europe/Lisbon' });
   await ctx.addInitScript(({ cols, tour }) => {
     if (sessionStorage.getItem('mapa.init')) return; sessionStorage.setItem('mapa.init', '1');
