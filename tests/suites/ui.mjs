@@ -1293,11 +1293,11 @@ async function suites(full) {
     });
     return r;
   }, { sev: 'média' });
-  await t('FUN-120', 'Letras sem rede (v308, modo real simulado): ao abrir, um pedido offline guarda as letras do Cancioneiro e das folhas (IndexedDB); sem rede, um cântico nunca aberto mostra a letra guardada; ao reabrir na mesma semana não volta a pedir; v309: depois só pede os cânticos mudados', async () => {
+  await t('FUN-120', 'Letras sem rede (v308, modo real simulado): ao abrir, um pedido offline guarda as letras do Cancioneiro e das folhas (IndexedDB); sem rede, um cântico nunca aberto mostra a letra guardada; ao reabrir na mesma semana não volta a pedir; v309: depois só pede os cânticos mudados; v310: só no perfil Cancioneiro — no Coro guarda as letras abertas', async () => {
     const MARK = 'Linha guardada para usar sem rede';
     const conteudo = op => op === 'offline' ? { body: { at: 'carimbo-1', songs: { amazing_grace: [[{ type: 'verse', lines: [MARK, 'segunda linha'] }], null, 0] } } } : null;
     const bad = [];
-    await withApp({ real: { role: 'coro', conteudo }, wait: '#rows li a', timeout: 20000 }, async ({ page, ctx, calls }) => {
+    await withApp({ real: { role: 'cancioneiro', conteudo }, wait: '#rows li a', timeout: 20000 }, async ({ page, ctx, calls }) => {
       await sleep(5000);
       const n1 = calls.filter(c => /^offline/.test(c)).length;
       if (n1 !== 1) bad.push(`pedidos offline ao abrir: ${n1} (esperado 1)`);
@@ -1318,6 +1318,18 @@ async function suites(full) {
       if (inc.length !== 1 || inc[0] !== 'offline:amazing_grace') bad.push('incremental: ' + JSON.stringify(inc));
       const kept = await page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-offline'); r.onsuccess = () => { const d = r.result; const q = d.transaction('letras').objectStore('letras').count(); q.onsuccess = () => { ok(q.result); d.close(); }; }; r.onerror = () => ok(-1); }));
       if (kept !== 1) bad.push('cópia no IndexedDB: ' + kept);
+    });
+    // v310: no perfil Coro não há descarga; a letra aberta com rede fica guardada e abre sem rede depois de reabrir a app
+    await withApp({ real: { role: 'coro', conteudo }, wait: '#rows li a', timeout: 20000 }, async ({ page, ctx, calls }) => {
+      await sleep(5000);
+      if (calls.some(c => /^offline/.test(c))) bad.push('Coro: pediu a cópia completa');
+      await page.evaluate(() => { location.hash = '#/cantico/santa_lucia'; }); await page.waitForSelector('#song .stanza', { timeout: 8000 }).catch(() => {}); await sleep(1500);
+      await page.evaluate(() => { location.hash = '#/'; for (const k of Object.keys(localStorage)) if (k.startsWith('cancioneiro.letras')) localStorage.removeItem(k); }); // sem a cache curta de letras: só o IndexedDB
+      await page.reload(); await page.waitForSelector('#rows li a', { timeout: 15000 }); await sleep(2000);
+      await ctx.setOffline(true);
+      await page.evaluate(() => { location.hash = '#/cantico/santa_lucia'; }); await page.waitForSelector('#song .stanza', { timeout: 8000 }).catch(() => {});
+      if (!(await count(page, '#song .stanza'))) bad.push('Coro: sem rede, o cântico já aberto não mostrou a letra guardada');
+      await ctx.setOffline(false);
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });

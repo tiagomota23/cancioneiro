@@ -557,6 +557,7 @@ Deno.serve(async (req) => {
     // parte (3 por hora, 6 por dia) e não gasta o limite de cânticos. Com «have» igual ao carimbo da recarga atual
     // responde só {same}: o telemóvel já tem tudo e não há tráfego.
     if (op === 'offline') {
+      if (lvl >= 2) return denied(); // v310: só o perfil Cancioneiro descarrega a cópia; Coro e Maestro guardam o que abrem
       const c = await songs();
       // v309: incremental — com «slugs», só esses (os que mudaram ou entraram no Cancioneiro desde a cópia)
       const only = Array.isArray(b.slugs) ? new Set(b.slugs.map(String).slice(0, 1000)) : null;

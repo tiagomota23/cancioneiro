@@ -118,7 +118,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-18 v309';
+  const APP_VERSION = '2026-12-18 v310';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -354,7 +354,7 @@
     if (o && lvl() < 3 && !(o.nc && lvl() >= 2)) { lyr.set(slug, o); return Promise.resolve(o); }
     if (!pending.has(slug)) pending.set(slug, api('song', { slug }).then(d => {
       const v = { lyrics: d.lyrics || [], translation: d.translation || null, edited: !!d.edited, nc: lvl() < 2, m: lvl() >= 3, draft: d.draft || null, u: lyrStamp(slug) };
-      lyr.set(slug, v); saveLyrCache();
+      lyr.set(slug, v); saveLyrCache(); if (offline) offline.put(slug, v); // v310: Coro/Maestro guardam o que abrem
       return v;
     }, e => {
       const k = !(e instanceof Limit) && offline && offline.get(slug, false);
@@ -2738,7 +2738,8 @@
   function renderOff() {
     for (const el of [$('perfis-off'), $('info-off')]) if (el) {
       const n = offline ? offline.count() : 0;
-      el.innerHTML = n ? `<h3>Sem rede</h3><p class="small">As letras de ${n} cânticos do Cancioneiro e das folhas estão guardadas neste aparelho (renovadas a ${new Date(offline.savedAt()).toLocaleDateString('pt-PT', { day: 'numeric', month: 'numeric' })}).</p>` : '';
+      const ch = offline && offline.chords(), d = n ? new Date(offline.savedAt()).toLocaleDateString('pt-PT', { day: 'numeric', month: 'numeric' }) : '';
+      el.innerHTML = n ? `<h3>Sem rede</h3><p class="small">${ch ? `As letras dos ${n} cânticos que já abriu` : `As letras de ${n} cânticos do Cancioneiro e das folhas`} estão guardadas neste aparelho (${ch ? 'a última' : 'renovadas'} a ${d}).</p>` : '';
     }
   }
   var instMod = null; // var: a página de entrada pode pedi-lo antes de esta linha correr
@@ -3556,7 +3557,7 @@
     want.forEach(sl => batching.add(sl));
     try {
       const d = await api('songs', { slugs: want });
-      for (const [sl, x] of Object.entries(d.songs || {})) if (!hasLyrics(sl)) lyr.set(sl, { lyrics: x.lyrics || [], translation: x.translation || null, edited: !!x.edited, nc: lvl() < 2, m: lvl() >= 3, draft: x.draft || null, u: lyrStamp(sl) });
+      for (const [sl, x] of Object.entries(d.songs || {})) if (!hasLyrics(sl)) { const v = { lyrics: x.lyrics || [], translation: x.translation || null, edited: !!x.edited, nc: lvl() < 2, m: lvl() >= 3, draft: x.draft || null, u: lyrStamp(sl) }; lyr.set(sl, v); if (offline) offline.put(sl, v); }
       saveLyrCache();
       return d;
     } finally { want.forEach(sl => batching.delete(sl)); }

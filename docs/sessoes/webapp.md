@@ -279,6 +279,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   cântico guardado com a lista (updated_at|edited_at) e pede só os mudados e os que entraram no Cancioneiro (op offline
   com «slugs»), no máximo de 6 em 6 h; os que o servidor não dá ficam em «none» até mudarem. Sem nada a pedir, um pedido
   vazio por semana confirma o acesso. Cópia completa só na 1.ª vez ou ao mudar de nível de acordes. FUN-120 alargado.
+- v310 (18 dez, pedido do Tiago): só o perfil Cancioneiro descarrega a cópia (conteudo op offline recusa lvl ≥ 2).
+  Coro e Maestro: on demand — cada letra que vem da rede (op song e lotes das folhas) fica no IndexedDB, sem limite
+  (offline.put). Uma cópia por nível de acordes (chaves u.<id>.n / u.<id>.c). app.js 349,6 KB (DES-01 no limite).
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
