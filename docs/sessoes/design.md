@@ -192,6 +192,9 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
+- Decisão do Tiago (18 dez): o mapa fica na v303 até à v305 (notificações + 3 ideias de instalação); sincronizar v304 e
+  v305 de uma vez. Captura do cartão #inst-card: localStorage cancioneiro.instalada=0, cancioneiro.instalar.v2=1,
+  cancioneiro.aberturas=1; Safari 26 para a seta .inst-arrow.left.
 - Pedido à webapp (18 dez, Tiago): 3 ideias da instalação da Árvore (passo do Safari 26 com o ícone da página, «Abrir no
   Safari» via x-safari-, cartão de instalar no fundo do ecrã com 14 dias). Quando chegar: recapturar `instalar-iphone26`,
   `abrir-browser`, `login-outra-app` e atualizar o cartão «Instalar a app».
