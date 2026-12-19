@@ -124,6 +124,7 @@ export const SCREENS = [
   // v305: proposta de instalar no fundo do ecrã (2.ª abertura no browser do telemóvel) e notificações no Perfil
   { id: 'instalar-cartao', group: 'Instalar', title: 'Proposta de instalar — cartão no fundo do ecrã', perfil: 'maestro', ua: UA_IPHONE26, ls: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 1 }, act: async () => { await sleep(2500); } },
   { id: 'notificacoes', group: 'Navegação', title: 'Perfil — Notificações (iPhone sem a app instalada)', ua: UA_IPHONE18, act: async p => { await sleep(500); await p.evaluate(() => document.getElementById('btn-perfil').click()); await sleep(800); await p.evaluate(() => { const h = document.querySelector('#perfis-push h3'); if (h) h.scrollIntoView({ block: 'start' }); }); await sleep(400); } },
+  { id: 'livro-seccao', group: 'Listas', title: 'Livro — uma secção (v314)', hash: '#/lista/livro-songbook', act: async p => { await p.evaluate(() => document.querySelector('a[href^="#/lista/livro-songbook."]').click()); await sleep(800); } },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache

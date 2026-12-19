@@ -23,9 +23,9 @@
 "gravacao": "635fbf0ecae23c9c08b8a1daf3240840",
 "indice-cancioneiro": "6bc064da9de29dac1088d5e5359b043e",
 "indice-escuro": "70786a43c0fc8ee0e0a1302ba0714bd5",
-"indice": "89264181619097de6422bd0dd9a859fc",
+"indice": "101db47dc78d9a9a0fa941fb6b387206",
 "info": "b5b861343240f7c49586a3dc3d1e6e39",
-"livro": "4459c786c7aaa97916940e953330b7ba",
+"livro": "e3d3bf1880c65ae60fc42d1f4b4fd939",
 "login": "b2a46b3704df4b66859d0cfe46b15a80",
 "novo-cantico": "6f7b0cefdbb0c1c3796d874a4d44002c",
 "novos": "2d97117bebd2c2ebf15f496c2e43bff8",
@@ -41,5 +41,6 @@
 "abrir-browser": "b756e7ddce790af03792b5afd41c047a",
 "login-outra-app": "4d871becf00b60b4be683e1c7db877ad",
 "instalar-cartao": "7b0337753dcc19ad8cfa2c25b5e2ac7a",
-"notificacoes": "ac78b128a0b00769da8cc737576409e9"
+"notificacoes": "ac78b128a0b00769da8cc737576409e9",
+"livro-seccao": "da71558551677e5e081b46ec9fded357"
 }

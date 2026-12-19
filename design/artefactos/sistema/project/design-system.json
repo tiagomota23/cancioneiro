@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-19T16:10:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v313)",
-  "note": "v313: sem pastilhas nem cores do livro (livro-verde e livro-azul retiradas); «pág. N» do Cancioneiro Azul simples nas listas, a página de cada livro dentro dele."
+  "at": "2026-12-19T16:45:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v314)",
+  "note": "v314: livros abrem pelo índice de secções; na secção, o nome do livro por cima do título (.list-kicker). Sem tokens novos."
  }
 }
