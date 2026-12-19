@@ -244,7 +244,7 @@ async function suites(full) {
       return { pass: `Canc. Azul ${r.n} cânticos, pág. 12 em 1.º` };
     });
   }, { sev: 'média' });
-  await t('FUN-122', 'Índice dos livros (v314, ?demo): abrir um livro mostra primeiro as secções do índice (#/lista/<livro>.<i>, com contagem, sem cânticos); a secção lista só os seus cânticos, com o nome do livro por cima do título da secção', () => withApp({ perfil: 'cancioneiro', hash: '#/lista/livro-verde' }, async ({ page }) => {
+  await t('FUN-122', 'Índice dos livros (v314, ?demo): abrir um livro mostra primeiro as secções do índice (#/lista/<livro>.<i>, com contagem, sem cânticos); a secção lista só os seus cânticos, com o nome do livro por cima do título da secção; secção vazia ou inexistente volta ao índice (v315)', () => withApp({ perfil: 'cancioneiro', hash: '#/lista/livro-verde' }, async ({ page }) => {
     await page.waitForSelector('#rows li a', { timeout: 8000 }).catch(() => {});
     const ix = await page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => ({ h: a.getAttribute('href'), t: a.querySelector('.t')?.textContent.trim(), n: +(a.querySelector('.n')?.textContent || 0) })));
     const lt = await page.evaluate(() => document.querySelector('#list-title')?.textContent.trim() || '');
@@ -255,7 +255,12 @@ async function suites(full) {
     const sec = await page.evaluate(() => ({ k: document.querySelector('#list-title .list-kicker')?.textContent.trim(), t: document.querySelector('#list-title')?.textContent.trim(), n: document.querySelectorAll('#rows a[href^="#/cantico/"]').length }));
     if (sec.k !== 'Cancioneiro Verde' || !sec.t.endsWith(ix[0].t)) return 'título da secção: ' + JSON.stringify(sec);
     if (sec.n !== ix[0].n) return `secção com ${sec.n} cânticos, índice diz ${ix[0].n}`;
-    return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') };
+    for (const h of ['#/lista/livro-verde.5', '#/lista/livro-verde.9']) {
+      await page.evaluate(h => { location.hash = h; }, h); await sleep(900);
+      const u = await page.evaluate(() => location.hash);
+      if (u !== '#/lista/livro-verde' || await count(page, '#rows a[href^="#/cantico/"]')) return `${h} não voltou ao índice (${u})`;
+    }
+    return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') + ' · secções vazias → índice' };
   }), { sev: 'média' });
   // ---- v232: pesquisa tolerante a erros (busca.js) ----
   // dentro de uma folha o endereço é #/cantico/<slug>/folha/<id>: fica só o slug

@@ -302,6 +302,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   azul 139/203/277/297/351 do índice geral, verde 171/245/319/345/413 derivadas dos cânticos com as duas páginas). Livros por etiqueta
   (Songbook, CANTI, EJNS, C&C, Librone): BOOKS_LIST.sx → secs do BOOKS. 27 comentários encurtados (DES-01). FUN-122 novo;
   FUN-121/118/47 passam pela secção.
+- v315 (19 dez, pedido do Tiago, nota do design): secção vazia ou inexistente (#/lista/<livro>.<i>) volta ao índice do livro
+  (location.replace, só depois de os cânticos carregarem). FUN-122 alargado.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.

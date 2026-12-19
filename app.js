@@ -118,7 +118,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-19 v314';
+  const APP_VERSION = '2026-12-19 v315';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1280,6 +1280,7 @@
       const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro));
       const pg = bk.pg || (bk.book && (s => pageIn(s, bk.book)));
       const all = pool.filter(bk.test);
+      if (secs && si !== undefined && allSongs.length && !(sec && all.some(sec.test))) { location.replace('#/lista/' + bid); return; } // secção vazia ou inexistente → índice
       if (secs && !sec) { rows.innerHTML = secs.map((x, i) => { const n = all.filter(x.test).length; return n ? `<li><a href="#/lista/${bid}.${i}"><span class="t">${esc(x.label)}</span><span class="n">${n}</span>${chev}</a></li>` : ''; }).join(''); return; }
       const list = (sec ? all.filter(sec.test) : all).sort(pg
         ? (a, b) => pg(a) - pg(b) || a.title.localeCompare(b.title, 'pt')
