@@ -76,8 +76,6 @@
   --dark-ink-soft: #9aa39e;     /* Autor, notas e número nas páginas dos cânticos. */
   --light-chord: #0e7f58;       /* Acordes. */
   --dark-chord: #5fcf90;        /* Acordes. */
-  --livro-verde: #3a8f3a;       /* Página no livro verde (edição antiga do Cancioneiro), nas linhas das listas (v311). */
-  --livro-azul: #3b78c4;        /* Página no livro azul (nova edição do Cancioneiro), nas linhas das listas (v311). */
   --light-title: #333;          /* Título do cântico. */
   --dark-title: #eef1ef;        /* Título do cântico. */
   --light-pdf-bg: #f2f2f2;      /* Fundo à volta das partituras. */
@@ -328,7 +326,6 @@ body::before {
 .rows mark { background: color-mix(in srgb, var(--shadow) 28%, transparent); color: var(--on-brand); border-radius: 2px; padding: 0 1px; }
 .rows .n { font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-align: right; }
 .rows .bp { display: block; font-size: var(--fs-small); letter-spacing: 0; text-transform: none; margin-top: 2px; white-space: nowrap; }
-.bp .ed-v { color: var(--livro-verde); } .bp .ed-a { color: var(--livro-azul); } .bp b { font-weight: 600; }
 .rows .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); opacity: .7; flex: none; }
 .status { text-align: center; font-size: var(--fs-small); padding: 16px; }
 
@@ -1307,7 +1304,7 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="shared-view no-session">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v311</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v313</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1371,7 +1368,7 @@ input.paste-on { padding-right: 84px !important; }
       <div class="meta"><span class="lang-chip">Latim</span></div>
       <div class="stanza verse"><div class="line">Salve, Regina, mater misericordiae,</div><div class="line">vita, dulcedo et spes nostra, salve.</div></div><div class="stanza verse"><div class="line">Ad te clamamus, exsules filii Hevae.</div><div class="line">Ad te suspiramus, gementes et flentes</div><div class="line">in hac lacrimarum valle.</div></div><div class="stanza verse"><div class="line">Eia ergo, advocata nostra,</div><div class="line">illos tuos misericordes oculos ad nos converte.</div></div><div class="stanza verse"><div class="line">Et Iesum, benedictum fructum ventris tui,</div><div class="line">nobis post hoc exsilium ostende.</div><div class="line">O clemens, o pia, o dulcis Virgo Maria.</div></div>
       <details class="tr-sec" data-k="sh:demo_salve_regina"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>Tradução em português</summary><div class="stanza verse"><div class="line">Salve, Rainha, mãe de misericórdia,</div><div class="line">vida, doçura e esperança nossa, salve.</div></div><div class="stanza verse"><div class="line">A vós bradamos, os degredados filhos de Eva.</div><div class="line">A vós suspiramos, gemendo e chorando</div><div class="line">neste vale de lágrimas.</div></div><div class="stanza verse"><div class="line">Eia, pois, advogada nossa,</div><div class="line">esses vossos olhos misericordiosos a nós volvei.</div></div><div class="stanza verse"><div class="line">E depois deste desterro mostrai-nos Jesus,</div><div class="line">bendito fruto do vosso ventre.</div><div class="line">Ó clemente, ó piedosa, ó doce sempre Virgem Maria.</div></div></details>
-      <p class="shared-foot">Partilhado do Cancioneiro · válido até 20/12, 14:25</p><p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p></article>
+      <p class="shared-foot">Partilhado do Cancioneiro · válido até 20/12, 15:44</p><p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p></article>
   </section>
 
   <!-- Gestão de utilizadores (perfil Gestor) -->
