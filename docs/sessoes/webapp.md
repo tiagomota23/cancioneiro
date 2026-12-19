@@ -287,6 +287,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   azul (A te canto = A ti canto); sem correspondência: «Eu não sou digno», «Monólogo de Judas», «O Mistério». Listas: «pág.
   <verde> <azul>» em verde/azul (tokens livro-verde/livro-azul); cântico: «pág. N do livro verde · pág. M do livro azul»;
   pesquisa por número procura nas duas (±1 como antes). FUN-121. app.js 349,9 KB.
+- v312 (19 dez, sessão design, aprovado pelo Tiago lá): contraste das páginas nas listas. Os números verde/azul liam-se
+  a 1,1–3,2:1 sobre o fundo de marca; passam a branco numa pílula da cor do livro (livro-verde #2e7d32 5,1:1, livro-azul
+  #2f6db5 5,3:1 com branco). Só tokens.json/theme.css e styles.css.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
