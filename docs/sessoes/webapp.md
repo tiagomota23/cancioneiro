@@ -291,6 +291,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - v312 (19 dez, sessão design, aprovado pelo Tiago lá): contraste das páginas nas listas. Os números verde/azul liam-se
   a 1,1–3,2:1 sobre o fundo de marca; passam a branco numa pílula da cor do livro (livro-verde #2e7d32 5,1:1, livro-azul
   #2f6db5 5,3:1 com branco). Só tokens.json/theme.css e styles.css.
+- v313 (19 dez, pedido do Tiago): em Livros, «Canc. Azul» (book_page_azul) e «Canc. Verde» (book_page), visíveis a todos,
+  cada um pela ordem e com a página desse livro (BOOKS_LIST.pg). Sai o livro «Cancioneiro» (livro-cancioneiro). Nas outras listas só
+  a página azul, sem caixa (saem as pílulas e os tokens livro-verde/livro-azul). Cântico: «pág. M do Canc. Azul · pág. N do Canc.
+  Verde». «Cancioneiro EJNS» passa a «Canc. EJNS» (gaveta, chip, título da secção; 263 etiquetas em song_files). fixture.mjs com
+  páginas fictícias. FUN-121 reescrito; FUN-118, FUN-31, FUN-35 atualizados.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.

@@ -150,8 +150,6 @@ body::before {
 .rows mark { background: color-mix(in srgb, var(--shadow) 28%, transparent); color: var(--on-brand); border-radius: 2px; padding: 0 1px; }
 .rows .n { font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-align: right; }
 .rows .bp { display: block; font-size: var(--fs-small); letter-spacing: 0; text-transform: none; margin-top: 2px; white-space: nowrap; }
-.bp .ed-v, .bp .ed-a { display: inline-block; padding: 0 6px; border-radius: var(--pill); color: var(--on-accent); font-weight: 600; line-height: 1.45; }
-.bp .ed-v { background: var(--livro-verde); } .bp .ed-a { background: var(--livro-azul); }
 .rows .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); opacity: .7; flex: none; }
 .status { text-align: center; font-size: var(--fs-small); padding: 16px; }
 

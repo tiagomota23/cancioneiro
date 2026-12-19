@@ -391,7 +391,7 @@ Catálogo atualizado até à **v305** (2026-12-18). Última corrida: completa v3
 | FUN-111 | Instalar adaptado: iPhone Safari (3 passos, barra de baixo), Safari 26 (menu ⋯, «Abrir como app web»), Chrome iPhone, dentro de outra app (Copiar endereço), Android Samsung, computador (QR) (v303) | ui | média | V | ✓ (v303) |
 | FUN-112 | Entrada dentro de outra app (Instagram no iPhone): aviso #login-inapp com «Copiar endereço»; no Safari não aparece (v303) | ui | média | V | ✓ (v303) |
 | FUN-113 | Proposta de instalar (install.js à parte): 1.ª abertura no telemóvel sem a app instalada abre «Instalar a app»; instalada não abre; 2.ª abertura: cartão no fundo, «×» esconde 14 dias (v305) | ui | baixa | V | ✓ (v304) |
-| FUN-121 | Páginas do livro verde (book_page) e do azul (book_page_azul): «12» encontra o da pág. 12 do azul; a linha mostra as duas páginas; o cântico diz «pág. N do livro verde · pág. M do livro azul» (v311) | ui | média | V | ✓ (v311) |
+| FUN-121 | Canc. Azul e Canc. Verde (v313): «12» encontra a pág. 12 do azul; nas listas só a página azul; num dos livros, a página e a ordem desse livro; o cântico diz «pág. M do Canc. Azul · pág. N do Canc. Verde»; perfil Cancioneiro vê os dois livros (v311, v313) | ui | média | V | ✓ (v313) |
 | MAN-01 | iPhone Safari: abrir, entrar, instalar no ecrã principal, app instalada abre offline | manual | alta | M | ☐ |
 | MAN-02 | Android Chrome: instalar (beforeinstallprompt), partilha, microfone | manual | alta | M | ☐ |
 | MAN-03 | iPad / ecrã grande e Safari no Mac (janela de entrada Google) | manual | média | M | ☐ |

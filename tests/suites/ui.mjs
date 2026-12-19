@@ -215,18 +215,31 @@ async function suites(full) {
       return bad.length ? bad.join('; ') : { pass: `«12»: ${r.slice(0, 4).length} primeiros na ordem; «99»: ${r99.length} resultados` };
     });
   }, { sev: 'média' });
-  await t('FUN-121', 'Páginas do livro verde e do azul (v311): «12» encontra o da pág. 12 do azul (verde 300) entre os primeiros; a linha mostra as duas páginas (verde e azul) e o cântico «pág. 300 do livro verde · pág. 12 do livro azul»', async () => {
-    const songs = fixture.map(x => ({ ...x, number: x.number === 12 ? 912 : x.number, book_page: null, book_page_azul: null }));
-    const s = songs.filter(x => !x.version_of && x.approved !== false && !songs.some(y => y.version_of === x.slug)).at(-1);
+  await t('FUN-121', 'Canc. Azul e Canc. Verde (v313): «12» encontra o da pág. 12 do azul; nas listas só a página azul, sem caixa; o cântico diz «pág. 12 do Canc. Azul · pág. 300 do Canc. Verde»; perfil Cancioneiro vê os dois livros na gaveta; no Canc. Verde, a página verde e a ordem do verde', async () => {
+    const songs = fixture.map(x => ({ ...x, number: x.number === 12 ? 912 : x.number }));
+    const s = songs.filter(x => x.cancioneiro && !x.version_of && x.approved !== false && !songs.some(y => y.version_of === x.slug)).at(-1);
     Object.assign(s, { book_page: 300, book_page_azul: 12, number: 2100, title: 'Teste azul' });
-    return withApp({ perfil: 'coro', songs }, async ({ page }) => {
+    const row = (page, sl) => page.evaluate(sl => { const a = [...document.querySelectorAll('#rows li a')]; const i = a.findIndex(x => x.getAttribute('href') === '#/cantico/' + sl); return { i, n: a.length, bp: i < 0 ? '' : (a[i].querySelector('.bp')?.textContent || ''), box: i < 0 ? 0 : a[i].querySelectorAll('.bp b').length, pgs: a.map(x => +((x.querySelector('.bp')?.textContent || '').match(/\d+/) || [0])[0]) }; }, sl);
+    return withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
       await page.fill('#search', '12'); await sleep(900);
-      const r = await page.evaluate(sl => { const a = [...document.querySelectorAll('#rows li a')]; const i = a.findIndex(x => x.getAttribute('href') === '#/cantico/' + sl); return { i, v: i < 0 ? '' : a[i].querySelector('.bp .ed-v')?.textContent, z: i < 0 ? '' : a[i].querySelector('.bp .ed-a')?.textContent }; }, s.slug);
+      let r = await row(page, s.slug);
       if (r.i < 0 || r.i > 1) return `«12»: posição ${r.i}`;
-      if (r.v !== '300' || r.z !== '12') return `linha: verde ${r.v}, azul ${r.z}`;
+      if (r.bp.trim() !== 'pág. 12' || r.box) return `linha da pesquisa: «${r.bp}» (${r.box} caixas)`;
       await page.click(`#rows a[href="#/cantico/${s.slug}"]`); await sleep(900);
       const n = await page.evaluate(() => document.querySelector('#song .num')?.textContent || '');
-      return /pág\. 300 do livro verde · pág\. 12 do livro azul/.test(n) || `cântico: «${n}»`;
+      if (!/pág\. 12 do Canc\. Azul · pág\. 300 do Canc\. Verde/.test(n)) return `cântico: «${n}»`;
+      await page.evaluate(() => { location.hash = '#/'; }); await sleep(700);
+      await page.click('#btn-menu'); await sleep(500);
+      const az = await page.evaluate(() => [...document.querySelectorAll('#az .t')].map(x => x.textContent.trim()));
+      if (!az.includes('Canc. Azul') || !az.includes('Canc. Verde')) return 'gaveta: ' + az.join(' | ');
+      await page.evaluate(() => { location.hash = '#/lista/livro-verde'; }); await sleep(900);
+      r = await row(page, s.slug);
+      if (r.bp.trim() !== 'pág. 300') return `Canc. Verde: «${r.bp}»`;
+      if (r.pgs.some((p, k) => k && p < r.pgs[k - 1])) return 'Canc. Verde fora da ordem: ' + r.pgs.join(',');
+      await page.evaluate(() => { location.hash = '#/lista/livro-azul'; }); await sleep(900);
+      r = await row(page, s.slug);
+      if (r.i !== 0 || r.bp.trim() !== 'pág. 12') return `Canc. Azul: posição ${r.i}, «${r.bp}»`;
+      return { pass: `Canc. Azul ${r.n} cânticos, pág. 12 em 1.º` };
     });
   }, { sev: 'média' });
   // ---- v232: pesquisa tolerante a erros (busca.js) ----
@@ -382,22 +395,22 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Cancioneiro EJNS» na gaveta com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS»; Cancioneiro não vê o livro', async () => {
+  await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Canc. EJNS» na gaveta (nome desde v313) com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Canc. EJNS»; Cancioneiro não vê o livro', async () => {
     const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
     const bad = [], ev = [];
     await withApp({ perfil: 'coro', songs }, async ({ page }) => {
       await page.click('#btn-menu'); await sleep(600);
       const d = await page.evaluate(() => { const hs = [...document.querySelectorAll('a[href^="#/lista/livro-"]')].map(a => a.getAttribute('href').slice(8)); const a = document.querySelector('a[href="#/lista/livro-ejns"]'); return { order: hs, text: a ? a.textContent.replace(/\s+/g, ' ').trim() : null }; });
       ev.push('gaveta ' + d.order.join(','));
-      if (!d.text) { bad.push('Coro: sem «Cancioneiro EJNS» na gaveta'); return; }
-      if (!/Cancioneiro EJNS/.test(d.text) || !/\d/.test(d.text)) bad.push('entrada da gaveta: «' + d.text + '»');
+      if (!d.text) { bad.push('Coro: sem «Canc. EJNS» na gaveta'); return; }
+      if (!/Canc\. EJNS/.test(d.text) || !/\d/.test(d.text)) bad.push('entrada da gaveta: «' + d.text + '»');
       const i = d.order.indexOf('livro-ejns'), c = d.order.indexOf('livro-canti'), k = d.order.indexOf('livro-cc');
       if (c >= 0 && i < c) bad.push('EJNS antes de CANTI 2024'); if (k >= 0 && i > k) bad.push('EJNS depois de Coros & Companhia');
       await page.click('a[href="#/lista/livro-ejns"]'); await sleep(900);
       const sl = await slugsOf(page); ev.push('lista ' + sl.join(','));
       if (!sl.includes('amazing_grace')) bad.push('lista do livro sem amazing_grace'); if (sl.some(x => x !== 'amazing_grace')) bad.push('lista do livro com cânticos sem ejns: ' + sl.filter(x => x !== 'amazing_grace').join(', '));
       await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
-      if (!/Cancioneiro EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Cancioneiro EJNS»');
+      if (!/Canc\. EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Canc. EJNS»');
     });
     await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
       await page.click('#btn-menu'); await sleep(600);
@@ -1732,7 +1745,7 @@ async function suites(full) {
       await page.click('#btn-menu'); await sleep(400);
       const az = await page.evaluate(() => [...document.querySelectorAll('#az > li')].map(x => x.classList.contains('cat-head') ? '#' + x.textContent.trim() : (x.querySelector('.t')?.textContent || '').trim()));
       const lv = az.slice(az.indexOf('#Livros') + 1);
-      if (lv[0] !== 'Cancioneiro' || lv[1] !== 'Coro' || lv[2] !== 'Novos Cânticos') return 'Livros: ' + lv.slice(0, 4).join(' | ');
+      if (lv[0] !== 'Canc. Azul' || lv[1] !== 'Canc. Verde' || lv[2] !== 'Coro' || lv[3] !== 'Novos Cânticos') return 'Livros: ' + lv.slice(0, 4).join(' | ');
       if (az[1] !== 'Adicionar cânticos') return 'topo: ' + az.slice(0, 3).join(' | ');
       return true;
     }), { sev: 'média' });
@@ -1822,7 +1835,7 @@ async function suites(full) {
     });
     return bad.length ? bad.slice(0, 10).join('; ') : { pass: seen.length + ' categorias: ' + [...new Set(seen.map(x => x.split('/')[0]))].join(', ') };
   });
-  await t('FUN-35', 'Menu ☰: Preferidos e Adicionar cânticos no topo (v300); «Livros» e «Folhas» (perfil Cancioneiro sem título «Livros»: Preferidos, Cancioneiro); secção vazia escondida (v165/v184)', async () => {
+  await t('FUN-35', 'Menu ☰: Preferidos e Adicionar cânticos no topo (v300); «Livros» e «Folhas» (perfil Cancioneiro sem título «Livros»: Preferidos, Canc. Azul, Canc. Verde — v313); secção vazia escondida (v165/v184)', async () => {
     const get = o => withApp(o, async ({ page }) => { await page.click('#btn-menu'); await sleep(400); return { pass: await page.evaluate(() => JSON.stringify({ h: [...document.querySelectorAll('#az li.cat-head')].map(x => x.textContent.trim()), first: [...document.querySelectorAll('#az > li')].slice(0, 3).map(x => (x.classList.contains('cat-head') ? '#' : '') + x.textContent.trim().replace(/\d+$/, '').trim()), all: document.querySelector('#az').textContent })) }; }).then(r => JSON.parse(r.pass || '{"h":[],"first":[],"all":""}'));
     const bad = [];
     const can = await get({ perfil: 'cancioneiro', cols: [] }), coro = await get({ perfil: 'coro', cols: [] }), mae = await get({ perfil: 'maestro', cols: [] }), coroCols = await get({ perfil: 'coro' });
@@ -1830,7 +1843,7 @@ async function suites(full) {
     if (!/^Preferidos/.test(can.first[0] || '')) bad.push('Cancioneiro: o topo não começa por Preferidos: ' + can.first.join(' | '));
     if (!/^Preferidos/.test(coro.first[0] || '') || !/^Adicionar cânticos/.test(coro.first[1] || '')) bad.push('Coro: topo ' + coro.first.join(' | '));
     if (can.h.includes('Livros')) bad.push('Cancioneiro: tem o título «Livros» (v184: sem título)');
-    if (!/^Cancioneiro/.test(can.first[1] || '')) bad.push('Cancioneiro: a 2.ª linha não é «Cancioneiro»: ' + can.first.join(' | '));
+    if (!/^Canc\. Azul/.test(can.first[1] || '') || !/^Canc\. Verde/.test(can.first[2] || '')) bad.push('Cancioneiro: a 2.ª e 3.ª linhas não são «Canc. Azul» e «Canc. Verde»: ' + can.first.join(' | '));
     if (!coro.h.includes('Livros')) bad.push('Coro: sem «Livros»');
     if (/Songbook|CANTI|Coro CLU|Novos Cânticos|Adicionar cânticos/.test(can.all)) bad.push('Cancioneiro: mostra livros do Coro');
     if (can.h.includes('Folhas') || coro.h.includes('Folhas')) bad.push('«Folhas» aparece sem folhas para perfil < Maestro');
