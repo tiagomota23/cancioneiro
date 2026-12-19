@@ -78,7 +78,7 @@ const UA_IPHONE26 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Appl
 const UA_INSTAGRAM = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0.0 (iPhone15,2; iOS 18_5; pt_PT; pt; scale=3.00; 1179x2556)';
 const installAct = async p => { await sleep(500); await p.evaluate(() => document.getElementById('btn-perfil').click()); await sleep(600); await p.evaluate(() => document.getElementById('perfis-install').click()); await sleep(900); };
 export const SCREENS = [
-  { id: 'login', group: 'Entrada', title: 'Entrar com Google', q: 'semconta', wait: '#view-login:not([hidden])' },
+  { id: 'login', group: 'Entrada', title: 'Entrar com Google', q: 'semconta', wait: '#view-login:not([hidden])', act: () => sleep(1500) },
   { id: 'indice', group: 'Listas', title: 'Índice (Maestro)', perfil: 'maestro', full: true },
   { id: 'indice-cancioneiro', group: 'Listas', title: 'Índice (perfil Cancioneiro)', perfil: 'cancioneiro', full: true },
   { id: 'pesquisa', group: 'Listas', title: 'Pesquisa', perfil: 'maestro', act: async p => { await p.fill('#search', 'grace'); await sleep(900); } },
@@ -120,7 +120,7 @@ export const SCREENS = [
   { id: 'instalar-iphone26', group: 'Instalar', title: 'Adicionar ao ecrã principal — iPhone (Safari 26)', ua: UA_IPHONE26, act: installAct },
   { id: 'instalar-pc', group: 'Instalar', title: 'Instalar no telemóvel — no computador (código QR)', desktop: true, act: installAct },
   { id: 'abrir-browser', group: 'Instalar', title: 'Abrir no browser — dentro de outra app (Instagram)', ua: UA_INSTAGRAM, act: installAct },
-  { id: 'login-outra-app', group: 'Entrada', title: 'Entrar — dentro de outra app (Instagram)', q: 'semconta', ua: UA_INSTAGRAM, wait: '#view-login:not([hidden])' },
+  { id: 'login-outra-app', group: 'Entrada', title: 'Entrar — dentro de outra app (Instagram)', q: 'semconta', ua: UA_INSTAGRAM, wait: '#view-login:not([hidden])', act: () => sleep(1500) },
   // v305: proposta de instalar no fundo do ecrã (2.ª abertura no browser do telemóvel) e notificações no Perfil
   { id: 'instalar-cartao', group: 'Instalar', title: 'Proposta de instalar — cartão no fundo do ecrã', perfil: 'maestro', ua: UA_IPHONE26, ls: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 1 }, act: async () => { await sleep(2500); } },
   { id: 'notificacoes', group: 'Navegação', title: 'Perfil — Notificações (iPhone sem a app instalada)', ua: UA_IPHONE18, act: async p => { await sleep(500); await p.evaluate(() => document.getElementById('btn-perfil').click()); await sleep(800); await p.evaluate(() => { const h = document.querySelector('#perfis-push h3'); if (h) h.scrollIntoView({ block: 'start' }); }); await sleep(400); } },

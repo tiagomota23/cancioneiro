@@ -497,6 +497,10 @@ input.paste-on { padding-right: 84px !important; }
 .login-inapp p { margin: 0 0 8px; }
 .login-inapp .inst-note { color: var(--on-brand); } /* fundo verde: o cinzento das janelas não se lia */
 .login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
+.login-inapp { margin-bottom: 22px; }
+.login-inapp .inst-steps { margin: 6px 0 8px; }
+.login-inapp .ic { color: var(--on-brand); }
+.login-inapp .inst-note { margin: 0 0 6px; }
 .inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }
 .inst-steps .ic, .inst-lead .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
 .inst-lead { margin: 0 0 8px; }

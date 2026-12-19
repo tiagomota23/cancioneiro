@@ -76,6 +76,8 @@
   --dark-ink-soft: #9aa39e;     /* Autor, notas e número nas páginas dos cânticos. */
   --light-chord: #0e7f58;       /* Acordes. */
   --dark-chord: #5fcf90;        /* Acordes. */
+  --livro-verde: #3a8f3a;       /* Página no livro verde (edição antiga do Cancioneiro), nas linhas das listas (v311). */
+  --livro-azul: #3b78c4;        /* Página no livro azul (nova edição do Cancioneiro), nas linhas das listas (v311). */
   --light-title: #333;          /* Título do cântico. */
   --dark-title: #eef1ef;        /* Título do cântico. */
   --light-pdf-bg: #f2f2f2;      /* Fundo à volta das partituras. */
@@ -326,6 +328,7 @@ body::before {
 .rows mark { background: color-mix(in srgb, var(--shadow) 28%, transparent); color: var(--on-brand); border-radius: 2px; padding: 0 1px; }
 .rows .n { font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-align: right; }
 .rows .bp { display: block; font-size: var(--fs-small); letter-spacing: 0; text-transform: none; margin-top: 2px; white-space: nowrap; }
+.bp .ed-v { color: var(--livro-verde); } .bp .ed-a { color: var(--livro-azul); } .bp b { font-weight: 600; }
 .rows .chev { width: var(--icon-sm); height: var(--icon-sm); fill: none; stroke: currentColor; stroke-width: var(--stroke); opacity: .7; flex: none; }
 .status { text-align: center; font-size: var(--fs-small); padding: 16px; }
 
@@ -497,6 +500,15 @@ dialog form { text-align: right; }
 .login-inapp p { margin: 0 0 8px; }
 .login-inapp .inst-note { color: var(--on-brand); } /* fundo verde: o cinzento das janelas não se lia */
 .login-inapp .google-btn { margin-top: 4px; width: 100%; justify-content: center; }
+.login-inapp { margin-bottom: 22px; }
+/* v307: no telemóvel, passo 1 instalar e passo 2 entrar (o Google fica abaixo da instalação) */
+.login-step { margin: 0 0 8px; font-size: var(--fs-small); text-align: left; }
+.login-step span { opacity: .85; }
+.login-inapp .inst-steps { margin: 6px 0 8px; }
+.login-inapp .ic { color: var(--on-brand); }
+.login-inapp .inst-note { margin: 0 0 6px; }
+.login-install .login-box > .login-step { max-width: 340px; margin-left: auto; margin-right: auto; }
+.login-install #btn-google { width: 100%; max-width: 340px; justify-content: center; }
 /* guia de instalação (v303) */
 .inst-steps { margin: 4px 0 10px; padding-left: 1.4em; display: grid; gap: 10px; text-align: left; }
 .inst-steps .ic, .inst-lead .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; }
@@ -1295,18 +1307,19 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="can-listen perfil-maestro lvl-lt4 inst-card-on">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v305</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v311</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
     <div class="login-box">
       <h1>CANCIONEIRO</h1>
+      <div class="login-inapp" id="login-inapp" hidden=""><p class="login-step" id="login-step1" hidden=""></p><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button><button type="button" class="login-inapp-copy" id="login-inapp-copy" hidden="">Copiar endereço</button></div>
+      <p class="login-step" id="login-step2" hidden=""><b>2. Depois, entre</b> <span>(na app, ou aqui para usar no browser)</span></p>
       <button id="btn-google" class="google-btn">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"></path><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"></path><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.5 42.6 14.6 48 24 48z"></path></svg>
         Entrar com Google
       </button>
       <p class="login-msg" id="login-msg"></p>
-      <div class="login-inapp" id="login-inapp" hidden=""><div id="login-inapp-msg"></div><button type="button" class="google-btn" id="login-inapp-btn">Abrir no browser</button><button type="button" class="login-inapp-copy" id="login-inapp-copy" hidden="">Copiar endereço</button></div>
       <p class="login-note">Acesso reservado. <a href="privacidade.html">Privacidade</a></p>
     </div>
   </section>
@@ -1423,6 +1436,7 @@ input.paste-on { padding-right: 84px !important; }
     <h2>Cancioneiro</h2>
     <div id="info-groups" class="my-groups"><h3>Grupos</h3><p class="small">Recebe as folhas dos seus grupos.</p><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g1"><span>Cavaleiros</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g2"><span>Liceus</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g3"><span>CLU</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g4"><span>Trabalhadores</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g5"><span>Fraternidade</span><span class="switch"></span></button></div>
     <div id="info-push" class="my-groups"><h3>Notificações</h3><p class="small">Aviso neste aparelho quando é publicada uma folha para os seus grupos.</p><button type="button" class="switch-row pdf-opt push-sw" role="switch" aria-checked="false"><span>Notificações neste aparelho</span><span class="switch"></span></button></div>
+    <div id="info-off" class="my-groups"></div>
     <p class="info-install"><button type="button" class="install-line" id="info-install"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M12 8.5v7M8.5 12h7"></path></svg><span>Adicionar a app ao ecrã principal</span></button></p>
     <p class="share-app"><button type="button" class="install-line" id="info-share-app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11"></path><path d="M8 7.5l4-4 4 4"></path><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"></path></svg><span>Partilhar a app</span></button></p>
     <p class="share-app"><button type="button" class="install-line" id="info-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 8.5l5.5 3.5-5.5 3.5z"></path></svg><span>Ver o tutorial</span></button></p>
@@ -1438,7 +1452,7 @@ input.paste-on { padding-right: 84px !important; }
       <select id="src-filter"><option value="todas">Tudo (31)</option><option value="original">Cancioneiro (24)</option><option value="coro_clu">Coro (5)</option><option value="songbook">Songbook (2)</option><option value="canti2024">CANTI 2024 (2)</option><option value="coros_companhia">Coros &amp; Companhia (1)</option><option value="librone">Librone dei canti (1)</option><option value="novos">Novos Cânticos (1)</option></select>
     </label>
     <p class="small"><i>Os conteúdos destinam-se exclusivamente a consulta no âmbito educativo e sem qualquer fim lucrativo.</i></p>
-    <p class="small" id="info-count">30 cânticos · versão 2026-12-18 v305</p>
+    <p class="small" id="info-count">30 cânticos · versão 2026-12-18 v311</p>
     <p class="small" id="info-user">Sessão: demo@localhost</p>
     <p class="small" id="info-sync"></p>
     <p class="small"><a href="privacidade.html">Política de privacidade</a></p>
@@ -1524,6 +1538,7 @@ input.paste-on { padding-right: 84px !important; }
     <div id="perfis-list" class="perfis-list"></div>
     <div id="perfis-groups" class="my-groups"><h3>Grupos</h3><p class="small">Recebe as folhas dos seus grupos.</p><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g1"><span>Cavaleiros</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g2"><span>Liceus</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g3"><span>CLU</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g4"><span>Trabalhadores</span><span class="switch"></span></button><button type="button" class="switch-row pdf-opt on" role="switch" aria-checked="true" data-g="g5"><span>Fraternidade</span><span class="switch"></span></button></div>
     <div id="perfis-push" class="my-groups"><h3>Notificações</h3><p class="small">Aviso neste aparelho quando é publicada uma folha para os seus grupos.</p><button type="button" class="switch-row pdf-opt push-sw" role="switch" aria-checked="false"><span>Notificações neste aparelho</span><span class="switch"></span></button></div>
+    <div id="perfis-off" class="my-groups"></div>
     <form method="dialog" class="info-actions perfis-actions"><button type="button" id="perfis-close">Fechar</button><button type="button" class="perfil-i" id="perfil-info" aria-label="Informação e ajuda" title="Informação e ajuda">i</button></form>
   </dialog>
 
