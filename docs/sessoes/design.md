@@ -188,20 +188,21 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 18 dez 2026 (Tiago): mapa sincronizado com a v303; cartão «Instalar a app» no sistema de design.
 - 18 dez 2026 (Tiago): 3 ideias da Árvore na instalação (Safari 26, «Abrir no Safari», cartão no fundo) e notificações (v305); mapa e sistema de design sincronizados.
 - 19 dez 2026 (Tiago): mapa e sistema de design sincronizados com a v311.
+- 19 dez 2026 (Tiago): manter o mapa e o sistema de design sempre na versão da app, sem pedir autorização.
 - 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro, número branco; cores do livro escurecidas.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
-- Mapa (artefacto v115) e sistema de design (v69) sincronizados com a app v311. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v311).
-- Pedido à webapp (19 dez, aprovado pelo Tiago): «pág.» das listas numa pastilha da cor do livro com número branco
-  (raio --pill, padding 0 6px, 600); --livro-verde #3a8f3a → #2e7d32, --livro-azul #3b78c4 → #2f6db5 (contraste do
-  branco 5,1 e 5,3:1; antes 1,1–3,2:1 sobre as listas). Quando chegar: recapturar `livro` e as peças da página do livro.
+- Mapa (artefacto v116) e sistema de design (v71) sincronizados com a app v312. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v312).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
-  por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
+  por hash, carregar só o que mudou. Autorização permanente do Tiago (19 dez): sincronizar o mapa e o sistema de
+  design com cada versão nova da app sem perguntar (também na rotina diária); avisar depois em 2–3 linhas.
 - `instalar-pc` muda sempre de hash (o QR leva a porta aleatória do servidor local); `instalar-iphone*` mudam pela fase
   da seta a saltar: repor as imagens antigas, salvo se a janela mudar.
 
-## Estado atual (19 dez 2026, v311)
+## Estado atual (19 dez 2026, v312)
+- 19 dez: v312 (pastilha da página do livro, pedida por esta sessão): carregadas 2 imagens (`livro`, peça v043);
+  legenda do Livro e nota em «Linhas das listas» atualizadas; tokens livro-verde #2e7d32, livro-azul #2f6db5.
 - 19 dez: sincronização v306–v311 com autorização direta do Tiago («Sincroniza a v311»). Carregadas 15 imagens
   (`login`, `login-outra-app`, `livro`; peças v001, v002, v005–v008, v015, v043, v046, v047, v069, v075). Entrada com
   «1. Primeiro, instale» / «2. Depois, entre» (v307); `login` e `login-outra-app` com `act: sleep(1500)` no harness (a
