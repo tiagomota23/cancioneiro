@@ -215,7 +215,7 @@ async function suites(full) {
       return bad.length ? bad.join('; ') : { pass: `«12»: ${r.slice(0, 4).length} primeiros na ordem; «99»: ${r99.length} resultados` };
     });
   }, { sev: 'média' });
-  await t('FUN-121', 'Canc. Azul e Canc. Verde (v313): «12» encontra o da pág. 12 do azul; nas listas só a página azul, sem caixa; o cântico diz «pág. 12 do Canc. Azul · pág. 300 do Canc. Verde»; perfil Cancioneiro vê os dois livros na gaveta; no Canc. Verde, a página verde e a ordem do verde', async () => {
+  await t('FUN-121', 'Canc. Azul e Canc. Verde (v313): «12» encontra o da pág. 12 do azul; nas listas só a página azul, sem caixa; o cântico diz «pág. 12 do Cancioneiro Azul · pág. 300 do Cancioneiro Verde»; título da lista por extenso; perfil Cancioneiro vê os dois livros na gaveta; no Canc. Verde, a página verde e a ordem do verde', async () => {
     const songs = fixture.map(x => ({ ...x, number: x.number === 12 ? 912 : x.number }));
     const s = songs.filter(x => x.cancioneiro && !x.version_of && x.approved !== false && !songs.some(y => y.version_of === x.slug)).at(-1);
     Object.assign(s, { book_page: 300, book_page_azul: 12, number: 2100, title: 'Teste azul' });
@@ -227,7 +227,7 @@ async function suites(full) {
       if (r.bp.trim() !== 'pág. 12' || r.box) return `linha da pesquisa: «${r.bp}» (${r.box} caixas)`;
       await page.click(`#rows a[href="#/cantico/${s.slug}"]`); await sleep(900);
       const n = await page.evaluate(() => document.querySelector('#song .num')?.textContent || '');
-      if (!/pág\. 12 do Canc\. Azul · pág\. 300 do Canc\. Verde/.test(n)) return `cântico: «${n}»`;
+      if (!/pág\. 12 do Cancioneiro Azul · pág\. 300 do Cancioneiro Verde/.test(n)) return `cântico: «${n}»`;
       await page.evaluate(() => { location.hash = '#/'; }); await sleep(700);
       await page.click('#btn-menu'); await sleep(500);
       const az = await page.evaluate(() => [...document.querySelectorAll('#az .t')].map(x => x.textContent.trim()));
@@ -239,6 +239,8 @@ async function suites(full) {
       await page.evaluate(() => { location.hash = '#/lista/livro-azul'; }); await sleep(900);
       r = await row(page, s.slug);
       if (r.i !== 0 || r.bp.trim() !== 'pág. 12') return `Canc. Azul: posição ${r.i}, «${r.bp}»`;
+      const lt = await page.evaluate(() => document.querySelector('#list-title')?.textContent || '');
+      if (!/Cancioneiro Azul/.test(lt)) return `título da lista: «${lt}»`;
       return { pass: `Canc. Azul ${r.n} cânticos, pág. 12 em 1.º` };
     });
   }, { sev: 'média' });
@@ -395,7 +397,7 @@ async function suites(full) {
     });
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
-  await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Canc. EJNS» na gaveta (nome desde v313) com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Canc. EJNS»; Cancioneiro não vê o livro', async () => {
+  await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Canc. EJNS» na gaveta (nome desde v313) com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS» (por extenso na página); Cancioneiro não vê o livro', async () => {
     const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
     const bad = [], ev = [];
     await withApp({ perfil: 'coro', songs }, async ({ page }) => {
@@ -410,7 +412,7 @@ async function suites(full) {
       const sl = await slugsOf(page); ev.push('lista ' + sl.join(','));
       if (!sl.includes('amazing_grace')) bad.push('lista do livro sem amazing_grace'); if (sl.some(x => x !== 'amazing_grace')) bad.push('lista do livro com cânticos sem ejns: ' + sl.filter(x => x !== 'amazing_grace').join(', '));
       await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
-      if (!/Canc\. EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Canc. EJNS»');
+      if (!/Cancioneiro EJNS/.test(await txt(page, '#song'))) bad.push('cântico sem o chip «Cancioneiro EJNS»');
     });
     await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
       await page.click('#btn-menu'); await sleep(600);

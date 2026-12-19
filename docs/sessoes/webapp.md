@@ -293,8 +293,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   #2f6db5 5,3:1 com branco). Só tokens.json/theme.css e styles.css.
 - v313 (19 dez, pedido do Tiago): em Livros, «Canc. Azul» (book_page_azul) e «Canc. Verde» (book_page), visíveis a todos,
   cada um pela ordem e com a página desse livro (BOOKS_LIST.pg). Sai o livro «Cancioneiro» (livro-cancioneiro). Nas outras listas só
-  a página azul, sem caixa (saem as pílulas e os tokens livro-verde/livro-azul). Cântico: «pág. M do Canc. Azul · pág. N do Canc.
-  Verde». «Cancioneiro EJNS» passa a «Canc. EJNS» (gaveta, chip, título da secção; 263 etiquetas em song_files). fixture.mjs com
+  a página azul, sem caixa (saem as pílulas e os tokens livro-verde/livro-azul). Cântico: «pág. M do Cancioneiro Azul · pág. N do Cancioneiro
+  Verde». Na gaveta «Canc. Azul|Verde|EJNS»; nas páginas por extenso (título da lista, chip, secção, cântico,
+  etiquetas song_files «Cancioneiro EJNS, pág.» repostas). fixture.mjs com
   páginas fictícias. FUN-121 reescrito; FUN-118, FUN-31, FUN-35 atualizados.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54

@@ -8,7 +8,7 @@
     gl: 'Galego-português', cu: 'Eslavo eclesiástico', fur: 'Friulano', nap: 'Napolitano', ln: 'Lingala', ru: 'Russo', sw: 'Suaíli', de: 'Alemão', xx: 'Outra língua',
   };
   // Fontes dos cânticos (tabela song_sources). "original" = cancioneiro.marriaga.com
-  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Canc. EJNS', novos: 'Novos Cânticos' };
+  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Cancioneiro EJNS', novos: 'Novos Cânticos' };
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
   const LIBRONE = id => 'https://www.libronedeicanti.it/canti/' + encodeURIComponent(id) + '.html';
   const srcOf = s => (s.sources && s.sources.length ? s.sources.map(x => x.source) : ['original']);
@@ -60,7 +60,7 @@
     { id: 'lc', grp: 'Librone dei canti', head: 'Librone dei canti', secs: ['Canti per la liturgia', 'Canti della nostra storia', 'Canti di montagna', 'Canti popolari regionali', 'Canti per bambini', 'Canzoni italiane', 'Canti stranieri'] },
     { id: 'cc', grp: 'Coros & Companhia', head: 'Coros & Companhia', secs: ['Entrada', 'Perdão', 'Salmo', 'Aleluia', 'Ofertório', 'Santo', 'Cordeiro de Deus / Paz', 'Comunhão', 'Ação de Graças', 'Saída', 'Matrimónio', 'Baptismo', 'Funeral'] },
     // livro das Equipas de Jovens de Nossa Senhora (PDF importado pela sessão EJNS; ver supabase/ejns.sql)
-    { id: 'ej', grp: 'Cancioneiro EJNS', head: 'Canc. EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
+    { id: 'ej', grp: 'Cancioneiro EJNS', head: 'Cancioneiro EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
   ];
   // Categorias do índice (como na versão italiana, agrupadas por língua)
   const CATEGORIES = [
@@ -1217,7 +1217,7 @@
     const pend = s.approved === false ? '<small class="pend">por aprovar</small>' : ''; // à direita, por cima do número
     return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${title}${author}${sn}</span><span class="n">${pend}${s.approved === false ? '' : s.number}${bpHtml(s)}</span></a></li>`;
   }
-  // v313: só a pág. do Canc. Azul (num livro, a desse livro)
+  // v313: só a pág. azul (num livro, a desse)
   function bpHtml(s) { return s.book_page_azul ? `<span class="bp">pág. ${s.book_page_azul}</span>` : ''; }
 
   let lastTypeAt = 0; // última tecla na pesquisa
@@ -1274,7 +1274,7 @@
     const bk = BOOKS_LIST.find(b => b.id === catId && b.id !== 'favoritos');
     if (bk) {
       title.hidden = false;
-      title.textContent = bk.label;
+      title.textContent = bk.label.replace(/^Canc\. /, 'Cancioneiro ');
       // livros pela ordem das páginas; os outros por título
       const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro));
       const pg = bk.pg || (bk.book && (s => pageIn(s, bk.book)));
@@ -1406,7 +1406,7 @@
     // também dentro de uma folha (as folhas «Rever recortes dos livros» abrem os cânticos assim)
     const revs = lvl() >= 3 && extrasOn() && cropRev ? cropRev.get(slug) || [] : [];
     const cropHtml = revs.length ? `<div class="pend-bar crop-bar"><p>Recorte a rever${revs.length > 1 ? ` (${revs.length})` : ''}</p><p>Confirme se a página do livro mostra este cântico.</p><p>${revs.map((r, i) => `<button class="edit-btn crop-rev" data-i="${i}">Rever recorte${revs.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('')}</p></div>` : '';
-    // Maestro / Gestor: acrescentar gravações e partituras (Coro, nos cânticos novos que acrescentou; o Maestro / Gestor faz isto em "Editar cântico")
+    // Maestro / Gestor: acrescentar gravações e partituras (Coro: nos novos que acrescentou)
     const canFiles = lvl() === 2 && mine && srcOf(s).includes('novos') && extrasOn() && !fcol; // Maestro / Gestor: em "Editar cântico"
     const fileBtns = canFiles ? `<button class="edit-btn" id="btn-add-rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Gravação</button><button class="edit-btn" id="btn-add-score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Partitura</button>` : '';
     // ficheiros enviados pela app: o Maestro / Gestor pode apagá-los (os importados ficam)
@@ -1433,7 +1433,7 @@
       ${recHtml}
       ${outHtml}
       <p class="srcs">${srcs}${moments.length ? `<span class="moments">${esc(moments.join(' · '))}</span>` : ''}</p>
-      <p class="num">${[s.number, s.book_page_azul && `pág. ${s.book_page_azul} do Canc. Azul`, s.book_page && `pág. ${s.book_page} do Canc. Verde`].filter(Boolean).join(' · ')}</p>`;
+      <p class="num">${[s.number, s.book_page_azul && `pág. ${s.book_page_azul} do Cancioneiro Azul`, s.book_page && `pág. ${s.book_page} do Cancioneiro Verde`].filter(Boolean).join(' · ')}</p>`;
     $('song').querySelectorAll('button.rec').forEach(b => b.onclick = () => playRec(b, recs[+b.dataset.i]));
     $('song').querySelectorAll('button.crop-rev').forEach(b => b.onclick = () => openCropReview(slug, revs[+b.dataset.i]));
     if (draft) {
