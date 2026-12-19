@@ -232,11 +232,11 @@ async function suites(full) {
       await page.click('#btn-menu'); await sleep(500);
       const az = await page.evaluate(() => [...document.querySelectorAll('#az .t')].map(x => x.textContent.trim()));
       if (!az.includes('Canc. Azul') || !az.includes('Canc. Verde')) return 'gaveta: ' + az.join(' | ');
-      await page.evaluate(() => { location.hash = '#/lista/livro-verde'; }); await sleep(900);
+      await page.evaluate(() => { location.hash = '#/lista/livro-verde.2'; }); await sleep(900);
       r = await row(page, s.slug);
       if (r.bp.trim() !== 'pág. 300') return `Canc. Verde: «${r.bp}»`;
       if (r.pgs.some((p, k) => k && p < r.pgs[k - 1])) return 'Canc. Verde fora da ordem: ' + r.pgs.join(',');
-      await page.evaluate(() => { location.hash = '#/lista/livro-azul'; }); await sleep(900);
+      await page.evaluate(() => { location.hash = '#/lista/livro-azul.0'; }); await sleep(900);
       r = await row(page, s.slug);
       if (r.i !== 0 || r.bp.trim() !== 'pág. 12') return `Canc. Azul: posição ${r.i}, «${r.bp}»`;
       const lt = await page.evaluate(() => document.querySelector('#list-title')?.textContent || '');
@@ -244,6 +244,19 @@ async function suites(full) {
       return { pass: `Canc. Azul ${r.n} cânticos, pág. 12 em 1.º` };
     });
   }, { sev: 'média' });
+  await t('FUN-122', 'Índice dos livros (v314, ?demo): abrir um livro mostra primeiro as secções do índice (#/lista/<livro>.<i>, com contagem, sem cânticos); a secção lista só os seus cânticos, com o nome do livro por cima do título da secção', () => withApp({ perfil: 'cancioneiro', hash: '#/lista/livro-verde' }, async ({ page }) => {
+    await page.waitForSelector('#rows li a', { timeout: 8000 }).catch(() => {});
+    const ix = await page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => ({ h: a.getAttribute('href'), t: a.querySelector('.t')?.textContent.trim(), n: +(a.querySelector('.n')?.textContent || 0) })));
+    const lt = await page.evaluate(() => document.querySelector('#list-title')?.textContent.trim() || '');
+    if (lt !== 'Cancioneiro Verde') return `título do índice: «${lt}»`;
+    if (!ix.length || ix.some(x => !/^#\/lista\/livro-verde\.\d$/.test(x.h) || !x.t || !(x.n > 0))) return 'índice: ' + JSON.stringify(ix);
+    if (await count(page, '#rows a[href^="#/cantico/"]')) return 'o índice mostra cânticos';
+    await page.click(`#rows a[href="${ix[0].h}"]`); await sleep(900);
+    const sec = await page.evaluate(() => ({ k: document.querySelector('#list-title .list-kicker')?.textContent.trim(), t: document.querySelector('#list-title')?.textContent.trim(), n: document.querySelectorAll('#rows a[href^="#/cantico/"]').length }));
+    if (sec.k !== 'Cancioneiro Verde' || !sec.t.endsWith(ix[0].t)) return 'título da secção: ' + JSON.stringify(sec);
+    if (sec.n !== ix[0].n) return `secção com ${sec.n} cânticos, índice diz ${ix[0].n}`;
+    return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') };
+  }), { sev: 'média' });
   // ---- v232: pesquisa tolerante a erros (busca.js) ----
   // dentro de uma folha o endereço é #/cantico/<slug>/folha/<id>: fica só o slug
   const slugsOf = page => page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => decodeURIComponent((a.getAttribute('href') || '').replace('#/cantico/', '').split('/')[0])));
@@ -398,7 +411,7 @@ async function suites(full) {
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'média' });
   await t('FUN-118', 'Livro Cancioneiro EJNS (v304, ?demo): Coro vê «Canc. EJNS» na gaveta (nome desde v313) com contagem, entre «CANTI 2024» e «Coros & Companhia»; #/lista/livro-ejns lista só os cânticos com fonte ejns; o cântico mostra o chip «Cancioneiro EJNS» (por extenso na página); Cancioneiro não vê o livro', async () => {
-    const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }] } : x);
+    const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'ejns', ref: '012' }], tags: [...(x.tags || []), { grp: 'Cancioneiro EJNS', tag: 'Cânticos' }] } : x);
     const bad = [], ev = [];
     await withApp({ perfil: 'coro', songs }, async ({ page }) => {
       await page.click('#btn-menu'); await sleep(600);
@@ -409,6 +422,10 @@ async function suites(full) {
       const i = d.order.indexOf('livro-ejns'), c = d.order.indexOf('livro-canti'), k = d.order.indexOf('livro-cc');
       if (c >= 0 && i < c) bad.push('EJNS antes de CANTI 2024'); if (k >= 0 && i > k) bad.push('EJNS depois de Coros & Companhia');
       await page.click('a[href="#/lista/livro-ejns"]'); await sleep(900);
+      const ix = await page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => a.getAttribute('href') + ' ' + a.textContent.replace(/\s+/g, ' ').trim()));
+      ev.push('índice ' + ix.join(' | '));
+      if (ix.length !== 1 || !/^#\/lista\/livro-ejns\.0 Cânticos ?1/.test(ix[0])) bad.push('índice do livro: ' + ix.join(' | '));
+      await page.click('a[href="#/lista/livro-ejns.0"]'); await sleep(900);
       const sl = await slugsOf(page); ev.push('lista ' + sl.join(','));
       if (!sl.includes('amazing_grace')) bad.push('lista do livro sem amazing_grace'); if (sl.some(x => x !== 'amazing_grace')) bad.push('lista do livro com cânticos sem ejns: ' + sl.filter(x => x !== 'amazing_grace').join(', '));
       await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
@@ -1064,7 +1081,7 @@ async function suites(full) {
   }), { sev: 'média' });
   await t('FUN-47', 'Versões do mesmo cântico (v286): cada uma nas listas e na pesquisa com o seu título; na página de cada uma, seletor de língua com as outras (data-go) e a própria escolhida; mudar abre a outra no lugar; perfil Cancioneiro só vê versões a que tem acesso', async () => {
     const bad = [];
-    await withApp({ perfil: 'coro', hash: '#/lista/livro-songbook' }, async ({ page }) => {
+    await withApp({ perfil: 'coro', hash: '#/lista/livro-songbook.3' }, async ({ page }) => {
       await page.waitForSelector('#rows li a');
       if (!/Are you sleeping/.test(await txt(page, '#rows'))) bad.push('a versão inglesa não aparece no livro Songbook');
       await page.evaluate(() => { location.hash = '#/'; }); await sleep(300);

@@ -27,7 +27,7 @@
   const rankOf = r => PERFIS.findIndex(p => p.id === r) + 1;
   let maxRole = null, perfil = null; // perfil da pessoa e perfil ativo
   const lvl = () => Math.min(rankOf(perfil), rankOf(maxRole)) || 1;
-  // Com o filtro "Cancioneiro" (ou no perfil Cancioneiro) os cânticos aparecem como eram antes (sem gravações, etiquetas nem partituras extra)
+  // Com o filtro "Cancioneiro" (ou no perfil Cancioneiro) os cânticos aparecem como eram antes
   const extrasOn = () => lvl() >= 2 && prefs.src !== 'original';
   const inCancioneiro = s => s.cancioneiro ?? srcOf(s).includes('original');
   // versões do mesmo cântico noutras línguas (version_of): cada uma é um cântico na lista, com o seu título (v286);
@@ -36,9 +36,9 @@
   // As letras não vêm com a lista: cada cântico é pedido ao servidor quando se abre (função "conteudo", com limites
   // por pessoa contra cópias em massa). Guardam-se só os cânticos já abertos, para os voltar a mostrar sem rede.
   const lyr = new Map(); // slug -> { lyrics, translation, edited }
-  // «tradução» noutra língua que não o português = outra versão cantada do mesmo cântico (ex.: Os crocodilos / Dos cocodrilos)
+  // «tradução» noutra língua que não o português = outra versão cantada do mesmo cântico (ex.
   const trVersion = l => !!l && l !== 'pt';
-  // v289: a tradução para ler fica numa secção recolhida no fim da letra (abre / fecha; lembra o estado por cântico)
+  // v289: a tradução para ler fica numa secção recolhida no fim da letra (abre / fecha
   const trOpen = new Set();
   const trSec = (key, name, html) => `<details class="tr-sec" data-k="${esc(key)}"${trOpen.has(key) ? ' open' : ''}><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Tradução em ${esc(String(name).toLowerCase())}</summary>${html}</details>`;
   const bindTrSec = () => $('song').querySelectorAll('details.tr-sec').forEach(d => d.ontoggle = () => { d.open ? trOpen.add(d.dataset.k) : trOpen.delete(d.dataset.k); });
@@ -118,7 +118,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-19 v313';
+  const APP_VERSION = '2026-12-19 v314';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -299,7 +299,7 @@
     });
     let r = await call(false);
     if (r.status === 401) r = await call(true);
-    // 546 (WORKER_LIMIT): a função caiu ao arrancar; pedidos só de leitura tentam mais uma vez, um pouco depois
+    // 546 (WORKER_LIMIT): a função caiu ao arrancar
     if (r.status === 546 && API_READ.has(op)) { T.track('api.retry', op, { status: 546 }); await new Promise(ok => setTimeout(ok, 800)); r = await call(false); }
     const d = await r.json().catch(() => ({}));
     if (r.status === 429) { T.track('limit', op); throw new Limit(d.message || 'Atingiu o limite de uso por agora. Tente de novo mais tarde.'); }
@@ -350,7 +350,7 @@
     // v308: cópia guardada sem rede (Cancioneiro e folhas): serve se o cântico não mudou (abaixo de Maestro, que vê
     // rascunhos) e, sem rede ou com erro, mesmo que tenha mudado
     const o = offline && offline.get(slug, true);
-    // (vai para a cache de letras só em memória: quem desenha o cântico volta a ver hasLyrics e não pede de novo)
+    // (vai para a cache de letras só em memória
     if (o && lvl() < 3 && !(o.nc && lvl() >= 2)) { lyr.set(slug, o); return Promise.resolve(o); }
     if (!pending.has(slug)) pending.set(slug, api('song', { slug }).then(d => {
       const v = { lyrics: d.lyrics || [], translation: d.translation || null, edited: !!d.edited, nc: lvl() < 2, m: lvl() >= 3, draft: d.draft || null, u: lyrStamp(slug) };
@@ -368,7 +368,7 @@
   async function demoApi(op, b) {
     if (op === 'song') {
       const s = demoFull.get(b.slug), own = b.collection && store.get('cancioneiro.demo.collyr', {})[b.collection + '/' + b.slug];
-      // rascunho de exemplo (só Maestro / Gestor): no «Cântico por transcrever», até ser publicado ou descartado
+      // rascunho de exemplo (só Maestro / Gestor): no «Cântico por transcrever»
       const dd = store.get('cancioneiro.demo.draftdone', false), draft = lvl() >= 3 && !dd && /transcrever/.test(s.title) ? { lyrics: [{ type: 'verse', lines: ['Primeira linha do rascunho (?)', 'segunda linha do rascunho'] }, { type: 'chorus', lines: ['Refrão do rascunho'] }], note: '(rascunho transcrito automaticamente da gravação — a rever)', at: new Date().toISOString() } : undefined;
       return { lyrics: own || s.lyrics_edit || s.lyrics || [], translation: s.translation || null, edited: !!s.lyrics_edit, folha: !!own, draft };
     }
@@ -476,7 +476,7 @@
       });
       let r = await get();
       if (r.status === 401) { token = await accessToken(true); r = await get(); }
-      // sem licença para ler updated_at (supabase/letras-cache.sql por aplicar): lista sem ele (a cópia da letra não se renova)
+      // sem licença para ler updated_at (supabase/letras-cache.sql por aplicar): lista sem ele
       if (!r.ok && cols.includes(',updated_at')) { cols = cols.replace(',updated_at', ''); r = await get(); }
       if (!r.ok) throw new Error(`Supabase ${r.status}`);
       const page = await r.json();
@@ -623,7 +623,7 @@
   // a erros (busca.js). No servidor (função conteudo, o mesmo motor): letra, tradução e, depois, o texto dos PDF.
   // Títulos e páginas anunciados numa sala resolvem-se aqui, sem pedidos ao servidor.
   const wordsOf = s => s._w || (Object.defineProperty(s, '_w', { value: { t: Busca.toks(s._t), a: Busca.toks(s._a), g: Busca.toks(s._g) }, configurable: true, writable: true, enumerable: false }), s._w);
-  // um termo corresponde a uma das palavras: igual (1), variante ortográfica (0,9), início (0,75), erro de 1–2 letras (0,6)
+  // um termo corresponde a uma das palavras: igual (1), variante ortográfica (0,9)
   function termHit(t, ws, prefix) {
     let best = 0; const ft = Busca.fold(t), mx = Busca.fuzzyMax(t.length);
     for (const w of ws) {
@@ -647,13 +647,13 @@
     for (const s of songs) {
       let score = 0, snip = null, marks = null, pdfSnip = false;
       if (num !== null && s.number === num) score += 100;
-      // pela página (livro verde ou azul): também as páginas antes e depois (logo a seguir às da página pedida; a anterior primeiro)
+      // pela página (livro verde ou azul): também as páginas antes e depois
       if (num !== null) score += Math.max(...[s.book_page, s.book_page_azul].map(p => !p ? 0 : p === num ? 100 : Math.abs(p - num) === 1 ? (p < num ? 51 : 50) : 0));
       const inTitle = terms.every(t => s._t.includes(t));
       const inAuthor = terms.every(t => s._a.includes(t));
       if (s._t.startsWith(nq)) score += 60; else if (inTitle) score += 40;
       if (inAuthor) score += 25;
-      // com erros ou variantes (ex.: «salve regna», «aleluia» / «alleluia»): título, senão autor, senão categoria
+      // com erros ou variantes (ex.: «salve regna», «aleluia» / «alleluia»): título
       if (!inTitle && !inAuthor && num === null && words.length) {
         const w = wordsOf(s), t = allHit(words, w.t);
         if (t) score += Math.round(20 + 10 * t);
@@ -674,7 +674,7 @@
     }
     return out.sort((a, b) => b.score - a.score || a.s.title.localeCompare(b.s.title, 'pt'));
   }
-  // resultados do servidor das últimas 50 pesquisas (voltar atrás ao escrever não pede de novo); limpos ao mudar de perfil
+  // resultados do servidor das últimas 50 pesquisas
   const lyricCache = new Map();
   // pesquisas em que o servidor falhou (sem rede, limite): mostra-se só o que o telemóvel encontrou
   const lyricFailed = new Set();
@@ -741,7 +741,7 @@
     return last && LANG_ORDER.includes(last) ? [last, ...LANG_ORDER.filter(l => l !== last)] : LANG_ORDER.slice();
   }
   let worker = null, modelReady = false, modelFailed = false, busy = false;
-  // Transcrição na nuvem (Supabase Edge Function -> Groq Whisper large); o modelo no telemóvel fica como alternativa
+  // Transcrição na nuvem (Supabase Edge Function -> Groq Whisper large)
   let cloudFailed = false, cloudError = '';
   // Língua: automática por omissão; o utilizador pode fixar uma para ajudar a transcrição
   const LISTEN_LANGS = [['auto', 'Auto', null], ['pt', 'PT', 'portuguese'], ['it', 'IT', 'italian'], ['la', 'LA', 'latin'], ['es', 'ES', 'spanish'], ['en', 'EN', 'english'], ['fr', 'FR', 'french']];
@@ -973,7 +973,7 @@
   async function onTranscript(raw, language) {
     const t = cleanText(raw || '');
     if (!t || HALLUCINATIONS.test(t)) return;
-    // ao vivo: o texto aparece logo (antes da correspondência); cada transcrição tem todo o áudio até ao momento
+    // ao vivo: o texto aparece logo (antes da correspondência)
     if (rec) $('listen-text').textContent = `“${t}”`;
     let res = [];
     // texto igual ao anterior: a correspondência é a mesma
@@ -1235,7 +1235,7 @@
       // pesquisa: regista-se a que fica escrita 2,5 s (as letras a meio não contam); voz = veio do microfone
       clearTimeout(showList.t); showList.t = setTimeout(() => { if ($('search').value === q) T.track('search', null, { q: norm(q).trim().slice(0, 60), n: search(q).length }); }, 2500);
       title.hidden = false;
-      // sem resultados enquanto se escreve (ou à espera do servidor): «A pesquisar…»; só depois de uma pausa se diz que não há (v283)
+      // sem resultados enquanto se escreve (ou à espera do servidor): «A pesquisar…»
       const typing = Date.now() - lastTypeAt < 900;
       title.textContent = waiting || (!res.length && typing) ? 'A pesquisar…' : res.length ? `${res.length} resultado${res.length === 1 ? '' : 's'}` : 'Nenhum cântico encontrado';
       clearTimeout(showList.z);
@@ -1271,14 +1271,17 @@
       return;
     }
     if (catId.startsWith('colecao-')) { showCollection(catId.slice(8)); warmSheet(catId.slice(8)); return; }
-    const bk = BOOKS_LIST.find(b => b.id === catId && b.id !== 'favoritos');
+    const [bid, si] = catId.split('.'), bk = BOOKS_LIST.find(b => b.id === bid && b.id !== 'favoritos');
     if (bk) {
       title.hidden = false;
-      title.textContent = bk.label.replace(/^Canc\. /, 'Cancioneiro ');
+      const name = esc(bk.label.replace(/^Canc\. /, 'Cancioneiro ')), secs = secsOf(bk), sec = secs && secs[si];
+      title.innerHTML = sec ? `<small class="list-kicker">${name}</small>${esc(sec.label)}` : name;
       // livros pela ordem das páginas; os outros por título
       const pool = (lvl() >= 2 ? allSongs : allSongs.filter(inCancioneiro));
       const pg = bk.pg || (bk.book && (s => pageIn(s, bk.book)));
-      const list = pool.filter(bk.test).sort(pg
+      const all = pool.filter(bk.test);
+      if (secs && !sec) { rows.innerHTML = secs.map((x, i) => { const n = all.filter(x.test).length; return n ? `<li><a href="#/lista/${bid}.${i}"><span class="t">${esc(x.label)}</span><span class="n">${n}</span>${chev}</a></li>` : ''; }).join(''); return; }
+      const list = (sec ? all.filter(sec.test) : all).sort(pg
         ? (a, b) => pg(a) - pg(b) || a.title.localeCompare(b.title, 'pt')
         : (a, b) => a.title.localeCompare(b.title, 'pt', { sensitivity: 'base' }));
       rows.innerHTML = list.map(s => songRow(pg ? { ...s, book_page_azul: pg(s) || null } : s)).join('') +
@@ -1615,7 +1618,7 @@
       try {
         const { texts } = await Promise.race([api('scoretexts', { keys: [...new Set(multi.flatMap(o => o.ks.map(pathOf)))].filter(Boolean) }), new Promise((_, no) => setTimeout(() => no(new Error('tempo')), 4000))]);
         for (const o of multi) o.txt = o.ks.map(k => texts[pathOf(k)]).find(Boolean) || null;
-        // só usa o texto se distinguir as opções do cântico (dois recortes do mesmo ficheiro podem ter o mesmo): senão fica a página
+        // só usa o texto se distinguir as opções do cântico
         for (const g of srcs.values()) for (const e of g) if (e.opts.length > 1 && e.opts.every(o => o.txt) && new Set(e.opts.map(o => o.txt)).size === e.opts.length)
           e.opts.forEach(o => { o.opt = '«' + o.txt.replace(/…$/, '') + '…»'; });
       } catch (e) { /* sem rede ou sem texto: fica a página */ }
@@ -1645,7 +1648,7 @@
     return res ? new Set(on) : null;
   }
 
-  // ---------- Endereço partilhado (#/p/<código>[/<cântico>]): sem conta, ou sem acesso ao cântico / coleção → só letra e tradução ----------
+  // ---------- Endereço partilhado (#/p/<código>[/<cântico>]): sem conta
   const sharedCache = new Map(); let sharedMode = 'orig', sharedBack = null;
   // endereços partilhados guardados no telemóvel até expirarem (a lista de uma folha traz a letra de todos os cânticos)
   const SHARED_KEY = 'cancioneiro.partilhados';
@@ -1704,7 +1707,7 @@
     if (session && bySlug.has(d.slug)) { location.replace('#/cantico/' + encodeURIComponent(d.slug)); return; }
     sharedView(false);
     const tr = !!(d.translation && d.translation.length), mode = tr && trVersion(d.translation_language) ? sharedMode : 'orig';
-    // como na página do cântico (v286): outra versão cantada no seletor de língua; a tradução para português num botão à parte
+    // como na página do cântico (v286): outra versão cantada no seletor de língua
     const sung = tr && trVersion(d.translation_language), trN = LANGS[d.translation_language] || 'Português';
     const chip = d.language ? `<span class="lang-chip">${esc(LANGS[d.language] || d.language)}</span>` : '';
     const sw = sung ? `<div class="lang-switch" role="group" aria-label="Língua">
@@ -1879,7 +1882,7 @@
         // a secção e o título ficam sempre juntos com a 1.ª estrofe
         units.push({ rows: [...head, ...stanzas[0]], keep: true });
         stanzas.slice(1).forEach(rows => units.push({ rows, keep: true }));
-        // tradução em português, como no modelo: um parágrafo em itálico cinzento, versos separados por «/», estrofes por «/ /»
+        // tradução em português, como no modelo: um parágrafo em itálico cinzento
         const tr = opt.trOf ? opt.trOf(s) : null;
         if (tr && tr.length) {
           const text = pdfSafe(tr.map(x => x.lines.map(stripChords).map(l => l.trim()).filter(Boolean).join('/ ')).filter(Boolean).join('/ / '));
@@ -2066,7 +2069,7 @@
     $('sn-text-req').hidden = false; snGate();
     $('song-new').showModal();
   }
-  // ---------- Editar cântico (Maestro / Gestor): título, autor, categoria, idioma, letra, gravações e partituras ----------
+  // ---------- Editar cântico (Maestro / Gestor): título, autor, categoria, idioma, letra
   function currentCat(s) {
     const c = allCategories().find(c => !AUTO_CATS.includes(c.id) && c.tg && (s.tags || []).some(t => t.grp === c.tg[0] && t.tag === c.tg[1]));
     return c ? catValue(c) : 'lang:' + (LANG_IDS.includes(s.language) ? s.language : 'outros');
@@ -2604,7 +2607,7 @@
       || pool.find(s => s.has_translation) || pool[0];
   }
   function tourSteps() {
-    // perfil Gestor em uso: o início é a gestão da app (v272); a app abre sempre nos cânticos (v285) e entra-se aqui pelo Perfil
+    // perfil Gestor em uso: o início é a gestão da app (v272); a app abre sempre nos cânticos
     if (lvl() >= 4) {
       const goBo = async () => { await goHome(); await waitFor('.bo-row'); };
       return [
@@ -2667,12 +2670,12 @@
   async function startTour(force) {
     if (force) T.track('tour.start');
     if (!force && store.get(TOUR_KEY, 0)) { installCoach(); return; }
-    // o início é a lista de cânticos (no perfil Gestor, a gestão: v272); noutro ecrã ou com uma janela aberta, fica para depois
+    // o início é a lista de cânticos (no perfil Gestor, a gestão: v272)
     const away = () => (lvl() >= 4 ? $('view-admin') : $('view-list')).hidden || document.querySelector('dialog[open]');
     // a gestão carrega à parte (gestao.js): espera até 3 s que apareça
     for (let t = 0; !force && lvl() >= 4 && $('view-admin').hidden && t < 3000; t += 100) await new Promise(r => setTimeout(r, 100));
     if (!force && away()) { installCoach(); return; }
-    // na 1.ª abertura a lista de cânticos pode ainda estar a chegar: sem ela, os passos do cântico ficavam de fora (o Gestor não os tem)
+    // na 1.ª abertura a lista de cânticos pode ainda estar a chegar: sem ela
     for (let t = 0; lvl() < 4 && !allSongs.length && t < 8000; t += 200) await new Promise(r => setTimeout(r, 200));
     if (!force && away()) { installCoach(); return; }
     const steps = tourSteps(); let i = 0, busy = false;
@@ -2821,7 +2824,7 @@
     };
     inp.oninput = () => run(true); run(false);
   });
-  // part: 'users' (#/gestao: pedidos, utilizadores, acrescentar) ou 'grupos' (#/bo/grupos, só Gestor) — separados a pedido do Tiago (v280)
+  // part: 'users' (#/gestao: pedidos, utilizadores, acrescentar) ou 'grupos' (#/bo/grupos
   async function showAdmin(part = 'users') {
     const grp = part === 'grupos' && lvl() >= 4;
     show('view-admin'); $('admin-title').textContent = grp ? 'Grupos' : 'Utilizadores'; $('admin-back').style.visibility = '';
@@ -2948,7 +2951,7 @@
       askNewGroups(email).then(ids => { if (ids !== null) call('user', { email, role, name }, 'Utilizador acrescentado', ids); });
     };
   }
-  // no início da gestão (Gestor) o voltar leva aos cânticos: muda para o perfil Maestro (volta-se pelo menu do perfil; v285)
+  // no início da gestão (Gestor) o voltar leva aos cânticos: muda para o perfil Maestro
   $('admin-back').onclick = () => { if (location.hash === '#/' || location.hash === '') { if (lvl() >= 4) setPerfil('maestro', true); return; } location.hash = '#/'; };
   $('edit-cancel').onclick = () => $('editor').close();
 
@@ -3393,7 +3396,7 @@
     if (h === '#/estatisticas') { boGo('stats'); window.scrollTo(0, 0); return; }
     const bm = h.match(/^#\/bo\/(pendentes|folhas|templates|fontes)$/);
     if (bm && lvl() >= 4) { boGo({ pendentes: 'pending', folhas: 'folhas', templates: 'templates', fontes: 'fontes' }[bm[1]]); window.scrollTo(0, 0); return; }
-    // perfil Gestor: o início é a gestão da app (para ver cânticos, muda-se para o perfil Maestro); pesquisar continua a dar a lista
+    // perfil Gestor: o início é a gestão da app (para ver cânticos
     if (lvl() >= 4 && (h === '#/' || h === '#') && !$('search').value.trim()) { lastListHash = h; boGo('home'); return; } // o início da gestão volta ao sítio onde estava (gestao.js)
     if (h === '#/ouvir') { lastListHash = h; showListenResults(); return; }
     lastListHash = h;
@@ -3517,7 +3520,7 @@
     }
     renderPush();
   }
-  // ---------- Notificações (Web Push, v305): push.js, carregado só quando é preciso (interruptor no Perfil e na janela «i») ----------
+  // ---------- Notificações (Web Push, v305): push.js, carregado só quando é preciso
   const PUSH_KEY = 'cancioneiro.push';
   let pushMod = null;
   const pushLoad = async () => pushMod || (pushMod = (await import('./push.js?v=' + APP_VERSION.split(' v')[1])).init({ $, esc, sb, store, CFG, DEMO, PUSH_KEY, toast, appAlert, installApp, installKind, standalone, session: () => session }));
@@ -4313,7 +4316,7 @@
   function openSongCollections(slug) {
     const s = bySlug.get(slug); if (!s) return;
     const act = cols.filter(c => !expired(c) && colVisible(c));
-    // símbolo à esquerda do nome, como no menu: estrela (Preferidos), livro (Cancioneiro), folha (folhas; com lápis se por publicar)
+    // símbolo à esquerda do nome, como no menu: estrela (Preferidos), livro (Cancioneiro), folha
     const ic = (svg, fill) => `<svg class="pick-ic${fill ? ' fill' : ''}" viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>`;
     const row = (k, label, sub, on, fixed, icon) => `<button type="button" class="col-pick${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}"${fixed ? ' aria-disabled="true"' : ''}>${icon || ''}<span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${on ? `<svg class="pick-ok" viewBox="0 0 24 24" aria-hidden="true">${ICON_CHECK}</svg>` : ''}</button>`;
     const render = () => {
@@ -4366,17 +4369,20 @@
     // Maestro / Gestor: cânticos com rascunho de letra por rever (só aparece se houver)
     { id: 'livro-rascunhos', label: 'Rascunhos de letra', maestro: true, top: true, icon: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>', test: s => draftSlugs.has(s.slug) },
     // v313: as 2 edições, pela página
-    { id: 'livro-azul', label: 'Canc. Azul', pg: s => s.book_page_azul, test: s => s.book_page_azul > 0 },
-    { id: 'livro-verde', label: 'Canc. Verde', pg: s => s.book_page, test: s => s.book_page > 0 },
+    { id: 'livro-azul', label: 'Canc. Azul', pg: s => s.book_page_azul, st: [0, 139, 203, 277, 297, 351], test: s => s.book_page_azul > 0 },
+    { id: 'livro-verde', label: 'Canc. Verde', pg: s => s.book_page, st: [0, 171, 245, 319, 345, 413], test: s => s.book_page > 0 },
     { id: 'livro-coro', src: 'coro_clu', label: 'Coro', coro: true, test: s => srcOf(s).includes('coro_clu') },
     // v296: acrescentados na app e já aprovados (ficam aqui mesmo depois de passarem para o Cancioneiro)
     { id: 'livro-novos-ap', label: 'Novos Cânticos', coro: true, test: s => srcOf(s).includes('novos') && s.approved !== false },
-    { id: 'livro-songbook', src: 'songbook', label: 'Songbook', coro: true, book: 'songbook', test: s => srcOf(s).includes('songbook') },
-    { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', test: s => srcOf(s).includes('canti2024') },
-    { id: 'livro-ejns', src: 'ejns', label: 'Canc. EJNS', coro: true, book: 'ejns', test: s => srcOf(s).includes('ejns') },
-    { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, test: s => srcOf(s).includes('coros_companhia') },
-    { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, test: s => srcOf(s).includes('librone') },
+    { id: 'livro-songbook', src: 'songbook', label: 'Songbook', coro: true, book: 'songbook', sx: 'sb', test: s => srcOf(s).includes('songbook') },
+    { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', sx: 'ct', test: s => srcOf(s).includes('canti2024') },
+    { id: 'livro-ejns', src: 'ejns', label: 'Canc. EJNS', coro: true, book: 'ejns', sx: 'ej', test: s => srcOf(s).includes('ejns') },
+    { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, sx: 'cc', test: s => srcOf(s).includes('coros_companhia') },
+    { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, sx: 'lc', test: s => srcOf(s).includes('librone') },
   ];
+  // v314: secções do índice (Cancioneiros pelas páginas; os outros pelas etiquetas)
+  const CANC = ['Cânticos litúrgicos e da tradição cristã', 'Cânticos em português', 'Cânticos em italiano', 'Cânticos em espanhol', 'Cânticos em inglês', 'Cânticos noutras línguas'];
+  const secsOf = b => b.st ? CANC.map((label, i) => ({ label, test: s => b.pg(s) >= b.st[i] && b.pg(s) < (b.st[i + 1] || 1e4) })) : b.sx ? (x => x.secs.map(label => ({ label, test: s => hasTag(s, x.grp, label) })))(BOOKS.find(x => x.id === b.sx)) : null;
   // página de um cântico num livro (do endereço da página: livros/<livro>.pdf#p=N)
   const pageIn = (s, book) => { const f = (s.files || []).find(f => f.path.startsWith(`livros/${book}.pdf`)); return f ? +(f.path.match(/[#&]p=(\d+)/) || [])[1] || 0 : 0; };
   function renderBooks() {

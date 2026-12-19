@@ -297,6 +297,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   Verde». Na gaveta «Canc. Azul|Verde|EJNS»; nas páginas por extenso (título da lista, chip, secção, cântico,
   etiquetas song_files «Cancioneiro EJNS, pág.» repostas). fixture.mjs com
   páginas fictícias. FUN-121 reescrito; FUN-118, FUN-31, FUN-35 atualizados.
+- v314 (19 dez, pedido do Tiago): abrir um livro mostra primeiro as secções do índice (#/lista/<livro>.<i>, com contagem);
+  a secção lista os cânticos, com o nome do livro por cima. Canc. Azul|Verde: secções por intervalo de páginas (BOOKS_LIST.st;
+  azul 139/203/277/297/351 do índice geral, verde 171/245/319/345/413 derivadas dos cânticos com as duas páginas). Livros por etiqueta
+  (Songbook, CANTI, EJNS, C&C, Librone): BOOKS_LIST.sx → secs do BOOKS. 27 comentários encurtados (DES-01). FUN-122 novo;
+  FUN-121/118/47 passam pela secção.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
