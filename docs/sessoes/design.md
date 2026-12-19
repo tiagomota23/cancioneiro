@@ -189,10 +189,10 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 18 dez 2026 (Tiago): 3 ideias da Árvore na instalação (Safari 26, «Abrir no Safari», cartão no fundo) e notificações (v305); mapa e sistema de design sincronizados.
 - 19 dez 2026 (Tiago): mapa e sistema de design sincronizados com a v311.
 - 19 dez 2026 (Tiago): manter o mapa e o sistema de design sempre na versão da app, sem pedir autorização.
-- 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro, número branco; cores do livro escurecidas.
+- 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro (v312); desfeito na v313 a pedido do Tiago: «pág. N» simples, sem cores do livro.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
-- Mapa (artefacto v116) e sistema de design (v71) sincronizados com a app v312. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v312).
+- Mapa (artefacto v117) e sistema de design (v73) sincronizados com a app v313. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v313).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou. Autorização permanente do Tiago (19 dez): sincronizar o mapa e o sistema de
@@ -200,7 +200,10 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - `instalar-pc` muda sempre de hash (o QR leva a porta aleatória do servidor local); `instalar-iphone*` mudam pela fase
   da seta a saltar: repor as imagens antigas, salvo se a janela mudar.
 
-## Estado atual (19 dez 2026, v312)
+## Estado atual (19 dez 2026, v313)
+- 19 dez: v313 (pedido do Tiago à webapp): sem pastilhas nem tokens livro-verde/livro-azul; «pág. N» simples do
+  Cancioneiro Azul; livros Canc. Azul / Canc. Verde / Canc. EJNS. fixture.mjs com páginas fictícias → 10 ecrãs e 17
+  peças novos; Cântico 1426 px (Edição y 11434, Gestão y 12644). Linhas de lista mais altas com «pág.» não são variantes.
 - 19 dez: v312 (pastilha da página do livro, pedida por esta sessão): carregadas 2 imagens (`livro`, peça v043);
   legenda do Livro e nota em «Linhas das listas» atualizadas; tokens livro-verde #2e7d32, livro-azul #2f6db5.
 - 19 dez: sincronização v306–v311 com autorização direta do Tiago («Sincroniza a v311»). Carregadas 15 imagens

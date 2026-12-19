@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-19T15:15:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v312)",
-  "note": "v312: página do livro numa pastilha da cor do livro, com número branco; livro-verde #3a8f3a → #2e7d32 e livro-azul #3b78c4 → #2f6db5 (branco a ≥ 5:1)."
+  "at": "2026-12-19T16:10:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v313)",
+  "note": "v313: sem pastilhas nem cores do livro (livro-verde e livro-azul retiradas); «pág. N» do Cancioneiro Azul simples nas listas, a página de cada livro dentro dele."
  }
 }
