@@ -188,13 +188,13 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 18 dez 2026 (Tiago): mapa sincronizado com a v303; cartão «Instalar a app» no sistema de design.
 - 18 dez 2026 (Tiago): 3 ideias da Árvore na instalação (Safari 26, «Abrir no Safari», cartão no fundo) e notificações (v305); mapa e sistema de design sincronizados.
 - 19 dez 2026 (Tiago): mapa e sistema de design sincronizados com a v311.
+- 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro, número branco; cores do livro escurecidas.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
 - Mapa (artefacto v115) e sistema de design (v69) sincronizados com a app v311. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v311).
-- PENDENTE (decisão do Tiago): contraste da «pág.» nas listas (v311). --livro-verde #3a8f3a e --livro-azul #3b78c4
-  sobre o fundo das listas: 1,2/1,1:1 no Cancioneiro (verde) e no Maestro (vermelho), 2,6/2,8 no Coro, 2,9/3,2 no
-  Gestor (mínimo 4,5). Proposta: número branco numa pastilha da cor do livro (raio --pill), com as cores escurecidas
-  para o branco ler a ≥ 5:1 (verde #2e7d32 5,1:1; azul #2f6db5 5,3:1). Quando o Tiago decidir: enviar à webapp.
+- Pedido à webapp (19 dez, aprovado pelo Tiago): «pág.» das listas numa pastilha da cor do livro com número branco
+  (raio --pill, padding 0 6px, 600); --livro-verde #3a8f3a → #2e7d32, --livro-azul #3b78c4 → #2f6db5 (contraste do
+  branco 5,1 e 5,3:1; antes 1,1–3,2:1 sobre as listas). Quando chegar: recapturar `livro` e as peças da página do livro.
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou — carregar imagens/publicar exige aprovação direta do Tiago na própria sessão.
