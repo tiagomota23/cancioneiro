@@ -304,6 +304,15 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   FUN-121/118/47 passam pela secção.
 - v315 (19 dez, pedido do Tiago, nota do design): secção vazia ou inexistente (#/lista/<livro>.<i>) volta ao índice do livro
   (location.replace, só depois de os cânticos carregarem). FUN-122 alargado.
+- v316 (21 dez, pedido do Tiago): fonte Vivifica (vivifica.pt, 736 cânticos). Base (21 dez, autorizado): 'vivifica' em
+  song_sources_source_check; 657 cânticos novos (nºs 2495–3151, pt, lyrics [], cancioneiro false, aprovados); 736 song_sources
+  (ref «<id>/<slug>») e 736 song_tags (grp Vivifica, tag = categoria do site; sem categoria → Outros). Ligação aos nossos: autor,
+  1.ª linha ≥ 70 %, ou título sem autor cá; títulos genéricos (Santo, Glória…) só por autor; um Vivifica por cântico. App: livro
+  «Vivifica» (BOOKS vv, secções = categorias); sem letra cá, a folha aparece logo numa moldura na página do cântico; com letra,
+  botão «Folha Vivifica» (#/cantico/<slug>/vivifica, no ecrã da partitura); CSP frame-src https://vivifica.pt. Maestro:
+  «Importar letra do Vivifica» → função conteudo op «vivifica» (vivifica.js: ng-state da página, acordes {Am} → [La-]) grava
+  rascunho; publicar um rascunho com acordes põe has_chords. Deploy de conteudo: index.ts + busca.js + vivifica.js.
+  Termos do Vivifica: conteúdo só informativo, sem reprodução sem autorização dos titulares (o Tiago decidiu importar à mão).
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
