@@ -262,7 +262,7 @@ async function suites(full) {
     }
     return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') + ' · secções vazias → índice' };
   }), { sev: 'média' });
-  await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app (com «Abrir no vivifica.pt»); cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Cancioneiro não vê nada disto', async () => {
+  await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app (com «Abrir no vivifica.pt»); cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Maestro: «Importar letra do Vivifica» cria um rascunho (rever e publicar); Cancioneiro não vê nada disto', async () => {
     const vv = { source: 'vivifica', ref: '1250/viva-jesus' }, tg = { grp: 'Vivifica', tag: 'Mariana' };
     const songs = [...fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'vivifica', ref: '9/amazing-grace' }], tags: [...(x.tags || []), { grp: 'Vivifica', tag: 'Final' }] } : x),
       { ...fixture[0], slug: 'viva_jesus', number: 9300, title: 'Viva Jesus', author: 'Afonso Sampaio Soares', language: 'pt', cancioneiro: false, lyrics: [], sources: [vv], tags: [tg], files: [], version_of: null }];
@@ -287,6 +287,20 @@ async function suites(full) {
       if (!fr.open || fr.src !== 'https://vivifica.pt/canticos/1250/viva-jesus' || fr.out !== fr.src) bad.push('moldura: ' + JSON.stringify(fr));
       await page.click('#pdf-back'); await sleep(700);
       if (!(await page.evaluate(() => document.getElementById('pdfview').hidden && location.hash === '#/cantico/viva_jesus'))) bad.push('«Voltar» não fecha a moldura');
+    });
+    await withApp({ perfil: 'maestro', songs }, async ({ page }) => {
+      await page.route(/^https:\/\/vivifica\.pt\//, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>folha</p>' }));
+      await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await page.waitForSelector('#viv-import', { timeout: 8000 }).catch(() => {});
+      if (!(await count(page, '#viv-import'))) { bad.push('Maestro: sem «Importar letra do Vivifica»'); return; }
+      await page.click('#viv-import'); await sleep(1200);
+      const d = await page.evaluate(() => ({ bar: document.querySelector('#song .draft-bar')?.textContent || '', imp: !!document.getElementById('viv-import') }));
+      ev.push('Maestro importa → rascunho');
+      if (!/Rascunho de letra/.test(d.bar) || !/vivifica\.pt/.test(d.bar) || !/Letra do Vivifica/.test(d.bar) || d.imp) bad.push('importar: ' + JSON.stringify(d).slice(0, 200));
+    });
+    await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.route(/^https:\/\/vivifica\.pt\//, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>folha</p>' }));
+      await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await sleep(1200);
+      if (await count(page, '#viv-import')) bad.push('Coro vê «Importar»');
     });
     await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
       await page.click('#btn-menu'); await sleep(600);

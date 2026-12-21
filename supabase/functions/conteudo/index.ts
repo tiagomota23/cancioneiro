@@ -6,6 +6,7 @@
 // (pode ser inferior ao da pessoa); vale sempre o menor dos dois.
 // Motor de pesquisa partilhado com a app (busca.js na raiz do repositório; publicado ao lado deste ficheiro)
 import './busca.js';
+import { vivLyrics } from './vivifica.js';
 const Busca = (globalThis as any).Busca;
 const SB = Deno.env.get('SUPABASE_URL'); const SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); const RESEND = Deno.env.get('RESEND_API_KEY');
 const ADMIN = 'tiago.mota@gmail.com';
@@ -641,11 +642,25 @@ Deno.serve(async (req) => {
       if (!['publish', 'discard'].includes(action)) return out({ error: 'ação inválida' }, 400);
       if (action === 'publish' && (!validLyrics(b.lyrics) || !b.lyrics.length)) return out({ error: 'letra inválida' }, 400);
       if (!(await limit(user, 'save', 'draft:' + slug))) return tooMany();
-      const body = { lyrics_draft: null, draft_note: null, draft_at: null, ...(action === 'publish' ? { lyrics_edit: b.lyrics, edited_by: user.email } : {}) };
+      const body = { lyrics_draft: null, draft_note: null, draft_at: null, ...(action === 'publish' ? { lyrics_edit: b.lyrics, edited_by: user.email, ...(/\[[^\]]+\]/.test(JSON.stringify(b.lyrics)) ? { has_chords: true } : {}) } : {}) };
       const r = await rest(`songs?slug=eq.${encodeURIComponent(slug)}&lyrics_draft=not.is.null&select=slug,edited_by,edited_at,is_edited`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) });
       if (!r.length) return out({ error: 'Este rascunho já não existe (outra pessoa já o publicou ou descartou).' }, 409);
       cache = null;
       return out({ ok: true, edited_by: r[0].edited_by, edited_at: r[0].edited_at, is_edited: r[0].is_edited });
+    }
+    if (op === 'vivifica') { // Maestro: trazer a letra (com acordes) do vivifica.pt para rascunho; revê-se e publica-se como os outros rascunhos
+      if (lvl < 3) return denied();
+      const slug = String(b.slug || '');
+      if (!(await limit(user, 'save', 'vivifica:' + slug))) return tooMany();
+      const src = await rest(`song_sources?song_slug=eq.${encodeURIComponent(slug)}&source=eq.vivifica&select=ref`);
+      const ref = src[0] && src[0].ref;
+      if (!ref || !/^\d+\/[a-z0-9-]+$/.test(ref)) return out({ error: 'Este cântico não tem folha no Vivifica.' }, 400);
+      try {
+        const lyrics = await vivLyrics(ref);
+        await rest(`songs?slug=eq.${encodeURIComponent(slug)}`, { method: 'PATCH', body: JSON.stringify({ lyrics_draft: lyrics, draft_note: `(importado do vivifica.pt, ${new Date().toISOString().slice(0, 10)}) (rever letra e acordes antes de publicar)`, draft_at: new Date().toISOString() }) });
+        cache = null;
+        return out({ ok: true, draft: { lyrics } });
+      } catch (e) { return out({ error: String(e.message || e) }, 400); }
     }
     if (op === 'collyrics') { // Maestro: letra de um cântico só numa folha (lyrics: null volta à letra original)
       if (lvl < 3) return denied();
