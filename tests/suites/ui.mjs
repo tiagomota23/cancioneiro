@@ -289,7 +289,7 @@ async function suites(full) {
       ev.push('índice ' + ix.join(' | '));
       if (!ix.some(x => / Mariana \d+$/.test(x)) || !ix.some(x => / Final \d+$/.test(x)) || ix.some(x => !/^#\/lista\/livro-vivifica\.\d+ /.test(x))) bad.push('índice: ' + ix.join(' | '));
       await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(900);
-      const sg = await page.evaluate(() => ({ btn: !!document.querySelector('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'), fr: document.querySelector('#song iframe.viv-frame')?.getAttribute('src') }));
+      const sg = await page.evaluate(() => ({ btn: !!document.querySelector('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'), fr: document.querySelector('#song .viv-frame iframe')?.getAttribute('src') }));
       if (!sg.btn) bad.push('sem o botão «Folha Vivifica»'); if (sg.fr !== 'https://vivifica.pt/foco/cantico/1250') bad.push('sem letra: a folha não aparece logo na página (' + sg.fr + ')');
       await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await sleep(900);
       if (await count(page, '#song iframe')) bad.push('com letra cá: moldura na página'); if (!(await count(page, '#song .scores a[href="#/cantico/amazing_grace/vivifica"]'))) bad.push('com letra cá: sem «Folha Vivifica»');

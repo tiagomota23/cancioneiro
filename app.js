@@ -12,7 +12,11 @@
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
   const VIVI = r => 'https://vivifica.pt/canticos/' + r;
   // sem letra cá: a folha aparece logo na página do cântico (v318: modo «Foco» do Vivifica, só o cântico)
-  const vivFrame = (r, t) => `<iframe class="viv-frame" src="https://vivifica.pt/foco/cantico/${esc(r.split('/')[0])}" title="${esc(t)} no Vivifica" referrerpolicy="no-referrer"></iframe><a class="pdf viv-out" href="${esc(VIVI(r))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Abrir no vivifica.pt</a>`;
+  const vivFrame = (r, t) => `<div class="viv-frame"><iframe src="https://vivifica.pt/foco/cantico/${esc(r.split('/')[0])}" title="${esc(t)} no Vivifica" referrerpolicy="no-referrer"></iframe></div><a class="pdf viv-out" href="${esc(VIVI(r))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Abrir no vivifica.pt</a>`;
+  // v320: a folha abre a 601 px (os controlos do Vivifica numa só linha) e encolhe à largura da moldura; os controlos ficam
+  // cortados em baixo (130 px, dentro da margem de 140 px que o Vivifica deixa no fim da letra)
+  const vivFit = () => document.querySelectorAll('.viv-frame').forEach(b => { const f = b.firstElementChild, k = Math.min(1, b.clientWidth / 601); f.style.transform = `scale(${k})`; f.style.height = Math.ceil(b.clientHeight / k + 130) + 'px'; });
+  addEventListener('resize', vivFit);
   const LIBRONE = id => 'https://www.libronedeicanti.it/canti/' + encodeURIComponent(id) + '.html';
   const srcOf = s => (s.sources && s.sources.length ? s.sources.map(x => x.source) : ['original']);
   // Perfis (hierárquicos; cada um pode tudo o que os anteriores podem). O perfil da…
@@ -122,7 +126,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-21 v319';
+  const APP_VERSION = '2026-12-21 v320';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1449,6 +1453,7 @@
       <p class="num">${[s.number, s.book_page_azul && `pág. ${s.book_page_azul} do Cancioneiro Azul`, s.book_page && `pág. ${s.book_page} do Cancioneiro Verde`].filter(Boolean).join(' · ')}</p>`;
     $('song').querySelectorAll('button.rec').forEach(b => b.onclick = () => playRec(b, recs[+b.dataset.i]));
     $('song').querySelectorAll('button.crop-rev').forEach(b => b.onclick = () => openCropReview(slug, revs[+b.dataset.i]));
+    vivFit();
     if (vivImp) $('viv-import').onclick = async e => {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'A importar…';
       try { const r = await api('vivifica', { slug }); draftSlugs.add(slug); const v = lyr.get(slug); if (v) { v.draft = { ...r.draft, note: '(importado do vivifica.pt) (rever letra e acordes antes de publicar)' }; saveLyrCache(); } toast('Rascunho criado: reveja e publique.'); showSong(slug); }
@@ -3374,7 +3379,7 @@
       if (lastSongSlug !== vs.slug || $('view-song').hidden) { showSong(vs.slug); lastSongSlug = vs.slug; }
       songScroll = window.scrollY; T.track('score.open', vs.slug, { kind: 'vivifica' });
       $('pdfview').hidden = false; document.body.classList.add('pdf-open'); $('pdf-title').textContent = vs.title; pdfUrl = 'viv'; pdfSlug = vs.slug; pdfDoc = pdfBook = null; $('pdf-download').hidden = true;
-      $('pdfpages').innerHTML = vivFrame(vr, vs.title);
+      $('pdfpages').innerHTML = vivFrame(vr, vs.title); vivFit();
       return;
     }
     const m = h.match(/^#\/cantico\/([^/]+)(?:\/folha\/([0-9A-Za-z-]{1,40}))?(\/partitura(?:\/(\d+))?)?$/);

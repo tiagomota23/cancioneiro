@@ -320,6 +320,10 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   acordes, transposição, tamanho e auto-scroll, sem pesquisa nem navegação. «Abrir no vivifica.pt» continua a abrir a página completa.
 - v319 (pedido do Tiago): listas, pesquisa e endereço partilhado sem o número do cântico nas linhas (fica a página do livro);
   a pesquisa por número e a página do cântico mantêm-no. FUN-124 novo. Publicada junto com a v318 (não publicada à parte).
+- v320 (pedido do Tiago, «caixa acordes tapa a letra»): a caixa de controlos do modo Foco é do Vivifica (não se estiliza).
+  A moldura (.viv-frame, div) abre a folha a 601 px (controlos numa só linha, 98 px) e encolhe-a à largura (vivFit, scale);
+  os controlos ficam cortados em baixo (130 px, dentro da margem de 140 px do Vivifica no fim da letra). Perde-se transpor/
+  tamanho na moldura (ficam em «Abrir no vivifica.pt»); acordes deixam de partir linha.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
