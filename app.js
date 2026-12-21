@@ -122,7 +122,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-21 v318';
+  const APP_VERSION = '2026-12-21 v319';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -1048,7 +1048,7 @@
     $('rows').innerHTML = res.map(r => {
       const s = r.s;
       const author = s.author ? `<span class="a">${esc(s.author)}</span>` : '';
-      return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${esc(s.title)}${author}<span class="snip">${mark(r.snip || '')}</span></span><span class="n">${s.number}${bpHtml(s)}</span></a></li>`;
+      return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${esc(s.title)}${author}<span class="snip">${mark(r.snip || '')}</span></span><span class="n">${bpHtml(s)}</span></a></li>`;
     }).join('');
     $('status').textContent = `Ouvido: “${text}”`;
   }
@@ -1220,7 +1220,7 @@
     const author = s.author ? `<span class="a">${q ? highlight(s.author, q) : esc(s.author)}</span>` : '';
     const sn = snip ? `<span class="snip">${pdfSnip ? 'Na partitura: ' : ''}${highlight(snip, q, marks)}</span>` : '';
     const pend = s.approved === false ? '<small class="pend">por aprovar</small>' : ''; // à direita, por cima do número
-    return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${title}${author}${sn}</span><span class="n">${pend}${s.approved === false ? '' : s.number}${bpHtml(s)}</span></a></li>`;
+    return `<li><a href="#/cantico/${encodeURIComponent(s.slug)}"><span class="t">${title}${author}${sn}</span><span class="n">${pend}${bpHtml(s)}</span></a></li>`;
   }
   // v313: só a pág. azul (num livro, a desse)
   function bpHtml(s) { return s.book_page_azul ? `<span class="bp">pág. ${s.book_page_azul}</span>` : ''; }
@@ -1750,7 +1750,7 @@
     $('list-title').hidden = false; $('list-title').textContent = d.collection.title;
     $('rows').innerHTML = d.items.map(it => it.k === 'sec'
       ? `<li class="col-sec"><a href="#" class="sec-line" tabindex="-1">${esc(it.title)}</a></li>`
-      : `<li><a href="#/p/${token}/${encodeURIComponent(it.slug)}"><span class="t">${esc(it.title)}${it.author ? `<span class="a">${esc(it.author)}</span>` : ''}</span><span class="n">${it.number}</span></a></li>`).join('');
+      : `<li><a href="#/p/${token}/${encodeURIComponent(it.slug)}"><span class="t">${esc(it.title)}${it.author ? `<span class="a">${esc(it.author)}</span>` : ''}</span></a></li>`).join('');
     $('rows').querySelectorAll('a.sec-line').forEach(a => a.onclick = e => e.preventDefault());
     $('status').innerHTML = sharedFoot(d.expires_at); bindSharedLogin();
   }

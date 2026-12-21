@@ -262,6 +262,19 @@ async function suites(full) {
     }
     return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') + ' · secções vazias → índice' };
   }), { sev: 'média' });
+  await t('FUN-124', 'Listas sem o número do cântico (v319, ?demo): nas linhas das listas e da pesquisa não aparece o número (a página do livro fica); a pesquisa por número continua a encontrar o cântico; a página do cântico mantém o número', () => withApp({ perfil: 'coro', hash: '#/lista/todos' }, async ({ page }) => {
+    await page.waitForSelector('#rows li a', { timeout: 8000 }).catch(() => {});
+    const ns = await page.evaluate(() => [...document.querySelectorAll('#rows .n')].map(x => x.textContent.trim()).filter(t => /^\d+$/.test(t) || /^\d+pág/.test(t)));
+    if (ns.length) return 'números nas linhas: ' + ns.slice(0, 5).join(', ');
+    const s = fixture.find(x => x.number > 20 && x.cancioneiro && !x.version_of);
+    await page.evaluate(() => { location.hash = '#/'; }); await sleep(300);
+    await page.fill('#search', String(s.number)); await sleep(900);
+    const hit = await page.evaluate(sl => !!document.querySelector(`#rows a[href="#/cantico/${sl}"]`), s.slug);
+    if (!hit) return `pesquisa «${s.number}» não encontra ${s.slug}`;
+    await page.click(`#rows a[href="#/cantico/${s.slug}"]`); await sleep(900);
+    const num = await page.evaluate(() => document.querySelector('#song .num')?.textContent || '');
+    return new RegExp('^' + s.number + '\\b').test(num.trim()) || `cântico sem número: «${num}»`;
+  }), { sev: 'baixa' });
   await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app, no modo Foco (só o cântico, v318), com «Abrir no vivifica.pt» para a página completa; cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Maestro: «Importar letra do Vivifica» cria um rascunho (rever e publicar); Cancioneiro não vê nada disto', async () => {
     const vv = { source: 'vivifica', ref: '1250/viva-jesus' }, tg = { grp: 'Vivifica', tag: 'Mariana' };
     const songs = [...fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'vivifica', ref: '9/amazing-grace' }], tags: [...(x.tags || []), { grp: 'Vivifica', tag: 'Final' }] } : x),
