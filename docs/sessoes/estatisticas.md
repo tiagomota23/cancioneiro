@@ -86,8 +86,9 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
   Pessoas: 1 nova, 6 sem atividade esta semana (5 delas ativas só no pico de 12 dez).
 
 ## Pendentes
-- 28 dez: ver se as 6 pessoas sem atividade voltam (época de Natal); funil install por kind; «Script error.» após guia-ios
-  (enviado à webapp 21 dez).
+- 28 dez: ver se as 6 pessoas sem atividade voltam (época de Natal); funil install por kind; «Script error.» após guia-ios:
+  webapp (21 dez) diz que vem de fora do código (Safari/iOS na folha de partilha) e não muda nada; só avisar se aparecer
+  sem install antes, na mesma sessão.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (21 dez 2026)
 - Nada a meio. Rotina de 21 dez feita e registada em «Estado».
