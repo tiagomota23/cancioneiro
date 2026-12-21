@@ -192,7 +192,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro (v312); desfeito na v313 a pedido do Tiago: «pág. N» simples, sem cores do livro.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
-- Mapa (artefacto v121) e sistema de design (v80) sincronizados com a app v317. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v317).
+- Mapa (artefacto v122) e sistema de design (v82) sincronizados com a app v319. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v319).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou. Autorização permanente do Tiago (19 dez): sincronizar o mapa e o sistema de
@@ -200,7 +200,9 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - `instalar-pc` muda sempre de hash (o QR leva a porta aleatória do servidor local); `instalar-iphone*` mudam pela fase
   da seta a saltar: repor as imagens antigas, salvo se a janela mudar.
 
-## Estado atual (21 dez 2026, v317)
+## Estado atual (21 dez 2026, v319)
+- 21 dez: v318 (moldura do Vivifica em modo Foco; no mapa continua a página de exemplo) e v319 (pedido do Tiago):
+  linhas de cânticos sem o número — fica «pág. N» e «por aprovar». 6 ecrãs e 11 peças novos; 230 peças.
 - 21 dez: v317 fez os dois acertos pedidos (moldura --radius; «Abrir no vivifica.pt» = a.pdf com símbolo externo):
   só vivifica-folha mudou; a variante v199 desapareceu (232 peças). Próximo na webapp: moldura só com o cântico.
 - 21 dez: v316: fonte Vivifica. fixture.mjs com 2 cânticos de exemplo (viv_moldura sem letra, viv_com_letra);
