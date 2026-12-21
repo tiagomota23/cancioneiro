@@ -313,6 +313,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   «Importar letra do Vivifica» → função conteudo op «vivifica» (vivifica.js: ng-state da página, acordes {Am} → [La-]) grava
   rascunho; publicar um rascunho com acordes põe has_chords. Deploy de conteudo: index.ts + busca.js + vivifica.js.
   Termos do Vivifica: conteúdo só informativo, sem reprodução sem autorização dos titulares (o Tiago decidiu importar à mão).
+- (21 dez, autorizado) 7 repetidos do Vivifica juntos aos nossos (Nada nos separará, Vaso novo, Como o Pai me amou, Tu meu
+  Deus, Oh Senhor, Guiado pela mão, Nossa Senhora do Sim): ligação e categoria passadas, duplicados apagados → 3081 cânticos.
+- v317 (design): moldura com var(--radius); «Abrir no vivifica.pt» como a.pdf com ícone de ligação externa.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
