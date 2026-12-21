@@ -83,6 +83,14 @@ songs.push(song({ slug: 'dell_aurora', title: "Dell'aurora tu sorgi più bella",
   lyrics: [v("Dell'aurora tu sorgi più bella", 'coi tuoi raggi a far lieta la terra,', 'e fra gli astri che il cielo rinserra', 'non v’è stella più bella di te.'),
     c('Bella tu sei qual sole,', 'bianca più della luna,', 'e le stelle più belle', 'non son belle al par di te.')] }));
 
+// v316: fonte Vivifica — um cântico só com a folha do vivifica.pt (moldura) e outro com letra cá e botão «Folha Vivifica»;
+// no mapa, a moldura mostra uma página de exemplo (harness), nunca a folha real
+songs.push(song({ slug: 'viv_moldura', title: 'Cântico do Vivifica', author: 'Exemplo', cancioneiro: false,
+  sources: [{ source: 'vivifica', ref: 'exemplo' }], tags: [{ grp: 'Vivifica', tag: 'Entrada' }], lyrics: [] }));
+songs.push(song({ slug: 'viv_com_letra', title: 'Cântico com folha do Vivifica', author: 'Exemplo', cancioneiro: false, has_chords: true,
+  sources: [{ source: 'coro_clu' }, { source: 'vivifica', ref: 'exemplo-2' }], tags: [{ grp: 'Vivifica', tag: 'Comunhão' }],
+  lyrics: [v('[G]Letra de e[D]xemplo,', 'com a[C]cordes [G]cá.')] }));
+
 // v313: páginas fictícias nos dois livros do Cancioneiro (Canc. Verde = book_page, Canc. Azul = book_page_azul); acima de 120 para
 // não chocar com os testes de pesquisa por número
 songs.filter(s => s.cancioneiro).forEach((s, i) => { s.book_page = 150 + 3 * i; s.book_page_azul = 130 + 3 * i; });

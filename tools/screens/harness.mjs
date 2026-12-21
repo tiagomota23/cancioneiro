@@ -125,12 +125,19 @@ export const SCREENS = [
   { id: 'instalar-cartao', group: 'Instalar', title: 'Proposta de instalar — cartão no fundo do ecrã', perfil: 'maestro', ua: UA_IPHONE26, ls: { 'cancioneiro.instalada': 0, 'cancioneiro.instalar.v2': 1, 'cancioneiro.aberturas': 1 }, act: async () => { await sleep(2500); } },
   { id: 'notificacoes', group: 'Navegação', title: 'Perfil — Notificações (iPhone sem a app instalada)', ua: UA_IPHONE18, act: async p => { await sleep(500); await p.evaluate(() => document.getElementById('btn-perfil').click()); await sleep(800); await p.evaluate(() => { const h = document.querySelector('#perfis-push h3'); if (h) h.scrollIntoView({ block: 'start' }); }); await sleep(400); } },
   { id: 'livro-seccao', group: 'Listas', title: 'Livro — uma secção (v314)', hash: '#/lista/livro-songbook', act: async p => { await p.evaluate(() => document.querySelector('a[href^="#/lista/livro-songbook."]').click()); await sleep(800); } },
+  // v316: fonte Vivifica
+  { id: 'livro-vivifica', group: 'Listas', title: 'Livro Vivifica — secções (v316)', hash: '#/lista/livro-vivifica' },
+  { id: 'cantico-vivifica', group: 'Cântico', title: 'Cântico do Vivifica sem letra — folha numa moldura (v316)', hash: '#/cantico/viv_moldura', act: () => sleep(800) },
+  { id: 'cantico-viv-letra', group: 'Cântico', title: 'Cântico com letra e «Folha Vivifica»; Maestro importa a letra (v316)', perfil: 'maestro', hash: '#/cantico/viv_com_letra', full: true },
+  { id: 'vivifica-folha', group: 'Cântico', title: 'Folha Vivifica no ecrã da partitura (v316)', hash: '#/cantico/viv_com_letra/vivifica', act: () => sleep(800) },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache
 const ext = new Map();
+const VIV_DEMO = '<!doctype html><meta charset="utf-8"><body style="margin:0;font:15px/1.5 Georgia,serif;color:#333;background:#fff;padding:24px"><p style="font:700 11px Arial;letter-spacing:.12em;color:#888">VIVIFICA.PT</p><h2 style="font-weight:400">Folha do cântico (exemplo)</h2><p>Aqui aparece a página do cântico no vivifica.pt, tal como no site.</p></body>';
 async function external(route) {
   const url = route.request().url();
+  if (url.startsWith('https://vivifica.pt/')) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: VIV_DEMO }); // v316: nunca a folha real
   if (!ext.has(url)) ext.set(url, fetch(url).then(async r => ({ status: r.status, contentType: r.headers.get('content-type') || '', body: Buffer.from(await r.arrayBuffer()) })).catch(() => null));
   const r = await ext.get(url);
   return r ? route.fulfill({ status: r.status, contentType: r.contentType, body: r.body, headers: { 'access-control-allow-origin': '*' } }) : route.abort();

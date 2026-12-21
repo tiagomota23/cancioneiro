@@ -1,6 +1,6 @@
 {
 "bo-folhas": "ab6186cdef19c170f1434a617f3bc6bf",
-"bo-fontes": "e0ef6d0bb407526a574080fa05821d03",
+"bo-fontes": "5dcd799b7e95c95cd9b4620a0952c4a4",
 "bo-grupos": "2f0d96353de68a662cb4b5a451aafc6a",
 "bo-inicio": "d2acbebf95c70612bd56d882ec5bc7a9",
 "bo-pendentes": "aed6ce6763f0716653faa98eed77c2ac",
@@ -18,12 +18,12 @@
 "folha-edicao": "f38c36c076dcf456e833dcaeea9d3597",
 "folha-nova": "3a8610d158f49a21a16f8f62b5a52422",
 "folha": "8b0667572b7b59608ba9923526313e79",
-"gaveta": "b335e3b8ffb4c074c3535e1b175bcf51",
+"gaveta": "a339c7b09bcbca6226344a4d719e613b",
 "gestao": "5c965d41542b86a30832221b42c0ea7a",
 "gravacao": "635fbf0ecae23c9c08b8a1daf3240840",
 "indice-cancioneiro": "6bc064da9de29dac1088d5e5359b043e",
 "indice-escuro": "70786a43c0fc8ee0e0a1302ba0714bd5",
-"indice": "101db47dc78d9a9a0fa941fb6b387206",
+"indice": "0eeaea353d8a2571ec95143489b90c72",
 "info": "b5b861343240f7c49586a3dc3d1e6e39",
 "livro": "e3d3bf1880c65ae60fc42d1f4b4fd939",
 "login": "b2a46b3704df4b66859d0cfe46b15a80",
@@ -42,5 +42,9 @@
 "login-outra-app": "4d871becf00b60b4be683e1c7db877ad",
 "instalar-cartao": "7b0337753dcc19ad8cfa2c25b5e2ac7a",
 "notificacoes": "ac78b128a0b00769da8cc737576409e9",
-"livro-seccao": "da71558551677e5e081b46ec9fded357"
+"livro-seccao": "da71558551677e5e081b46ec9fded357",
+"livro-vivifica": "5767e07ee2bdf4ee37c64f9bf53716fd",
+"cantico-vivifica": "8b80edb7157682a70a560a5c19ec94a0",
+"cantico-viv-letra": "a1ef8d29da779f68e3c5c3f9690c20ab",
+"vivifica-folha": "e427f517899795762515630918d040d1"
 }

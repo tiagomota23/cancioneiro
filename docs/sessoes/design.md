@@ -192,7 +192,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro (v312); desfeito na v313 a pedido do Tiago: «pág. N» simples, sem cores do livro.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
-- Mapa (artefacto v119) e sistema de design (v76) sincronizados com a app v315. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v314).
+- Mapa (artefacto v120) e sistema de design (v78) sincronizados com a app v316. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v316).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou. Autorização permanente do Tiago (19 dez): sincronizar o mapa e o sistema de
@@ -200,7 +200,12 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - `instalar-pc` muda sempre de hash (o QR leva a porta aleatória do servidor local); `instalar-iphone*` mudam pela fase
   da seta a saltar: repor as imagens antigas, salvo se a janela mudar.
 
-## Estado atual (19 dez 2026, v314)
+## Estado atual (21 dez 2026, v316)
+- 21 dez: v316: fonte Vivifica. fixture.mjs com 2 cânticos de exemplo (viv_moldura sem letra, viv_com_letra);
+  o harness responde a vivifica.pt com uma página de exemplo (nunca a folha real). 4 ecrãs novos (livro-vivifica,
+  cantico-vivifica, cantico-viv-letra, vivifica-folha) → 48 ecrãs; 6 peças novas (v045 menu, v195–v199). Listas
+  4356×2192, Cântico 4656; coluna do catálogo em x 4860. Pedido à webapp: cantos da moldura 8 px → --radius
+  (valor solto) e «Abrir no vivifica.pt» como a ligação .pdf com símbolo externo do Librone (hoje é uma variante).
 - 19 dez: v314: livros abrem pelo índice de secções; a secção mostra o nome do livro (`.list-kicker`) por cima do
   título. Ecrã novo `livro-seccao` (harness clica no 1.º link; desde a v315 uma secção vazia volta ao índice do livro); peças novas
   v043 (linha do índice de secções) e v044 (seta). Listas 3926×2036; coluna do catálogo passou para x 4130; quadros
