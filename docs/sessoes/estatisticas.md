@@ -86,6 +86,9 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
   Pessoas: 1 nova, 6 sem atividade esta semana (5 delas ativas só no pico de 12 dez).
 
 ## Pendentes
+- Funil install: no iPhone «instalada» dava sempre 0 (o iOS não dispara appinstalled). A partir da v321 a 1.ª abertura
+  da app instalada regista install/instalada {kind, via:'abertura'}; antes disso contar instalações iOS por app.open
+  com meta.pwa = true. Dos 2 guia-ios de 21 dez: 1 já tinha a app instalada, 1 ainda não abriu (webapp).
 - 28 dez: ver se as 6 pessoas sem atividade voltam (época de Natal); funil install por kind; «Script error.» após guia-ios:
   webapp (21 dez) diz que vem de fora do código (Safari/iOS na folha de partilha) e não muda nada; só avisar se aparecer
   sem install antes, na mesma sessão.
