@@ -74,16 +74,22 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
   Por tipo (7d / semana anterior): file 59/53, search 51/15, song 42/22, transcribe 14/0, save 13/6, match 13/0, share 2/0.
   Pessoas: 5 novas face aos 30 dias anteriores; 1 sem atividade desde meados de novembro.
 
-## Pendentes
-- Instalação (v303, desde 18 dez): na rotina, funil proposta → toque → aceite/guia → instalada, por kind (dentro de
-  outras apps quase não regista, por falta de sessão).
-- 21 dez: primeira comparação semana-a-semana completa em usage_events (base: números de 14 dez acima).
-- HTTP 546: webapp tratou (14 dez; função conteudo v54 + app v301: um match de cada vez; leituras com 546 repetem uma vez
-  após 0,8 s e registam «api.retry», meta.status=546). Na rotina de 21 dez: api.error com status 546 deve cair;
-  api.retry sem api.error a seguir = a repetição resolveu.
+- 21 dez 2026, rotina semanal (7 dias até 21 dez 10:41 UTC; entre parênteses a semana anterior):
+  usage_events — 139 eventos (162), 5 pessoas (9), 32 sessões (32), 7 dias com eventos (4); 30 dias: 301 eventos, 10 pessoas.
+  Por evento: song.view 37 (36), app.open 32 (31), search 24 (45), folha.open 9 (2), score.open 6 (1), install 6 (0),
+  perfil.switch 5, pdf.download 5 (3: folha 3, partitura 2), song.share 4 (0), folha.share 3, folha.pdf 3, fav 3, error 2,
+  api.error 0 (20), api.retry 0. Perfis (eventos/pessoas): maestro 85/4, coro 52/2, cancioneiro 1/1, gestor 1/1.
+  Versões: v301 a v320. Pesquisas sem resultados: 0. Erros: 2 «Script error.» (2 pessoas, logo após o guia de
+  instalação iOS) → webapp. HTTP 546 resolvido. Funil install (só iOS): proposta 2, toque 2, guia-ios 2, instalada 0.
+  access_log — 7 dias: 223 pedidos, 5 pessoas, 7 dias (194, 10, 4); 30 dias: 623, 11 pessoas.
+  Por tipo (7d / anterior): file 123/59, song 65/42, search 31/51, save 4/13, transcribe 0/14, match 0/13, share 0/2.
+  Pessoas: 1 nova, 6 sem atividade esta semana (5 delas ativas só no pico de 12 dez).
 
-## PARA RETOMAR DEPOIS DE LIMPAR (14 dez 2026)
-- Nada a meio. Rotina de 14 dez feita e registada em «Estado». O registo de eventos já chega a 9 pessoas (resolvido o
-  alerta de 11 dez).
+## Pendentes
+- 28 dez: ver se as 6 pessoas sem atividade voltam (época de Natal); funil install por kind; «Script error.» após guia-ios
+  (enviado à webapp 21 dez).
+
+## PARA RETOMAR DEPOIS DE LIMPAR (21 dez 2026)
+- Nada a meio. Rotina de 21 dez feita e registada em «Estado».
 - Ao retomar: git pull; ler este ficheiro, supabase/estatisticas.sql e docs/AMBIENTE.md; avisar a webapp do novo session id.
 - A rotina semanal é criada/atualizada pela webapp (ids em docs/AMBIENTE.md).
