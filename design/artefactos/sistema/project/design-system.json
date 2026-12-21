@@ -36,8 +36,8 @@
  },
  "lastChange": {
   "by": "Tiago",
-  "at": "2026-12-19T16:45:00Z",
-  "via": "GitHub · tiagomota23/cancioneiro (v314)",
-  "note": "v314: livros abrem pelo índice de secções; na secção, o nome do livro por cima do título (.list-kicker). Sem tokens novos."
+  "at": "2026-12-21T10:30:00Z",
+  "via": "GitHub · tiagomota23/cancioneiro (v316)",
+  "note": "v316: fonte Vivifica — «Folha Vivifica» usa a ligação .pdf das partituras; moldura .viv-frame com a folha do vivifica.pt. Sem tokens novos."
  }
 }

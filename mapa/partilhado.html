@@ -588,6 +588,10 @@ dialog { max-height: 90dvh; overflow-y: auto; }
 .pdfbar .icon-btn { width: var(--hit); height: var(--hit); font-size: 22px; flex: none; }
 .pdfpages { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 8px calc(24px + var(--safe-bottom)); text-align: center; }
 .pdfpages canvas { display: block; margin: 0 auto 10px; background: var(--surface); box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 15%, transparent); }
+#song .viv-frame { display: block; width: 100%; height: 78vh; border: 0; border-radius: 8px; background: var(--surface); margin: 12px 0 4px; }
+#song .viv-out { font-size: var(--fs-small); color: inherit; }
+.pdfpages .viv-frame { display: block; width: 100%; height: calc(100% - 44px); min-height: 60vh; border: 0; border-radius: 8px; background: var(--surface); }
+.pdfpages .viv-out { display: inline-block; margin-top: 10px; color: inherit; font-size: var(--fs-small); }
 .pdf-msg { margin-top: 40px; color: var(--text-soft); }
 body.pdf-open { overflow: hidden; }
 .pdfview { background: var(--pdf-bg); }
@@ -1304,7 +1308,7 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body class="shared-view no-session">
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v314</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v316</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login" hidden="">
@@ -1368,7 +1372,7 @@ input.paste-on { padding-right: 84px !important; }
       <div class="meta"><span class="lang-chip">Latim</span></div>
       <div class="stanza verse"><div class="line">Salve, Regina, mater misericordiae,</div><div class="line">vita, dulcedo et spes nostra, salve.</div></div><div class="stanza verse"><div class="line">Ad te clamamus, exsules filii Hevae.</div><div class="line">Ad te suspiramus, gementes et flentes</div><div class="line">in hac lacrimarum valle.</div></div><div class="stanza verse"><div class="line">Eia ergo, advocata nostra,</div><div class="line">illos tuos misericordes oculos ad nos converte.</div></div><div class="stanza verse"><div class="line">Et Iesum, benedictum fructum ventris tui,</div><div class="line">nobis post hoc exsilium ostende.</div><div class="line">O clemens, o pia, o dulcis Virgo Maria.</div></div>
       <details class="tr-sec" data-k="sh:demo_salve_regina"><summary><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>Tradução em português</summary><div class="stanza verse"><div class="line">Salve, Rainha, mãe de misericórdia,</div><div class="line">vida, doçura e esperança nossa, salve.</div></div><div class="stanza verse"><div class="line">A vós bradamos, os degredados filhos de Eva.</div><div class="line">A vós suspiramos, gemendo e chorando</div><div class="line">neste vale de lágrimas.</div></div><div class="stanza verse"><div class="line">Eia, pois, advogada nossa,</div><div class="line">esses vossos olhos misericordiosos a nós volvei.</div></div><div class="stanza verse"><div class="line">E depois deste desterro mostrai-nos Jesus,</div><div class="line">bendito fruto do vosso ventre.</div><div class="line">Ó clemente, ó piedosa, ó doce sempre Virgem Maria.</div></div></details>
-      <p class="shared-foot">Partilhado do Cancioneiro · válido até 20/12, 16:11</p><p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p></article>
+      <p class="shared-foot">Partilhado do Cancioneiro · válido até 22/12, 09:36</p><p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p></article>
   </section>
 
   <!-- Gestão de utilizadores (perfil Gestor) -->
