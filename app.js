@@ -11,8 +11,8 @@
   const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Cancioneiro EJNS', vivifica: 'Vivifica', novos: 'Novos Cânticos' };
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
   const VIVI = r => 'https://vivifica.pt/canticos/' + r;
-  // sem letra cá: a folha aparece logo na página do cântico
-  const vivFrame = (r, t) => `<iframe class="viv-frame" src="${esc(VIVI(r))}" title="${esc(t)} no Vivifica" referrerpolicy="no-referrer"></iframe><a class="pdf viv-out" href="${esc(VIVI(r))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Abrir no vivifica.pt</a>`;
+  // sem letra cá: a folha aparece logo na página do cântico (v318: modo «Foco» do Vivifica, só o cântico)
+  const vivFrame = (r, t) => `<iframe class="viv-frame" src="https://vivifica.pt/foco/cantico/${esc(r.split('/')[0])}" title="${esc(t)} no Vivifica" referrerpolicy="no-referrer"></iframe><a class="pdf viv-out" href="${esc(VIVI(r))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Abrir no vivifica.pt</a>`;
   const LIBRONE = id => 'https://www.libronedeicanti.it/canti/' + encodeURIComponent(id) + '.html';
   const srcOf = s => (s.sources && s.sources.length ? s.sources.map(x => x.source) : ['original']);
   // Perfis (hierárquicos; cada um pode tudo o que os anteriores podem). O perfil da…
@@ -122,7 +122,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-21 v317';
+  const APP_VERSION = '2026-12-21 v318';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);

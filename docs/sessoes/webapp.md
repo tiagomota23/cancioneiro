@@ -316,6 +316,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - (21 dez, autorizado) 7 repetidos do Vivifica juntos aos nossos (Nada nos separará, Vaso novo, Como o Pai me amou, Tu meu
   Deus, Oh Senhor, Guiado pela mão, Nossa Senhora do Sim): ligação e categoria passadas, duplicados apagados → 3081 cânticos.
 - v317 (design): moldura com var(--radius); «Abrir no vivifica.pt» como a.pdf com ícone de ligação externa.
+- v318 (pedido do Tiago): a moldura abre o modo «Foco» do Vivifica (https://vivifica.pt/foco/cantico/<id>): só o cântico, com
+  acordes, transposição, tamanho e auto-scroll, sem pesquisa nem navegação. «Abrir no vivifica.pt» continua a abrir a página completa.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
