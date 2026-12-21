@@ -324,6 +324,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   A moldura (.viv-frame, div) abre a folha a 601 px (controlos numa só linha, 98 px) e encolhe-a à largura (vivFit, scale);
   os controlos ficam cortados em baixo (130 px, dentro da margem de 140 px do Vivifica no fim da letra). Perde-se transpor/
   tamanho na moldura (ficam em «Abrir no vivifica.pt»); acordes deixam de partir linha.
+- v321 (21 dez): no iPhone não há «appinstalled» e a app instalada tem armazenamento próprio: a 1.ª abertura instalada
+  (installCoach, standalone sem a marca cancioneiro.instalada) regista install/instalada {via: 'abertura'}. Funil: das 2 pessoas
+  com guia-ios, uma já tinha a app (16 aberturas antes; o Safari não sabe) e a outra ainda não a abriu.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.

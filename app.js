@@ -126,7 +126,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-21 v320';
+  const APP_VERSION = '2026-12-21 v321';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2772,7 +2772,8 @@
       takePrompt: () => { const e = installEvt; installEvt = null; return e; }, hasPrompt: () => !!installEvt })));
   }
   function installCoach() {
-    if (standalone()) { store.set('cancioneiro.instalada', 1); return; }
+    // v321: no iPhone não há «appinstalled» e a app instalada tem armazenamento próprio: conta a 1.ª abertura
+    if (standalone()) { if (!store.get('cancioneiro.instalada', 0)) T.track('install', 'instalada', { kind: installKind(), via: 'abertura' }); store.set('cancioneiro.instalada', 1); return; }
     if (!matchMedia('(pointer: coarse)').matches || store.get('cancioneiro.instalada', 0)) return;
     inst().then(m => m.installCoach()).catch(() => {});
   }
