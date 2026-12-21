@@ -264,7 +264,8 @@ async function suites(full) {
   }), { sev: 'média' });
   await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app (com «Abrir no vivifica.pt»); cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Maestro: «Importar letra do Vivifica» cria um rascunho (rever e publicar); Cancioneiro não vê nada disto', async () => {
     const vv = { source: 'vivifica', ref: '1250/viva-jesus' }, tg = { grp: 'Vivifica', tag: 'Mariana' };
-    const songs = [...fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'vivifica', ref: '9/amazing-grace' }], tags: [...(x.tags || []), { grp: 'Vivifica', tag: 'Final' }] } : x),
+    // sem os cânticos Vivifica do fixture (viv_moldura, viv_com_letra — acrescentados depois deste teste), para o índice ter só as 2 secções do teste
+    const songs = [...fixture.filter(x => !(x.sources || []).some(z => z.source === 'vivifica')).map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'vivifica', ref: '9/amazing-grace' }], tags: [...(x.tags || []), { grp: 'Vivifica', tag: 'Final' }] } : x),
       { ...fixture[0], slug: 'viva_jesus', number: 9300, title: 'Viva Jesus', author: 'Afonso Sampaio Soares', language: 'pt', cancioneiro: false, lyrics: [], sources: [vv], tags: [tg], files: [], version_of: null }];
     const bad = [], ev = [];
     await withApp({ perfil: 'coro', songs }, async ({ page }) => {
