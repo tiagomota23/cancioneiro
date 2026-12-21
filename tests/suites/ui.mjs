@@ -262,6 +262,40 @@ async function suites(full) {
     }
     return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') + ' · secções vazias → índice' };
   }), { sev: 'média' });
+  await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app (com «Abrir no vivifica.pt»); cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Cancioneiro não vê nada disto', async () => {
+    const vv = { source: 'vivifica', ref: '1250/viva-jesus' }, tg = { grp: 'Vivifica', tag: 'Mariana' };
+    const songs = [...fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'vivifica', ref: '9/amazing-grace' }], tags: [...(x.tags || []), { grp: 'Vivifica', tag: 'Final' }] } : x),
+      { ...fixture[0], slug: 'viva_jesus', number: 9300, title: 'Viva Jesus', author: 'Afonso Sampaio Soares', language: 'pt', cancioneiro: false, lyrics: [], sources: [vv], tags: [tg], files: [], version_of: null }];
+    const bad = [], ev = [];
+    await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.route(/^https:\/\/vivifica\.pt\//, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>folha</p>' }));
+      await page.click('#btn-menu'); await sleep(600);
+      if (!(await count(page, '#az a[href="#/lista/livro-vivifica"]'))) { bad.push('sem «Vivifica» na gaveta'); return; }
+      await page.click('#az a[href="#/lista/livro-vivifica"]'); await sleep(900);
+      const ix = await page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => a.getAttribute('href') + ' ' + a.querySelector('.t')?.textContent.trim() + ' ' + a.querySelector('.n')?.textContent.trim()));
+      ev.push('índice ' + ix.join(' | '));
+      if (ix.length !== 2 || !ix.some(x => / Mariana 1$/.test(x)) || !ix.some(x => / Final 1$/.test(x))) bad.push('índice: ' + ix.join(' | '));
+      await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(900);
+      const sg = await page.evaluate(() => ({ btn: !!document.querySelector('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'), fr: document.querySelector('#song iframe.viv-frame')?.getAttribute('src') }));
+      if (!sg.btn) bad.push('sem o botão «Folha Vivifica»'); if (sg.fr !== 'https://vivifica.pt/canticos/1250/viva-jesus') bad.push('sem letra: a folha não aparece logo na página (' + sg.fr + ')');
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await sleep(900);
+      if (await count(page, '#song iframe')) bad.push('com letra cá: moldura na página'); if (!(await count(page, '#song .scores a[href="#/cantico/amazing_grace/vivifica"]'))) bad.push('com letra cá: sem «Folha Vivifica»');
+      await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await sleep(900);
+      await page.click('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'); await sleep(900);
+      const fr = await page.evaluate(() => ({ open: !document.getElementById('pdfview').hidden, src: document.querySelector('#pdfpages iframe')?.getAttribute('src'), out: document.querySelector('#pdfpages a.viv-out')?.getAttribute('href') }));
+      ev.push('moldura ' + fr.src);
+      if (!fr.open || fr.src !== 'https://vivifica.pt/canticos/1250/viva-jesus' || fr.out !== fr.src) bad.push('moldura: ' + JSON.stringify(fr));
+      await page.click('#pdf-back'); await sleep(700);
+      if (!(await page.evaluate(() => document.getElementById('pdfview').hidden && location.hash === '#/cantico/viva_jesus'))) bad.push('«Voltar» não fecha a moldura');
+    });
+    await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      if (await count(page, 'a[href="#/lista/livro-vivifica"]')) bad.push('Cancioneiro vê o livro');
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await sleep(900);
+      if (await count(page, 'a[href$="/vivifica"]')) bad.push('Cancioneiro vê «Folha Vivifica»');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   // ---- v232: pesquisa tolerante a erros (busca.js) ----
   // dentro de uma folha o endereço é #/cantico/<slug>/folha/<id>: fica só o slug
   const slugsOf = page => page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => decodeURIComponent((a.getAttribute('href') || '').replace('#/cantico/', '').split('/')[0])));

@@ -8,11 +8,14 @@
     gl: 'Galego-português', cu: 'Eslavo eclesiástico', fur: 'Friulano', nap: 'Napolitano', ln: 'Lingala', ru: 'Russo', sw: 'Suaíli', de: 'Alemão', xx: 'Outra língua',
   };
   // Fontes dos cânticos (tabela song_sources). "original" = cancioneiro.marriaga.com
-  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Cancioneiro EJNS', novos: 'Novos Cânticos' };
+  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Cancioneiro EJNS', vivifica: 'Vivifica', novos: 'Novos Cânticos' };
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
+  const VIVI = r => 'https://vivifica.pt/canticos/' + r;
+  // sem letra cá: a folha aparece logo na página do cântico
+  const vivFrame = (r, t) => `<iframe class="viv-frame" src="${esc(VIVI(r))}" title="${esc(t)} no Vivifica" referrerpolicy="no-referrer"></iframe><a class="viv-out" href="${esc(VIVI(r))}" target="_blank" rel="noopener">Abrir no vivifica.pt</a>`;
   const LIBRONE = id => 'https://www.libronedeicanti.it/canti/' + encodeURIComponent(id) + '.html';
   const srcOf = s => (s.sources && s.sources.length ? s.sources.map(x => x.source) : ['original']);
-  // Perfis (hierárquicos; cada um pode tudo o que os anteriores podem). O perfil da pessoa vem de allowed_emails.role;
+  // Perfis (hierárquicos; cada um pode tudo o que os anteriores podem). O perfil da pessoa vem de…
   // o perfil ativo pode ser qualquer um até esse, escolhido no símbolo do canto superior direito
   // (que abre também a informação e o fim de sessão).
   // Símbolos: o mesmo círculo; Coro com C, Maestro com M, Gestor preenchido
@@ -30,11 +33,11 @@
   // Com o filtro "Cancioneiro" (ou no perfil Cancioneiro) os cânticos aparecem como eram antes
   const extrasOn = () => lvl() >= 2 && prefs.src !== 'original';
   const inCancioneiro = s => s.cancioneiro ?? srcOf(s).includes('original');
-  // versões do mesmo cântico noutras línguas (version_of): cada uma é um cântico na lista, com o seu título (v286);
+  // versões do mesmo cântico noutras línguas (version_of): cada uma é um cântico na lista, com o…
   // família = o principal e as suas versões, as que este perfil vê (para o seletor de língua)
   const family = s => { const p = s._versionOf || s; return [p, ...(p._versions || [])].filter(x => bySlug.has(x.slug)); };
-  // As letras não vêm com a lista: cada cântico é pedido ao servidor quando se abre (função "conteudo", com limites
-  // por pessoa contra cópias em massa). Guardam-se só os cânticos já abertos, para os voltar a mostrar sem rede.
+  // As letras não vêm com a lista: cada cântico é pedido ao servidor quando se abre (função…
+  // por pessoa contra cópias em massa). Guardam-se só os cânticos já abertos, para os voltar a…
   const lyr = new Map(); // slug -> { lyrics, translation, edited }
   // «tradução» noutra língua que não o português = outra versão cantada do mesmo cântico (ex.
   const trVersion = l => !!l && l !== 'pt';
@@ -61,6 +64,7 @@
     { id: 'cc', grp: 'Coros & Companhia', head: 'Coros & Companhia', secs: ['Entrada', 'Perdão', 'Salmo', 'Aleluia', 'Ofertório', 'Santo', 'Cordeiro de Deus / Paz', 'Comunhão', 'Ação de Graças', 'Saída', 'Matrimónio', 'Baptismo', 'Funeral'] },
     // livro das Equipas de Jovens de Nossa Senhora (PDF importado pela sessão EJNS; ver supabase/ejns.sql)
     { id: 'ej', grp: 'Cancioneiro EJNS', head: 'Cancioneiro EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
+    { id: 'vv', grp: 'Vivifica', head: 'Vivifica', secs: ['Entrada', 'Ato Penitencial', 'Glória', 'Salmo', 'Aclamação ao Evangelho', 'Ofertório', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Comunhão', 'Pós-Comunhão', 'Final', 'Advento', 'Natal', 'Quaresma', 'Páscoa', 'Mariana', 'Baptismo', 'Matrimónio', 'Exéquias', 'Escutistas', 'Oração', 'Outros'] },
   ];
   // Categorias do índice (como na versão italiana, agrupadas por língua)
   const CATEGORIES = [
@@ -93,9 +97,9 @@
   // secção da categoria (o título por cima dela na página inicial); as primeiras são do Cancioneiro
   const catHead = c => c.id === 'todos' ? 'Cancioneiro' : c.head;
   const catSection = id => { let h = 'Cancioneiro'; for (const c of allCategories()) { if (catHead(c)) h = catHead(c); if (c.id === id) return h; } return h; };
-  // Secção «Todos os cânticos» (do perfil Coro para cima, só na página inicial): todos os cânticos de todas as fontes numa
-  // classificação única, que não se edita. Vem das etiquetas dos livros (Coro, Songbook, CANTI) e, para os que não as têm,
-  // da etiqueta «Tema» (atribuída pela sessão webapp; ver docs/sessoes/webapp.md). Um cântico pode estar em várias.
+  // Secção «Todos os cânticos» (do perfil Coro para cima, só na página inicial): todos os cânticos…
+  // classificação única, que não se edita. Vem das etiquetas dos livros (Coro, Songbook, CANTI) e,…
+  // da etiqueta «Tema» (atribuída pela sessão webapp; ver docs/sessoes/webapp.md). Um cântico pode…
   const tg = (s, grp, ...tags) => (s.tags || []).some(t => t.grp === grp && (!tags.length || tags.includes(t.tag)));
   const TEMAS = [
     ['liturgia', 'Liturgia e Missa', s => s.language === 'la' || tg(s, 'Coro CLU', 'Para a Missa') || tg(s, 'Coro CLU — momento') || tg(s, 'Coros & Companhia') || tg(s, 'Cancioneiro EJNS', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus') || tg(s, 'CANTI 2024', 'Canti per la liturgia') || tg(s, 'Librone dei canti', 'Canti per la liturgia') || tg(s, 'Songbook', 'Hymns', 'Latin songs')],
@@ -108,7 +112,7 @@
     ['autor', 'Pop, rock e canções de autor', s => tg(s, 'Songbook', 'Rock – pop – folk') || tg(s, 'CANTI 2024', 'Canzoni italiane') || tg(s, 'Librone dei canti', 'Canzoni italiane')],
   ].map(([id, label, rule], i) => ({ id: 'tema-' + id, head: i === 0 ? 'Todos os cânticos' : null, label, short: label, tema: true,
     test: s => lvl() >= 2 && (rule(s) || tg(s, 'Tema', label)) }));
-  // categorias da secção Cancioneiro (de «Todos os cânticos» a «Com copyright»): só os cânticos do Cancioneiro,
+  // categorias da secção Cancioneiro (de «Todos os cânticos» a «Com copyright»): só os cânticos do…
   // em todos os perfis (do Coro para cima, os outros estão nas outras secções)
   const inCancSec = c => { const i = CATEGORIES.indexOf(c); return i >= 0 && i <= CATEGORIES.findIndex(x => x.id === 'copyright'); };
   const catSongs = c => inCancSec(c) ? songs.filter(s => inCancioneiro(s) && c.test(s)) : songs.filter(c.test);
@@ -118,7 +122,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-19 v315';
+  const APP_VERSION = '2026-12-21 v316';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -180,8 +184,8 @@
     try { loginInAppNote(); } catch (e) { /* aviso opcional */ }
     splashDone.then(() => $('splash').classList.add('gone'));
   }
-  // No computador, o Google abre numa janela à parte (num separador afixado do Safari, sair do site abre outro separador
-  // e a sessão ficava lá). Essa janela fecha-se sozinha ao voltar e esta página entra (evento storage, mais abaixo).
+  // No computador, o Google abre numa janela à parte (num separador afixado do Safari, sair do…
+  // e a sessão ficava lá). Essa janela fecha-se sozinha ao voltar e esta página entra (evento…
   // No telemóvel e na app instalada, e se o browser bloquear a janela, continua tudo na mesma página.
   const LOGIN_WIN = 'cancioneiro-login', LOGIN_FLAG = 'cancioneiro.login-janela';
   let popupLogin = false; // esta página abriu a janela do Google e espera pela sessão
@@ -282,7 +286,7 @@
   }
 
   // ---------- Conteúdo protegido (função "conteudo" no Supabase) ----------
-  // «v4» (v252): letras do librone com estrofes, refrão e acordes do site (v251) e créditos do Songbook passados para o
+  // «v4» (v252): letras do librone com estrofes, refrão e acordes do site (v251) e créditos do…
   // autor (v252) — a cópia guardada antes disso é deitada fora uma vez
   const lyrKey = () => 'cancioneiro.letras.v4.' + (session ? session.user.id : 'anon');
   try { for (const k of Object.keys(localStorage)) if (/^cancioneiro\.letras\.(?!v4\.)/.test(k)) localStorage.removeItem(k); } catch (e) {}
@@ -306,9 +310,9 @@
     if (!r.ok) { if (r.status >= 500 || r.status === 0) T.track('api.error', op, { msg: op + ': ' + String(d.error || 'HTTP ' + r.status).slice(0, 150), status: r.status }); throw new Error(d.error || ('HTTP ' + r.status)); }
     return d;
   }
-  // ---------- Estatísticas de utilização (v269): eventos para o Gestor ver em «Estatísticas de utilização» ----------
-  // Só depois de entrar e fora do modo demo; sem IP nem localização. Vão em lotes (20 s, 40 eventos, ou ao sair da app)
-  // para a função log_usage (supabase/estatisticas.sql). Sessão = uma abertura da app; nova depois de 30 min parada.
+  // ---------- Estatísticas de utilização (v269): eventos para o Gestor ver em «Estatísticas de…
+  // Só depois de entrar e fora do modo demo; sem IP nem localização. Vão em lotes (20 s, 40…
+  // para a função log_usage (supabase/estatisticas.sql). Sessão = uma abertura da app; nova depois…
   const T = (() => {
     let q = [], sess = null, last = 0, timer = null, tok = null; const errs = new Map();
     const ua = navigator.userAgent;
@@ -342,12 +346,12 @@
   })();
   const pending = new Map();
   // pedida como Maestro (m): traz o rascunho, se houver; guardada antes disso, um Maestro pede-a de novo
-  // v299: a cópia guardada da letra vale enquanto o cântico não mudar na base de dados (updated_at / edited_at da lista)
+  // v299: a cópia guardada da letra vale enquanto o cântico não mudar na base de dados (updated_at…
   const lyrStamp = slug => { const s = bySlug.get(slug); return s ? (s.updated_at || '') + '|' + (s.edited_at || '') : ''; };
   const hasLyrics = slug => lyr.has(slug) && !(lyr.get(slug).nc && lvl() >= 2) && !(lvl() >= 3 && !lyr.get(slug).m) && (DEMO || lyr.get(slug).u === lyrStamp(slug));
   function getLyrics(slug) {
     if (hasLyrics(slug)) { const v = lyr.get(slug); lyr.delete(slug); lyr.set(slug, v); return Promise.resolve(v); } // mais recente no fim
-    // v308: cópia guardada sem rede (Cancioneiro e folhas): serve se o cântico não mudou (abaixo de Maestro, que vê
+    // v308: cópia guardada sem rede (Cancioneiro e folhas): serve se o cântico não mudou (abaixo…
     // rascunhos) e, sem rede ou com erro, mesmo que tenha mudado
     const o = offline && offline.get(slug, true);
     // (vai para a cache de letras só em memória
@@ -486,7 +490,7 @@
     return all;
   }
 
-  // Fontes escondidas pelo Gestor (tabela sources, «Gestão → Fontes»): os cânticos que só vêm delas não aparecem e a fonte
+  // Fontes escondidas pelo Gestor (tabela sources, «Gestão → Fontes»): os cânticos que só vêm…
   // sai dos livros e do filtro. Lido a cada carregamento (pequeno); guardado para abrir sem rede.
   const HIDDEN_KEY = 'cancioneiro.fontes.escondidas';
   let hiddenSrc = new Set(store.get(HIDDEN_KEY, [])), rawSongs = [];
@@ -502,7 +506,7 @@
   function setSongs(list) {
     rawSongs = list;
     if (hiddenSrc.size) { // cópias (a lista guardada fica como veio do servidor); saem também as secções do livro escondido
-      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia', 'Cancioneiro EJNS': 'ejns' };
+      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia', 'Cancioneiro EJNS': 'ejns', Vivifica: 'vivifica' };
       const hid = x => hiddenSrc.has(x.source), hidTag = x => hiddenSrc.has(TAG_SRC[x.grp]);
       list = list.filter(s => !(s.sources || []).length || s.sources.some(x => !hid(x)))
         .map(s => (s.sources || []).some(hid) || (s.tags || []).some(hidTag) ? { ...s, sources: (s.sources || []).filter(x => !hid(x)), tags: (s.tags || []).filter(x => !hidTag(x)) } : s);
@@ -515,8 +519,8 @@
       Object.defineProperty(s, '_versions', { value: [], writable: true, configurable: true, enumerable: false });
       Object.defineProperty(s, '_versionOf', { value: null, writable: true, configurable: true, enumerable: false });
     }
-    // versões do mesmo cântico (version_of): desde a v286 cada uma aparece nas listas e na pesquisa com o seu título, fontes,
-    // etiquetas e ficheiros; ficam só ligadas ao principal para o seletor de língua. A cópia guardada de versões anteriores
+    // versões do mesmo cântico (version_of): desde a v286 cada uma aparece nas listas e na…
+    // etiquetas e ficheiros; ficam só ligadas ao principal para o seletor de língua. A cópia…
     // pode trazer ficheiros herdados (_v): saem aqui
     const map = new Map(allSongs.map(s => [s.slug, s]));
     for (const s of allSongs) if ((s.files || []).some(f => f._v)) s.files = s.files.filter(f => !f._v);
@@ -565,17 +569,17 @@
     } catch (e) { return null; }
   }
   let loadedAt = 0;
-  // versão do catálogo (supabase/catalogo-versao.sql): um número que sobe quando a lista muda. Ao abrir e ao voltar à
-  // app, lê-se só este número; a lista (~1 MB) só se descarrega se mudou (num evento, todos abrem a app ao mesmo tempo)
+  // versão do catálogo (supabase/catalogo-versao.sql): um número que sobe quando a lista muda. Ao…
+  // app, lê-se só este número; a lista (~1 MB) só se descarrega se mudou (num evento, todos abrem…
   const VER_KEY = CACHE_KEY + '.versao';
   async function catalogVersion() {
     if (DEMO) return null;
     try { const { data, error } = await sb.from('catalog_version').select('v').limit(1); return !error && data && data[0] ? String(data[0].v) : null; }
     catch (e) { return null; }
   }
-  // A lista que a base de dados devolve depende de quem pede (política «leitura familia»): além da versão do catálogo,
-  // a conta, o perfil da conta e, no perfil Cancioneiro, as folhas ativas para o Cancioneiro (cânticos e expiração —
-  // uma folha nova de um evento acrescenta cânticos; ao expirar, saem). Tudo isto entra na chave guardada com a lista.
+  // A lista que a base de dados devolve depende de quem pede (política «leitura familia»): além da…
+  // a conta, o perfil da conta e, no perfil Cancioneiro, as folhas ativas para o Cancioneiro…
+  // uma folha nova de um evento acrescenta cânticos; ao expirar, saem). Tudo isto entra na chave…
   function listKey(v) {
     const fp = (rankOf(maxRole) || 0) >= 2 ? '' : cols.filter(c => c.audience === 'cancioneiro' && c.published !== false && !expired(c))
       .map(c => c.id + ':' + (c.songs || []).map(x => x.song_slug).sort().join(',')).sort().join(';');
@@ -610,8 +614,8 @@
     }
   }
 
-  // A app no telemóvel fica aberta em segundo plano: ao voltar a ela (mais de 5 min depois), volta a buscar os cânticos e as
-  // folhas (mudanças feitas entretanto) e verifica se há uma versão nova da app (fica para a próxima abertura)
+  // A app no telemóvel fica aberta em segundo plano: ao voltar a ela (mais de 5 min depois), volta…
+  // folhas (mudanças feitas entretanto) e verifica se há uma versão nova da app (fica para a…
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !session || DEMO || Date.now() - loadedAt < 5 * 60e3) return;
     load(); loadFavs(); loadCollections().then(recheckList);
@@ -619,8 +623,8 @@
   });
 
   // ---------- Pesquisa ----------
-  // No telemóvel (instantâneo e sem rede): número, página, título (com os das versões), autor e categorias, com tolerância
-  // a erros (busca.js). No servidor (função conteudo, o mesmo motor): letra, tradução e, depois, o texto dos PDF.
+  // No telemóvel (instantâneo e sem rede): número, página, título (com os das versões), autor e…
+  // a erros (busca.js). No servidor (função conteudo, o mesmo motor): letra, tradução e, depois, o…
   // Títulos e páginas anunciados numa sala resolvem-se aqui, sem pedidos ao servidor.
   const wordsOf = s => s._w || (Object.defineProperty(s, '_w', { value: { t: Busca.toks(s._t), a: Busca.toks(s._a), g: Busca.toks(s._g) }, configurable: true, writable: true, enumerable: false }), s._w);
   // um termo corresponde a uma das palavras: igual (1), variante ortográfica (0,9)
@@ -680,7 +684,7 @@
   const lyricFailed = new Set();
   addEventListener('online', () => lyricFailed.clear());
   let lyricTimer = null;
-  // devolve true enquanto se espera pelo servidor: a lista mostra já o que o telemóvel encontrou, mas o título diz
+  // devolve true enquanto se espera pelo servidor: a lista mostra já o que o telemóvel encontrou,…
   // «A pesquisar…» em vez do número de resultados (para não mostrar «0 resultados» e depois mudar)
   function searchLyricsRemote(q) {
     const nq = searchKey(q);
@@ -728,9 +732,9 @@
     return (d.matches || []).map(m => ({ s: bySlug.get(m.slug), score: m.score, snip: m.snip })).filter(m => m.s);
   }
 
-  // Gravação: microfone -> PCM 16 kHz -> transcrição -> correspondência. Pára sozinho quando um cântico se destaca.
-  // Na nuvem (Groq, rápido): texto ao vivo — o áudio ouvido até ao momento vai a cada 2 s a partir dos 2 s, e o texto e o
-  // cântico mais provável aparecem e crescem à medida; até 15 s. No telemóvel (modelo local, lento): uma tentativa aos
+  // Gravação: microfone -> PCM 16 kHz -> transcrição -> correspondência. Pára sozinho quando um…
+  // Na nuvem (Groq, rápido): texto ao vivo — o áudio ouvido até ao momento vai a cada 2 s a partir…
+  // cântico mais provável aparecem e crescem à medida; até 15 s. No telemóvel (modelo local,…
   // 8 s e a última aos 10 s. Guarda até 15 s de áudio.
   const FIRST_SECONDS = 8, MAX_SECONDS = 10, BUFFER_SECONDS = 15, TARGET_RATE = 16000;
   const LIVE_FIRST = 2, LIVE_EVERY = 2, LIVE_MAX = 15;
@@ -979,7 +983,7 @@
     // texto igual ao anterior: a correspondência é a mesma
     if (rec && rec.prev && rec.prev.text === t) res = rec.prev.res;
     else {
-      // uma correspondência de cada vez: se ainda há uma a caminho, fica só a transcrição mais recente para depois
+      // uma correspondência de cada vez: se ainda há uma a caminho, fica só a transcrição mais…
       if (matching) { pendingT = [raw, language]; return; }
       matching = true;
       try { res = await matchRemote(t); if (rec) rec.prev = { text: t, res }; }
@@ -1055,10 +1059,10 @@
   $('listen').addEventListener('click', e => { if (e.target === $('listen')) closeListen(); });
 
   // ---------- Recortes dos livros a rever (Maestro / Gestor) ----------
-  // Recortes do Songbook / CANTI que não coincidiam com a letra do cântico (verificação do texto dos PDF, 14 nov 2026):
-  // na página do cântico, uma caixa amarela «Recorte do livro a rever» abre a página do livro com o recorte atual
-  // (laranja), o proposto (cor do perfil, 3 px, se houver) e o que se desenhar (dois toques: canto de cima à esquerda e de baixo à
-  // direita; até 4 partes). Manter, usar o proposto, repor o anterior ou usar o desenhado: op cropset da conteudo.
+  // Recortes do Songbook / CANTI que não coincidiam com a letra do cântico (verificação do texto…
+  // na página do cântico, uma caixa amarela «Recorte do livro a rever» abre a página do livro com…
+  // (laranja), o proposto (cor do perfil, 3 px, se houver) e o que se desenhar (dois toques: canto…
+  // direita; até 4 partes). Manter, usar o proposto, repor o anterior ou usar o desenhado: op…
   let cropRev = null, cropRevLoading = false, autoRev = null; // slug -> [{ id, current, proposed, previous, note }]
   async function loadCropReviews() {
     if (cropRev || cropRevLoading || lvl() < 3) return;
@@ -1117,8 +1121,8 @@
       dlg.querySelector('[data-a=draw]').disabled = !drawn.length;
       dlg.querySelector('[data-a=clear]').disabled = !drawn.length && !corner;
     };
-    // zoom: dois dedos (ou − / +), de 100% a 400%; a zona das páginas desliza nos dois sentidos e os toques para desenhar
-    // continuam certos (as caixas estão em percentagem da página). Depois de ampliar, as páginas são redesenhadas com
+    // zoom: dois dedos (ou − / +), de 100% a 400%; a zona das páginas desliza nos dois sentidos e…
+    // continuam certos (as caixas estão em percentagem da página). Depois de ampliar, as páginas…
     // mais resolução. Os dedos a levantar no fim do gesto não contam como canto.
     const wrap = dlg.querySelector('.crop-pages'), rendered = [];
     let zoom = 1, pinch = null, pinchEnd = 0, sharpT = null;
@@ -1190,7 +1194,7 @@
         cropRev.set(slug, (cropRev.get(slug) || []).filter(x => x.id !== rv.id));
         pdfUrl = null; close(); toast(remove ? 'Recorte retirado.' : path ? 'Recorte guardado.' : 'Recorte mantido.');
         if (!$('pdfview').hidden && pdfSlug === slug) closePdf(); // o visor mostrava o recorte antigo
-        // o cântico já não tem recortes por rever: sai das folhas de revisão (o servidor já o tirou; folha vazia apagada)
+        // o cântico já não tem recortes por rever: sai das folhas de revisão (o servidor já o…
         // e, se veio de uma delas, volta-se à folha (ou à seguinte, se esta ficou vazia)
         const isRev = c => /^Rever recortes dos livros/.test(c.title || '');
         if (r.songDone) {
@@ -1198,7 +1202,7 @@
           cols = cols.filter(c => !(r.deleted || []).includes(c.id)); store.set(colsKey(), cols);
           loadCollections();
         }
-        // vindo de uma folha de revisão: volta sempre à folha (se o cântico ainda tem outro recorte por rever, fica lá)
+        // vindo de uma folha de revisão: volta sempre à folha (se o cântico ainda tem outro…
         if (fromSheet) { backToRevSheet(fromSheet.id); return; }
         if (lastSongSlug === slug) { const y = window.scrollY; showSong(slug); window.scrollTo(0, y); }
       } catch (err) { toast(err.message || 'Não foi possível guardar.'); dlg.querySelectorAll('.crop-actions button').forEach(b => b.disabled = false); redraw(); }
@@ -1335,10 +1339,10 @@
       getLyrics(slug).then(() => { if (lastSongSlug === slug && !$('view-song').hidden) { const y = window.scrollY; showSong(slug); window.scrollTo(0, y); } })
         .catch(e => { const w = $('song').querySelector('.lyr-wait'); if (w) w.textContent = e instanceof Limit ? e.message : 'Não foi possível carregar a letra. Verifique a ligação à internet.'; });
     }
-    // língua (v286): o seletor muda entre as versões cantadas do mesmo cântico (cada uma é um cântico, com o seu título) e
-    // a «tradução» noutra língua que não o português (outra versão cantada, guardada com o cântico); a tradução para
+    // língua (v286): o seletor muda entre as versões cantadas do mesmo cântico (cada uma é um…
+    // a «tradução» noutra língua que não o português (outra versão cantada, guardada com o…
     // português é um botão à parte, que mostra ou esconde a tradução da versão aberta
-    // v288: se já existe a versão cantada na língua da tradução (p. ex. em português), a tradução deixa de aparecer
+    // v288: se já existe a versão cantada na língua da tradução (p. ex. em português), a tradução…
     const fam = family(s), trSung = s.has_translation && trVersion(s.translation_language),
       trRead = s.has_translation && !trSung && !fam.some(v => v !== s && v.language === (s.translation_language || 'pt'));
     let mode = songView[slug] || 'orig';
@@ -1353,8 +1357,8 @@
       ? `<div class="lang-switch" role="group" aria-label="Língua">${opts.map(o => `<button ${o.trad ? 'data-mode="trad"' : o.slug === slug ? 'data-mode="orig"' : `data-go="${esc(o.slug)}"`} class="${o.on ? 'on' : ''}"${o.on ? ' aria-current="true"' : ''}>${esc(optLabel(o))}</button>`).join('')}</div>`
       : `<span class="lang-chip">${esc(langName)}</span>`;
     const sw = langSw;
-    // aberto a partir de uma folha: sem as edições do cântico original (letra, ficheiros, aprovar, versões; fazem-se fora
-    // da folha), com a letra desta folha se houver, e sem acordes / partituras se a folha os desligou para este cântico
+    // aberto a partir de uma folha: sem as edições do cântico original (letra, ficheiros, aprovar,…
+    // da folha), com a letra desta folha se houver, e sem acordes / partituras se a folha os…
     const fcol = songCol && cols.find(x => x.id === songCol), fedit = fcol && colEdited(fcol, slug) && mode === 'orig' ? fcol : null;
     const fentry = fcol && (fcol.songs || []).find(x => x.song_slug === slug), fNoCh = !!(fentry && fentry.no_chords), fNoSc = !!(fentry && fentry.no_scores);
     const fdata = fedit ? colLyrCached(fedit, slug) : null;
@@ -1374,6 +1378,9 @@
     const lref = ((s.sources || []).find(x => x.source === 'librone') || {}).ref;
     // ligação para a página do cântico no libronedeicanti.it (fora da app; do perfil Coro para cima)
     const lnk = extrasOn() && lref ? `<a class="pdf" href="${esc(LIBRONE(lref))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Librone dei canti</a>` : '';
+    // v316: folha do vivifica.pt numa moldura dentro da app (nada é copiado)
+    const vref = extrasOn() && ((s.sources || []).find(x => x.source === 'vivifica') || {}).ref;
+    const viv = vref ? `<a class="pdf" href="#/cantico/${encodeURIComponent(slug)}/vivifica">${PDF_IC}Folha Vivifica</a>` : '';
     const srcs = (extrasOn() ? srcOf(s) : []).map(k => `<span class="src-chip src-${esc(k)}">${esc(SOURCES[k] || k)}</span>`).join('');
     const moments = (extrasOn() ? s.tags || [] : []).filter(t => t.grp === 'Coro CLU — momento').map(t => t.tag);
     const recs = filesOf(s, 'recording').filter(f => shown(f));
@@ -1391,7 +1398,7 @@
     const note = fnote + (mode === 'trad' ? `<p class="note">${trSung ? 'Versão em ' + esc(trName.toLowerCase()) : 'Tradução'}</p>` : '');
     const edited = !!s.is_edited;
     const rights = extrasOn() && s.rights ? `<p class="rights">${esc(s.rights)}</p>` : '';
-    // editar e promover: perfil Maestro ou superior (escondido na vista "Cancioneiro", que mostra os cânticos como eram)
+    // editar e promover: perfil Maestro ou superior (escondido na vista "Cancioneiro", que mostra…
     const canEdit = data && mode === 'orig' && !fcol && lvl() >= 3 && extrasOn();
     const original = srcOf(s).includes('original');
     // cântico novo por aprovar: o Maestro aprova ou recusa; quem o acrescentou pode retirá-lo
@@ -1402,7 +1409,7 @@
     const pendHtml = s.approved === false
       ? `<div class="pend-bar"><p>Cântico novo por aprovar${s.added_by ? ` · acrescentado por ${esc(s.added_by.split('@')[0])}` : ''}</p>${simHtml}${lvl() >= 3 && !fcol ? '<p><button class="edit-btn" id="song-approve">Aprovar</button><button class="edit-btn danger-btn" id="song-reject">Recusar</button></p>' : ''}</div>`
       : ''; // apagar um cântico novo já aprovado: em «Editar cântico»
-    // rascunho de letra (transcrição automática por rever): só Maestro / Gestor; rever e publicar, ou descartar
+    // rascunho de letra (transcrição automática por rever): só Maestro / Gestor; rever e publicar,…
     const draft = lvl() >= 3 && !fcol && mode === 'orig' && data && data.draft && (data.draft.lyrics || []).length ? data.draft : null;
     const draftHtml = draft ? `<div class="pend-bar draft-bar"><p>Rascunho de letra — só Maestros</p>${draft.note ? `<p class="draft-note">${esc(draft.note.replace(/^\(|\)$/g, '').replace(/\) \(/g, ' · '))}</p>` : ''}<div class="draft-text">${renderStanzas(draft.lyrics)}</div><p><button class="edit-btn" id="draft-edit">Rever e publicar</button><button class="edit-btn danger-btn" id="draft-discard">Descartar</button></p></div>` : '';
     // recortes dos livros a rever (Maestro / Gestor): caixa amarela com «Rever recorte»
@@ -1424,10 +1431,10 @@
       ${s.approved === false ? '<small class="pend pend-top">Por aprovar</small>' : ''}<h1>${esc(s.title)}</h1>
       ${s.author ? `<p class="author">${esc(s.author)}</p>` : ''}
       ${rights}
-      <div class="meta">${sw}</div>${pdf || lnk ? `<div class="scores">${pdf}${lnk}</div>` : ''}
+      <div class="meta">${sw}</div>${pdf || lnk || viv ? `<div class="scores">${pdf}${viv}${lnk}</div>` : ''}
       ${note}
       ${wait}
-      ${bookNote(body, s, scores) || renderStanzas(body)}
+      ${bookNote(body, s, scores) || (data && !body.length && vref ? vivFrame(vref, s.title) : renderStanzas(body))}
       ${trRead && data && (data.translation || []).length ? trSec(slug, trName, renderStanzas(plain(data.translation))) : ''}
       ${draftHtml}
       ${pendHtml}
@@ -1448,7 +1455,7 @@
         catch (err) { appAlert('Não foi possível descartar: ' + (err.message || err)); }
       };
     }
-    // aberto a partir de uma folha «Rever recortes dos livros»: vai logo para a revisão (uma vez por abertura)
+    // aberto a partir de uma folha «Rever recortes dos livros»: vai logo para a revisão (uma vez…
     if (revs.length && revSheetOf() && autoRev !== location.hash && !document.querySelector('dialog.crop-dlg')) { autoRev = location.hash; openCropReview(slug, revs[0]); }
     if (!revs.length || !revSheetOf()) autoRev = null;
     if (nowRec && nowRec.slug === slug) { const b = [...$('song').querySelectorAll('button.rec')].find(x => x.dataset.path === nowRec.path); if (b) b.closest('li').appendChild(nowRec.a); }
@@ -1460,7 +1467,7 @@
     if ($('song-reject')) $('song-reject').onclick = () => { if (tapConfirm($('song-reject'), 'Confirmar: apagar')) decideSong(s, false, $('song-reject')); };
     $('song').querySelectorAll('.up-del').forEach(b => b.onclick = () => { if (tapConfirm(b, 'Apagar?')) delFile(s, b.dataset.path); });
     if ($('btn-add-rec')) { $('btn-add-rec').onclick = () => addFiles(s, 'recording', $('btn-add-rec')); $('btn-add-score').onclick = () => addFiles(s, 'score', $('btn-add-score')); }
-    // Partilhar: copiar a letra (não no perfil Cancioneiro) ou o endereço do cântico; ninguém pode selecionar o texto
+    // Partilhar: copiar a letra (não no perfil Cancioneiro) ou o endereço do cântico; ninguém pode…
     $('btn-share').onclick = () => shareSong(s, data ? body : null);
     if ($('btn-revert')) $('btn-revert').onclick = () => revertLyrics(slug, $('btn-revert'));
     const fb = $('btn-fav');
@@ -1493,7 +1500,7 @@
     const clean = l => stripChords(l).replace(/\|:|:\||[♪♫𝄆𝄇]/g, '').replace(new RegExp('\\(\\s*' + CH + '\\s*\\)', 'g'), '').replace(/\s+/g, ' ').trim();
     const text = [s.title, s.author || ''].filter(Boolean).join('\n') + '\n\n' +
       (stanzas || []).map(st => st.lines.map(clean).filter(l => l && !onlyChords.test(l)).join('\n')).filter(Boolean).join('\n\n') + '\n';
-    // fica na área de transferência e, onde houver, abre o menu de partilha do sistema; senão, aviso numa janela
+    // fica na área de transferência e, onde houver, abre o menu de partilha do sistema; senão,…
     try { await copyText(text); } catch (e) { /* sem área de transferência: fica só a partilha */ }
     const share = () => navigator.share({ title: s.title, text });
     if (canShare()) {
@@ -1523,8 +1530,8 @@
     if (v === 'letra') copyLyrics(s, stanzas);
     else if (v === 'url') copyShareUrl(api('share', { slug: s.slug }), 'válido 24 horas', s.title);
   }
-  // o endereço é pedido antes de copiar; no iPhone a cópia tem de vir logo a seguir ao toque, por isso usa-se uma promessa
-  // Partilhar endereço: menu de partilha do sistema (iPhone, iPad, Android, Safari…); nos outros, copia e avisa
+  // o endereço é pedido antes de copiar; no iPhone a cópia tem de vir logo a seguir ao toque, por…
+  // Partilhar endereço: menu de partilha do sistema (iPhone, iPad, Android, Safari…); nos outros,…
   const canShare = () => !!navigator.share && (matchMedia('(pointer: coarse)').matches || /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent));
   const urlLabel = () => canShare() ? 'Partilhar endereço' : 'Copiar endereço';
   async function copyShareUrl(req, until, title) {
@@ -1552,7 +1559,7 @@
     const fim = new Date(c.expires_at).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
     const list = [{ value: 'url', label: urlLabel(), sub: `Qualquer pessoa pode abrir até ${fim}, quando a folha expira (sem conta: só a letra e a tradução)` },
       { value: 'pdf', label: 'Gerar PDF', sub: lvl() >= 2 ? 'Título, secções e letras; com acordes e partituras, se quiser' : 'Título, secções, títulos e letras dos cânticos' },
-      // por email a todos os utilizadores dos grupos da folha: ainda desligado (falta um remetente que entregue a todos)
+      // por email a todos os utilizadores dos grupos da folha: ainda desligado (falta um remetente…
       { value: 'mail-url', label: 'Enviar endereço por email', sub: 'A todos os utilizadores dos grupos da folha · em breve', disabled: true },
       { value: 'mail-pdf', label: 'Enviar PDF por email', sub: 'A todos os utilizadores dos grupos da folha, em anexo · em breve', disabled: true }];
     const v = await appChoose('Partilhar folha', list);
@@ -1560,7 +1567,7 @@
     if (v === 'url') copyShareUrl(api('share', { collection: c.id }), 'válido até ' + fim, c.title);
     else if (v === 'pdf') { const o = await pdfOptions(c); if (o && (!o.scores || (o.pick = await pdfScorePick(c)))) collectionPdf(c, o); }
   }
-  // PDF da folha: acordes e partituras à escolha (por omissão, ligados numa folha do Coro); o perfil Cancioneiro não os vê
+  // PDF da folha: acordes e partituras à escolha (por omissão, ligados numa folha do Coro); o…
   // autor e tradução em português: para todos os perfis, desligados por omissão (pedido do Tiago, 1 dez)
   async function pdfOptions(c) {
     const on = c.audience === 'coro';
@@ -1572,7 +1579,7 @@
     const isOpt = id => !!$(id) && isOn(id);
     return await asked ? { chords: isOpt('pdf-o-chords'), scores: isOpt('pdf-o-scores'), author: isOn('pdf-o-author'), trans: isOn('pdf-o-trans') } : null;
   }
-  // com Partituras e mais de uma partitura na folha: lista para escolher quais entram (todas ligadas por omissão)
+  // com Partituras e mais de uma partitura na folha: lista para escolher quais entram (todas…
   const scoreKey = (s, sc) => [s.slug, sc.path || sc.url || '', sc.label || ''].join('|'); // o rótulo também: dois recortes podem partilhar o ficheiro
   function pdfColScores(c) {
     const off = slug => c.audience === 'coro' && !!colEntry(c, slug).no_scores, seen = new Set(), out = [];
@@ -1594,8 +1601,8 @@
     if (sc.url) { let h = 'site externo'; try { h = new URL(sc.url).hostname.replace(/^www\./, ''); } catch (e) { /* fica genérico */ } return { src: 'Outros sites', opt: `${h} (${type})` }; }
     return { src: 'Partituras do Coro', opt: `${sc.label || 'Partitura'} (${type})${/(^|\/)drive_/.test(sc.path || '') ? ' · Drive do Coro' : ''}` };
   }
-  // partituras de um cântico numa folha: só as do próprio cântico, não as herdadas das versões noutra língua (_v)
-  // (ex.: O sanctissima não leva o recorte de «O Most Holy One», na mesma página do Songbook) — pedido do Tiago
+  // partituras de um cântico numa folha: só as do próprio cântico, não as herdadas das versões…
+  // (ex.: O sanctissima não leva o recorte de «O Most Holy One», na mesma página do Songbook) —…
   const folhaScores = s => scoresOf(s).filter(sc => !sc._v);
   // escolher as partituras: 1.º por origem (liga/desliga a origem toda), 2.º por cântico pela ordem da folha
   // (liga/desliga o cântico nessa origem), 3.º as opções do mesmo cântico nessa origem, se houver mais de uma
@@ -1606,12 +1613,12 @@
     for (const { s, sec, scores } of all) for (const sc of scores) {
       const d = scoreDesc(sc); if (!srcs.has(d.src)) srcs.set(d.src, []);
       const g = srcs.get(d.src); let e = g.find(x => x.s === s); if (!e) g.push(e = { s, sec, opts: [] });
-      // a mesma partitura em páginas seguidas do mesmo livro (ex.: Songbook pág. 240 e 241) é uma só opção: «pág. 240–241»
+      // a mesma partitura em páginas seguidas do mesmo livro (ex.: Songbook pág. 240 e 241) é uma…
       const pg = +(/^pág\. (\d+)$/.exec(d.opt) || [])[1], prev = e.opts[e.opts.length - 1];
       if (pg && prev && prev.last === pg - 1) { prev.ks.push(scoreKey(s, sc)); prev.last = pg; prev.opt = `pág. ${prev.first}–${pg}`; }
       else e.opts.push({ ks: [scoreKey(s, sc)], opt: d.opt, first: pg || null, last: pg || null });
     }
-    // duas ou mais opções do mesmo cântico na mesma origem: em vez da página, as primeiras palavras de cada uma
+    // duas ou mais opções do mesmo cântico na mesma origem: em vez da página, as primeiras…
     // (texto extraído dos PDF, op scoretexts); sem texto, fica a página
     const multi = [...srcs.values()].flatMap(g => g.filter(e => e.opts.length > 1).flatMap(e => e.opts));
     if (multi.length) {
@@ -1629,7 +1636,7 @@
     const html = '<p class="pdf-pick-hint">Escolha as partituras que entram no PDF: por origem, por cântico ou uma a uma.</p><div class="pdf-pick">' +
       [...srcs].map(([src, songs], gi) => `<div class="pdf-pick-grp">` + sw('pdf-pick-src', `data-g="${gi}"`, `<b>${esc(src)}</b>`, '', src) +
         songs.map((e, si) => { const info = [e.sec, e.s.author].filter(Boolean).join(' · ');
-          // só uma opção: sem a página do livro (pedido do Tiago); a página só aparece para distinguir várias opções
+          // só uma opção: sem a página do livro (pedido do Tiago); a página só aparece para…
           if (e.opts.length === 1) return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}" data-o="0"`, esc(e.s.title), [info, e.opts[0].first ? '' : e.opts[0].opt].filter(Boolean).join(' · '), `${e.s.title} — ${src}, ${e.opts[0].opt}`);
           return sw('pdf-pick-song', `data-g="${gi}" data-s="${si}"`, esc(e.s.title), info, `${e.s.title} — ${src}`) +
             e.opts.map((o, oi) => sw('pdf-pick-opt', `data-g="${gi}" data-s="${si}" data-o="${oi}"`, esc(o.opt), '', `${e.s.title} — ${src}, ${o.opt}`)).join(''); }).join('') + '</div>').join('') + '</div>';
@@ -1642,7 +1649,7 @@
         b.classList.toggle('on', n > 0); b.classList.toggle('part', n > 0 && n < ks.length); b.setAttribute('aria-checked', n === ks.length ? 'true' : n ? 'mixed' : 'false'); });
       $('app-dlg-ok').disabled = !on.size;
     };
-    // tocar: se estava tudo ligado, desliga; senão liga tudo (numa origem ou cântico meio ligados, liga o resto)
+    // tocar: se estava tudo ligado, desliga; senão liga tudo (numa origem ou cântico meio ligados,…
     box.querySelectorAll('.switch-row').forEach(b => b.onclick = () => { const ks = keysOf(b), all = ks.every(k => on.has(k)); ks.forEach(k => all ? on.delete(k) : on.add(k)); paint(); });
     paint();
     const res = await asked; $('app-dlg-ok').disabled = false;
@@ -1651,7 +1658,7 @@
 
   // ---------- Endereço partilhado (#/p/<código>[/<cântico>]): sem conta
   const sharedCache = new Map(); let sharedMode = 'orig', sharedBack = null;
-  // endereços partilhados guardados no telemóvel até expirarem (a lista de uma folha traz a letra de todos os cânticos)
+  // endereços partilhados guardados no telemóvel até expirarem (a lista de uma folha traz a letra…
   const SHARED_KEY = 'cancioneiro.partilhados';
   const sharedStore = () => { const all = store.get(SHARED_KEY, {}), now = Date.now(); let gone = false;
     for (const k of Object.keys(all)) if (!(Date.parse(all[k].expires_at) > now)) { delete all[k]; gone = true; }
@@ -1687,7 +1694,7 @@
     const key = token + (slug ? '/' + slug : ''), here = () => location.hash === '#/p/' + key;
     sharedBack = slug ? '#/p/' + token : null;
     let d = sharedCache.get(key);
-    // a lista de uma folha vem sempre da rede quando há ligação (pode ter mudado); o resto, do que já está guardado
+    // a lista de uma folha vem sempre da rede quando há ligação (pode ter mudado); o resto, do que…
     if (!d && (slug || !navigator.onLine)) { d = sharedFromStore(key); if (d) { sharedCache.set(key, d); if (d.items) sharedCache.set(token + ':col', 1); } }
     if (!d) {
       if (session && !allSongs.length) return; // espera pela lista de cânticos (route() volta a ser chamada)
@@ -1748,7 +1755,7 @@
     (session ? '' : '<p class="shared-foot"><button class="revert-link" id="shared-login">Entrar no Cancioneiro</button></p>');
   function bindSharedLogin() { const b = $('shared-login'); if (b) b.onclick = () => { document.body.classList.remove('shared-view', 'no-session', 'shared-sub'); history.replaceState(null, '', location.pathname); showLogin(); }; }
 
-  // ---------- PDF de uma coleção (gerado no telemóvel com pdf-lib): letras em 2 colunas, se possível em 2 páginas ----------
+  // ---------- PDF de uma coleção (gerado no telemóvel com pdf-lib): letras em 2 colunas, se…
   // "para Coro": com os acordes por cima da letra e, no fim, as partituras de cada cântico
   let pdfLibP = null;
   const loadPdfLib = () => pdfLibP || (pdfLibP = new Promise((ok, ko) => {
@@ -1803,10 +1810,10 @@
   }
   // data do evento da folha (AAAA-MM-DD), por extenso: «14 de outubro de 2026»
   const eventDate = c => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(c.event_date || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
-  // PDF das letras no modelo das folhas da Missa: cabeçalho com o título à esquerda e a data do evento à direita (itálico);
+  // PDF das letras no modelo das folhas da Missa: cabeçalho com o título à esquerda e a data do…
   // cada cântico com «Secção: Título» sublinhado; refrões em itálico; tudo a preto, em duas (ou mais) colunas
   function layoutLyrics(L, doc, F, colTitle, items, chordsFor, lyrOf, date = '', opt = {}) {
-    // medidas do modelo (missa_14.10): cabeçalho junto às margens; colunas mais para dentro, com bom espaço entre elas
+    // medidas do modelo (missa_14.10): cabeçalho junto às margens; colunas mais para dentro, com…
     const W = 595.28, H = 841.89, M = 24, MC = 66, GAP = 34, TOPC = 62, BOT = 50;
     // cabeçalho: título à esquerda (corta com … se não couber ao lado da data), data à direita em itálico
     const TS = 13, dateT = pdfSafe(date), dateW = dateT ? F.i.widthOfTextAtSize(dateT, TS) : 0;
@@ -1931,7 +1938,7 @@
     for (const { page, x, y, row } of best.out) row.draw(pages[page], x, y);
     if (pages.length > 1) pages.forEach((pg, i) => { const t = `${i + 1}/${pages.length}`; pg.drawText(t, { x: W - M - F.r.widthOfTextAtSize(t, 8), y: M - 14, size: 8, font: F.r, color: grey }); });
   }
-  // página de um PDF como imagem PNG (com pdf.js), opcionalmente só um recorte (box em pontos do PDF, origem em baixo)
+  // página de um PDF como imagem PNG (com pdf.js), opcionalmente só um recorte (box em pontos do…
   async function rasterPage(bytes, i, box) {
     const lib = await loadPdfJs();
     const d = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise, page = await d.getPage(i + 1);
@@ -1964,7 +1971,7 @@
       const scores = scoresIn(s); if (!scores.length) continue;
       msg(`A juntar as partituras… (${++n}/${total})`);
       let first = true;
-      // letra digitalizada nos livros (Songbook, CANTI): tudo numa só página, um bloco por livro, à mesma escala
+      // letra digitalizada nos livros (Songbook, CANTI): tudo numa só página, um bloco por livro,…
       const scans = scores.filter(isBookScan);
       if (scans.length) {
         try {
@@ -2028,7 +2035,7 @@
           for (const p of parts) {
             const bytes = await bytesOf(p);
             const d = await L.PDFDocument.load(bytes.slice(), { ignoreEncryption: true });
-            // embute já (para um PDF com defeito não estragar o resto); se falhar, a página entra como imagem (pdf.js)
+            // embute já (para um PDF com defeito não estragar o resto); se falhar, a página entra…
             const embed = async (pg, i, box) => {
               try { const ep = await doc.embedPage(pg, box); await ep.embed(); return { kind: 'pdf', v: ep }; }
               catch (e) {
@@ -2098,7 +2105,7 @@
     $('sn-lang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
     $('sn-lang').value = s.language || 'pt';
     fillCats(currentCat(s)); $('sn-cat').dataset.orig = $('sn-cat').value;
-    // sem letra («por transcrever» / «no livro») mas com rascunho por rever: a letra vem já preenchida com o rascunho,
+    // sem letra («por transcrever» / «no livro») mas com rascunho por rever: a letra vem já…
     // e «Guardar» publica-o (como «Editar» na caixa do rascunho)
     const dr = (lyr.get(slug) || {}).draft, cur = toText(lyricsOf(s));
     const fromDraft = !s.is_edited && /letra (por transcrever|no livro)/i.test(cur) && dr && (dr.lyrics || []).length ? dr : null;
@@ -2138,7 +2145,7 @@
     } catch (e) { $('sn-msg').textContent = ''; appAlert(e instanceof Limit ? e.message : (e.message || 'Não foi possível guardar.'), 'Não foi possível guardar'); }
     finally { b.disabled = false; }
   }
-  // categorias: todas as da página inicial (língua, Coro, momentos, Songbook, CANTI e as próprias), menos as automáticas
+  // categorias: todas as da página inicial (língua, Coro, momentos, Songbook, CANTI e as…
   const AUTO_CATS = ['todos', 'traducao', 'acordes', 'partituras', 'gravacoes', 'copyright'];
   const catValue = c => c.lang ? 'lang:' + c.id : 'tag:' + c.tg[0] + '||' + c.tg[1];
   function fillCats(sel) {
@@ -2184,7 +2191,7 @@
     snGate();
   };
   $('sn-url-go').onclick = async () => {
-    // endereço copiado (v292): onde o browser já deu licença (Chrome, Android) vem logo na caixa; senão, «Colar» dentro da
+    // endereço copiado (v292): onde o browser já deu licença (Chrome, Android) vem logo na caixa;…
     // caixa (no iPhone só se lê a área de transferência com um toque)
     const urlOf = t => (String(t || '').match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]; // também com texto antes do endereço
     let clip = '';
@@ -2232,7 +2239,7 @@
     if (!text && !newPdf) { $('sn-msg').textContent = 'Escreva a letra, leia-a de um endereço ou junte um PDF.'; return; }
     const b = $('sn-save'); b.disabled = true; $('sn-msg').textContent = 'A procurar cânticos parecidos…';
     try {
-      // já há cânticos com título ou letra parecidos? quem cria tem de confirmar (e quem aprova também é avisado)
+      // já há cânticos com título ou letra parecidos? quem cria tem de confirmar (e quem aprova…
       const sim = (await api('similar', { title, lines: text.split('\n') })).similar || [];
       if (sim.length && !(await appConfirm(`Já existem cânticos parecidos:\n\n${sim.map(x => `• ${x.title}${x.author ? ' — ' + x.author : ''} (${x.why} parecido${x.why.includes(' e ') ? 's' : ''})`).join('\n')}\n\nQuer mesmo acrescentar este cântico?${lvl() >= 3 ? '' : ' Quem aprovar também vai ver este aviso.'}`, 'Criar mesmo assim', 'Cânticos parecidos'))) { $('sn-msg').textContent = ''; return; }
       $('sn-msg').textContent = 'A guardar…';
@@ -2254,8 +2261,8 @@
   };
   async function decideSong(s, ok, btn) {
     const sims = Array.isArray(s.parecidos) ? s.parecidos : [];
-    // aprovar (v295): fica no livro Novos Cânticos (perfis Coro, Maestro e Gestor); não vai para o Cancioneiro nem para o
-    // livro do Coro — o Maestro põe-no depois no Cancioneiro (botão do livro, no topo do cântico). Confirmar, com os parecidos
+    // aprovar (v295): fica no livro Novos Cânticos (perfis Coro, Maestro e Gestor); não vai para o…
+    // livro do Coro — o Maestro põe-no depois no Cancioneiro (botão do livro, no topo do cântico).…
     if (ok) {
       const sim = sims.length ? `Atenção: parece-se com\n${sims.map(x => `• ${x.title}${x.author ? ' — ' + x.author : ''} (${x.why})`).join('\n')}\n\n` : '';
       if (!(await appConfirm(`${sim}Aprovar «${s.title}»? Passa para o livro Novos Cânticos; pode depois pô-lo no Cancioneiro.`, sims.length ? 'Aprovar mesmo assim' : 'Aprovar', 'Aprovar cântico'))) return;
@@ -2409,7 +2416,7 @@
       d.classList.toggle('top-dlg', input !== null); // com caixa de texto: fica no topo (o teclado não a faz saltar)
       const lst = $('app-dlg-list'); lst.hidden = !list;
       lst.innerHTML = (list || []).map((o, i) => `<button class="tpl-apply" data-i="${i}"${o.disabled ? ' disabled' : ''}><b>${esc(o.label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('');
-      // confirmações que apagam ou deitam fora (Apagar, Remover, Retirar, Recusar, Repor, Sair sem guardar): botão vermelho
+      // confirmações que apagam ou deitam fora (Apagar, Remover, Retirar, Recusar, Repor, Sair sem…
       $('app-dlg-ok').classList.toggle('danger-fill', input === null && !list && /^(Apagar|Remover|Retirar|Recusar|Repor|Sair sem guardar)/.test(ok || ''));
       if (okHtml) $('app-dlg-ok').innerHTML = okHtml; else $('app-dlg-ok').textContent = ok; $('app-dlg-ok').hidden = !!list || ok === null;
       $('app-dlg-cancel').textContent = cancel || ''; $('app-dlg-cancel').hidden = !cancel;
@@ -2422,7 +2429,7 @@
       $('app-dlg-cancel').onclick = () => done(input !== null || list ? null : false);
       lst.querySelectorAll('button:not([disabled])').forEach(b => b.onclick = () => done(list[+b.dataset.i].value));
       $('app-dlg-extra').onclick = () => done({ extra: true, value: inp.value });
-      // «Colar» (v292): botão oval dentro da caixa, no lugar do «×», enquanto a caixa estiver vazia; some ao tocar ou ao
+      // «Colar» (v292): botão oval dentro da caixa, no lugar do «×», enquanto a caixa estiver…
       // escrever. paste(texto) devolve o que pôr na caixa (ou '' se não servir)
       const pb = $('app-dlg-paste'), pOn = () => !!paste && !inp.value && !inp.hidden && !!(navigator.clipboard && navigator.clipboard.readText);
       const pPlace = () => { const on = pOn(); pb.hidden = !on; inp.classList.toggle('paste-on', on); if (!on) return;
@@ -2444,7 +2451,7 @@
     el.classList.remove('stack'); el.classList.add('measure'); // .measure: cada botão com a largura do seu texto
     const bs = [...el.querySelectorAll(':scope > button, :scope > span > button')].filter(b => b.offsetParent);
     const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    // larguras iguais: cabe se o texto mais largo (com 8 px de cada lado), vezes o número de botões, cabe na linha
+    // larguras iguais: cabe se o texto mais largo (com 8 px de cada lado), vezes o número de…
     const txt = b => { const cs = getComputedStyle(b); return b.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 16; };
     const need = bs.length ? Math.max(...bs.map(txt)) * bs.length + gap * (bs.length - 1) : 0;
     el.classList.remove('measure');
@@ -2457,12 +2464,12 @@
   const appAlert = (msg, title = '') => appDialog({ title, msg, cancel: null });
   const appConfirm = (msg, ok = 'Sim', title = '') => appDialog({ title, msg, ok });
   const appPrompt = (title, value = '', msg = '', optional = false) => appDialog({ title, msg, input: value, optional });
-  // Campos obrigatórios (* vermelho a seguir ao nome): o botão de guardar fica desativado até estarem preenchidos.
+  // Campos obrigatórios (* vermelho a seguir ao nome): o botão de guardar fica desativado até…
   // Devolve a função que volta a verificar (chamar depois de preencher os campos por código).
   function reqGate(btn, ok, root) { const f = () => { btn.disabled = !ok(); }; root.addEventListener('input', f); root.addEventListener('change', f); return f; }
   const appChoose = (title, list, msg = '') => appDialog({ title, msg, list });
 
-  // Confirmação em dois toques dentro das janelas (no iPhone, o confirm() do sistema não aparece com uma janela aberta):
+  // Confirmação em dois toques dentro das janelas (no iPhone, o confirm() do sistema não aparece…
   // o 1.º toque põe o botão vermelho a pedir confirmação; o 2.º (em 4 s) confirma
   function tapConfirm(btn, label) {
     if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.classList.remove('armed'); btn.innerHTML = btn.dataset.orig; return true; }
@@ -2531,8 +2538,8 @@
     try { const { data, error } = await sb.rpc('can_listen'); if (error) return; applyListen(data === true); store.set(listenKey(), data === true); } catch (e) {}
   }
   // perfil da pessoa: guardado no telemóvel para abrir logo, e confirmado no servidor
-  // a app abre sempre numa vista de cânticos (Cancioneiro, Coro ou Maestro): quem estava no Gestor abre como Maestro e
-  // entra na Gestão pelo símbolo do perfil (v285, pedido do Tiago). No ?demo, o perfil pedido no endereço vale (testes).
+  // a app abre sempre numa vista de cânticos (Cancioneiro, Coro ou Maestro): quem estava no Gestor…
+  // entra na Gestão pelo símbolo do perfil (v285, pedido do Tiago). No ?demo, o perfil pedido no…
   const startAs = id => id === 'gestor' && !DEMO ? 'maestro' : id;
   async function loadPerfil() {
     const c = store.get(perfilKey(), null);
@@ -2566,7 +2573,7 @@
   $('btn-perfil').onclick = () => { if (rankOf(maxRole) <= 1) { $('info').showModal(); $('info').scrollTop = 0; renderPush(); } else openPerfis(); };
   $('admin-perfil').onclick = () => $('btn-perfil').click();
 
-  // ninguém pode selecionar nem copiar o texto da letra (o botão de copiar, do perfil Coro para cima, continua a funcionar)
+  // ninguém pode selecionar nem copiar o texto da letra (o botão de copiar, do perfil Coro para…
   const inSong = e => e.target && e.target.closest && e.target.closest('#song');
   for (const ev of ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart']) document.addEventListener(ev, e => { if (inSong(e)) e.preventDefault(); });
 
@@ -2584,21 +2591,21 @@
   };
   applyTheme();
   $('perfis-close').onclick = () => $('perfis').close();
-  // Adicionar ao ecrã principal: no Android o browser oferece a instalação; no iPhone/iPad só pelo menu Partilhar
+  // Adicionar ao ecrã principal: no Android o browser oferece a instalação; no iPhone/iPad só pelo…
   let installEvt = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!$('view-login').hidden) loginInAppNote(); });
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   document.body.classList.toggle('standalone', standalone());
-  // v302: com a app instalada, pede ao browser que não apague o que ficou guardado (letras, partituras, gravações) quando
-  // falta espaço. Só instalada: aí o Chrome concede sem perguntar; no browser, o Firefox mostraria uma pergunta.
+  // v302: com a app instalada, pede ao browser que não apague o que ficou guardado (letras,…
+  // falta espaço. Só instalada: aí o Chrome concede sem perguntar; no browser, o Firefox mostraria…
   const keepData = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* sem suporte */ } };
   if (standalone()) keepData();
   addEventListener('appinstalled', () => { installEvt = null; document.body.classList.add('standalone'); store.set('cancioneiro.instalada', 1); keepData(); T.track('install', 'instalada', { kind: installKind() }); });
-  // 1.ª vez que abre a app no browser do telemóvel: propõe instalar; 2.ª vez (se ainda não instalou): mostra onde se faz,
-  // no menu do canto superior direito (Perfil, ou o "i" para quem só tem o perfil Cancioneiro). Depois não volta a insistir.
+  // 1.ª vez que abre a app no browser do telemóvel: propõe instalar; 2.ª vez (se ainda não…
+  // no menu do canto superior direito (Perfil, ou o "i" para quem só tem o perfil Cancioneiro).…
   // ---------- Tutorial: corre na 1.ª vez (adaptado ao perfil); pode ver-se de novo no "i" ----------
   const TOUR_KEY = 'cancioneiro.tutorial';
-  // cada passo pode abrir a página de que fala (go) e destacar um elemento dela (el); diz também como lá chegar
+  // cada passo pode abrir a página de que fala (go) e destacar um elemento dela (el); diz também…
   const closeAllDialogs = () => document.querySelectorAll('dialog[open]:not(.tour)').forEach(d => d.close());
   const waitFor = async (sel, ms = 2500) => { for (let t = 0; t < ms; t += 100) { const e = document.querySelector(sel); if (e && e.offsetParent) return e; await new Promise(r => setTimeout(r, 100)); } return null; };
   const goHome = async () => { closeAllDialogs(); closeDrawer(); if ((location.hash || '#/') !== '#/') { location.hash = '#/'; await new Promise(r => setTimeout(r, 400)); } window.scrollTo(0, 0); };
@@ -2694,7 +2701,7 @@
         const pad = 6;
         Object.assign(hole.style, { display: 'block', left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + 2 * pad + 'px', height: r.height + 2 * pad + 'px' });
         ov.classList.remove('center');
-        // altura real da caixa (a mensagem pode ter 3 ou 4 linhas): por baixo do destaque, senão por cima, senão no fundo;
+        // altura real da caixa (a mensagem pode ter 3 ou 4 linhas): por baixo do destaque, senão…
         // sempre dentro do ecrã, para «Seguinte» e «Saltar» ficarem à mão
         const h = box.offsetHeight, m = 12, ih = innerHeight;
         let top = r.bottom + 14 + h + m <= ih ? r.bottom + 14 : r.top - 14 - h >= m ? r.top - 14 - h : ih - h - m;
@@ -2719,12 +2726,12 @@
     addEventListener('resize', place);
     show();
   }
-  // Instalar no ecrã principal (v303): proposta, guias por telemóvel/browser, aviso dentro de outras apps e QR no
+  // Instalar no ecrã principal (v303): proposta, guias por telemóvel/browser, aviso dentro de…
   // computador ficam em install.js (v304), carregado só quando é preciso. Aqui só o que decide se é preciso.
   function UA() { return navigator.userAgent; }
   function isIOS() { return /iPhone|iPad|iPod/.test(UA()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-  // browser dentro de outra app: no iPhone falta «Safari/» (WKWebView), salvo a app Google (GSA); no Android, «; wv)»
-  // (WebView) ou a marca da app. Os separadores do WhatsApp (SFSafariViewController / Chrome Custom Tabs) não se distinguem.
+  // browser dentro de outra app: no iPhone falta «Safari/» (WKWebView), salvo a app Google (GSA);…
+  // (WebView) ou a marca da app. Os separadores do WhatsApp (SFSafariViewController / Chrome…
   function inAppBrowser() { return /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Line\/|MicroMessenger|Snapchat|musical_ly|BytedanceWebview|GSA\//.test(UA())
     || (isIOS() && !/Safari\//.test(UA())) || (/Android/.test(UA()) && /; wv\)/.test(UA())); }
   function installKind() {
@@ -2733,7 +2740,7 @@
     if (/Android/.test(UA()) || matchMedia('(pointer: coarse)').matches) return 'android';
     return 'desktop';
   }
-  // v308: letras do Cancioneiro e das folhas guardadas para usar sem rede (offline.js); go: renovar (com rede)
+  // v308: letras do Cancioneiro e das folhas guardadas para usar sem rede (offline.js); go:…
   var offline = null, offMod = null;
   function offStart(go) {
     if (DEMO || !session || !('indexedDB' in window)) return;
@@ -2781,7 +2788,7 @@
   $('perfis').addEventListener('click', e => { if (e.target === $('perfis')) $('perfis').close(); });
 
   // ---------- Back office do Gestor (v272): gestao.js, carregado só quando é preciso ----------
-  // a app dá ao módulo o que ele usa (getters para o que muda: folhas, cânticos, grupos, rascunhos, templates)
+  // a app dá ao módulo o que ele usa (getters para o que muda: folhas, cânticos, grupos,…
   const boCtx = () => ({ $, esc, sb, T, PERFIS, APP_VERSION, DEMO, show, lvl, api, toast, appAlert, appConfirm, decideSong, openColEditor,
     openTemplateEditor, loadTemplates, loadCollections, loadDrafts, expired, colUntil, groupsLabel, colGroupIds, colSongs, isRevCol, get bySlug() { return bySlug; },
     get cols() { return cols; }, setCols: v => { cols = v; colStore(); }, get allSongs() { return allSongs; }, get groups() { return groups; },
@@ -2796,8 +2803,8 @@
   // ---------- Gestão de utilizadores (perfil Gestor) ----------
   const fmtDate = d => d ? new Date(d).toLocaleDateString('pt-PT') : '';
   const roleSelect = (cur, attrs, max = 4) => `<select ${attrs}>${PERFIS.slice(0, max).map(p => `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</select>`;
-  // Listas da gestão (v281, pedido do Tiago): cada item fechado numa linha (nome, estado, medidor de atividade); tocar abre as opções.
-  // Medidor: 4 barras relativas ao mais ativo da lista (0 = sem atividade). O que está aberto fica aberto ao voltar a desenhar.
+  // Listas da gestão (v281, pedido do Tiago): cada item fechado numa linha (nome, estado, medidor…
+  // Medidor: 4 barras relativas ao mais ativo da lista (0 = sem atividade). O que está aberto fica…
   const boMeter = (v, max) => { const n = +v > 0 ? Math.max(1, Math.ceil(4 * v / Math.max(1, +max || 0, +v))) : 0;
     return `<span class="bo-meter" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`; };
   const boAct = (v, max, label) => `${boMeter(v, max)}<small>${esc(label)}</small>`;
@@ -2806,7 +2813,7 @@
     <summary><span class="bo-sum-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="bo-act">${act || ''}</span>${chev}</summary><div class="bo-body">${body}</div></details>`;
   const boFoldTrack = root => root.querySelectorAll('details.bo-item').forEach(d => d.addEventListener('toggle', () => {
     const set = foldOpen.get(d.dataset.fold) || new Set(); d.open ? set.add(d.dataset.key) : set.delete(d.dataset.key); foldOpen.set(d.dataset.fold, set); }));
-  // Pesquisa nas listas da gestão (v282): filtra os itens pelo texto da linha (nome, estado) e pela chave (ex.: o email)
+  // Pesquisa nas listas da gestão (v282): filtra os itens pelo texto da linha (nome, estado) e…
   const searchQ = new Map();
   const boSearch = (list, ph) => `<label class="bo-search"><input type="search" data-search="${esc(list)}" placeholder="${esc(ph)}" value="${esc(searchQ.get(list) || '')}" autocomplete="off" enterkeyhint="search" aria-label="${esc(ph)}"></label><p class="small bo-none" data-none="${esc(list)}" hidden>Nada encontrado.</p>`;
   const boSearchWire = root => root.querySelectorAll('input[data-search]').forEach(inp => {
@@ -2997,7 +3004,7 @@
     signed.set(f.path, { src, until: Date.now() + 3300e3 });
     return src;
   }
-  // Gravação a tocar: um só leitor; um painel por cima da app deixa pausar / parar mesmo depois de sair do cântico
+  // Gravação a tocar: um só leitor; um painel por cima da app deixa pausar / parar mesmo depois de…
   let nowRec = null; // { a, path, slug, title, label }
   function miniUpdate() {
     const on = !!nowRec;
@@ -3048,9 +3055,9 @@
   // Recortes do cântico no livro: "&c=364:0,0.044,0.5,0.47|365:…" (frações da página: x0,y0,x1,y1)
   const cropsOf = f => { const m = (f.path || '').match(/[#&]c=([^&]+)/); return m ? m[1].split('|').map(r => { const [pg, b] = r.split(':'); return [+pg, ...b.split(',').map(Number)]; }) : null; };
   let pdfCrops = null, pdfWhole = false, pdfMulti = null;
-  // letra digitalizada de um livro (página do Songbook / CANTI com recorte do cântico); as partituras ficam como estão
+  // letra digitalizada de um livro (página do Songbook / CANTI com recorte do cântico); as…
   const isBookScan = sc => /^livros\//.test(sc.path || '') && !!cropsOf(sc);
-  // Junta os recortes de um cântico numa só página: recortes de uma coluna do livro ficam lado a lado (2 colunas,
+  // Junta os recortes de um cântico numa só página: recortes de uma coluna do livro ficam lado a…
   // pela ordem, a 1.ª coluna até metade da altura total); recortes largos ficam uns por baixo dos outros.
   // pieces: [{ w, h }] em pontos; devolve { W, H, pos: [{ x, y }] }
   function cropLayout(pieces) {
@@ -3072,7 +3079,7 @@
     }
     return pdfjs;
   }
-  // src: { url } (um PDF ou imagem) ou { pages: [{ n, url }] } (páginas soltas de um livro, cada uma um PDF de 1 página)
+  // src: { url } (um PDF ou imagem) ou { pages: [{ n, url }] } (páginas soltas de um livro, cada…
   async function openPdf(src, title, slug, mime, page = 0, crops = null) {
     if (slug) T.track('score.open', slug, { kind: crops ? 'livro' : /^image\//.test(mime || '') ? 'imagem' : 'pdf' });
     const key = JSON.stringify(src.pages ? src.pages.map(p => p.n) : src.url || title + page);
@@ -3121,8 +3128,8 @@
       await renderPdf();
     } catch (e) { $('pdfpages').innerHTML = '<p class="pdf-msg">Não foi possível mostrar a letra.</p>'; }
   }
-  // páginas inteiras: contorno na cor do perfil (--accent) à volta das partes que são a «letra do cântico» (os recortes desta página). Quando
-  // a letra continua noutra coluna ou página, a linha de baixo da parte fica tracejada, e a de cima da continuação também.
+  // páginas inteiras: contorno na cor do perfil (--accent) à volta das partes que são a «letra do…
+  // a letra continua noutra coluna ou página, a linha de baixo da parte fica tracejada, e a de…
   function outlineCrops(ctx, crops, pg, ox, oy, w, h, r) {
     const all = crops || [];
     if (!all.some(c => c[0] === pg)) return;
@@ -3138,7 +3145,7 @@
     });
     ctx.restore();
   }
-  // Maestro / Gestor: se este cântico tem recortes a rever, «Rever recorte» também aqui, por baixo das páginas
+  // Maestro / Gestor: se este cântico tem recortes a rever, «Rever recorte» também aqui, por baixo…
   function addCropReview(box) {
     const revs = lvl() >= 3 && cropRev && pdfSlug ? cropRev.get(pdfSlug) || [] : [];
     if (!revs.length) return;
@@ -3269,7 +3276,7 @@
     document.body.classList.remove('pdf-open');
     pdfRender++;
   }
-  // partitura aberta: o que se descarrega (o PDF ou a imagem; páginas de livros juntas num só PDF, páginas inteiras)
+  // partitura aberta: o que se descarrega (o PDF ou a imagem; páginas de livros juntas num só PDF,…
   let pdfDl = null;
   async function downloadBlob(d) {
     const pages = d.list ? d.list.flatMap(b => b.src.pages) : d.src && d.src.pages;
@@ -3305,12 +3312,13 @@
   };
   $('pdf-back').onclick = () => {
     if (!pdfSlug) { closePdf(); return; } // PDF gerado de uma coleção: volta à coleção
+    if (pdfUrl === 'viv') { location.replace('#/cantico/' + encodeURIComponent(pdfSlug)); return; } // moldura: o histórico pode ter páginas do Vivifica
     if (history.length > 1 && lastSongSlug === pdfSlug) history.back();
     else location.hash = '#/cantico/' + encodeURIComponent(pdfSlug);
   };
   const zoomImg = () => { const im = $('pdfpages').querySelector('.score-img'); if (im) im.style.width = (pdfZoom * 100) + '%'; };
   $('pdf-zoom-in').onclick = () => { pdfZoom = Math.min(4, pdfZoom + 0.5); renderPdf(); zoomImg(); };
-  // dois dedos: amplia / reduz à volta do ponto entre os dedos (pré-visualização imediata, depois desenha nítido)
+  // dois dedos: amplia / reduz à volta do ponto entre os dedos (pré-visualização imediata, depois…
   (() => {
     const pp = $('pdfpages'); let P = null;
     const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
@@ -3354,6 +3362,14 @@
     if (p) { closePdf(); showShared(p[1], p[2] ? safeDecode(p[2]) : null); window.scrollTo(0, 0); return; }
     document.body.classList.remove('shared-view', 'no-session', 'shared-sub'); sharedBack = null;
     if (!session) return;
+    const vm = h.match(/^#\/cantico\/([^/]+)\/vivifica$/), vs = vm && bySlug.get(safeDecode(vm[1])), vr = vs && ((vs.sources || []).find(x => x.source === 'vivifica') || {}).ref;
+    if (vr) {
+      if (lastSongSlug !== vs.slug || $('view-song').hidden) { showSong(vs.slug); lastSongSlug = vs.slug; }
+      songScroll = window.scrollY; T.track('score.open', vs.slug, { kind: 'vivifica' });
+      $('pdfview').hidden = false; document.body.classList.add('pdf-open'); $('pdf-title').textContent = vs.title; pdfUrl = 'viv'; pdfSlug = vs.slug; pdfDoc = pdfBook = null; $('pdf-download').hidden = true;
+      $('pdfpages').innerHTML = vivFrame(vr, vs.title);
+      return;
+    }
     const m = h.match(/^#\/cantico\/([^/]+)(?:\/folha\/([0-9A-Za-z-]{1,40}))?(\/partitura(?:\/(\d+))?)?$/);
     if (m) {
       const slug = safeDecode(m[1]);
@@ -3424,13 +3440,13 @@
     if ($('search').value) { $('search').value = ''; $('search-clear').hidden = true; route(); }
     else location.hash = '#/';
   };
-  // ---------- Coleções (criadas por um Maestro, para o Cancioneiro ou o Coro, por um tempo limitado) ----------
+  // ---------- Coleções (criadas por um Maestro, para o Cancioneiro ou o Coro, por um tempo…
   const DURS = { '24h': ['24 horas', 864e5], '48h': ['48 horas', 1728e5], '1w': ['1 semana', 6048e5], '1m': ['1 mês', 2592e6] };
   let cols = [];
   const colsKey = () => 'cancioneiro.colecoes.' + (session ? session.user.id : 'anon');
   const expired = c => Date.parse(c.expires_at) <= Date.now();
   // ---------- Grupos: cada pessoa escolhe os seus (Perfil → Grupos; e na 1.ª vez que abre a app) ----------
-  // Uma folha sem grupos é para todos os grupos; quem não tem grupo não recebe folhas. Só o Gestor vê todas: o Maestro
+  // Uma folha sem grupos é para todos os grupos; quem não tem grupo não recebe folhas. Só o Gestor…
   // vê, gere e publica só as folhas dos seus grupos (e só escolhe grupos seus ao publicar).
   const DEMO_GROUPS = ['Cavaleiros', 'Liceus', 'CLU', 'Trabalhadores', 'Fraternidade'].map((name, i) => ({ id: 'g' + (i + 1), name, position: i }));
   let groups = [], myGroupIds = null, groupsAsked = true; // myGroupIds: null = ainda não se sabe (o servidor já filtra)
@@ -3475,14 +3491,14 @@
   // a pessoa recebe esta folha pelos grupos? (Gestor: todas)
   const colGroupOk = c => lvl() >= 4 || !myGroupIds || (myGroupIds.size > 0 && (!colGroupIds(c).length || colGroupIds(c).some(id => myGroupIds.has(id))));
   const groupsLabel = ids => ids.length ? groups.filter(g => ids.includes(g.id)).map(g => g.name).join(', ') : 'Todos'; // pela ordem dos grupos
-  // janela com um interruptor por grupo (e, com all, «Todos os grupos» por cima). Devolve os ids escolhidos ([] = todos), ou null.
+  // janela com um interruptor por grupo (e, com all, «Todos os grupos» por cima). Devolve os ids…
   // para uma folha (own): o Maestro só escolhe grupos seus, e «Todos os grupos» só se estiver em todos
   const ownGroups = () => lvl() >= 4 || !myGroupIds ? groups : groups.filter(g => myGroupIds.has(g.id));
   async function pickGroups({ title, msg = '', html = '', ids = [], all = false, ok = 'Guardar', cancel = 'Cancelar', list = groups, own = false }) {
     let need = false; // sem «Todos», uma folha precisa de pelo menos um grupo (vazio seria «todos»)
     if (own) { list = ownGroups(); all = all && list.length === groups.length; need = !all; if (!all && !ids.length) ids = list.length === 1 ? [list[0].id] : []; }
     const sw = (id, label, on, cls = '') => `<button type="button" class="switch-row pdf-opt${on ? ' on' : ''}${cls}" role="switch" aria-checked="${on}" data-g="${esc(id)}"><span>${esc(label)}</span><span class="switch"></span></button>`;
-    // «Todos» marca e desmarca todos os grupos; fica ligado quando todos estão ligados (folha sem grupos = todos)
+    // «Todos» marca e desmarca todos os grupos; fica ligado quando todos estão ligados (folha sem…
     if (all && !ids.length) ids = list.map(g => g.id);
     const allOn = all && list.every(g => ids.includes(g.id));
     const asked = appDialog({ title, ok, cancel, html: (msg ? `<p>${esc(msg)}</p>` : '') + html +
@@ -3549,12 +3565,12 @@
   // cânticos de coleções ativas para o Cancioneiro: visíveis também no perfil Cancioneiro
   const colExtra = () => new Set(cols.filter(c => !expired(c) && c.published !== false && c.audience === 'cancioneiro' && colGroupOk(c)).flatMap(c => (c.songs || []).map(x => x.song_slug)));
   // Ao abrir: descarrega as letras e (do perfil Coro para cima) partituras, páginas dos livros e gravações
-  // dos cânticos das coleções ativas e dos Preferidos; apaga ficheiros guardados de cânticos que já não estão em nenhuma
+  // dos cânticos das coleções ativas e dos Preferidos; apaga ficheiros guardados de cânticos que…
   let prefetching = false;
-  // ao abrir uma folha: as letras dos seus cânticos que ainda não estão no telemóvel vêm logo, num só pedido (op songs),
+  // ao abrir uma folha: as letras dos seus cânticos que ainda não estão no telemóvel vêm logo, num…
   // para passar de cântico em cântico sem esperas (a descarga geral pode ainda não ter terminado)
   const warmed = new Set();
-  // cânticos cujas letras já estão a vir num pedido em lote (pré-descarga ou folha aberta): não se pedem duas vezes
+  // cânticos cujas letras já estão a vir num pedido em lote (pré-descarga ou folha aberta): não se…
   const batching = new Set();
   async function songsBatch(slugs) {
     const want = slugs.filter(sl => !hasLyrics(sl) && !pending.has(sl) && !batching.has(sl));
@@ -3586,7 +3602,7 @@
         if ((d.refused || []).length) break; // limite atingido
       }
       if (lvl() < 2) return;
-      // partituras, páginas dos livros e gravações: os endereços dos que ainda não estão guardados num só pedido
+      // partituras, páginas dos livros e gravações: os endereços dos que ainda não estão guardados…
       // (op files), depois o download de cada um
       const files = slugs.flatMap(sl => { const s = bySlug.get(sl); return [...scoresOf(s), ...filesOf(s, 'recording')]; }).filter(f => f.path);
       const keep = new Set(files.map(f => mkey(f.path)));
@@ -3620,7 +3636,7 @@
     if (lvl() < 2 && allSongs.length) applySource();
   }
   const demoSave = () => store.set('cancioneiro.demo.cols', cols);
-  // as folhas «Rever recortes dos livros» (criadas pela webapp) ficam no topo da gaveta, por baixo de «Rascunhos de letra»
+  // as folhas «Rever recortes dos livros» (criadas pela webapp) ficam no topo da gaveta, por baixo…
   // (pedido do Tiago, 1 dez); renderCollectionsMenu(true) devolve só essas, sem o botão «+ Nova folha»
   function renderCollectionsMenu(rev = false) {
     const vis = cols.filter(c => colVisible(c) && isRevCol(c) === rev);
@@ -3640,7 +3656,7 @@
             ...(c.sections || []).map(x => ({ k: 'sec', key: 'sec:' + x.id, pos: x.position, ref: x }))]
       .sort((a, b) => a.pos - b.pos || (a.k === 'sec' ? -1 : 1));
   }
-  // letra de um cântico só nesta folha («Editar nesta folha»): vem da função conteudo e fica guardada como as outras
+  // letra de um cântico só nesta folha («Editar nesta folha»): vem da função conteudo e fica…
   // (chave «folha/cântico»), com a data da edição para saber se mudou
   const colEdit = (c, slug) => (c.edits || []).find(x => x.song_slug === slug);
   const colEdited = (c, slug) => !!colEdit(c, slug);
@@ -3660,7 +3676,7 @@
     return pending.get(k);
   }
   // linha de um cântico com versão desta folha: diz «editado nesta folha»
-  // o que a folha mudou neste cântico: letra e/ou acordes e partituras desligados (estes só contam numa folha do Coro)
+  // o que a folha mudou neste cântico: letra e/ou acordes e partituras desligados (estes só contam…
   const colEntry = (c, slug) => (c.songs || []).find(x => x.song_slug === slug) || {};
   function editLabel(c, slug, lyrEdited) {
     const e = colEntry(c, slug), coro = c.audience === 'coro';
@@ -3668,13 +3684,13 @@
     return lyrEdited || parts.length ? ['editado nesta folha', ...parts].join(' · ') : '';
   }
   const markEdited = (html, label) => label ? html.replace('</span><span class="n">', `<small class="col-edited">${esc(label)}</small></span><span class="n">`) : html;
-  // cântico na página da folha: abre-se «a partir da folha» (a versão da folha, se houver, e sem as edições do original)
+  // cântico na página da folha: abre-se «a partir da folha» (a versão da folha, se houver, e sem…
   const colRow = (c, slug) => { const h = songRow(bySlug.get(slug)).replace(`href="#/cantico/${encodeURIComponent(slug)}"`, `href="#/cantico/${encodeURIComponent(slug)}/folha/${c.id}"`); return markEdited(h, editLabel(c, slug, colEdited(c, slug))); };
   const ICON_CHECK = '<path d="M5 12.5l4.5 4.5L19 7"/>';
   const TRASH = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
-  // Folha: na página, sempre só leitura (só as secções com cânticos). Maestro / Gestor: «Editar folha» no fim (como
-  // «Editar cântico») abre a edição por cima (janela col-ed): público, título, duração, cânticos e secções; cada mudança
-  // grava-se em «Guardar». Uma folha nova fica por publicar até «Publicar»; uma publicada continua publicada ao guardar
+  // Folha: na página, sempre só leitura (só as secções com cânticos). Maestro / Gestor: «Editar…
+  // «Editar cântico») abre a edição por cima (janela col-ed): público, título, duração, cânticos e…
+  // grava-se em «Guardar». Uma folha nova fica por publicar até «Publicar»; uma publicada continua…
   // (só «Despublicar», na linha de estado de Editar folha, a despublica).
   const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
   const colUntil = c => { const fim = new Date(c.expires_at); return `${expired(c) ? 'expirou' : 'até'} ${fim.toLocaleDateString('pt-PT')} ${fim.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`; };
@@ -3716,7 +3732,7 @@
     if (edCol && $('col-ed').open) renderColEditor(edCol);
   }
   // ---------- Editar folha (janela por cima da folha) ----------
-  // Trabalha numa cópia (edCol, _draft): nada vai para a base de dados até «Guardar»; «Cancelar» deita a cópia fora.
+  // Trabalha numa cópia (edCol, _draft): nada vai para a base de dados até «Guardar»; «Cancelar»…
   // Guardar não despublica: uma folha publicada continua publicada (tudo numa só transação, save_collection).
   const colStore = () => { if (DEMO) demoSave(); else store.set(colsKey(), cols); };
   const live = c => !DEMO && !c._draft; // a cópia de trabalho da janela de edição só se grava em «Guardar»
@@ -3761,7 +3777,7 @@
     const until = c.duration !== edOrig.duration ? { expires_at: new Date(Date.now() + DURS[c.duration][1]).toISOString() } : c;
     $('ce-until').textContent = `Disponível ${colUntil(until)}. Mudar a duração conta a partir de quando guardar; um mês depois de expirar, a folha é apagada.`;
     const all = colItems(c).filter(it => it.k === 'sec' || bySlug.has(it.key));
-    // «+ Adicionar cântico» depois do último cântico de cada secção (e dos cânticos antes da primeira secção, se houver)
+    // «+ Adicionar cântico» depois do último cântico de cada secção (e dos cânticos antes da…
     const addLine = secId => `<li class="col-add"><button type="button" data-sec="${esc(secId || '')}">+ Adicionar cântico</button></li>`;
     // item escolhido: subir, descer e apagar por cima da linha, à direita
     const acts = (i, sec) => `<span class="ce-acts">${sec ? '' : `<button type="button" data-act="lyr" aria-label="Editar nesta folha">${PENCIL}</button>`}<button type="button" data-act="up" aria-label="Subir"${i === 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24">${ICON_UP}</svg></button>` +
@@ -3862,11 +3878,11 @@
     return true;
   }
   // ---------- Editar nesta folha: a letra do cântico só nesta folha (o original não muda) ----------
-  // Caixas «Incluir» por estrofe (todas marcadas) e «Editar texto» para mudanças livres. Fica na cópia da folha
+  // Caixas «Incluir» por estrofe (todas marcadas) e «Editar texto» para mudanças livres. Fica na…
   // (edCol.lyrEd) e só se grava com «Guardar» da folha.
   const edEdited = (c, slug) => c.lyrEd && c.lyrEd.has(slug) ? c.lyrEd.get(slug) !== null : colEdited(edOrig || c, slug);
   let clSlug = null, clBase = [], clStart = '', clOrder = []; // clOrder: estrofes do original pela ordem mostrada [{ i, on }]
-  // interruptores Acordes / Partituras do cântico nesta folha (só numa folha do Coro, e só se o cântico os tem)
+  // interruptores Acordes / Partituras do cântico nesta folha (só numa folha do Coro, e só se o…
   const swOn = id => $(id).classList.contains('on');
   const swSet = (id, on) => { $(id).classList.toggle('on', on); $(id).setAttribute('aria-checked', on); };
   ['cl-chords', 'cl-scores'].forEach(id => $(id).onclick = () => swSet(id, !swOn(id)));
@@ -3900,7 +3916,7 @@
       if (!$('cl-ed').open || clSlug !== slug) return;
       clBase = orig;
       $('cl-chords').hidden = !(c.audience === 'coro' && orig.some(st => st.lines.some(l => l.includes('['))));
-      // a versão da folha são estrofes do original (por qualquer ordem)? caixas pela ordem da versão, e as que ficaram
+      // a versão da folha são estrofes do original (por qualquer ordem)? caixas pela ordem da…
       // de fora no fim, desmarcadas; se alguma estrofe não existe no original, fica o modo texto
       clOrder = orig.map((st, i) => ({ i, on: true })); let free = false;
       if (cur) {
@@ -3946,7 +3962,7 @@
     clDone();
   };
   // público, título e duração: só na cópia (gravados em «Guardar»)
-  // mudar o público (Coro ↔ Cancioneiro) de uma folha publicada: como «Despublicar» — muda e despublica logo, e sai
+  // mudar o público (Coro ↔ Cancioneiro) de uma folha publicada: como «Despublicar» — muda e…
   // da edição; com outras alterações por guardar, pergunta se as guarda ou deita fora
   $('ce-aud').onclick = async e => {
     const b = e.target.closest('button[data-v]'); if (!b || !edCol || b.dataset.v === edCol.audience) return;
@@ -4276,7 +4292,7 @@
         const { data, error } = await sb.from('collections').insert(row).select('id,title,audience,duration,expires_at,event_date,created_by,published').single(); if (error) throw error;
         c = { ...data, songs: [], sections: [], groups: [] }; cols.push(c);
       }
-      // Maestro que não está em todos os grupos: a folha nova fica logo só dos seus grupos (não a veem os outros grupos)
+      // Maestro que não está em todos os grupos: a folha nova fica logo só dos seus grupos (não a…
       if (lvl() < 4 && myGroupIds && myGroupIds.size && ownGroups().length < groups.length) c.groups = (await G.setCol(c, [...myGroupIds])) || [...myGroupIds].map(group_id => ({ group_id })); // no demo, setCol não devolve
       colStore();
       $('col-dlg').close();
@@ -4311,7 +4327,7 @@
     if (DEMO) demoSave(); else store.set(colsKey(), cols);
   }
   $('col-pick-close').onclick = () => $('col-pick').close();
-  // Maestro: livro no cântico → «Coleções» (Cancioneiro, Preferidos) e «Folhas» (as ativas); o Coro não se escolhe aqui
+  // Maestro: livro no cântico → «Coleções» (Cancioneiro, Preferidos) e «Folhas» (as ativas); o…
   // (os cânticos novos aprovados vão todos para o livro do Coro);
   // cada uma é uma linha de opção, cheia quando o cântico lá está; tocar acrescenta ou retira
   function openSongCollections(slug) {
@@ -4379,6 +4395,7 @@
     { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', sx: 'ct', test: s => srcOf(s).includes('canti2024') },
     { id: 'livro-ejns', src: 'ejns', label: 'Canc. EJNS', coro: true, book: 'ejns', sx: 'ej', test: s => srcOf(s).includes('ejns') },
     { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, sx: 'cc', test: s => srcOf(s).includes('coros_companhia') },
+    { id: 'livro-vivifica', src: 'vivifica', label: 'Vivifica', coro: true, sx: 'vv', test: s => srcOf(s).includes('vivifica') },
     { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, sx: 'lc', test: s => srcOf(s).includes('librone') },
   ];
   // v314: secções do índice (Cancioneiros pelas páginas; os outros pelas etiquetas)
@@ -4391,7 +4408,7 @@
       const n = allSongs.filter(s => (lvl() >= 2 || inCancioneiro(s)) && b.test(s)).length;
       return `<li><a href="#/lista/${b.id}">${b.icon ? `<svg class="book-ic" viewBox="0 0 24 24">${b.icon}</svg>` : `<svg class="book-ic outline" viewBox="0 0 24 24">${ICON_BOOK}</svg>`}<span class="t">${esc(b.label)}</span><span class="n">${n}</span>${chev}</a></li>`;
     };
-    // no topo, sem título: Preferidos e Novos Cânticos; depois as secções Livros e Folhas (uma secção vazia não aparece)
+    // no topo, sem título: Preferidos e Novos Cânticos; depois as secções Livros e Folhas (uma…
     const sec = (title, body) => body ? `<li class="cat-head">${title}</li>${body}` : '';
     const books = BOOKS_LIST.filter(b => !hiddenSrc.has(b.src) && (!b.coro || lvl() >= 2) && (!b.maestro || (lvl() >= 3 && draftSlugs.size))), top = b => b.id === 'favoritos' || b.novos || b.top;
     $('az').innerHTML = books.filter(top).map(row).join('') + (lvl() >= 3 ? renderCollectionsMenu(true) : '') +
@@ -4447,7 +4464,7 @@
   });
   $('search').addEventListener('keydown', e => { if (e.key === 'Enter') $('search').blur(); });
   $('search-clear').onclick = () => { $('search').value = ''; $('search-clear').hidden = true; route(); $('search').focus(); };
-  // início da gestão (Gestor): onde estava, para voltar ao mesmo sítio ao fechar um ecrã (v284, pedido do Tiago)
+  // início da gestão (Gestor): onde estava, para voltar ao mesmo sítio ao fechar um ecrã (v284,…
   window.addEventListener('scroll', () => { if (!$('view-admin').hidden && (location.hash === '#/' || location.hash === '') && lvl() >= 4 && $('admin').dataset.home === '1') boHomeY = window.scrollY; }, { passive: true });
   window.addEventListener('scroll', () => {
     if (!$('view-list').hidden && !$('search').value) store.set('cancioneiro.scroll.' + (location.hash || '#/'), window.scrollY);
@@ -4492,9 +4509,9 @@
       if (err && !session) { showLogin('Não foi possível entrar: ' + err); return; }
     }
     if (fromGoogle) {
-      // regresso na janela do Google aberta pelo computador: com a sessão guardada, fecha-se (a página que a abriu entra)
+      // regresso na janela do Google aberta pelo computador: com a sessão guardada, fecha-se (a…
       // (fromGoogle: o supabase-js já tirou o ?code= do endereço)
-      // (o nome da janela perde-se ao passar pelo Google: a marca fica no localStorage, partilhado com a página que a abriu)
+      // (o nome da janela perde-se ao passar pelo Google: a marca fica no localStorage, partilhado…
       let flag = 0; try { flag = +localStorage.getItem(LOGIN_FLAG) || 0; localStorage.removeItem(LOGIN_FLAG); } catch (e) {}
       if (session && Date.now() - flag < 15 * 60e3) {
         window.close(); await new Promise(r => setTimeout(r, 500));
@@ -4533,12 +4550,12 @@
     } catch (e) {}
   });
 
-  // Zoom com dois dedos em toda a app (acessibilidade). Só no visor de partituras o gesto é da app (o zoom das
+  // Zoom com dois dedos em toda a app (acessibilidade). Só no visor de partituras o gesto é da app…
   // partituras), por isso aí o iPhone não amplia a página
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => { if (!$('pdfview').hidden) e.preventDefault(); }, { passive: false });
 
-  // «×» para apagar tudo, no fim de cada caixa de texto (v286, pedido do Tiago): aparece com a caixa em uso e com texto.
-  // Um só botão, posto ao lado da caixa em uso (posição absoluta no mesmo bloco), sem mudar o HTML das caixas.
+  // «×» para apagar tudo, no fim de cada caixa de texto (v286, pedido do Tiago): aparece com a…
+  // Um só botão, posto ao lado da caixa em uso (posição absoluta no mesmo bloco), sem mudar o HTML…
   // A pesquisa tem o seu próprio (#search-clear).
   const clr = document.createElement('button');
   clr.type = 'button'; clr.className = 'clr-btn'; clr.hidden = true; clr.setAttribute('aria-label', 'Apagar o texto'); clr.tabIndex = -1;
@@ -4559,7 +4576,7 @@
   document.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement !== clrEl) clr.hidden = true; }, 0));
   document.addEventListener('input', e => { if (e.target === clrEl) clrPlace(); });
   addEventListener('resize', clrPlace);
-  // texto colado (v297): códigos HTML (&Eacute; &amp; &#233; …) passam logo a letras; ao gravar, o servidor faz o mesmo
+  // texto colado (v297): códigos HTML (&Eacute; &amp; &#233; …) passam logo a letras; ao gravar, o…
   const entBox = document.createElement('textarea'); // descodifica só o código (num textarea, nada é interpretado como HTML)
   // com «;», e sem ele nas letras acentuadas («&Eacute») e nos básicos («&amp»), como os browsers; «R&B» fica
   const deEnt = v => v.replace(/&(?:#\d+;?|#x[0-9a-f]+;?|[a-z][a-z0-9]*;|[a-z](?:acute|grave|circ|tilde|uml|cedil|ring)|(?:amp|lt|gt|quot|nbsp)(?![a-z0-9;]))/gi, m => { entBox.innerHTML = m; return entBox.value; });
