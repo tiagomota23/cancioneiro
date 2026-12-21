@@ -462,6 +462,7 @@ export default async function (level) {
           or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
           or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
           or t.grp = 'Coros & Companhia' -- regras de TEMAS em app.js (v250: Librone dei canti; v226: Coros & Companhia)
+          or t.grp = 'Vivifica' -- todas as categorias do site contam (decisão do Tiago via webapp, 21/12)
           or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal')) -- v306
           or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs', 'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
       order by s.slug`);
