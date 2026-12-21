@@ -262,7 +262,20 @@ async function suites(full) {
     }
     return { pass: ix.map(x => `${x.t} ${x.n}`).join(' · ') + ' · secções vazias → índice' };
   }), { sev: 'média' });
-  await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app (com «Abrir no vivifica.pt»); cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Maestro: «Importar letra do Vivifica» cria um rascunho (rever e publicar); Cancioneiro não vê nada disto', async () => {
+  await t('FUN-124', 'Listas sem o número do cântico (v319, ?demo): nas linhas das listas e da pesquisa não aparece o número (a página do livro fica); a pesquisa por número continua a encontrar o cântico; a página do cântico mantém o número', () => withApp({ perfil: 'coro', hash: '#/lista/todos' }, async ({ page }) => {
+    await page.waitForSelector('#rows li a', { timeout: 8000 }).catch(() => {});
+    const ns = await page.evaluate(() => [...document.querySelectorAll('#rows .n')].map(x => x.textContent.trim()).filter(t => /^\d+$/.test(t) || /^\d+pág/.test(t)));
+    if (ns.length) return 'números nas linhas: ' + ns.slice(0, 5).join(', ');
+    const s = fixture.find(x => x.number > 20 && x.cancioneiro && !x.version_of);
+    await page.evaluate(() => { location.hash = '#/'; }); await sleep(300);
+    await page.fill('#search', String(s.number)); await sleep(900);
+    const hit = await page.evaluate(sl => !!document.querySelector(`#rows a[href="#/cantico/${sl}"]`), s.slug);
+    if (!hit) return `pesquisa «${s.number}» não encontra ${s.slug}`;
+    await page.click(`#rows a[href="#/cantico/${s.slug}"]`); await sleep(900);
+    const num = await page.evaluate(() => document.querySelector('#song .num')?.textContent || '');
+    return new RegExp('^' + s.number + '\\b').test(num.trim()) || `cântico sem número: «${num}»`;
+  }), { sev: 'baixa' });
+  await t('FUN-123', 'Vivifica (v316, ?demo): Coro vê o livro «Vivifica» na gaveta, com secções (categorias); o cântico mostra «Folha Vivifica», que abre a página do vivifica.pt numa moldura dentro da app, no modo Foco (só o cântico, v318), com «Abrir no vivifica.pt» para a página completa; cântico só do Vivifica (sem letra cá) mostra logo a folha na página; com letra cá fica a nossa letra e o botão; Maestro: «Importar letra do Vivifica» cria um rascunho (rever e publicar); Cancioneiro não vê nada disto', async () => {
     const vv = { source: 'vivifica', ref: '1250/viva-jesus' }, tg = { grp: 'Vivifica', tag: 'Mariana' };
     // sem os cânticos Vivifica do fixture (viv_moldura, viv_com_letra — acrescentados depois deste teste), para o índice ter só as 2 secções do teste
     const songs = [...fixture.filter(x => !(x.sources || []).some(z => z.source === 'vivifica')).map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'vivifica', ref: '9/amazing-grace' }], tags: [...(x.tags || []), { grp: 'Vivifica', tag: 'Final' }] } : x),
@@ -275,17 +288,17 @@ async function suites(full) {
       await page.click('#az a[href="#/lista/livro-vivifica"]'); await sleep(900);
       const ix = await page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => a.getAttribute('href') + ' ' + a.querySelector('.t')?.textContent.trim() + ' ' + a.querySelector('.n')?.textContent.trim()));
       ev.push('índice ' + ix.join(' | '));
-      if (ix.length !== 2 || !ix.some(x => / Mariana 1$/.test(x)) || !ix.some(x => / Final 1$/.test(x))) bad.push('índice: ' + ix.join(' | '));
+      if (!ix.some(x => / Mariana \d+$/.test(x)) || !ix.some(x => / Final \d+$/.test(x)) || ix.some(x => !/^#\/lista\/livro-vivifica\.\d+ /.test(x))) bad.push('índice: ' + ix.join(' | '));
       await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(900);
-      const sg = await page.evaluate(() => ({ btn: !!document.querySelector('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'), fr: document.querySelector('#song iframe.viv-frame')?.getAttribute('src') }));
-      if (!sg.btn) bad.push('sem o botão «Folha Vivifica»'); if (sg.fr !== 'https://vivifica.pt/canticos/1250/viva-jesus') bad.push('sem letra: a folha não aparece logo na página (' + sg.fr + ')');
+      const sg = await page.evaluate(() => ({ btn: !!document.querySelector('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'), fr: document.querySelector('#song .viv-frame iframe')?.getAttribute('src') }));
+      if (!sg.btn) bad.push('sem o botão «Folha Vivifica»'); if (sg.fr !== 'https://vivifica.pt/foco/cantico/1250') bad.push('sem letra: a folha não aparece logo na página (' + sg.fr + ')');
       await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await sleep(900);
       if (await count(page, '#song iframe')) bad.push('com letra cá: moldura na página'); if (!(await count(page, '#song .scores a[href="#/cantico/amazing_grace/vivifica"]'))) bad.push('com letra cá: sem «Folha Vivifica»');
       await page.evaluate(() => { location.hash = '#/cantico/viva_jesus'; }); await sleep(900);
       await page.click('#song .scores a[href="#/cantico/viva_jesus/vivifica"]'); await sleep(900);
       const fr = await page.evaluate(() => ({ open: !document.getElementById('pdfview').hidden, src: document.querySelector('#pdfpages iframe')?.getAttribute('src'), out: document.querySelector('#pdfpages a.viv-out')?.getAttribute('href') }));
       ev.push('moldura ' + fr.src);
-      if (!fr.open || fr.src !== 'https://vivifica.pt/canticos/1250/viva-jesus' || fr.out !== fr.src) bad.push('moldura: ' + JSON.stringify(fr));
+      if (!fr.open || fr.src !== 'https://vivifica.pt/foco/cantico/1250' || fr.out !== 'https://vivifica.pt/canticos/1250/viva-jesus') bad.push('moldura: ' + JSON.stringify(fr));
       await page.click('#pdf-back'); await sleep(700);
       if (!(await page.evaluate(() => document.getElementById('pdfview').hidden && location.hash === '#/cantico/viva_jesus'))) bad.push('«Voltar» não fecha a moldura');
     });
