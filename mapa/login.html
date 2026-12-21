@@ -588,10 +588,9 @@ dialog { max-height: 90dvh; overflow-y: auto; }
 .pdfbar .icon-btn { width: var(--hit); height: var(--hit); font-size: 22px; flex: none; }
 .pdfpages { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 8px calc(24px + var(--safe-bottom)); text-align: center; }
 .pdfpages canvas { display: block; margin: 0 auto 10px; background: var(--surface); box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 15%, transparent); }
-#song .viv-frame { display: block; width: 100%; height: 78vh; border: 0; border-radius: 8px; background: var(--surface); margin: 12px 0 4px; }
-#song .viv-out { font-size: var(--fs-small); color: inherit; }
-.pdfpages .viv-frame { display: block; width: 100%; height: calc(100% - 44px); min-height: 60vh; border: 0; border-radius: 8px; background: var(--surface); }
-.pdfpages .viv-out { display: inline-block; margin-top: 10px; color: inherit; font-size: var(--fs-small); }
+#song .viv-frame { display: block; width: 100%; height: 78vh; border: 0; border-radius: var(--radius); background: var(--surface); margin: 12px 0 8px; }
+.pdfpages .viv-frame { display: block; width: 100%; height: calc(100% - 44px); min-height: 60vh; border: 0; border-radius: var(--radius); background: var(--surface); }
+.pdfpages .viv-out { margin-top: 10px; }
 .pdf-msg { margin-top: 40px; color: var(--text-soft); }
 body.pdf-open { overflow: hidden; }
 .pdfview { background: var(--pdf-bg); }
@@ -1308,7 +1307,7 @@ input.paste-on { padding-right: 84px !important; }
 .tr-sec { margin-top: 28px; border-top: 1px solid var(--line); }
 </style></head>
 <body>
-  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v316</span></p></div></div>
+  <div id="splash" class="splash gone"><div class="splash-in"><h1>CANCIONEIRO</h1><p class="splash-sub">Versão Teste <span id="splash-ver">v319</span></p></div></div>
 
   <!-- Entrada (Google) -->
   <section id="view-login" class="view login login-install">
