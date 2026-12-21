@@ -64,7 +64,7 @@
     { id: 'cc', grp: 'Coros & Companhia', head: 'Coros & Companhia', secs: ['Entrada', 'Perdão', 'Salmo', 'Aleluia', 'Ofertório', 'Santo', 'Cordeiro de Deus / Paz', 'Comunhão', 'Ação de Graças', 'Saída', 'Matrimónio', 'Baptismo', 'Funeral'] },
     // livro das Equipas de Jovens de Nossa Senhora (PDF importado pela sessão EJNS;…
     { id: 'ej', grp: 'Cancioneiro EJNS', head: 'Cancioneiro EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
-    { id: 'vv', grp: 'Vivifica', head: 'Vivifica', secs: ['Entrada', 'Ato Penitencial', 'Glória', 'Salmo', 'Aclamação ao Evangelho', 'Ofertório', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Comunhão', 'Pós-Comunhão', 'Final', 'Advento', 'Natal', 'Quaresma', 'Páscoa', 'Mariana', 'Baptismo', 'Matrimónio', 'Exéquias', 'Escutistas', 'Oração', 'Outros'] },
+    { id: 'vv', grp: 'Vivifica', head: 'Vivifica', secs: ['Entrada', 'Ato Penitencial', 'Glória', 'Salmo', 'Aclamação ao Evangelho', 'Ofertório', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Comunhão', 'Pós-Comunhão', 'Final', 'Advento', 'Natal', 'Quaresma', 'Páscoa', 'Mariana', 'Cânticos Eucarísticos', 'Santoral', 'Baptismo', 'Matrimónio', 'Sacramentos', 'Reflexão', 'Momentos Diversos', 'Infantil', 'Escutistas', 'Outros'] },
   ];
   // Categorias do índice (como na versão italiana, agrupadas por língua)
   const CATEGORIES = [
