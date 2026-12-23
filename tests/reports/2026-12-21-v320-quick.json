@@ -1,0 +1,36 @@
+{
+ "version": "320",
+ "level": "quick",
+ "date": "2026-12-21",
+ "secs": 6,
+ "reruns": [
+  {
+   "at": "2026-12-21T11:51",
+   "only": "INT-14",
+   "ids": [
+    "INT-14"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "INT-04",
+   "title": "Cânticos: número único, título e letra presentes (sem letra só com partitura, PDF ou folha do Vivifica — v316), fontes válidas",
+   "status": "pass",
+   "detail": "3080 cânticos",
+   "dim": "Integridade dos dados",
+   "sev": "alta",
+   "ms": 1561
+  },
+  {
+   "id": "INT-14",
+   "title": "«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Integridade dos dados",
+   "sev": "baixa",
+   "ms": 907,
+   "rerun": true
+  }
+ ]
+}

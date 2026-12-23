@@ -448,8 +448,8 @@ export default async function (level) {
     const [r] = await sql(`select count(*)::int n, count(*) filter (where o.name not like 'livros/%' and not exists (select 1 from public.song_files f where f.path=o.name) and not exists (select 1 from public.songs s where s.pdf_url=o.name))::int orfaos, coalesce(sum((o.metadata->>'size')::bigint) filter (where o.name not like 'livros/%' and not exists (select 1 from public.song_files f where f.path=o.name) and not exists (select 1 from public.songs s where s.pdf_url=o.name)),0)::bigint bytes from storage.objects o where o.bucket_id='coro'`);
     return r.orfaos ? { warn: `${r.orfaos}/${r.n} objetos órfãos (${Math.round(r.bytes / 1e6)} MB)` } : { pass: r.n + ' objetos' };
   }, { sev: 'baixa' });
-  await t('INT-04', 'Cânticos: número único, título e letra presentes, fontes válidas', async () => {
-    const [r] = await sql(`select (select count(*) from (select number from public.songs group by 1 having count(*)>1) x)::int dup_num, count(*) filter (where coalesce(trim(title),'')='')::int sem_titulo, count(*) filter (where jsonb_typeof(lyrics)<>'array' or (jsonb_array_length(lyrics)=0 and not exists (select 1 from public.song_files f where f.song_slug=s.slug and f.kind='score') and pdf_url is null))::int sem_letra, count(*) filter (where not exists (select 1 from public.song_sources x where x.song_slug=s.slug))::int sem_fonte, count(*)::int n from public.songs s`);
+  await t('INT-04', 'Cânticos: número único, título e letra presentes (sem letra só com partitura, PDF ou folha do Vivifica — v316), fontes válidas', async () => {
+    const [r] = await sql(`select (select count(*) from (select number from public.songs group by 1 having count(*)>1) x)::int dup_num, count(*) filter (where coalesce(trim(title),'')='')::int sem_titulo, count(*) filter (where jsonb_typeof(lyrics)<>'array' or (jsonb_array_length(lyrics)=0 and not exists (select 1 from public.song_files f where f.song_slug=s.slug and f.kind='score') and pdf_url is null and not exists (select 1 from public.song_sources v where v.song_slug=s.slug and v.source='vivifica')))::int sem_letra, count(*) filter (where not exists (select 1 from public.song_sources x where x.song_slug=s.slug))::int sem_fonte, count(*)::int n from public.songs s`);
     const bad = Object.entries(r).filter(([k, v]) => k !== 'n' && v);
     return bad.length ? { fail: bad.map(([k, v]) => `${k}: ${v}`).join(', '), evidence: JSON.stringify(r) } : { pass: r.n + ' cânticos' };
   });
@@ -462,6 +462,7 @@ export default async function (level) {
           or (t.grp = 'Coro CLU' and t.tag in ('Para a Missa', 'Para Gestos', 'Outras'))
           or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
           or t.grp = 'Coros & Companhia' -- regras de TEMAS em app.js (v250: Librone dei canti; v226: Coros & Companhia)
+          or t.grp = 'Vivifica' -- todas as categorias do site contam (decisão do Tiago via webapp, 21/12)
           or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal')) -- v306
           or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs', 'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
       order by s.slug`);
