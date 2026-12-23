@@ -192,7 +192,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro (v312); desfeito na v313 a pedido do Tiago: «pág. N» simples, sem cores do livro.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
-- Mapa (artefacto v123) e sistema de design (v84) sincronizados com a app v320. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v320).
+- Mapa (artefacto v124) e sistema de design (v85) sincronizados com a app v321. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v320).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou. Autorização permanente do Tiago (19 dez): sincronizar o mapa e o sistema de
@@ -200,7 +200,10 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - `instalar-pc` muda sempre de hash (o QR leva a porta aleatória do servidor local); `instalar-iphone*` mudam pela fase
   da seta a saltar: repor as imagens antigas, salvo se a janela mudar.
 
-## Estado atual (21 dez 2026, v320)
+## Estado atual (23 dez 2026, v321)
+- 23 dez: v321 sem mudanças visuais (instalação no iPhone contada na 1.ª abertura): só a versão na capa e em tokens.json.
+  Contentor novo: as baselines do scratchpad perderam-se; na próxima captura, baseline = blobs/*.json + imagens
+  descarregadas por id (read_file/read_asset) quando for preciso comparar.
 - 21 dez: v320: moldura do Vivifica com o site a 601 px encolhido (a página de exemplo do mapa aparece pequena,
   como a real); só cantico-vivifica e vivifica-folha mudaram.
 - 21 dez: v318 (moldura do Vivifica em modo Foco; no mapa continua a página de exemplo) e v319 (pedido do Tiago):
