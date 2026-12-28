@@ -85,15 +85,25 @@ Guardar em «Estado» (abaixo) os números agregados da semana, para comparar na
   Por tipo (7d / anterior): file 123/59, song 65/42, search 31/51, save 4/13, transcribe 0/14, match 0/13, share 0/2.
   Pessoas: 1 nova, 6 sem atividade esta semana (5 delas ativas só no pico de 12 dez).
 
+- 28 dez 2026, rotina semanal (7 dias até 28 dez 10:41 UTC; entre parênteses a semana anterior) — semana de Natal:
+  usage_events — 12 eventos (139), 4 pessoas (5), 6 sessões (32), 3 dias com eventos (7); 30 dias: 313 eventos, 10 pessoas.
+  Por evento: app.open 6 (32), search 3 (24), folha.open 2 (9), song.view 1 (37); restantes 0. Perfis: maestro 11/3,
+  coro 1/1. Versões: v320 (4 pessoas), v321 (1). Todas as aberturas vieram da app instalada (pwa: 4 de 4 pessoas).
+  install: 0 eventos (nenhuma 1.ª abertura v321 registada). Pesquisas sem resultados: 1 termo, 1 vez (parece cântico
+  em falta). Erros: 0 (api.error 0, error 0, api.retry 0).
+  access_log — 7 dias: 20 pedidos, 2 pessoas, 3 dias (223, 5, 7); 30 dias: 537, 11 pessoas.
+  Por tipo (7d / anterior): file 15/123, search 4/31, song 1/65, save 0/4.
+  Pessoas: 0 novas; 7 ativas nos 30 dias anteriores sem atividade esta semana.
+
 ## Pendentes
 - Funil install: no iPhone «instalada» dava sempre 0 (o iOS não dispara appinstalled). A partir da v321 (publicada 23 dez) a 1.ª abertura
   da app instalada (uma vez por dispositivo) regista install/instalada {kind, via:'abertura'}; antes disso contar instalações iOS por app.open
   com meta.pwa = true. Dos 2 guia-ios de 21 dez: 1 já tinha a app instalada, 1 ainda não abriu (webapp).
-- 28 dez: ver se as 6 pessoas sem atividade voltam (época de Natal); funil install por kind; «Script error.» após guia-ios:
+- 4 jan: ver se as 7 pessoas sem atividade voltam depois do Natal/Ano Novo; funil install por kind; «Script error.» após guia-ios:
   webapp (21 dez) diz que vem de fora do código (Safari/iOS na folha de partilha) e não muda nada; só avisar se aparecer
   sem install antes, na mesma sessão.
 
-## PARA RETOMAR DEPOIS DE LIMPAR (21 dez 2026)
-- Nada a meio. Rotina de 21 dez feita e registada em «Estado».
+## PARA RETOMAR DEPOIS DE LIMPAR (28 dez 2026)
+- Nada a meio. Rotina de 28 dez feita e registada em «Estado».
 - Ao retomar: git pull; ler este ficheiro, supabase/estatisticas.sql e docs/AMBIENTE.md; avisar a webapp do novo session id.
 - A rotina semanal é criada/atualizada pela webapp (ids em docs/AMBIENTE.md).
