@@ -2,7 +2,16 @@
  "version": "321",
  "level": "quick",
  "date": "2026-12-28",
- "secs": 2,
+ "secs": 4,
+ "reruns": [
+  {
+   "at": "2026-12-28T10:33",
+   "only": "DES-01",
+   "ids": [
+    "DES-01"
+   ]
+  }
+ ],
  "results": [
   {
    "id": "DES-01",
@@ -11,7 +20,8 @@
    "detail": "app.js 348 KB, styles.css 88 KB, theme.css 8 KB, index.html 27 KB",
    "dim": "Desempenho — produção",
    "sev": "média",
-   "ms": 955
+   "ms": 1076,
+   "rerun": true
   }
  ]
 }

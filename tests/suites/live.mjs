@@ -232,7 +232,7 @@ export default async function (level) {
     await needHost(SITE);
     const budget = { 'app.js': 400e3, // 400 KB desde 2026-12-28 (decisão do Tiago; antes 350 KB de 2026-11-22, 300 KB antes). KB = 1000 bytes, limite e mensagem
       // na mesma unidade
-      'styles.css': 90e3, // 90 KB desde 2026-12-08 (decisão do Tiago, via webapp; antes 80 KB)
+      'styles.css': 100e3, // 100 KB desde 2026-12-28 (decisão do Tiago, via webapp; antes 90 KB de 2026-12-08, 80 KB antes)
       'theme.css': 15e3, 'index.html': 35e3 };
     const out = [], bad = [], kb = n => Math.round(n / 1000);
     for (const [f, max] of Object.entries(budget)) {
