@@ -327,6 +327,8 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
 - v321 (21 dez): no iPhone não há «appinstalled» e a app instalada tem armazenamento próprio: a 1.ª abertura instalada
   (installCoach, standalone sem a marca cancioneiro.instalada) regista install/instalada {via: 'abertura'}. Funil: das 2 pessoas
   com guia-ios, uma já tinha a app (16 aberturas antes; o Safari não sabe) e a outra ainda não a abriu.
+- (28 dez) teste semanal v321 completo: 319 ok, 0 falhas. DES-01 perto do limite (app.js 348/350 KB, styles.css 88/90 KB):
+  o Tiago decidiu «Subir orçamento» → app.js 400 KB e styles.css 100 KB (valores propostos pela webapp); a sessão de testes muda o live.mjs.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
