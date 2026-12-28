@@ -18,7 +18,7 @@ node tests/run.mjs --dim=static,live      # ou por suite: static, live, db, ui; 
 
 Última execução completa: **v268, 2026-12-07 (semanal)** — 284 ok · 0 falhas · 0 avisos · 1 não corrido (WebKit). Relatório `tests/reports/2026-12-07-v268-full.md`.
 
-Catálogo atualizado até à **v316** (2026-12-21). Última corrida: completa v316 (21/12) — 316 ok, 1 falha (INT-04: 3 cânticos sem fonte), 1 aviso (INT-14), 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
+Catálogo atualizado até à **v321** (2026-12-28). Última corrida: completa v321 (28/12) — 319 ok, 0 falhas, 0 avisos, 1 não corrido (COM-02). Regras de corrida, estado e como retomar: `tests/SESSAO.md` (= `docs/sessoes/testes.md`, ligação).
 
 ---
 
@@ -215,7 +215,7 @@ Catálogo atualizado até à **v316** (2026-12-21). Última corrida: completa v3
 
 | ID | O que se verifica | Como | Grav. | Freq. | Estado |
 |---|---|---|---|---|---|
-| DES-01 | Tamanho de app.js / styles.css / theme.css / index.html dentro do orçamento (app.js 350 KB desde 2026-11-22, styles.css 90 KB desde 2026-12-08 — decisões do Tiago; KB = 1000 bytes) | live | média | V | ✓ |
+| DES-01 | Tamanho de app.js / styles.css / theme.css / index.html dentro do orçamento (app.js 400 KB desde 2026-12-28 (antes 350 KB), styles.css 90 KB desde 2026-12-08 — decisões do Tiago; KB = 1000 bytes) | live | média | V | ✓ |
 | DES-02 | Tempos de resposta (site, auth, função) — mediana de 3 | live | média | V | ✓ |
 | DES-03 | Arranque a frio da função conteudo < 5 s | live | média | S | ✓ |
 | ESC-01 | Chaves estrangeiras com índice (supabase/indices.sql, v156) | db | baixa | V | ✓ |
