@@ -230,7 +230,7 @@ export default async function (level) {
   dim('Desempenho — produção', 'média');
   await t('DES-01', 'Tamanho dos ficheiros da app (app.js, styles.css, theme.css, index.html) dentro do orçamento', async () => {
     await needHost(SITE);
-    const budget = { 'app.js': 350e3, // 350 KB desde 2026-11-22 (decisão do Tiago; antes 300 KB). KB = 1000 bytes, limite e mensagem
+    const budget = { 'app.js': 400e3, // 400 KB desde 2026-12-28 (decisão do Tiago; antes 350 KB de 2026-11-22, 300 KB antes). KB = 1000 bytes, limite e mensagem
       // na mesma unidade
       'styles.css': 90e3, // 90 KB desde 2026-12-08 (decisão do Tiago, via webapp; antes 80 KB)
       'theme.css': 15e3, 'index.html': 35e3 };
