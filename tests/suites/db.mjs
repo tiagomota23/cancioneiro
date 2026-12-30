@@ -892,6 +892,19 @@ export default async function (level) {
     const ms = plan['Execution Time'];
     return ms < 300 ? { pass: Math.round(ms) + ' ms' } : { warn: `${Math.round(ms)} ms`, evidence: JSON.stringify(plan.Plan).slice(0, 300) };
   });
+  await t('ESC-13', 'Tamanho da lista de cânticos (v324): a lista que a app guarda (as colunas de fetchSongs em app.js, com fontes, etiquetas e ficheiros; pior caso = Gestor, vê tudo) cabe no localStorage do iPhone (~5 MB = ~2,5 M caracteres em UTF-16) se o IndexedDB falhar; aviso acima de 80 % desse limite', async () => {
+    const m = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/let cols = '([^']+)' \+\s*'sources:song_sources\(([^)]+)\),tags:song_tags\(([^)]+)\),files:song_files\(([^)]+)\)'/);
+    if (!m) return 'não encontrei as colunas de fetchSongs em app.js';
+    const [, b0, src, tag, fil] = m, base = b0.replace(/,$/, ''), safe = l => l.split(',').every(c => /^[a-z_]+$/.test(c));
+    if (![base, src, tag, fil].every(safe)) return 'colunas de fetchSongs com caracteres inesperados';
+    const obj = (cols, a) => `jsonb_build_object(${cols.split(',').map(c => `'${c}', ${a}.${c}`).join(', ')})`;
+    const agg = (cols, tbl, a) => `(select coalesce(jsonb_agg(${obj(cols, a)}), '[]') from public.${tbl} ${a} where ${a}.song_slug = s.slug)`;
+    const [r] = await sql(`begin; select count(*)::int n, coalesce(sum(length(j::text)), 0)::bigint chars from (select ${obj(base.split(',').filter(c => c !== 'number').join(','), 's')} || jsonb_build_object('number', s.number, 'sources', ${agg(src, 'song_sources', 'x')}, 'tags', ${agg(tag, 'song_tags', 't')}, 'files', ${agg(fil, 'song_files', 'f')}) j from public.songs s) q; rollback;`);
+    const LIM = 2.5e6, mc = (Number(r.chars) / 1e6).toFixed(2), info = `${r.n} cânticos, lista com ~${mc} M caracteres (~${(Number(r.chars) * 2 / 1e6).toFixed(1)} MB em UTF-16; limite do localStorage do iPhone ~2,5 M caracteres)`;
+    if (Number(r.chars) > LIM) return { warn: 'a lista já não cabe no localStorage: se o IndexedDB falhar, a app não guarda a cópia e descarrega a lista sempre — ' + info };
+    if (Number(r.chars) > 0.8 * LIM) return { warn: 'a lista passou 80 % do limite do localStorage — ' + info };
+    return { pass: info };
+  }, { sev: 'baixa', where: 'app.js (saveList, fetchSongs), dados' });
   await t('ESC-03', 'Limites do plano Supabase: base de dados < 400 MB, armazenamento < 800 MB, access_log < 200 mil linhas', async () => {
     const [r] = await sql(`select pg_database_size(current_database())::bigint db, (select coalesce(sum((metadata->>'size')::bigint),0) from storage.objects)::bigint st, (select count(*) from public.access_log)::int log`);
     const ev = `BD ${Math.round(r.db / 1e6)} MB, armazenamento ${Math.round(r.st / 1e6)} MB, access_log ${r.log}`;

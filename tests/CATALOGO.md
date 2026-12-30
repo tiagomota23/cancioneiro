@@ -225,6 +225,7 @@ Catálogo atualizado até à **v321** (2026-12-28). Última corrida: completa v3
 | ESC-10 | Índice com 2000 cânticos abre em tempo razoável | ui | média | V | ✓ |
 | ESC-11 | Pesquisa em 2000 cânticos < 400 ms por tecla | ui | média | V | ✓ |
 | ESC-12 | FCP, LCP, CLS (local) | ui | baixa | V | ✓ |
+| ESC-13 | Tamanho da lista de cânticos (v324, colunas de fetchSongs, pior caso Gestor) face ao localStorage do iPhone (~2,5 M caracteres), caso o IndexedDB falhe; aviso acima de 80 % | db | baixa | V | por correr |
 
 ## 6. Usabilidade e acessibilidade
 
