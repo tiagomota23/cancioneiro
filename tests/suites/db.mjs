@@ -287,6 +287,33 @@ export default async function (level) {
     if (bad.length) return { fail: bad.join('; ') + ' — ' + info };
     return r.recente ? { pass: info } : { warn: 'a atualização semanal ainda não correu (ou há mais de 8 dias) — ' + info };
   }, { sev: 'média', where: 'supabase/librone.sql, dados' });
+  await t('INT-33', 'Verbum Dei (v323): song_sources verbumdei com ref só [a-z0-9-] (vai para o endereço do site); cada um com etiqueta «Verbum Dei» (Principal / Antigo / Internacional); cânticos só do Verbum Dei fora do Cancioneiro e aprovados; verbumdei_sync_log com RLS e sem privilégios para anon/authenticated; linha verbumdei em sources e tarefa semanal no cron; última atualização ≤ 8 dias (aviso se ainda não correu)', async () => {
+    const [r] = await sql(`begin; select (select count(*) from public.song_sources where source = 'verbumdei')::int n,
+      (select count(*) from public.song_sources where source = 'verbumdei' and coalesce(ref, '') !~ '^[a-z0-9-]+$')::int ref_mau,
+      (select count(*) from public.song_sources x where x.source = 'verbumdei' and not exists (select 1 from public.song_tags t where t.song_slug = x.song_slug and t.grp = 'Verbum Dei'))::int sem_tag,
+      (select count(*) from public.song_tags where grp = 'Verbum Dei' and tag not in ('Principal', 'Antigo', 'Internacional'))::int tag_estranha,
+      (select count(*) from public.songs s where exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source = 'verbumdei')
+         and not exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source <> 'verbumdei'))::int so_vd,
+      (select count(*) from public.songs s where exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source = 'verbumdei')
+         and not exists (select 1 from public.song_sources x where x.song_slug = s.slug and x.source <> 'verbumdei') and (s.cancioneiro or s.approved is false))::int so_vd_mau,
+      (select relrowsecurity from pg_class where oid = 'public.verbumdei_sync_log'::regclass) rls,
+      has_table_privilege('anon', 'public.verbumdei_sync_log', 'select,insert,update,delete') anon_priv,
+      has_table_privilege('authenticated', 'public.verbumdei_sync_log', 'select,insert,update,delete') auth_priv,
+      (select count(*) from public.sources where id = 'verbumdei')::int linha,
+      (select count(*) from cron.job where jobname = 'cancioneiro-verbumdei-semanal')::int cron,
+      (select max(run_at)::text from public.verbumdei_sync_log) ultima,
+      (select max(run_at) > now() - interval '8 days' from public.verbumdei_sync_log) recente; rollback;`);
+    const bad = [];
+    if (!r.n) bad.push('nenhuma fonte verbumdei');
+    if (r.ref_mau) bad.push(`${r.ref_mau} refs com caracteres fora de [a-z0-9-]`);
+    if (r.sem_tag) bad.push(`${r.sem_tag} sem etiqueta «Verbum Dei»`); if (r.tag_estranha) bad.push(`${r.tag_estranha} etiquetas «Verbum Dei» fora de Principal/Antigo/Internacional`);
+    if (r.so_vd_mau) bad.push(`${r.so_vd_mau} cânticos só do Verbum Dei no Cancioneiro ou por aprovar`);
+    if (!r.rls) bad.push('verbumdei_sync_log sem RLS'); if (r.anon_priv || r.auth_priv) bad.push('verbumdei_sync_log com privilégios para anon/authenticated');
+    if (!r.linha) bad.push('sem a linha verbumdei em sources'); if (!r.cron) bad.push('sem a tarefa cancioneiro-verbumdei-semanal no cron');
+    const info = `${r.n} ligados ao Verbum Dei, ${r.so_vd} só do Verbum Dei; última atualização ${r.ultima || '—'}`;
+    if (bad.length) return { fail: bad.join('; ') + ' — ' + info };
+    return r.recente ? { pass: info } : { warn: 'a atualização semanal ainda não correu (ou há mais de 8 dias) — ' + info };
+  }, { sev: 'média', where: 'supabase/verbumdei.sql, dados' });
   await t('INT-26', 'Rascunhos de letra (v248): nenhuma letra pública ainda com «(rascunho…» ou «(texto litúrgico…» na 1.ª linha (migração feita); quem tem rascunho tem draft_at; rascunhos por rever (informativo)', async () => {
     const [r] = await sql(`select count(*) filter (where lyrics_draft is not null)::int rascunhos,
       count(*) filter (where lyrics_draft is not null and draft_at is null)::int sem_data,
@@ -463,6 +490,7 @@ export default async function (level) {
           or (t.grp in ('CANTI 2024', 'Librone dei canti') and t.tag in ('Canti per la liturgia', 'Canti della nostra storia', 'Canti per bambini', 'Canti popolari regionali', 'Canti di montagna', 'Canzoni italiane'))
           or t.grp = 'Coros & Companhia' -- regras de TEMAS em app.js (v250: Librone dei canti; v226: Coros & Companhia)
           or t.grp = 'Vivifica' -- todas as categorias do site contam (decisão do Tiago via webapp, 21/12)
+          or t.grp = 'Verbum Dei' -- Principal/Antigo/Internacional contam (decisão do Tiago via webapp, 30/12)
           or (t.grp = 'Cancioneiro EJNS' and t.tag in ('Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal')) -- v306
           or (t.grp = 'Songbook' and t.tag in ('Hymns', 'Latin songs', 'Spirituals', 'Italian folk songs', 'Troubadour-songs', 'African songs', 'Brasilian songs', 'Rock – pop – folk'))))
       order by s.slug`);
