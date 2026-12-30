@@ -130,6 +130,9 @@ export const SCREENS = [
   { id: 'cantico-vivifica', group: 'Cântico', title: 'Cântico do Vivifica sem letra — folha numa moldura (v316)', hash: '#/cantico/viv_moldura', act: () => sleep(800) },
   { id: 'cantico-viv-letra', group: 'Cântico', title: 'Cântico com letra e «Folha Vivifica»; Maestro importa a letra (v316)', perfil: 'maestro', hash: '#/cantico/viv_com_letra', full: true },
   { id: 'vivifica-folha', group: 'Cântico', title: 'Folha Vivifica no ecrã da partitura (v316)', hash: '#/cantico/viv_com_letra/vivifica', act: () => sleep(800) },
+  // v323: fonte Verbum Dei
+  { id: 'livro-verbumdei', group: 'Listas', title: 'Livro Verbum Dei — secções (v323)', hash: '#/lista/livro-verbumdei' },
+  { id: 'cantico-verbumdei', group: 'Cântico', title: 'Cântico do Verbum Dei (chip e ligação externa, v323)', hash: '#/cantico/vd_exemplo', full: true },
 ];
 
 // o browser fica sem proxy (o servidor local é localhost); os pedidos externos (supabase-js, fontes) passam pelo Node, com cache
