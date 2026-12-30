@@ -340,6 +340,9 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   cântico. Correspondência (scratchpad vdw/match.py): autor comum, título igual, 1.ª linha ≥ 0,7 (≥ 0,85 sem título
   igual); títulos litúrgicos genéricos (Santo, Aleluia, Kyrie, Cordeiro…) só pelo autor; um só por cântico nosso.
   Função sync-verbumdei + supabase/verbumdei.sql (log, fonte em sources, pg_cron 2.ª 07:00 UTC). FUN-125.
+  Escrito e publicado a 30/12: 987 novos (nº 3152–4138), 184 existentes ligados (68 com letra nova, 26 com autor), 783
+  YouTube; sync-verbumdei v1 (corrida de teste: 0 alterações). Tiago (30/12): INT-14 conta o grupo «Verbum Dei» como
+  categoria; sources.label de ejns passa a 'EJNS'.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
