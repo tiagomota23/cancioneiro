@@ -8,7 +8,7 @@
     gl: 'Galego-português', cu: 'Eslavo eclesiástico', fur: 'Friulano', nap: 'Napolitano', ln: 'Lingala', ru: 'Russo', sw: 'Suaíli', de: 'Alemão', xx: 'Outra língua',
   };
   // Fontes dos cânticos (tabela song_sources). "original" = cancioneiro.marriaga.com
-  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'Cancioneiro EJNS', vivifica: 'Vivifica', novos: 'Novos Cânticos' };
+  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'EJNS', vivifica: 'Vivifica', novos: 'Novos Cânticos' };
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
   const VIVI = r => 'https://vivifica.pt/canticos/' + r;
   // sem letra cá: a folha aparece logo na página do cântico (v318: modo «Foco» do Vivifica, só o cântico)
@@ -67,7 +67,7 @@
     { id: 'lc', grp: 'Librone dei canti', head: 'Librone dei canti', secs: ['Canti per la liturgia', 'Canti della nostra storia', 'Canti di montagna', 'Canti popolari regionali', 'Canti per bambini', 'Canzoni italiane', 'Canti stranieri'] },
     { id: 'cc', grp: 'Coros & Companhia', head: 'Coros & Companhia', secs: ['Entrada', 'Perdão', 'Salmo', 'Aleluia', 'Ofertório', 'Santo', 'Cordeiro de Deus / Paz', 'Comunhão', 'Ação de Graças', 'Saída', 'Matrimónio', 'Baptismo', 'Funeral'] },
     // livro das Equipas de Jovens de Nossa Senhora (PDF importado pela sessão EJNS;…
-    { id: 'ej', grp: 'Cancioneiro EJNS', head: 'Cancioneiro EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
+    { id: 'ej', grp: 'Cancioneiro EJNS', head: 'EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
     { id: 'vv', grp: 'Vivifica', head: 'Vivifica', secs: ['Entrada', 'Ato Penitencial', 'Glória', 'Salmo', 'Aclamação ao Evangelho', 'Ofertório', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Comunhão', 'Pós-Comunhão', 'Final', 'Advento', 'Natal', 'Quaresma', 'Páscoa', 'Mariana', 'Cânticos Eucarísticos', 'Santoral', 'Baptismo', 'Matrimónio', 'Sacramentos', 'Reflexão', 'Momentos Diversos', 'Infantil', 'Escutistas', 'Outros'] },
   ];
   // Categorias do índice (como na versão italiana, agrupadas por língua)
@@ -126,7 +126,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-21 v321';
+  const APP_VERSION = '2026-12-30 v322';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -2649,7 +2649,7 @@
       { go: goHome, el: '#btn-mic', msg: 'Toque no microfone e deixe o telemóvel ouvir uns segundos de um cântico: a app descobre qual é.' },
       { go: goHome, el: '#btn-menu', msg: 'Este botão, à esquerda da pesquisa, abre as coleções. Vamos abri-las…' },
       { go: async () => { closeAllDialogs(); openDrawer(); await new Promise(r => setTimeout(r, 450)); }, el: '.drawer-panel',
-        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Canc. Azul, Canc. Verde, Coro, Novos Cânticos, Songbook, CANTI 2024, Canc. EJNS, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, os Canc. Azul e Verde e as folhas preparadas para cada Missa.' },
+        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Canc. Azul, Canc. Verde, Coro, Novos Cânticos, Songbook, CANTI 2024, EJNS, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, os Canc. Azul e Verde e as folhas preparadas para cada Missa.' },
     ];
     if (song) {
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
@@ -4406,7 +4406,7 @@
     { id: 'livro-novos-ap', label: 'Novos Cânticos', coro: true, test: s => srcOf(s).includes('novos') && s.approved !== false },
     { id: 'livro-songbook', src: 'songbook', label: 'Songbook', coro: true, book: 'songbook', sx: 'sb', test: s => srcOf(s).includes('songbook') },
     { id: 'livro-canti', src: 'canti2024', label: 'CANTI 2024', coro: true, book: 'canti2024', sx: 'ct', test: s => srcOf(s).includes('canti2024') },
-    { id: 'livro-ejns', src: 'ejns', label: 'Canc. EJNS', coro: true, book: 'ejns', sx: 'ej', test: s => srcOf(s).includes('ejns') },
+    { id: 'livro-ejns', src: 'ejns', label: 'EJNS', coro: true, book: 'ejns', sx: 'ej', test: s => srcOf(s).includes('ejns') },
     { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, sx: 'cc', test: s => srcOf(s).includes('coros_companhia') },
     { id: 'livro-vivifica', src: 'vivifica', label: 'Vivifica', coro: true, sx: 'vv', test: s => srcOf(s).includes('vivifica') },
     { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, sx: 'lc', test: s => srcOf(s).includes('librone') },
