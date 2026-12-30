@@ -11,7 +11,7 @@ create table if not exists public.sources (
   suspended  boolean not null default false,-- true: o agendamento (cron_job) está parado
   cron_job   text,                          -- nome em cron.job (null: sem sincronização)
   job        text,                          -- pedido em job_requests (drive-sync, sync-cc, …)
-  log_table  text check (log_table in ('sync_log', 'drive_sync_log', 'cc_sync_log', 'librone_sync_log')),
+  log_table  text check (log_table in ('sync_log', 'drive_sync_log', 'cc_sync_log', 'librone_sync_log', 'verbumdei_sync_log')), -- verbumdei (v323)
   url        text,
   notes      text,
   config     jsonb not null default '{}',   -- coro_clu: {"roots": [{"name": "missa", "id": "<pasta do Drive>", "songs": true}, …]}

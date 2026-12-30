@@ -18,6 +18,8 @@ create table if not exists public.verbumdei_sync_log (
 alter table public.verbumdei_sync_log enable row level security;
 revoke all on public.verbumdei_sync_log from public, anon, authenticated;
 grant select, insert, update, delete on public.verbumdei_sync_log to service_role;
+alter table public.sources drop constraint if exists sources_log_table_check;
+alter table public.sources add constraint sources_log_table_check check (log_table in ('sync_log', 'drive_sync_log', 'cc_sync_log', 'librone_sync_log', 'verbumdei_sync_log'));
 insert into public.sources (id, label, kind, visible, suspended, cron_job, job, log_table, url, sort)
 values ('verbumdei', 'Verbum Dei', 'site', true, false, 'cancioneiro-verbumdei-semanal', 'sync-verbumdei', 'verbumdei_sync_log', 'https://lisboa.verbumdei.org/cancioneiro/', 9)
 on conflict (id) do nothing;
