@@ -353,7 +353,7 @@ Catálogo atualizado até à **v321** (2026-12-28). Última corrida: completa v3
 | INT-03 | Objetos órfãos no armazenamento | db | baixa | V | ✓ |
 | INT-04 | Número único, título, letra (ou partitura), fonte | db | alta | V | ✓ |
 | INT-13 | ~~Cânticos novos aprovados todos no Coro (coro_clu) (v174)~~ — **retirado** a 14/12: desde a v295 aprovar não põe no Coro (falhou na semanal v300 com milagre_madredeus, aprovado depois da v295) | db | — | — | retirado |
-| INT-14 | «Todos os cânticos»: zero cânticos sem categoria (consulta de docs/sessoes/webapp.md; aviso, não falha) (v190) | db | baixa | V | ✓ (v254; conta Librone dei canti e Coros & Companhia) |
+| INT-14 | «Todos os cânticos»: zero cânticos sem categoria (consulta de docs/sessoes/webapp.md; aviso, não falha) (v190) | db | baixa | V | ✓ (v323; conta Librone dei canti, Coros & Companhia, Vivifica, Verbum Dei e secções EJNS) |
 | INT-15 | Etiquetas «Tema» só com os 7 nomes das categorias (sem «Infantis e de gestos») (v191) | db | baixa | V | ✓ |
 | INT-16 | os_crocodilos (só original, sem tradução) e dos_cocodrilos como versão es/songbook fora do Cancioneiro, com página do Songbook (v196) | db | baixa | V | ✓ |
 | INT-17 | Versões: principal existe e não é versão; sem versões de si próprias; cânticos juntados apagados (v193) | db | média | V | ✓ |

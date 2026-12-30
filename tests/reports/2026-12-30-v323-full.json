@@ -2,7 +2,21 @@
  "version": "323",
  "level": "full",
  "date": "2026-12-30",
- "secs": 16,
+ "secs": 32,
+ "reruns": [
+  {
+   "at": "2026-12-30T22:36",
+   "only": "SEG-61,SEG-62,INT-33,INT-14,FUN-125,INT-32",
+   "ids": [
+    "SEG-61",
+    "SEG-62",
+    "INT-33",
+    "INT-14",
+    "INT-32",
+    "FUN-125"
+   ]
+  }
+ ],
  "results": [
   {
    "id": "SEG-61",
@@ -12,7 +26,8 @@
    "dim": "Segurança — repositório",
    "sev": "alta",
    "where": "supabase/functions/sync-verbumdei/index.ts, cifra.js, supabase/verbumdei.sql",
-   "ms": 0
+   "ms": 0,
+   "rerun": true
   },
   {
    "id": "SEG-62",
@@ -22,7 +37,8 @@
    "dim": "Segurança — produção",
    "sev": "alta",
    "where": "função sync-verbumdei (claimJob)",
-   "ms": 2375
+   "ms": 1746,
+   "rerun": true
   },
   {
    "id": "INT-33",
@@ -32,16 +48,18 @@
    "dim": "Segurança — base de dados",
    "sev": "média",
    "where": "supabase/verbumdei.sql, dados",
-   "ms": 969
+   "ms": 909,
+   "rerun": true
   },
   {
    "id": "INT-14",
    "title": "«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)",
-   "status": "warn",
-   "detail": "979 cânticos sem categoria (a classificar pela sessão principal): a_alma_que_anda_no_amor_taize, a_arvore_do_arroio, a_auxiliadora, a_bondade_do_senhor_kairoi, a_deus_deem_gracas_os_povos, a_ele_a_gloria, a_escolhida, a_esperanca_tem_um_nome",
+   "status": "pass",
+   "detail": "",
    "dim": "Integridade dos dados",
    "sev": "baixa",
-   "ms": 794
+   "ms": 650,
+   "rerun": true
   },
   {
    "id": "FUN-125",
@@ -50,7 +68,18 @@
    "detail": "gaveta Verbum Dei1 · índice #/lista/livro-verbumdei.2 Internacional1 · ligação https://lisboa.verbumdei.org/cancioneiro/amazing-grace/ _blank",
    "dim": "Funcionalidade — interface",
    "sev": "média",
-   "ms": 11038
+   "ms": 10941,
+   "rerun": true
+  },
+  {
+   "id": "INT-32",
+   "title": "Livro Cancioneiro EJNS (18/12, sessão EJNS): cada song_files livros/ejns.pdf# tem o formato do cropset, &s= do próprio cântico, recortes com frações válidas (0 ≤ x1 < x2 ≤ 1, idem y) e páginas que existem no Storage (livros/ejns/pNNN.pdf); cada um tem song_sources ejns e etiqueta «Cancioneiro EJNS»; nenhum cântico só do EJNS no Cancioneiro; livros/ejns.pdf e a linha ejns em sources existem",
+   "status": "pass",
+   "detail": "263 ficheiros, 263 fontes, 99 só do EJNS",
+   "dim": "Integridade dos dados",
+   "sev": "média",
+   "where": "song_files/song_sources/song_tags do livro EJNS (supabase/ejns.sql, docs/sessoes/ejns.md)",
+   "ms": 838
   }
  ]
 }
