@@ -91,6 +91,11 @@ songs.push(song({ slug: 'viv_com_letra', title: 'Cântico com folha do Vivifica'
   sources: [{ source: 'coro_clu' }, { source: 'vivifica', ref: 'exemplo-2' }], tags: [{ grp: 'Vivifica', tag: 'Comunhão' }],
   lyrics: [v('[G]Letra de e[D]xemplo,', 'com a[C]cordes [G]cá.')] }));
 
+// v323: fonte Verbum Dei (lisboa.verbumdei.org) — cântico com letra e acordes cá e a ligação externa «Verbum Dei»; letra fictícia
+songs.push(song({ slug: 'vd_exemplo', title: 'Cântico do Verbum Dei', author: 'Exemplo', cancioneiro: false, has_chords: true,
+  sources: [{ source: 'verbumdei', ref: 'exemplo' }], tags: [{ grp: 'Verbum Dei', tag: 'Principal' }],
+  lyrics: [v('[D]Letra de e[A]xemplo,', 'com a[G]cordes [D]cá.'), c('[G]Refrão de e[D]xemplo,', '[A]só para o [D]mapa.')] }));
+
 // v313: páginas fictícias nos dois livros do Cancioneiro (Canc. Verde = book_page, Canc. Azul = book_page_azul); acima de 120 para
 // não chocar com os testes de pesquisa por número
 songs.filter(s => s.cancioneiro).forEach((s, i) => { s.book_page = 150 + 3 * i; s.book_page_azul = 130 + 3 * i; });

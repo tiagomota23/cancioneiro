@@ -18,12 +18,12 @@
 "folha-edicao": "c73f624fdcdf9d872217761f98281f89",
 "folha-nova": "3a8610d158f49a21a16f8f62b5a52422",
 "folha": "894648299fa90a057a5c9765eb4eedf5",
-"gaveta": "a339c7b09bcbca6226344a4d719e613b",
+"gaveta": "7c77a3c2adf8f2029bead90a4330df0f",
 "gestao": "5c965d41542b86a30832221b42c0ea7a",
 "gravacao": "635fbf0ecae23c9c08b8a1daf3240840",
 "indice-cancioneiro": "6bc064da9de29dac1088d5e5359b043e",
 "indice-escuro": "70786a43c0fc8ee0e0a1302ba0714bd5",
-"indice": "0eeaea353d8a2571ec95143489b90c72",
+"indice": "049041b110a72a39622bed2d61fc524e",
 "info": "b5b861343240f7c49586a3dc3d1e6e39",
 "livro": "e3d3bf1880c65ae60fc42d1f4b4fd939",
 "login": "b2a46b3704df4b66859d0cfe46b15a80",
@@ -46,5 +46,7 @@
 "livro-vivifica": "5767e07ee2bdf4ee37c64f9bf53716fd",
 "cantico-vivifica": "e262048db17aa52658f24607bf669e24",
 "cantico-viv-letra": "a1ef8d29da779f68e3c5c3f9690c20ab",
-"vivifica-folha": "6d0fa7b8e3b22e9d20ea69b6097942ef"
+"vivifica-folha": "6d0fa7b8e3b22e9d20ea69b6097942ef",
+"livro-verbumdei": "be565715b58bc1147a749c7f2b945540",
+"cantico-verbumdei": "878c58d02cb66205d068791177878613"
 }
