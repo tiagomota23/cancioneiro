@@ -1,0 +1,56 @@
+{
+ "version": "323",
+ "level": "full",
+ "date": "2026-12-30",
+ "secs": 16,
+ "results": [
+  {
+   "id": "SEG-61",
+   "title": "sync-verbumdei (v323, código): a 1.ª coisa é claimJob (pedido do agendamento, últimos 10 min) → 403 sem ele; a lista do site lida como JSON (nunca eval / new Function / import remoto, também em cifra.js); ao site só GET; nada se apaga em songs/song_sources/song_tags; a letra só muda com lyrics_edit=is.null e só nas que ainda têm a marca do Verbum Dei; títulos do site escapados no email; verbumdei_sync_log com RLS e revoke",
+   "status": "pass",
+   "detail": "",
+   "dim": "Segurança — repositório",
+   "sev": "alta",
+   "where": "supabase/functions/sync-verbumdei/index.ts, cifra.js, supabase/verbumdei.sql",
+   "ms": 0
+  },
+  {
+   "id": "SEG-62",
+   "title": "sync-verbumdei sem pedido do agendamento → 403 (v323); só se testa quando não há nenhum pedido sync-verbumdei pendente (nunca consome um verdadeiro: não corre a atualização nem envia emails)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Segurança — produção",
+   "sev": "alta",
+   "where": "função sync-verbumdei (claimJob)",
+   "ms": 2375
+  },
+  {
+   "id": "INT-33",
+   "title": "Verbum Dei (v323): song_sources verbumdei com ref só [a-z0-9-] (vai para o endereço do site); cada um com etiqueta «Verbum Dei» (Principal / Antigo / Internacional); cânticos só do Verbum Dei fora do Cancioneiro e aprovados; verbumdei_sync_log com RLS e sem privilégios para anon/authenticated; linha verbumdei em sources e tarefa semanal no cron; última atualização ≤ 8 dias (aviso se ainda não correu)",
+   "status": "pass",
+   "detail": "1171 ligados ao Verbum Dei, 987 só do Verbum Dei; última atualização 2026-12-30 22:31:10.17471+00",
+   "dim": "Segurança — base de dados",
+   "sev": "média",
+   "where": "supabase/verbumdei.sql, dados",
+   "ms": 969
+  },
+  {
+   "id": "INT-14",
+   "title": "«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)",
+   "status": "warn",
+   "detail": "979 cânticos sem categoria (a classificar pela sessão principal): a_alma_que_anda_no_amor_taize, a_arvore_do_arroio, a_auxiliadora, a_bondade_do_senhor_kairoi, a_deus_deem_gracas_os_povos, a_ele_a_gloria, a_escolhida, a_esperanca_tem_um_nome",
+   "dim": "Integridade dos dados",
+   "sev": "baixa",
+   "ms": 794
+  },
+  {
+   "id": "FUN-125",
+   "title": "Livro Verbum Dei (v323, ?demo, fixture com fonte verbumdei em amazing_grace): Coro vê «Verbum Dei» na gaveta com contagem; o índice tem as secções (coleções do site) e só a que tem cânticos; o cântico mostra a ligação «Verbum Dei» para a página no lisboa.verbumdei.org; Cancioneiro não vê o livro nem a ligação",
+   "status": "pass",
+   "detail": "gaveta Verbum Dei1 · índice #/lista/livro-verbumdei.2 Internacional1 · ligação https://lisboa.verbumdei.org/cancioneiro/amazing-grace/ _blank",
+   "dim": "Funcionalidade — interface",
+   "sev": "média",
+   "ms": 11038
+  }
+ ]
+}
