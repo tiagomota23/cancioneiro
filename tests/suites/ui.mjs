@@ -504,6 +504,32 @@ async function suites(full) {
     });
     return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
   }, { sev: 'média' });
+  await t('FUN-125', 'Livro Verbum Dei (v323, ?demo, fixture com fonte verbumdei em amazing_grace): Coro vê «Verbum Dei» na gaveta com contagem; o índice tem as secções (coleções do site) e só a que tem cânticos; o cântico mostra a ligação «Verbum Dei» para a página no lisboa.verbumdei.org; Cancioneiro não vê o livro nem a ligação', async () => {
+    const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'verbumdei', ref: 'amazing-grace' }], tags: [...(x.tags || []), { grp: 'Verbum Dei', tag: 'Internacional' }] } : x);
+    const bad = [], ev = [];
+    await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      const d = await page.evaluate(() => { const a = document.querySelector('a[href="#/lista/livro-verbumdei"]'); return a ? a.textContent.replace(/\s+/g, ' ').trim() : null; });
+      ev.push('gaveta ' + d);
+      if (!d) { bad.push('Coro: sem «Verbum Dei» na gaveta'); return; }
+      if (!/^Verbum Dei ?\d/.test(d)) bad.push('entrada da gaveta: «' + d + '»');
+      await page.click('a[href="#/lista/livro-verbumdei"]'); await sleep(900);
+      const ix = await page.evaluate(() => [...document.querySelectorAll('#rows li a')].map(a => a.getAttribute('href') + ' ' + a.textContent.replace(/\s+/g, ' ').trim()));
+      ev.push('índice ' + ix.join(' | '));
+      if (ix.length !== 1 || !/^#\/lista\/livro-verbumdei\.2 Internacional ?1/.test(ix[0])) bad.push('índice do livro: ' + ix.join(' | '));
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(800);
+      const h = await page.evaluate(() => { const a = [...document.querySelectorAll('#song a.pdf')].find(x => /Verbum Dei/.test(x.textContent)); return a ? a.href + ' ' + a.target : null; });
+      ev.push('ligação ' + h);
+      if (h !== 'https://lisboa.verbumdei.org/cancioneiro/amazing-grace/ _blank') bad.push('ligação do cântico: ' + h);
+    });
+    await withApp({ perfil: 'cancioneiro', songs }, async ({ page }) => {
+      await page.click('#btn-menu'); await sleep(600);
+      if (await count(page, 'a[href="#/lista/livro-verbumdei"]')) bad.push('Cancioneiro vê o livro na gaveta');
+      await page.evaluate(() => { location.hash = '#/cantico/amazing_grace'; }); await page.waitForSelector('#song h1', { timeout: 8000 }).catch(() => {}); await sleep(600);
+      if (/Verbum Dei/.test(await txt(page, '#song'))) bad.push('Cancioneiro vê «Verbum Dei» no cântico');
+    });
+    return bad.length ? { fail: bad.join('; '), evidence: ev.join(' · ') } : { pass: ev.join(' · ') };
+  }, { sev: 'média' });
   await t('FUN-88', 'Cache de letras (v249 v2, v251 v3, v252 v4…; modo real simulado; a versão atual lê-se do app.js): as cópias antigas (cancioneiro.letras.<id> e a versão anterior) são apagadas ao abrir e a letra antiga não aparece; o cântico pede a letra e fica na chave atual; ao recarregar abre da cópia nova sem novo pedido', async () => {
     const cur = +((fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/'cancioneiro\.letras\.v(\d+)\.'/) || [])[1] || 0);
     if (!cur) return 'não encontrei a chave da cópia de letras no app.js';

@@ -8,7 +8,7 @@
     gl: 'Galego-português', cu: 'Eslavo eclesiástico', fur: 'Friulano', nap: 'Napolitano', ln: 'Lingala', ru: 'Russo', sw: 'Suaíli', de: 'Alemão', xx: 'Outra língua',
   };
   // Fontes dos cânticos (tabela song_sources). "original" = cancioneiro.marriaga.com
-  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'EJNS', vivifica: 'Vivifica', novos: 'Novos Cânticos' };
+  const SOURCES = { original: 'Cancioneiro', coro_clu: 'Coro', songbook: 'Songbook', canti2024: 'CANTI 2024', coros_companhia: 'Coros & Companhia', librone: 'Librone dei canti', ejns: 'EJNS', vivifica: 'Vivifica', verbumdei: 'Verbum Dei', novos: 'Novos Cânticos' };
   // página do cântico no libronedeicanti.it (song_sources.ref = id do cântico no site)
   const VIVI = r => 'https://vivifica.pt/canticos/' + r;
   // sem letra cá: a folha aparece logo na página do cântico (v318: modo «Foco» do Vivifica, só o cântico)
@@ -17,6 +17,8 @@
   // cortados em baixo (130 px, dentro da margem de 140 px que o Vivifica deixa no fim da letra)
   const vivFit = () => document.querySelectorAll('.viv-frame').forEach(b => { const f = b.firstElementChild, k = Math.min(1, b.clientWidth / 601); f.style.transform = `scale(${k})`; f.style.height = Math.ceil(b.clientHeight / k + 130) + 'px'; });
   addEventListener('resize', vivFit);
+  // v323: cancioneiro Verbum Dei (song_sources.ref = slug da página no site)
+  const VDEI = r => 'https://lisboa.verbumdei.org/cancioneiro/' + encodeURIComponent(r) + '/';
   const LIBRONE = id => 'https://www.libronedeicanti.it/canti/' + encodeURIComponent(id) + '.html';
   const srcOf = s => (s.sources && s.sources.length ? s.sources.map(x => x.source) : ['original']);
   // Perfis (hierárquicos; cada um pode tudo o que os anteriores podem). O perfil da…
@@ -69,6 +71,8 @@
     // livro das Equipas de Jovens de Nossa Senhora (PDF importado pela sessão EJNS;…
     { id: 'ej', grp: 'Cancioneiro EJNS', head: 'EJNS', secs: ['Cânticos', 'Kyrie', 'Aclamação ao Evangelho, Aleluia e Glória', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Músicas a Maria', 'Natal', 'Hino das EJNS'] },
     { id: 'vv', grp: 'Vivifica', head: 'Vivifica', secs: ['Entrada', 'Ato Penitencial', 'Glória', 'Salmo', 'Aclamação ao Evangelho', 'Ofertório', 'Santo', 'Pai Nosso', 'Cordeiro de Deus', 'Comunhão', 'Pós-Comunhão', 'Final', 'Advento', 'Natal', 'Quaresma', 'Páscoa', 'Mariana', 'Cânticos Eucarísticos', 'Santoral', 'Baptismo', 'Matrimónio', 'Sacramentos', 'Reflexão', 'Momentos Diversos', 'Infantil', 'Escutistas', 'Outros'] },
+    // v323: cancioneiro da Família Missionária Verbum Dei (lisboa.verbumdei.org; as 3 coleções do site)
+    { id: 'vd', grp: 'Verbum Dei', head: 'Verbum Dei', secs: ['Principal', 'Antigo', 'Internacional'] },
   ];
   // Categorias do índice (como na versão italiana, agrupadas por língua)
   const CATEGORIES = [
@@ -126,7 +130,7 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-30 v322';
+  const APP_VERSION = '2026-12-30 v323';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
   const $ = id => document.getElementById(id);
@@ -511,7 +515,7 @@
   function setSongs(list) {
     rawSongs = list;
     if (hiddenSrc.size) { // cópias (a lista guardada fica como veio do servidor); saem também as secções do livro escondido
-      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia', 'Cancioneiro EJNS': 'ejns', Vivifica: 'vivifica' };
+      const TAG_SRC = { Songbook: 'songbook', 'CANTI 2024': 'canti2024', 'Librone dei canti': 'librone', 'Coros & Companhia': 'coros_companhia', 'Cancioneiro EJNS': 'ejns', Vivifica: 'vivifica', 'Verbum Dei': 'verbumdei' };
       const hid = x => hiddenSrc.has(x.source), hidTag = x => hiddenSrc.has(TAG_SRC[x.grp]);
       list = list.filter(s => !(s.sources || []).length || s.sources.some(x => !hid(x)))
         .map(s => (s.sources || []).some(hid) || (s.tags || []).some(hidTag) ? { ...s, sources: (s.sources || []).filter(x => !hid(x)), tags: (s.tags || []).filter(x => !hidTag(x)) } : s);
@@ -1382,7 +1386,8 @@
     }).join('');
     const lref = ((s.sources || []).find(x => x.source === 'librone') || {}).ref;
     // ligação para a página do cântico no libronedeicanti.it (fora da app; do perfil…
-    const lnk = extrasOn() && lref ? `<a class="pdf" href="${esc(LIBRONE(lref))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Librone dei canti</a>` : '';
+    const dref = extrasOn() && ((s.sources || []).find(x => x.source === 'verbumdei') || {}).ref;
+    const lnk = (dref ? `<a class="pdf" href="${esc(VDEI(dref))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Verbum Dei</a>` : '') + (extrasOn() && lref ? `<a class="pdf" href="${esc(LIBRONE(lref))}" target="_blank" rel="noopener"><svg class="pdf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Librone dei canti</a>` : '');
     // v316: folha do vivifica.pt numa moldura dentro da app (nada é copiado)
     const vref = extrasOn() && ((s.sources || []).find(x => x.source === 'vivifica') || {}).ref;
     const viv = vref ? `<a class="pdf" href="#/cantico/${encodeURIComponent(slug)}/vivifica">${PDF_IC}Folha Vivifica</a>` : '';
@@ -2649,7 +2654,7 @@
       { go: goHome, el: '#btn-mic', msg: 'Toque no microfone e deixe o telemóvel ouvir uns segundos de um cântico: a app descobre qual é.' },
       { go: goHome, el: '#btn-menu', msg: 'Este botão, à esquerda da pesquisa, abre as coleções. Vamos abri-las…' },
       { go: async () => { closeAllDialogs(); openDrawer(); await new Promise(r => setTimeout(r, 450)); }, el: '.drawer-panel',
-        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Canc. Azul, Canc. Verde, Coro, Novos Cânticos, Songbook, CANTI 2024, EJNS, Coros & Companhia, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, os Canc. Azul e Verde e as folhas preparadas para cada Missa.' },
+        msg: L >= 2 ? 'As coleções: no topo, os seus Preferidos e «Adicionar cânticos» (os novos por aprovar); depois os livros (Canc. Azul, Canc. Verde, Coro, Novos Cânticos, Songbook, CANTI 2024, EJNS, Coros & Companhia, Vivifica, Verbum Dei, Librone dei canti) e as folhas preparadas para cada Missa.' : 'As coleções: os seus Preferidos, os Canc. Azul e Verde e as folhas preparadas para cada Missa.' },
     ];
     if (song) {
       st.push({ go: openSong, el: '#view-song .songbar', msg: `Toque num cântico de qualquer lista para o abrir — por exemplo, «${song.title}». No topo: ${L >= 3 ? 'o livro põe-no nos Preferidos, no Cancioneiro ou numa folha' : '☆ guarda-o nos Preferidos'}; partilhar envia-o a alguém (o endereço vale 24 horas); ☾ alterna claro / escuro; A− / A+ muda o tamanho da letra.` });
@@ -4409,6 +4414,7 @@
     { id: 'livro-ejns', src: 'ejns', label: 'EJNS', coro: true, book: 'ejns', sx: 'ej', test: s => srcOf(s).includes('ejns') },
     { id: 'livro-cc', src: 'coros_companhia', label: 'Coros & Companhia', coro: true, sx: 'cc', test: s => srcOf(s).includes('coros_companhia') },
     { id: 'livro-vivifica', src: 'vivifica', label: 'Vivifica', coro: true, sx: 'vv', test: s => srcOf(s).includes('vivifica') },
+    { id: 'livro-verbumdei', src: 'verbumdei', label: 'Verbum Dei', coro: true, sx: 'vd', test: s => srcOf(s).includes('verbumdei') },
     { id: 'livro-librone', src: 'librone', label: 'Librone dei canti', coro: true, sx: 'lc', test: s => srcOf(s).includes('librone') },
   ];
   // v314: secções do índice (Cancioneiros pelas páginas; os outros pelas etiquetas)

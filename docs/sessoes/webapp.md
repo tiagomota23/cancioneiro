@@ -331,6 +331,15 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   o Tiago decidiu «Subir orçamento» → app.js 400 KB e styles.css 100 KB (valores propostos pela webapp); a sessão de testes muda o live.mjs.
 - v322 (30 dez): «Cancioneiro EJNS» passa a «EJNS» no que se vê (SOURCES, cabeçalho do livro, gaveta, ajuda). A etiqueta
   na BD (song_tags.grp 'Cancioneiro EJNS') fica igual. FUN-118 atualizado.
+- v323 (30 dez, Tiago: «Avança no modelo original - como no librone»): livro «Verbum Dei» (lisboa.verbumdei.org/cancioneiro;
+  rede do ambiente: lisboa.verbumdei.org, 30 dez). O site publica tudo em /apps/cancioneiro/?api=all (1171 cânticos: slug,
+  titulo, autor, colecao_id 1 Principal / 2 Antigo / 3 Internacional, tom_original, cifra_raw = acordes por cima da
+  letra, youtube_id; categorias só em 288, não importadas). Sem termos nem licença no site. Conversão:
+  supabase/functions/sync-verbumdei/cifra.js ({refrão}, {opcional}, [Indicação], acordes DÓ/RÉm → [Do]/[Re-]).
+  App: SOURCES.verbumdei, BOOKS vd (as 3 coleções), gaveta «Verbum Dei» (Coro), ligação «Verbum Dei» (↗) no
+  cântico. Correspondência (scratchpad vdw/match.py): autor comum, título igual, 1.ª linha ≥ 0,7 (≥ 0,85 sem título
+  igual); títulos litúrgicos genéricos (Santo, Aleluia, Kyrie, Cordeiro…) só pelo autor; um só por cântico nosso.
+  Função sync-verbumdei + supabase/verbumdei.sql (log, fonte em sources, pg_cron 2.ª 07:00 UTC). FUN-125.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
