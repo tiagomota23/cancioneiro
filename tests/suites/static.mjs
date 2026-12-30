@@ -302,6 +302,24 @@ export default async function (level) {
     if (!/alter table public\.librone_sync_log enable row level security/.test(sq) || !/revoke all on public\.librone_sync_log from public, anon, authenticated/.test(sq)) bad.push('librone_sync_log sem RLS/revoke');
     return bad.length ? bad.join('; ') : true;
   }, { sev: 'alta', where: 'supabase/functions/sync-librone/index.ts, supabase/librone.sql' });
+  await t('SEG-61', 'sync-verbumdei (v323, código): a 1.ª coisa é claimJob (pedido do agendamento, últimos 10 min) → 403 sem ele; a lista do site lida como JSON (nunca eval / new Function / import remoto, também em cifra.js); ao site só GET; nada se apaga em songs/song_sources/song_tags; a letra só muda com lyrics_edit=is.null e só nas que ainda têm a marca do Verbum Dei; títulos do site escapados no email; verbumdei_sync_log com RLS e revoke', () => {
+    const D = 'supabase/functions/sync-verbumdei/';
+    if (!exists(D + 'index.ts')) return 'sem ' + D + 'index.ts';
+    const c = read(D + 'index.ts'), sq = read('supabase/verbumdei.sql'), bad = [];
+    if (!/Deno\.serve\(async \(\) => \{\s*if \(!\(await claimJob\('sync-verbumdei'\)\.catch\(\(\) => false\)\)\) return json\(\{[^}]*\}, 403\);/.test(c)) bad.push('Deno.serve não começa por claimJob → 403');
+    if (!/Date\.now\(\) - 10 \* 60e3/.test(c)) bad.push('janela do pedido diferente de 10 min');
+    for (const f of ['index.ts', 'cifra.js']) { if (!exists(D + f)) continue; if (/\beval\s*\(|new Function|import\(\s*['"`]?https?:|import\(\s*(SITE|API)/.test(read(D + f))) bad.push(f + ' executa código remoto'); }
+    if (!/await r\.json\(\)/.test(c)) bad.push('a lista do site não é lida com r.json()');
+    const site = [...c.matchAll(/fetch\((API|SITE|`\$\{SITE\}[^)]*)([^)]*)\)/g)].map(m => m[0]);
+    if (!site.length) bad.push('sem pedidos ao site'); else if (site.some(a => /method/.test(a))) bad.push('pedido ao site que não é GET');
+    if (/(songs|song_sources|song_tags)\?[^`]*`, \{ method: 'DELETE'/.test(c)) bad.push('apaga cânticos, fontes ou etiquetas');
+    const patches = [...c.matchAll(/rest\(`songs\?([^`]*)`, \{ method: 'PATCH'/g)].map(m => m[1]);
+    if (patches.some(q => !/lyrics_edit=is\.null/.test(q))) bad.push('PATCH em songs sem lyrics_edit=is.null');
+    if (!/lyrics_edit=is\.null&lyrics->0->lines->>0=like\.\$\{encodeURIComponent\('\(letra do cancioneiro Verbum Dei\*'\)\}/.test(c)) bad.push('as letras a atualizar não se limitam às que têm a marca do Verbum Dei');
+    if (/\$\{c\.titulo\}/.test(c)) bad.push('título do site no email sem esc()');
+    if (!/alter table public\.verbumdei_sync_log enable row level security/.test(sq) || !/revoke all on public\.verbumdei_sync_log from public, anon, authenticated/.test(sq)) bad.push('verbumdei_sync_log sem RLS/revoke');
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'alta', where: 'supabase/functions/sync-verbumdei/index.ts, cifra.js, supabase/verbumdei.sql' });
   await t('SEG-56', 'conteudo v46–v47 (v266–v268, código): scoretexts começa por lvl < 2 → 403, limit(search) antes de ler (v268), só lê (song_texts, sem escrita), no máximo 20 chaves sem aspas nem barras, ~8 palavras; cropset «remove»: só depois de reclamar a revisão pendente (PATCH status=pendente → feito), apaga só o song_files da revisão (r.song_file_id, nunca um caminho vindo do pedido) e responde removed:true e path:null', () => {
     const c = read('supabase/functions/conteudo/index.ts'), bad = [];
     const blk = op => (c.match(new RegExp(`if \\(op === '${op}'\\) \\{([\\s\\S]*?)\\n    \\}`)) || [])[1] || '';
