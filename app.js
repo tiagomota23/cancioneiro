@@ -130,9 +130,21 @@
     const i = CATEGORIES.findIndex(c => c.id === 'copyright') + 1; // depois das automáticas (que são do Cancioneiro)
     return [...CATEGORIES.slice(0, i), ...own.map((t, k) => ({ id: 'cat-' + norm(t).replace(/[^a-z0-9]+/g, '-'), head: k === 0 ? 'Outras categorias' : null, tg: ['Categoria', t], label: t, test: s => (s.tags || []).some(x => x.grp === 'Categoria' && x.tag === t) })), ...CATEGORIES.slice(i), ...TEMAS];
   };
-  const APP_VERSION = '2026-12-30 v323';
+  const APP_VERSION = '2026-12-30 v324';
   const CACHE_KEY = 'cancioneiro.songs.v2'; // só a lista (sem letras)
   try { localStorage.removeItem('cancioneiro.songs.v1'); } catch (e) {} // versão antiga guardava todas as letras
+  // v324: a lista (~3,4 MB com o Verbum Dei) passou o limite do localStorage do iPhone (5 MB, ~2,5 M caracteres): o
+  // setItem falhava sem aviso, a versão ficava marcada e a app abria sempre a cópia antiga. Agora vai para o IndexedDB.
+  const listDb = () => listDb.p || (listDb.p = new Promise((ok, ko) => { const r = indexedDB.open('cancioneiro-lista', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }));
+  const listTx = (mode, f) => listDb().then(db => new Promise((ok, ko) => { const t = db.transaction('kv', mode), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ko(t.error); }));
+  async function getList() {
+    try { const v = await listTx('readonly', o => o.get(CACHE_KEY)); if (v) return v; } catch (e) {}
+    return store.get(CACHE_KEY, null); // cópia antiga (até à v323) ou sem IndexedDB
+  }
+  async function saveList(v) {
+    try { await listTx('readwrite', o => o.put(v, CACHE_KEY)); try { localStorage.removeItem(CACHE_KEY); } catch (e) {} return true; }
+    catch (e) { try { localStorage.removeItem(CACHE_KEY); localStorage.setItem(CACHE_KEY, JSON.stringify(v)); return true; } catch (e2) { try { localStorage.removeItem(CACHE_KEY); } catch (e3) {} return false; } }
+  }
   const $ = id => document.getElementById(id);
   { const sv = $('splash-ver'); if (sv) sv.textContent = APP_VERSION.split(' ').pop(); } // número da versão na capa
   const chev = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -219,7 +231,8 @@
   async function logout(msg) {
     try { await pushOff(); } catch (e) {} // as notificações deste aparelho eram desta conta
     try { await sb.auth.signOut(); } catch (e) { /* sem rede */ }
-    try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(lyrKey()); } catch (e) {}
+    try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(lyrKey()); localStorage.removeItem(VER_KEY); } catch (e) {}
+    try { await listTx('readwrite', o => o.clear()); } catch (e) {}
     try { await caches.delete('cancioneiro-media'); } catch (e) {} // ficheiros guardados das coleções
     try { if (offline) await offline.clear(); else indexedDB.deleteDatabase('cancioneiro-offline'); } catch (e) {} offline = null; offMod = null; // letras sem rede (v308)
     songs = []; bySlug = new Map(); session = null; favs = []; lyr.clear(); maxRole = perfil = null;
@@ -599,7 +612,7 @@
   async function load() {
     loadedAt = Date.now();
     try { const h = sessionStorage.getItem('cancioneiro.depois'); if (h) { sessionStorage.removeItem('cancioneiro.depois'); history.replaceState(null, '', location.pathname + h); } } catch (e) {}
-    const cached = store.get(CACHE_KEY, null);
+    const cached = await getList();
     if (cached && cached.length) { setSongs(cached); route(); }
     loadHiddenSources().catch(() => {});
     try {
@@ -612,7 +625,8 @@
         return;
       }
       try { localStorage.removeItem(INV_KEY); } catch (e) {} // já tem acesso: o convite não é preciso
-      store.set(CACHE_KEY, fresh); store.set(VER_KEY, v ? listKey(v) : null);
+      // a versão só fica marcada se a cópia ficou mesmo guardada (senão, da próxima vez pede de novo)
+      store.set(VER_KEY, (await saveList(fresh)) && v ? listKey(v) : null);
       const changed = !cached || JSON.stringify(cached) !== JSON.stringify(fresh);
       setSongs(fresh);
       if (changed) route();
@@ -2108,7 +2122,7 @@
       const f = fs[+b.dataset.i];
       try {
         if (!DEMO) await api('unlinkfile', { slug: s.slug, path: f.path });
-        s.files = (s.files || []).filter(x => x.path !== f.path); store.set(CACHE_KEY, allSongs);
+        s.files = (s.files || []).filter(x => x.path !== f.path); saveList(allSongs);
         renderEditFiles(); toast('Ficheiro tirado do cântico');
       } catch (e) { appAlert(e.message || 'Não foi possível.'); }
     });
@@ -2349,7 +2363,7 @@
       const row = await api('addfile', { slug: s.slug, kind, mime, size: blob.size, path: up.path, label: label.trim(), ...(DEMO ? { _blob: blob } : {}) });
       s.files = [...(s.files || []), row];
       const all = allSongs.find(x => x.slug === s.slug); if (all && all !== s) all.files = s.files;
-      store.set(CACHE_KEY, allSongs);
+      saveList(allSongs);
       toast(rec ? 'Gravação acrescentada' : 'Partitura acrescentada');
       if (lastSongSlug === s.slug && !$('view-song').hidden) { const y = window.scrollY; showSong(s.slug); window.scrollTo(0, y); }
     } catch (e) {
@@ -2361,7 +2375,7 @@
     try {
       if (!DEMO) await api('delfile', { path });
       s.files = (s.files || []).filter(f => f.path !== path);
-      signed.delete(path); store.set(CACHE_KEY, allSongs);
+      signed.delete(path); saveList(allSongs);
       try { const c = await caches.open(MEDIA); await c.delete(mkey(path)); } catch (e) {}
       toast('Ficheiro apagado');
       if (lastSongSlug === s.slug && !$('view-song').hidden) { const y = window.scrollY; showSong(s.slug); window.scrollTo(0, y); }
@@ -2398,7 +2412,7 @@
       const d = editDraft ? await api('draft', { slug: editSlug, action: 'publish', lyrics: value }) : await api('save', { slug: editSlug, lyrics_edit: value });
       if (editDraft) draftSlugs.delete(editSlug);
       Object.assign(s, { edited_by: d.edited_by, edited_at: d.edited_at, is_edited: !!d.is_edited });
-      store.set(CACHE_KEY, allSongs.map(({ _t, _a, ...x }) => x));
+      saveList(allSongs.map(({ _t, _a, ...x }) => x));
       lyr.delete(editSlug); saveLyrCache(); // volta a pedir a letra (editada ou original)
       demoIx = null;
       $('editor').close();
@@ -2503,7 +2517,7 @@
     try {
       const d = await api('promote', { slug, on });
       Object.assign(s, d);
-      store.set(CACHE_KEY, allSongs.map(({ _t, _a, ...x }) => x));
+      saveList(allSongs.map(({ _t, _a, ...x }) => x));
       applySource();
       toast(on ? 'Cântico promovido ao Cancioneiro' : 'Cântico retirado do Cancioneiro');
     } catch (e) { appAlert(e instanceof Limit ? e.message : 'Não foi possível guardar: ' + e.message); }

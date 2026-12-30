@@ -343,6 +343,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   Escrito e publicado a 30/12: 987 novos (nº 3152–4138), 184 existentes ligados (68 com letra nova, 26 com autor), 783
   YouTube; sync-verbumdei v1 (corrida de teste: 0 alterações). Tiago (30/12): INT-14 conta o grupo «Verbum Dei» como
   categoria; sources.label de ejns passa a 'EJNS'.
+- v324 (30 dez, Tiago: livro Verbum Dei vazio no iPhone): a lista (~3,4 M caracteres com o Verbum Dei; ~6,7 MB em
+  UTF-16) passou o limite do localStorage do Safari (5 MB). O setItem falhava sem aviso, mas a versão do catálogo ficava
+  marcada, e a app abria sempre a cópia antiga (de antes do Verbum Dei). Agora a lista vai para o IndexedDB
+  «cancioneiro-lista» (getList/saveList; a cópia antiga do localStorage é lida uma vez e apagada) e a versão só fica
+  marcada se a cópia ficou guardada. Sair da conta apaga também o IndexedDB e a versão. FUN-126.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.

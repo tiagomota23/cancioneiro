@@ -508,6 +508,10 @@ async function suites(full) {
     const songs = fixture.map(x => x.slug === 'amazing_grace' ? { ...x, sources: [...(x.sources || []), { source: 'verbumdei', ref: 'amazing-grace' }], tags: [...(x.tags || []), { grp: 'Verbum Dei', tag: 'Internacional' }] } : x);
     const bad = [], ev = [];
     await withApp({ perfil: 'coro', songs }, async ({ page }) => {
+      const home = await page.evaluate(() => [...document.querySelectorAll('#rows li')].map(l => l.className === 'cat-head' ? '#' + l.textContent.trim() : l.textContent.replace(/\s+/g, ' ').trim()));
+      ev.push('início ' + home.filter(x => x[0] === '#').join(','));
+      const hi = home.indexOf('#Verbum Dei');
+      if (hi < 0 || !/^Internacional ?1/.test(home[hi + 1] || '')) bad.push('página inicial sem a secção «Verbum Dei»: ' + home.filter(x => x[0] === '#').join(','));
       await page.click('#btn-menu'); await sleep(600);
       const d = await page.evaluate(() => { const a = document.querySelector('a[href="#/lista/livro-verbumdei"]'); return a ? a.textContent.replace(/\s+/g, ' ').trim() : null; });
       ev.push('gaveta ' + d);
@@ -1086,6 +1090,30 @@ async function suites(full) {
       return bad.length ? bad.join('; ') : { pass: `${sc().length} op songs, ${seen.size} cânticos, sem repetidos` };
     });
   }, { sev: 'baixa' });
+  await t('FUN-126', 'Lista guardada no IndexedDB (v324, modo real simulado): com o localStorage cheio (setItem da lista falha, como no iPhone com a lista de ~3,4 MB), a lista fica no IndexedDB «cancioneiro-lista» e não no localStorage; ao recarregar com a mesma versão abre a lista guardada sem novo pedido; com versão nova e sem IndexedDB nem espaço a versão não fica marcada (volta a pedir em vez de ficar presa na cópia antiga)', async () => {
+    const bad = [], st = { v: 7 };
+    const mode = { role: 'coro', rest: tb => tb === 'catalog_version' ? { body: [{ v: st.v }] } : null };
+    await withApp({ real: mode, wait: '#rows li a', timeout: 20000, allowErrors: true, initScript: () => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'cancioneiro.songs.v2') throw new DOMException('cheio', 'QuotaExceededError'); return o.call(this, k, v); }; } }, async ({ page, calls }) => {
+      const songsGets = () => calls.filter(c => /^GET \/rest\/v1\/songs\b/.test(c)).length;
+      const ver = () => page.evaluate(() => { try { return String(JSON.parse(localStorage.getItem('cancioneiro.songs.v2.versao'))).split('|')[0]; } catch (e) { return null; } });
+      const idb = () => page.evaluate(() => new Promise(ok => { const r = indexedDB.open('cancioneiro-lista', 1); r.onsuccess = () => { try { const q = r.result.transaction('kv').objectStore('kv').get('cancioneiro.songs.v2'); q.onsuccess = () => ok((q.result || []).length); q.onerror = () => ok(-1); } catch (e) { ok(-2); } }; r.onerror = () => ok(-3); }));
+      const reload = async () => { await page.reload(); await page.waitForSelector('#rows li a', { timeout: 20000 }).catch(() => {}); await sleep(2500); };
+      await sleep(1500);
+      const n0 = await idb(); if (!(n0 > 0)) bad.push('lista não ficou no IndexedDB: ' + n0);
+      if (await page.evaluate(() => localStorage.getItem('cancioneiro.songs.v2'))) bad.push('lista ainda no localStorage');
+      if (await ver() !== '7') bad.push('versão não guardada: ' + await ver());
+      let n = songsGets(); await reload();
+      if (songsGets() !== n) bad.push('mesma versão: voltou a pedir /rest/v1/songs');
+      if (!(await count(page, '#rows li a'))) bad.push('mesma versão: lista vazia');
+      // sem IndexedDB e sem espaço: a versão nova não pode ficar marcada
+      await page.evaluate(() => new Promise(ok => { const r = indexedDB.deleteDatabase('cancioneiro-lista'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
+      await page.addInitScript(() => { try { Object.defineProperty(window, 'indexedDB', { value: { open: () => { throw new Error('sem IndexedDB'); }, deleteDatabase: () => ({}) }, configurable: true }); } catch (e) {} });
+      st.v = 8; n = songsGets(); await reload();
+      if (songsGets() === n) bad.push('versão nova: não descarregou');
+      if (await ver() === '8') bad.push('sem onde guardar, a versão 8 ficou marcada (ficaria presa na cópia antiga)');
+    });
+    return bad.length ? bad.join('; ') : true;
+  }, { sev: 'alta' });
   await t('FUN-80', 'Versão do catálogo (v238, modo real simulado): 1.ª abertura descarrega a lista e guarda a versão; ao recarregar com a mesma versão não pede /rest/v1/songs; com versão nova descarrega de novo e guarda-a; sem versão (erro) descarrega como antes', async () => {
     const bad = [], st = { v: 7, fail: false };
     const mode = { role: 'coro', rest: tb => tb === 'catalog_version' ? (st.fail ? { body: { message: 'erro' }, status: 500 } : { body: [{ v: st.v }] }) : null };
