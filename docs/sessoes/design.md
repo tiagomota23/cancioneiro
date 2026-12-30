@@ -192,7 +192,7 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - 19 dez 2026 (Tiago): «pág.» das listas numa pastilha da cor do livro (v312); desfeito na v313 a pedido do Tiago: «pág. N» simples, sem cores do livro.
 
 ## PARA RETOMAR DEPOIS DE LIMPAR (19 dez 2026)
-- Mapa (artefacto v125) e sistema de design (v86) sincronizados com a app v323. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v323).
+- Mapa (artefacto v126) e sistema de design (v87) sincronizados com a app v324. Espelhos em design/artefactos/ iguais ao publicado. Blobs: design/artefactos/mapa/blobs/{ecras,catalogo}.json (v323).
 - Uma sessão nova começa por: git pull origin main; ler este ficheiro e docs/AMBIENTE.md; correr a rotina uma vez
   (passos em «Rotina»). Na próxima versão com mudança visual: capturas (harness/catalogue), comparar com os blobs atuais
   por hash, carregar só o que mudou. Autorização permanente do Tiago (19 dez): sincronizar o mapa e o sistema de
@@ -200,7 +200,8 @@ NODE_PATH=$(npm root -g) NODE_USE_ENV_PROXY=1 node tools/screens/catalogue.mjs  
 - `instalar-pc` muda sempre de hash (o QR leva a porta aleatória do servidor local); `instalar-iphone*` mudam pela fase
   da seta a saltar: repor as imagens antigas, salvo se a janela mudar.
 
-## Estado atual (30 dez 2026, v323)
+## Estado atual (30 dez 2026, v324)
+- 30 dez: v324 sem mudanças visuais (lista de cânticos no IndexedDB): só a versão na capa e em tokens.json.
 - 30 dez: v322 («Cancioneiro EJNS» → «EJNS») e v323 (livro Verbum Dei). Fixture vd_exemplo (letra fictícia, fonte verbumdei);
   ecrãs novos livro-verbumdei e cantico-verbumdei (no fim de SCREENS); carregados gaveta, indice (2046 px), os 2 novos e as
   peças v044 (gaveta) e v197 (refrão com acordes, novo; o resto do catálogo +1 a partir daí). v047 («+ Nova folha») ficou
