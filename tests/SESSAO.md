@@ -47,7 +47,7 @@ Outras decisões do Tiago: INT-14 conta todas as categorias do Vivifica (grp Viv
 
 **Última corrida: completa semanal v321 (28/12)** — 319 ok, 0 falhas, 0 avisos, 1 não corrido (COM-02, sem WebKit); 2518 s. Relatório `tests/reports/2026-12-28-v321-full.md`. Nada a meio. Próxima semanal: 2ª 4/1. Nota: a 28/12 a sessão mudou de contentor — o rascunho é agora /tmp/claude-0/s/619747823815/scratchpad; repositório, token e Playwright estavam disponíveis.
 
-**30/12 (v324):** ESC-13 escrito (tamanho da lista vs localStorage do iPhone, sugestão da webapp); ainda não corrido; ensaio só da consulta: 4067 cânticos, ~3,6 M caracteres → vai dar aviso (já não cabe no localStorage; a app usa o IndexedDB desde a v324).
+**30/12 (v324):** ESC-13 escrito (tamanho da lista vs localStorage do iPhone, sugestão da webapp); corrido a 31/12 por ordem do Tiago: aviso — 4067 cânticos, ~3,6 M caracteres → vai dar aviso (já não cabe no localStorage; a app usa o IndexedDB desde a v324).
 
 **30/12 (v323, Verbum Dei):** escritos SEG-61 (código da sync-verbumdei), SEG-62 (403 sem pedido, em produção) e INT-33 (dados Verbum Dei); corridos a pedido da webapp: ok. INT-14: 979 sem categoria sem o grupo Verbum Dei; Tiago pediu depois categorias inferidas para cada cântico (30/12): INT-14 não conta o grupo e dá aviso até a sessão principal acabar. Fonte ejns em sources chama-se agora «EJNS» (etiqueta continua «Cancioneiro EJNS»). Pendente decisão do Tiago: contar o grupo «Verbum Dei» como categoria no INT-14 (como o Vivifica). Nota: o plugin de privacidade recusa comandos Bash que citem a pasta da função sync-verbumdei (tem o email do Tiago); usar Read/Grep/Edit.
 

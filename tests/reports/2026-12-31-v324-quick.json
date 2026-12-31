@@ -1,0 +1,18 @@
+{
+ "version": "324",
+ "level": "quick",
+ "date": "2026-12-31",
+ "secs": 3,
+ "results": [
+  {
+   "id": "ESC-13",
+   "title": "Tamanho da lista de cânticos (v324): a lista que a app guarda (as colunas de fetchSongs em app.js, com fontes, etiquetas e ficheiros; pior caso = Gestor, vê tudo) cabe no localStorage do iPhone (~5 MB = ~2,5 M caracteres em UTF-16) se o IndexedDB falhar; aviso acima de 80 % desse limite",
+   "status": "warn",
+   "detail": "a lista já não cabe no localStorage: se o IndexedDB falhar, a app não guarda a cópia e descarrega a lista sempre — 4067 cânticos, lista com ~3.65 M caracteres (~7.3 MB em UTF-16; limite do localStorage do iPhone ~2,5 M caracteres)",
+   "dim": "Escalabilidade — base de dados",
+   "sev": "baixa",
+   "where": "app.js (saveList, fetchSongs), dados",
+   "ms": 1692
+  }
+ ]
+}
