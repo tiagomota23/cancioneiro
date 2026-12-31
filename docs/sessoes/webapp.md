@@ -348,6 +348,11 @@ que for ambíguo ou visível, e respondes com o que foi corrigido para voltar a 
   marcada, e a app abria sempre a cópia antiga (de antes do Verbum Dei). Agora a lista vai para o IndexedDB
   «cancioneiro-lista» (getList/saveList; a cópia antiga do localStorage é lida uma vez e apagada) e a versão só fica
   marcada se a cópia ficou guardada. Sair da conta apaga também o IndexedDB e a versão. FUN-126.
+- (31 dez, Tiago: «inferir categorias para cada cântico» — substitui contar o grupo Verbum Dei no INT-14): 979 etiquetas
+  Tema nos cânticos do Verbum Dei sem categoria (scratchpad vdw/temas.py): crianças → Infantis; título litúrgico ou
+  categoria do site Entrada/Comunhão/Ofertório/Final/Acção de Graças/Salmos/Aleluia/Perdão/Paz/Advento/Quaresma/
+  Páscoa → Liturgia e Missa; Natal → Populares e tradicionais; «Animação» → Gestos; Heal the world → Pop/autor; resto →
+  Louvor e oração (689). Cânticos novos que a sync-verbumdei comunicar precisam de tema à mão.
 
 **PARA RETOMAR DEPOIS DE LIMPAR (18 dez):** tudo publicado até à v307 (main = perfis-tmp = ramo de trabalho), conteudo v54
 (recarga partilhada; publicada pela API com busca.js — a CLI falha a juntar o busca.js), sync-songs v10. Nada a meio.
