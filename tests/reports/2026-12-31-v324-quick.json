@@ -2,7 +2,17 @@
  "version": "324",
  "level": "quick",
  "date": "2026-12-31",
- "secs": 3,
+ "secs": 6,
+ "reruns": [
+  {
+   "at": "2026-12-31T09:46",
+   "only": "INT-14,INT-15",
+   "ids": [
+    "INT-14",
+    "INT-15"
+   ]
+  }
+ ],
  "results": [
   {
    "id": "ESC-13",
@@ -13,6 +23,24 @@
    "sev": "baixa",
    "where": "app.js (saveList, fetchSongs), dados",
    "ms": 1692
+  },
+  {
+   "id": "INT-14",
+   "title": "«Todos os cânticos»: nenhum cântico sem categoria (consulta de docs/sessoes/webapp.md; tarefa contínua da sessão principal) (v190)",
+   "status": "pass",
+   "detail": "",
+   "dim": "Integridade dos dados",
+   "sev": "baixa",
+   "ms": 964
+  },
+  {
+   "id": "INT-15",
+   "title": "Etiquetas «Tema» só com os nomes das categorias de «Todos os cânticos» (v191: sem «Infantis e de gestos»)",
+   "status": "pass",
+   "detail": "Cânticos do Movimento 26, Espirituais e gospel 23, Gestos 36, Infantis 13, Liturgia e Missa 494, Louvor e oração 766, Pop, rock e canções de autor 273, Populares e tradicionais 186",
+   "dim": "Integridade dos dados",
+   "sev": "baixa",
+   "ms": 701
   }
  ]
 }
